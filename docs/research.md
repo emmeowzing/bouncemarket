@@ -174,6 +174,9 @@ Identical motion under different filenames or source labels is deduplicated when
 Training-motion fingerprints prevent renamed copies from becoming test evidence. Source counts remain explicit;
 a source with very few examples may occur only in one partition.
 Version-one model files remain readable with their original four-feature contract; their older metadata lacks motion-fingerprint coverage.
+New models mark canonical numeric motion bindings explicitly. Older models without that marker retain a legacy binding label:
+models trained directly from integer-valued in-memory geometry may miss renamed overlap after JSON reload and should be rebuilt
+from their original training records. Existing model weights alone cannot repair those historical bindings.
 
 `--features position` uses x/y. `velocity` adds vx/vy, and `acceleration` adds ax/ay.
 Derivatives use a trailing quadratic fit over up to `--derivative-window` measured frames, never future coordinates.
@@ -232,6 +235,45 @@ Complete rounds and interrupted partials are retained; only settled unseen round
 `live-confidence.png`, `live-accuracy-depth.png`, and `online-evaluation.json` use actual received cutoffs.
 Later offline forecasts do not replace those observations. Two or three drops exercise the workflow;
 they provide a small sample rather than a reliable general-accuracy estimate.
+
+## Brier components versus time
+
+Use the original committed online probabilities without collecting another sample:
+
+```bash
+poetry run bouncemarket brier-study \
+    --input build/live-test/online-evaluation.json --output build/brier-online
+```
+
+`brier-time.png` has three panels for reliability, resolution, and uncertainty against observed seconds since launch.
+The exact empirical identity is `BS = reliability - resolution + uncertainty`.
+Reliability measures squared calibration error; resolution measures differences between conditional outcome frequencies;
+uncertainty is the outcome base rate multiplied by one minus that rate.
+The implementation groups identical issued probabilities, following the
+[Murphy decomposition and its binning qualification](https://doi.org/10.1175/2007WAF2006116.1).
+
+Every checkpoint uses one latest available forecast per drop from the same fixed cohort, shared by all selected methods.
+The common interval ends at the earliest last forecast; no future probability is interpolated or continued past that interval.
+The motion clock is frame divided by FPS, separate from local receipt delay. Adjacent checkpoints share outcomes.
+Uncertainty therefore stays constant, and singleton probability groups can make resolution equal uncertainty.
+Three drops give descriptive empirical terms with substantial sampling limitations.
+
+Compare saved feature models on one captured dataset without fitting them again:
+
+```bash
+poetry run bouncemarket brier-study \
+    --model build/matched-test-study/model-position.json \
+    --model build/matched-test-study/model-velocity-3.json \
+    --dataset captures/test-sample --output build/brier-methods
+```
+
+These curves are labeled retrospective unseen replays. Any drop known to have trained any selected model is excluded from all methods,
+including renamed copies with matching motion. Legacy models without motion-training bindings receive an explicit limited-coverage label.
+`brier-time.csv` and `brier-study.json` retain full-precision values, actual frame selections,
+forecast ages, group counts, input digests, and renderer/palette bindings. New `live-test` runs also save this study under `brier/`.
+`--time-step` defaults to 0.25 seconds, with at most 10000 shared checkpoints.
+Optional `--probability-decimals 1` decomposes explicitly rounded probabilities; the original raw Brier score remains separate.
+This avoids treating ordinary bin averages as an exact decomposition of unrounded continuous forecasts.
 
 ## Compare runs and sample sizes
 
@@ -298,19 +340,20 @@ uniquely distinguish injected noise, incomplete forces, uncertain contacts, hidd
 
 Existing reports are preserved. Choose a new destination for each study/model. Credentials use the process environment or an explicitly selected encrypted key.
 
-| Command           | Inputs and defaults                                                                                                                                                     |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `capture`         | Required `--base-url`, `--output`; positive `--rounds 100`, `--seconds 3600` (1-3600), optional `--resume`, `--plots`, and player environment or `--player-key`.        |
-| `import-replay`   | Required `--base-url`, `--share-id`, `--output`; no player credential.                                                                                                  |
-| `analyze`         | Required `--input` or `--dataset`, `--output`; optional `--parameters`, `--quantization 0.1` pixels.                                                                    |
-| `fit`             | Required `--input` or `--dataset`, `--output`; `--seed 7` for round-level splitting.                                                                                    |
-| `predict`         | Required `--input`, `--frame`, `--parameters`; optional `--model`, `--output`, `--horizon 1800`, `--ensemble 0`, `--quantization 0.1`, `--process-noise 0`, `--seed 7`. |
-| `replay`          | Required `--input`; `--every 1`, optional `--model`, `--plots DIRECTORY`.                                                                                               |
-| `train`           | Required `--dataset`, new `--output`; `--seed 7`, `--epochs 200` (1-1000).                                                                                              |
-| `evaluate`        | Required `--dataset`, `--model`; optional new `--output`, otherwise JSON stdout.                                                                                        |
-| `simulate`        | Required new `--output`; optional `--board JSON`, `--rounds 8`, `--seed 7`, `--measurement-noise 0`, `--process-noise 0`, `--quantization 0.1`.                         |
-| `watch` forecasts | Optional `--parameters`, `--model`, `--prediction-stride 30` (1-3600 frames), `--horizon 1800`; stream count/time limits still apply.                                   |
-| `MPLCONFIGDIR`    | Optional standard Matplotlib process setting; no automatic dotenv loading.                                                                                              |
+| Command           | Inputs and defaults                                                                                                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `capture`         | Required `--base-url`, `--output`; positive `--rounds 100`, `--seconds 3600` (1-3600), optional `--resume`, `--plots`, and player environment or `--player-key`.                          |
+| `import-replay`   | Required `--base-url`, `--share-id`, `--output`; no player credential.                                                                                                                    |
+| `analyze`         | Required `--input` or `--dataset`, `--output`; optional `--parameters`, `--quantization 0.1` pixels.                                                                                      |
+| `fit`             | Required `--input` or `--dataset`, `--output`; `--seed 7` for round-level splitting.                                                                                                      |
+| `predict`         | Required `--input`, `--frame`, `--parameters`; optional `--model`, `--output`, `--horizon 1800`, `--ensemble 0`, `--quantization 0.1`, `--process-noise 0`, `--seed 7`.                   |
+| `replay`          | Required `--input`; `--every 1`, optional `--model`, `--plots DIRECTORY`.                                                                                                                 |
+| `train`           | Required `--dataset`, new `--output`; `--seed 7`, `--epochs 200` (1-1000).                                                                                                                |
+| `evaluate`        | Required `--dataset`, `--model`; optional new `--output`, otherwise JSON stdout.                                                                                                          |
+| `brier-study`     | Required `--input` online report or repeated `--model` with repeated `--dataset`; new `--output`, optional labels, `--time-step 0.25`, replay `--every 15`, and `--probability-decimals`. |
+| `simulate`        | Required new `--output`; optional `--board JSON`, `--rounds 8`, `--seed 7`, `--measurement-noise 0`, `--process-noise 0`, `--quantization 0.1`.                                           |
+| `watch` forecasts | Optional `--parameters`, `--model`, `--prediction-stride 30` (1-3600 frames), `--horizon 1800`; stream count/time limits still apply.                                                     |
+| `MPLCONFIGDIR`    | Optional standard Matplotlib process setting; no automatic dotenv loading.                                                                                                                |
 
 Additional commands are `player-key`, `import-history`, `compare`, `model-study`, `feature-study`, and `live-test`, as shown above.
 Use each command's `--help` for its supported options. `analyze`, `fit`, `train`, `evaluate`, and NN studies accept repeated datasets.

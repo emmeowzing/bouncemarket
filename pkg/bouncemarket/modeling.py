@@ -7,21 +7,25 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import cattrs
 import numpy as np
 import torch
+from attrs import frozen
 
+from bouncemarket.board import Board
 from bouncemarket.features import DEFAULT_FEATURE_SPEC, FeatureSpec, prefix_features
 from bouncemarket.study import PathClassifier, train_classifier
-from bouncemarket.trajectories import Trajectory, load_trajectory
+from bouncemarket.trajectories import Sample, Trajectory, load_trajectory, record_converter
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
 
 __all__ = [
+    "MOTION_FINGERPRINT_CONTRACT",
     "combine_datasets",
     "dataset_rounds",
     "dataset_fingerprint",
@@ -34,6 +38,34 @@ __all__ = [
 ]
 
 _LOGGER = logging.getLogger(__name__)
+MOTION_FINGERPRINT_CONTRACT = "canonical-numeric-motion-v1"
+
+
+@frozen
+class _MotionRecord:
+    """
+    Normalize measured float fields while preserving integer frame identities.
+
+    Attributes:
+        board (Board): Public geometry with canonical floating-point field representations.
+        fps (float): Canonical frame frequency.
+        samples (tuple[Sample, ...]): Integer frames and canonical floating-point coordinates.
+    """
+
+    board: Board
+    fps: float
+    samples: tuple[Sample, ...]
+
+
+@lru_cache(maxsize=1)
+def _motion_converter() -> cattrs.Converter:
+    """
+    Reuse the strict numeric structuring plan without exposing mutable converter registration.
+
+    Returns:
+        cattrs.Converter: Private converter used only to normalize motion records.
+    """
+    return record_converter()
 
 
 def dataset_rounds(directory: Path, *, max_bytes: int = 256 * 1024 * 1024) -> tuple[Trajectory, ...]:
@@ -69,10 +101,19 @@ def motion_fingerprint(trajectory: Trajectory) -> str:
         trajectory (Trajectory): Measured positions and their geometry/frame clock.
 
     Returns:
-        str: SHA-256 binding the motion, board, and frame rate without using its outcome.
+        str: SHA-256 binding canonical numeric motion, board, and frame rate without using its outcome.
+
+    Raises:
+        ValueError: If the internal motion cannot satisfy the strict numeric record contract.
     """
     payload = {"board": cattrs.unstructure(trajectory.board), "fps": trajectory.fps, "samples": cattrs.unstructure(trajectory.samples)}
-    return hashlib.sha256(json.dumps(payload, sort_keys=True, allow_nan=False).encode()).hexdigest()
+    # Integers are valid inputs for float-annotated geometry, but JSON reloading
+    # normalizes them. Hash the same typed representation before and after storage.
+    try:
+        normalized = _motion_converter().structure(payload, _MotionRecord)
+    except cattrs.ClassValidationError as error:
+        raise ValueError("Motion fingerprints require valid typed geometry and samples") from error
+    return hashlib.sha256(json.dumps(cattrs.unstructure(normalized), sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
 def dataset_fingerprint(rounds: tuple[Trajectory, ...]) -> str:
@@ -221,6 +262,7 @@ def evaluate_model(
             trajectory.round_id in training_ids or motion_fingerprint(trajectory) in model.training_fingerprints for trajectory in held_out
         ),
         "evaluation_scope": "supplied partition; may include training data" if include_training else "unseen whole rounds",
+        "training_motion_binding": model.training_fingerprint_contract,
         "source_counts": {
             source: sum(trajectory.source == source for trajectory in held_out) for source in ("live", "historical", "synthetic")
         },
@@ -266,6 +308,7 @@ def train_model(
     model = train_classifier(features, labels, seed=seed, epochs=epochs, specification=specification)
     ids = tuple(trajectory.round_id for trajectory in training)
     model.training_fingerprints = tuple(motion_fingerprint(trajectory) for trajectory in training)
+    model.training_fingerprint_contract = MOTION_FINGERPRINT_CONTRACT
     report: dict[str, object] = {
         "version": 2,
         "device": "cpu",
@@ -277,6 +320,7 @@ def train_model(
         "torch_version": str(torch.__version__),
         "training_rounds": list(ids),
         "training_motion_sha256": list(model.training_fingerprints),
+        "motion_fingerprint_contract": model.training_fingerprint_contract,
         "test_rounds": [trajectory.round_id for trajectory in testing],
         "weights": {name: value.tolist() for name, value in model.state_dict().items()},
         "evaluation": evaluate_model(model, testing, ids),
@@ -347,8 +391,6 @@ def load_model(path: Path) -> tuple[PathClassifier, tuple[str, ...]]:
     specification = FeatureSpec()
     fingerprints: tuple[str, ...] = ()
     if payload["version"] == 2:
-        from bouncemarket.trajectories import record_converter
-
         if payload["feature_contract"] != "causal-prefix-polynomial-v2" or "features" not in payload:
             raise ValueError("Invalid model feature contract")
         try:
@@ -370,6 +412,14 @@ def load_model(path: Path) -> tuple[PathClassifier, tuple[str, ...]]:
         raise ValueError("Invalid legacy model feature contract")
     model = PathClassifier(0, specification)
     model.training_fingerprints = fingerprints
+    contract = payload.get("motion_fingerprint_contract", "legacy-json-motion-v1" if fingerprints else "unavailable")
+    if (
+        not isinstance(contract, str)
+        or contract not in {MOTION_FINGERPRINT_CONTRACT, "legacy-json-motion-v1", "unavailable"}
+        or (not fingerprints and contract != "unavailable")
+    ):
+        raise ValueError("Unsupported training-motion fingerprint contract")
+    model.training_fingerprint_contract = contract
     state: dict[str, torch.Tensor] = {}
     expected = model.state_dict()
     if set(payload["weights"]) != set(expected):

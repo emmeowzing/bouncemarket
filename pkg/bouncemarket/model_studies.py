@@ -257,6 +257,7 @@ def render_model_study(
         "probability_display": "two decimal places; JSON retains full precision; P(right) is not a calibration guarantee",
         "depth_measurement": "one prediction per independent drop at its first measured crossing of each depth threshold",
         "training_scope": "training curves are resubstitution evidence; unseen curves exclude IDs and known identical training motion",
+        "training_motion_binding": model.training_fingerprint_contract,
         "palette_sha256": palette.sha256,
         "renderer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "artifacts": artifacts,

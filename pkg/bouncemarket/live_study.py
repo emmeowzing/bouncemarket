@@ -146,6 +146,20 @@ class LiveRecorder:
             )
         artifacts: dict[str, str] = {}
         if selected:
+            from bouncemarket.brier import ForecastSeries, ScoredForecast, render_brier_study, time_decomposition
+
+            forecasts = tuple(
+                ScoredForecast(
+                    item.round_id,
+                    item.point.frame,
+                    item.point.seconds,
+                    item.point.probability_right,
+                    int(unseen[item.round_id].outcome == "right"),
+                )
+                for item in selected
+            )
+            brier = time_decomposition((ForecastSeries("Committed live NN", forecasts, "online_committed"),))
+            render_brier_study(brier, output / "brier")
             palette = theme()
             figure, axes = create_figure(
                 "NN decisions during live drops",
@@ -190,6 +204,8 @@ class LiveRecorder:
             "complete_rounds": len(self.completed),
             "unseen_rounds": len(unseen),
             "training_overlap_excluded": len(self.completed) - len(unseen),
+            "training_motion_binding": self.model.training_fingerprint_contract,
+            "eligible_round_ids": sorted(unseen),
             "committed_predictions": len(self.predictions),
             "scored_predictions": len(selected),
             "accuracy": float(np.mean((probability >= 0.5) == (truth >= 0.5))) if len(selected) else None,

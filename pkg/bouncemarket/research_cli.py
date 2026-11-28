@@ -597,6 +597,9 @@ def configure_research(commands: argparse._SubParsersAction[argparse.ArgumentPar
     Returns:
         None: Adds lazy runtime commands without importing plotting, physics, or PyTorch runtimes.
     """
+    from bouncemarket.brier_cli import configure_brier
+
+    configure_brier(commands)
     capture = commands.add_parser("capture", help="retain independent launch-to-settlement rounds")
     capture.add_argument("--base-url", required=True)
     capture.add_argument("--player-key", type=Path)

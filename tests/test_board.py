@@ -111,7 +111,7 @@ def test_fetch_is_read_only_and_keeps_client(board_payload: dict[str, object]) -
 
 
 @pytest.mark.parametrize(
-    "origin", ["http://game.example", "https://user:secret@game.example", "https://game.example/path", "https://game.example?q=1"]
+    "origin", ["http://game.example", "https://user:secret@example.com", "https://game.example/path", "https://game.example?q=1"]
 )
 def test_invalid_origins(origin: str) -> None:
     """

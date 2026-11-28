@@ -95,7 +95,16 @@ def synthetic_paths(samples: int, seed: int) -> tuple[NDArray[np.float32], NDArr
 class PathClassifier(nn.Module):
     """
     Own explicitly seeded CPU parameters without changing the global RNG.
+
+    Attributes:
+        specification (FeatureSpec): Causal input feature contract.
+        training_fingerprints (tuple[str, ...]): Recorded training-motion digests for overlap exclusion.
+        training_fingerprint_contract (str): Numeric normalization contract, legacy binding, or unavailable provenance.
     """
+
+    specification: FeatureSpec
+    training_fingerprints: tuple[str, ...]
+    training_fingerprint_contract: str
 
     def __init__(self, seed: int, specification: FeatureSpec = DEFAULT_FEATURE_SPEC) -> None:
         """
@@ -108,7 +117,8 @@ class PathClassifier(nn.Module):
         """
         super().__init__()
         self.specification = specification
-        self.training_fingerprints: tuple[str, ...] = ()
+        self.training_fingerprints = ()
+        self.training_fingerprint_contract = "unavailable"
         generator = torch.Generator(device="cpu").manual_seed(seed)
         self.hidden_weight = nn.Parameter(torch.randn(specification.dimensions, 32, generator=generator, device="cpu") * 0.25)
         self.hidden_bias = nn.Parameter(torch.zeros(32, device="cpu"))

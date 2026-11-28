@@ -4,17 +4,70 @@ Verify whole-round learning, safe weights, and replayable synthetic examples.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
+import cattrs
 import pytest
 from attrs import evolve
-from bouncemarket.modeling import dataset_rounds, evaluate_model, load_model, predict_probability, split_rounds, train_model
+from bouncemarket.modeling import (
+    MOTION_FINGERPRINT_CONTRACT,
+    dataset_rounds,
+    evaluate_model,
+    load_model,
+    motion_fingerprint,
+    predict_probability,
+    split_rounds,
+    train_model,
+)
 from bouncemarket.physics import PhysicsParameters
 from bouncemarket.simulation import simulate_dataset
-from bouncemarket.trajectories import Sample, save_trajectory
+from bouncemarket.trajectories import Sample, load_trajectory, save_trajectory
 
 from tests.support import analytic_round
+
+
+def test_motion_identity_survives_integer_geometry_json_roundtrip(tmp_path: Path) -> None:
+    """
+    Keep native integer-valued float fields from bypassing renamed-training exclusion after storage.
+
+    Args:
+        tmp_path (Path): Isolated stored round and model artifacts.
+
+    Returns:
+        None: Normalization preserves round-trip identity and existing canonical float hashes.
+    """
+    original = analytic_round()
+    path = tmp_path / "round.json"
+    save_trajectory(original, path)
+    restored = load_trajectory(path)
+    renamed = evolve(restored, round_id="renamed", source="live")
+    assert motion_fingerprint(original) == motion_fingerprint(renamed)
+    payload = {"board": cattrs.unstructure(restored.board), "fps": restored.fps, "samples": cattrs.unstructure(restored.samples)}
+    prior_canonical = hashlib.sha256(json.dumps(payload, sort_keys=True, allow_nan=False).encode()).hexdigest()
+    assert motion_fingerprint(restored) == prior_canonical
+    rounds = tuple(analytic_round(f"train-{index}", x=30 + 20 * index) for index in range(4))
+    model_path = tmp_path / "model.json"
+    train_model(rounds, model_path, epochs=1)
+    model, training_ids = load_model(model_path)
+    assert model.training_fingerprint_contract == MOTION_FINGERPRINT_CONTRACT
+    legacy = json.loads(model_path.read_text())
+    del legacy["motion_fingerprint_contract"]
+    model_path.write_text(json.dumps(legacy))
+    old_model, old_ids = load_model(model_path)
+    assert old_model.training_fingerprint_contract == "legacy-json-motion-v1"
+    assert old_ids == training_ids
+    legacy["motion_fingerprint_contract"] = ["unsupported"]
+    model_path.write_text(json.dumps(legacy))
+    with pytest.raises(ValueError, match="fingerprint contract"):
+        load_model(model_path)
+    legacy["version"] = 1
+    legacy["feature_contract"] = "prefix-x-y-vx-vy-normalized-v1"
+    legacy["motion_fingerprint_contract"] = MOTION_FINGERPRINT_CONTRACT
+    model_path.write_text(json.dumps(legacy))
+    with pytest.raises(ValueError, match="fingerprint contract"):
+        load_model(model_path)
 
 
 def test_whole_round_split_and_safe_model(tmp_path: Path) -> None:

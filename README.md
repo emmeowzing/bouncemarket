@@ -94,6 +94,7 @@ Reports use JSON rather than executable model serialization.
 - `physics.py` and `calibration.py` trace candidate forces and fit collision-free motion.
 - `modeling.py`, `simulation.py`, and `plots.py` own round-level learning, replayable experiments, and optional figures.
 - `features.py`, `model_studies.py`, and `live_study.py` compare causal derivatives and retain NN prediction evidence.
+- `brier.py` and `brier_cli.py` decompose reliability, resolution, and uncertainty at matched times across independent drops.
 - `distributions.py` compares bounce counts, landing positions, and speed extrema at configurable sample sizes.
 - `pkg/bouncemarket/cli.py` resolves configuration, composes commands, and owns process-wide thread settings.
 - `tests/` uses synthetic records and HTTPX transports without live player actions.

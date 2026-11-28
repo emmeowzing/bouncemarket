@@ -35,6 +35,8 @@ Obtain `BOUNCEMARKET_PLAYER_ID` from the established secret-manager environment.
 Alternatively select the encrypted observer with `--player-key` or `BOUNCEMARKET_PLAYER_KEY`; an explicitly present browser UUID wins.
 `live-test` commits forecasts before settlement. Keep those observations separate from later offline training or replay.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.
+`brier-study` plots reliability, resolution, and uncertainty versus motion time from stored online forecasts or matched fixed-model replays.
+Keep one forecast per independent drop at each cutoff; explicit probability rounding changes the decomposed score.
 
 ## Validation
 

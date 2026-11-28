@@ -233,7 +233,7 @@ def test_rejected_order() -> None:
         buy_share(PlayerConfig("https://game.example", _PLAYER), "left", client=client)
 
 
-@pytest.mark.parametrize("origin", ["http://game.example", "https://game.example/path", "https://name:secret@game.example"])
+@pytest.mark.parametrize("origin", ["http://game.example", "https://game.example/path", "https://name:secret@example.com"])
 def test_player_origin_validation(origin: str) -> None:
     """
     Reject malformed player configuration before any side effect.
