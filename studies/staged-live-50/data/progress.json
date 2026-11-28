@@ -101,6 +101,56 @@
         "09080714700041fda2f51f9c647f31c1-000013",
         "09080714700041fda2f51f9c647f31c1-000006"
       ]
+    },
+    {
+      "stage": 3,
+      "complete_drops": 15,
+      "candidate_validation_brier": 0.1760614514350891,
+      "best_validation_brier": 0.15081514418125153,
+      "selected": false,
+      "active_model_sha256": "bf78ccf7497cef5acd1e4e6ce5704d12d6e28bd102335dc36a8a6470b2bafc92",
+      "candidate_sha256": "5b9fc751bd5c8c9da2d4b223a30efe86d3af764f63e22fed8585c309d2cf0cea",
+      "selected_model_sha256": "bf78ccf7497cef5acd1e4e6ce5704d12d6e28bd102335dc36a8a6470b2bafc92",
+      "training_rounds": [
+        "6c2fe93e51fe40f9a331125a49ba332d-000003",
+        "cfe1b39fe94d4ae7ad574a45695c7f94-000001",
+        "da74dfe2c2af4d6ebd7cd41927803a66-000001",
+        "da74dfe2c2af4d6ebd7cd41927803a66-000003",
+        "6c2fe93e51fe40f9a331125a49ba332d-000006",
+        "09080714700041fda2f51f9c647f31c1-000004",
+        "09080714700041fda2f51f9c647f31c1-000017",
+        "replay-FYv-qiLU",
+        "09080714700041fda2f51f9c647f31c1-000005",
+        "09080714700041fda2f51f9c647f31c1-000018",
+        "09080714700041fda2f51f9c647f31c1-000008",
+        "da74dfe2c2af4d6ebd7cd41927803a66-000004",
+        "09080714700041fda2f51f9c647f31c1-000014",
+        "09080714700041fda2f51f9c647f31c1-000021",
+        "6c2fe93e51fe40f9a331125a49ba332d-000004",
+        "09080714700041fda2f51f9c647f31c1-000016",
+        "09080714700041fda2f51f9c647f31c1-000010",
+        "6c2fe93e51fe40f9a331125a49ba332d-000002",
+        "da74dfe2c2af4d6ebd7cd41927803a66-000002",
+        "6c2fe93e51fe40f9a331125a49ba332d-000005",
+        "cfe1b39fe94d4ae7ad574a45695c7f94-000005",
+        "09080714700041fda2f51f9c647f31c1-000002",
+        "09080714700041fda2f51f9c647f31c1-000020",
+        "09080714700041fda2f51f9c647f31c1-000009",
+        "09080714700041fda2f51f9c647f31c1-000007",
+        "09080714700041fda2f51f9c647f31c1-000012",
+        "cfe1b39fe94d4ae7ad574a45695c7f94-000004",
+        "09080714700041fda2f51f9c647f31c1-000011",
+        "da74dfe2c2af4d6ebd7cd41927803a66-000005",
+        "cfe1b39fe94d4ae7ad574a45695c7f94-000002",
+        "cfe1b39fe94d4ae7ad574a45695c7f94-000003"
+      ],
+      "validation_rounds": [
+        "09080714700041fda2f51f9c647f31c1-000003",
+        "09080714700041fda2f51f9c647f31c1-000015",
+        "09080714700041fda2f51f9c647f31c1-000019",
+        "09080714700041fda2f51f9c647f31c1-000013",
+        "09080714700041fda2f51f9c647f31c1-000006"
+      ]
     }
   ],
   "scores": [
@@ -283,9 +333,99 @@
         "adaptive_probability_right": 0.4209844768047333,
         "compute_seconds": 0.0001857910247053951
       }
+    },
+    {
+      "event": "settlement",
+      "drop_number": 11,
+      "round_id": "da74dfe2c2af4d6ebd7cd41927803a66-000001",
+      "outcome": "right",
+      "eligible": true,
+      "abstention": "",
+      "forecast": {
+        "event": "prediction",
+        "round_id": "da74dfe2c2af4d6ebd7cd41927803a66-000001",
+        "frame": 431,
+        "betting_open": true,
+        "received_seconds": 9.625642916013021,
+        "baseline_probability_right": 0.8663744330406189,
+        "adaptive_probability_right": 0.8663744330406189,
+        "compute_seconds": 0.00020066602155566216
+      }
+    },
+    {
+      "event": "settlement",
+      "drop_number": 12,
+      "round_id": "da74dfe2c2af4d6ebd7cd41927803a66-000002",
+      "outcome": "left",
+      "eligible": true,
+      "abstention": "",
+      "forecast": {
+        "event": "prediction",
+        "round_id": "da74dfe2c2af4d6ebd7cd41927803a66-000002",
+        "frame": 419,
+        "betting_open": true,
+        "received_seconds": 22.238882416015258,
+        "baseline_probability_right": 0.06679205596446991,
+        "adaptive_probability_right": 0.06679205596446991,
+        "compute_seconds": 0.00017958300304599106
+      }
+    },
+    {
+      "event": "settlement",
+      "drop_number": 13,
+      "round_id": "da74dfe2c2af4d6ebd7cd41927803a66-000003",
+      "outcome": "left",
+      "eligible": true,
+      "abstention": "",
+      "forecast": {
+        "event": "prediction",
+        "round_id": "da74dfe2c2af4d6ebd7cd41927803a66-000003",
+        "frame": 200,
+        "betting_open": true,
+        "received_seconds": 31.31765991600696,
+        "baseline_probability_right": 0.23626399040222168,
+        "adaptive_probability_right": 0.23626399040222168,
+        "compute_seconds": 0.00020441599190235138
+      }
+    },
+    {
+      "event": "settlement",
+      "drop_number": 14,
+      "round_id": "da74dfe2c2af4d6ebd7cd41927803a66-000004",
+      "outcome": "right",
+      "eligible": true,
+      "abstention": "",
+      "forecast": {
+        "event": "prediction",
+        "round_id": "da74dfe2c2af4d6ebd7cd41927803a66-000004",
+        "frame": 672,
+        "betting_open": true,
+        "received_seconds": 48.031766875006724,
+        "baseline_probability_right": 0.8552821278572083,
+        "adaptive_probability_right": 0.8552821278572083,
+        "compute_seconds": 0.00017670801025815308
+      }
+    },
+    {
+      "event": "settlement",
+      "drop_number": 15,
+      "round_id": "da74dfe2c2af4d6ebd7cd41927803a66-000005",
+      "outcome": "left",
+      "eligible": true,
+      "abstention": "",
+      "forecast": {
+        "event": "prediction",
+        "round_id": "da74dfe2c2af4d6ebd7cd41927803a66-000005",
+        "frame": 621,
+        "betting_open": true,
+        "received_seconds": 64.11489708299632,
+        "baseline_probability_right": 0.07712578028440475,
+        "adaptive_probability_right": 0.07712578028440475,
+        "compute_seconds": 0.00018983299378305674
+      }
     }
   ],
-  "complete_drops": 10,
+  "complete_drops": 15,
   "orders_placed": 0,
   "selected_model_sha256": "bf78ccf7497cef5acd1e4e6ce5704d12d6e28bd102335dc36a8a6470b2bafc92"
 }
