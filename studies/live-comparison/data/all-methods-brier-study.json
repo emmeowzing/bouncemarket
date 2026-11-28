@@ -1,0 +1,312 @@
+{
+  "study": {
+    "round_ids": [
+      "6e43ca46e80d49aeb312107cc548311c-000001",
+      "6e43ca46e80d49aeb312107cc548311c-000002",
+      "6e43ca46e80d49aeb312107cc548311c-000003",
+      "6e43ca46e80d49aeb312107cc548311c-000004",
+      "6e43ca46e80d49aeb312107cc548311c-000005",
+      "6e43ca46e80d49aeb312107cc548311c-000006",
+      "6e43ca46e80d49aeb312107cc548311c-000007",
+      "6e43ca46e80d49aeb312107cc548311c-000008",
+      "6e43ca46e80d49aeb312107cc548311c-000009",
+      "6e43ca46e80d49aeb312107cc548311c-000010"
+    ],
+    "probability_decimals": null,
+    "time_step": 0.25,
+    "curves": [
+      {
+        "label": "position",
+        "mode": "online_committed",
+        "forecast_sha256": "91a56cacc4dc824f2ada0ae9d667e8e0a4c862bafc79771e4c7188841945103d",
+        "points": [
+          {
+            "seconds": 0.6166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.34757576311022786,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.34757576311022786,
+              "raw_brier_score": 0.34757576311022786
+            },
+            "selected_frames": [
+              4,
+              36,
+              37,
+              2,
+              2,
+              37,
+              37,
+              37,
+              32,
+              2
+            ],
+            "maximum_age_seconds": 0.5833333333333334
+          }
+        ]
+      },
+      {
+        "label": "velocity-3",
+        "mode": "online_committed",
+        "forecast_sha256": "42850e1cbf6f9e9cecd6e302aececac0f2479a35ce9bc9c6b4be0c817b0ecc90",
+        "points": [
+          {
+            "seconds": 0.6166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.45939651119079394,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.45939651119079394,
+              "raw_brier_score": 0.45939651119079394
+            },
+            "selected_frames": [
+              4,
+              36,
+              37,
+              2,
+              2,
+              37,
+              37,
+              37,
+              32,
+              2
+            ],
+            "maximum_age_seconds": 0.5833333333333334
+          }
+        ]
+      },
+      {
+        "label": "velocity-9",
+        "mode": "online_committed",
+        "forecast_sha256": "044546098c022d94b3aa976c2cd829c6164820df8dc3e518ec3c6e762110856c",
+        "points": [
+          {
+            "seconds": 0.6166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.4555715174865288,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.4555715174865288,
+              "raw_brier_score": 0.4555715174865288
+            },
+            "selected_frames": [
+              4,
+              36,
+              37,
+              2,
+              2,
+              37,
+              37,
+              37,
+              32,
+              2
+            ],
+            "maximum_age_seconds": 0.5833333333333334
+          }
+        ]
+      },
+      {
+        "label": "acceleration-3",
+        "mode": "online_committed",
+        "forecast_sha256": "ae11d8ed9a2f3992c85a9f214ad3fa35fca05b6e87b9eea5e782668814059c17",
+        "points": [
+          {
+            "seconds": 0.6166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.6416913482736767,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.6416913482736767,
+              "raw_brier_score": 0.6416913482736767
+            },
+            "selected_frames": [
+              4,
+              36,
+              37,
+              2,
+              2,
+              37,
+              37,
+              37,
+              32,
+              2
+            ],
+            "maximum_age_seconds": 0.5833333333333334
+          }
+        ]
+      },
+      {
+        "label": "acceleration-9",
+        "mode": "online_committed",
+        "forecast_sha256": "097630cd994b2c335588824d9e643a0f1b17cc85ecf515508c76d264844c822d",
+        "points": [
+          {
+            "seconds": 0.6166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.5340830166336418,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.5340830166336418,
+              "raw_brier_score": 0.5340830166336418
+            },
+            "selected_frames": [
+              4,
+              36,
+              37,
+              2,
+              2,
+              37,
+              37,
+              37,
+              32,
+              2
+            ],
+            "maximum_age_seconds": 0.5833333333333334
+          }
+        ]
+      },
+      {
+        "label": "physics",
+        "mode": "online_committed",
+        "forecast_sha256": "716ba7946743f4e2fb56f3396f69493a20a41f331c2b9cd5a76ef2be5853ea05",
+        "points": [
+          {
+            "seconds": 0.6166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 2,
+              "singleton_groups": 0,
+              "reliability": 0.32000000000000006,
+              "resolution": 0.009999999999999995,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.4,
+              "raw_brier_score": 0.4
+            },
+            "selected_frames": [
+              4,
+              36,
+              37,
+              2,
+              2,
+              37,
+              37,
+              37,
+              32,
+              2
+            ],
+            "maximum_age_seconds": 0.5833333333333334
+          }
+        ]
+      },
+      {
+        "label": "server-mesh",
+        "mode": "online_committed",
+        "forecast_sha256": "1875abf4062c5bee1eec7255b0fa26e91c8724525a407bfd674b2f812aa6364f",
+        "points": [
+          {
+            "seconds": 0.6166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 1,
+              "singleton_groups": 0,
+              "reliability": 0.16000000000000003,
+              "resolution": 0.0,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.25,
+              "raw_brier_score": 0.25
+            },
+            "selected_frames": [
+              4,
+              36,
+              37,
+              2,
+              2,
+              37,
+              37,
+              37,
+              32,
+              2
+            ],
+            "maximum_age_seconds": 0.5833333333333334
+          }
+        ]
+      },
+      {
+        "label": "constant-half",
+        "mode": "online_committed",
+        "forecast_sha256": "3c60c8c0de5776a6c6f92b1f98cb9b024a056630ad24b25e4b5933d80e61c1ef",
+        "points": [
+          {
+            "seconds": 0.6166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 1,
+              "singleton_groups": 0,
+              "reliability": 0.16000000000000003,
+              "resolution": 0.0,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.25,
+              "raw_brier_score": 0.25
+            },
+            "selected_frames": [
+              4,
+              36,
+              37,
+              2,
+              2,
+              37,
+              37,
+              37,
+              32,
+              2
+            ],
+            "maximum_age_seconds": 0.5833333333333334
+          }
+        ]
+      }
+    ],
+    "missing_reason": null
+  },
+  "identity": "BS = reliability - resolution + uncertainty",
+  "grouping": "Identical issued probabilities; optional rounding explicitly changes the decomposed score. No approximate bin means.",
+  "alignment": "Latest forecast at or before each motion-time cutoff; one per shared drop, fixed cohort and common interval. No future interpolation.",
+  "interpretation": "Outcome uncertainty stays constant for a fixed cohort. Singleton probability groups can make resolution equal uncertainty; this does not establish predictive skill.",
+  "reference": "https://doi.org/10.1175/2007WAF2006116.1",
+  "source_sha256": [
+    "18af28313cdc09186d7f9f3c5703c3591609ed429ff1b8bc773ed67f6a2d6c6e",
+    "bb2865ff36b2021e6a81aff95562ff3263cee15f0a6270b22990785f5ba0e512",
+    "d2f95ea7bbd32123857e09d26b230edf8900c3bddda84f82bdb1fca439938470",
+    "a0ea0225badd351cbbe9a722a441210a96449f89473cf8dfff520b7f51b78118",
+    "d4acdbd660f2c3b9e57a7aa0b8513a2c099590c3e43fd5dc06f29a1886cc76e7",
+    "966560df332e269e42207c2ae8cb79c8c83a86543f95d88ca0ae1b69aebb00c9",
+    "4e20490168586a7eb369d1b08b49e2e893b07be984bcaf9983bcad5ef455367f",
+    "ca8aa30931e826f55500981cef4a9be32ea4fab8f54f503c6e4b8eab83867720"
+  ],
+  "renderer_inputs": {
+    "studies/brier/records.py": "97b5bbcb9e1221f88c53591f585922a88e49582898b0969947e0e080da73fc41",
+    "studies/brier/decomposition.py": "30198548de10b54f5fbbe74289fdb082d5f299c68e51c98c3f4da5a107a4e7d0",
+    "studies/brier/alignment.py": "da25b54db840a5eb2bc7fa92041bfedec2028f0f319386775948bb15b80a75bc",
+    "studies/brier/rendering.py": "e8bade742a0a3a11512a5a3e2aeb1c4385e675d4f2d4e57a68949e7a84c7fff0",
+    "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
+    "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6",
+    "palette": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664"
+  },
+  "artifacts": {
+    "../all-methods-brier-time.png": "95cf9515aa2808a6ec845ffe4acbddb67fc9e7b278d1c632ab42570afa5eef2f"
+  }
+}

@@ -60,6 +60,10 @@ def _replay(arguments: argparse.Namespace) -> int:
         from bouncemarket.visualization.trajectories import render_study
 
         render_study(trajectory, arguments.plots)
+    if arguments.position_plot is not None:
+        from bouncemarket.visualization.trajectories.rendering import render_position_plot
+
+        render_position_plot(trajectory, arguments.position_plot)
     return 0
 
 
@@ -78,4 +82,5 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     replay.add_argument("--every", type=int, default=1)
     replay.add_argument("--model", type=Path)
     replay.add_argument("--plots", type=Path)
+    replay.add_argument("--position-plot", type=Path, help="additional measured x/y versus time plot")
     replay.set_defaults(handler=_replay)

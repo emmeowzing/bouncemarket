@@ -37,6 +37,10 @@ Never execute orders as a test or treat a timeout as proof of rejection. No auto
 Obtain `BOUNCEMARKET_PLAYER_ID` from the established secret-manager environment. Never retain it in source, logs, fixtures, or arguments.
 Alternatively select the encrypted observer with `--player-key` or `BOUNCEMARKET_PLAYER_KEY`; an explicitly present browser UUID wins.
 `live-test` commits forecasts before settlement. Keep those observations separate from later offline training or replay.
+`live-test`, `evaluate`, and explicit `auto-bet` default to `assets/default-model.json`; preserve its portable JSON provenance.
+`staged-study` scores fresh batches before fitting their labels, keeps the original validation cohort fixed and exports only improved
+validation checkpoints. `--commit-best` requires a clean checkout and signs local stage checkpoints, without pushing or placing orders.
+`auto-bet` requires explicit order and worst-case game-point limits; never invoke it as a study or validation step.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.
 `brier-study` plots reliability, resolution, and uncertainty versus motion time from stored online forecasts or matched fixed-model replays.
 Keep one forecast per independent drop at each cutoff; explicit probability rounding changes the decomposed score.
@@ -45,6 +49,14 @@ Keep one forecast per independent drop at each cutoff; explicit probability roun
 and commits all fixed methods' left/right forecasts during one later live collection before rendering local studies.
 Use a new output directory and retain explicit abstentions, interval bounds, shared cohorts, and training-motion exclusions.
 See [the complete local refresh](docs/research.md#complete-local-refresh) for the one-shot command and artifact inventory.
+
+Keep plots directly under `studies/<study-name>/`, reports and raw records under that study's `data/`, and acquisition dates beneath `data/`.
+`render-studies` restyles saved measurements and fixed models without collection or training. `mesh-study` renders adaptive-launch
+and spatial-probability GIFs; resolution changes numerical budgets, while slowdown also increases sampled detail.
+`launch-study`, `contact-study`, and `corner-study` separate observed launch drift, material hypotheses, and symmetric reversal evidence.
+See [the study guide](studies/README.md). Maintain white backgrounds and a separate readable title and question on every figure.
+`index-studies` refreshes owned per-study README navigation; preserve the manually authored root guide.
+Retain every reviewed study input and report in Git. Packages exclude `studies/`; the signed release attaches a separate complete archive.
 
 ## Validation
 
@@ -62,4 +74,7 @@ Change a protocol schema and its positive and negative synthetic fixtures togeth
 Review packaged schemas and exclude tests and runtime captures from distributions.
 
 This is an unreleased research checkout. Builds are local artifacts; publishing packages, tags, or releases requires explicit authorization.
+Signed version tags use the [PyPI pipeline](docs/publishing.md); branch pushes do not upload packages.
+New model architecture and optimizer settings live in the static `NETWORK_SETTINGS` map in `learning/network.py`.
+Preserve saved network contracts and legacy loading when changing those defaults.
 See [contribution guidance](CONTRIBUTING.md) and [security reporting](SECURITY.md).

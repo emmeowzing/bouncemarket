@@ -23,7 +23,7 @@ The chosen TOC generator is installed from the lockfile rather than copied sourc
 
 Submit focused changes with the behavior, motivation, approach, and actual validation evidence.
 Use signed commits. Preserve existing ownership rules, review contacts, and user edits.
-The repository has no selected redistribution license; dependency licenses remain independent.
+Original project code is licensed under [Apache License 2.0](LICENSE); dependency licenses remain independent.
 Do not copy third-party code without checking its exact license and attribution.
 
 See [security reporting](SECURITY.md) for sensitive findings and [verification](docs/verification.md) for current acceptance limits.

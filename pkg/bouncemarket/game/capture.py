@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from bouncemarket.game.board import fetch_board
 from bouncemarket.game.client import watch_game
-from bouncemarket.game.models import PlayerConfig
+from bouncemarket.game.models import GameState, PlayerConfig
 from bouncemarket.game.tracking import RoundTracker
 from bouncemarket.trajectories.records import Trajectory
 from bouncemarket.trajectories.serialization import load_trajectory, save_trajectory
@@ -32,6 +32,7 @@ def capture_rounds(
     seconds: float = 3600.0,
     on_prefix: Callable[[Trajectory, int], None] | None = None,
     on_round: Callable[[Trajectory], None] | None = None,
+    on_market: Callable[[Trajectory, int, GameState], None] | None = None,
 ) -> int:
     """
     Retain complete launch-to-settlement examples and preserve an interrupted final path.
@@ -43,6 +44,7 @@ def capture_rounds(
         seconds (float): Finite connection budget, at most one hour.
         on_prefix (Callable[[Trajectory, int], None] | None): Optional observer of a snapshot and its current server cutoff.
         on_round (Callable[[Trajectory], None] | None): Optional observer called after each complete round is saved.
+        on_market (Callable[[Trajectory, int, GameState], None] | None): Optional same-prefix observer of public prices and betting status.
 
     Returns:
         int: Number of complete examples saved by this invocation.
@@ -63,14 +65,17 @@ def capture_rounds(
             for state in stream:
                 pending = tracker.push(state, time.monotonic() - started)
                 if (
-                    on_prefix is not None
+                    (on_prefix is not None or on_market is not None)
                     and state.dropping
                     and state.frame is not None
                     and all(frame in tracker.samples for frame in range(state.frame - 2, state.frame + 1))
                 ):
                     snapshot = tracker.snapshot()
                     if snapshot is not None:
-                        on_prefix(snapshot, state.frame)
+                        if on_market is not None:
+                            on_market(snapshot, state.frame, state)
+                        if on_prefix is not None:
+                            on_prefix(snapshot, state.frame)
                 if pending is None:
                     continue
                 save_trajectory(pending, output / f"round-{pending.round_id}.json")

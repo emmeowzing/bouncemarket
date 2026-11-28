@@ -87,12 +87,12 @@ class ServerTrace:
 
     Attributes:
         start_x (float): Fifteen-significant-digit initial x actually simulated.
-        states (tuple[ServerState, ...]): States at four-step boundaries, excluding the terminal crossing.
+        states (tuple[ServerState, ...]): States at requested native-step boundaries, excluding the terminal crossing; default 60 Hz.
         contacts (tuple[ServerContact, ...]): Discrete corrections in execution order.
         landed (bool): Whether the candidate reached the floor within its budget.
         floor_x (float | None): Center x at the terminal physics step, absent when unlanded.
         outcome (Literal["left", "right"] | None): Terminal side, absent when unlanded.
-        close_frame (int | None): First rounded last-row crossing minus twelve buffered frames.
+        close_frame (int | None): Published 60 Hz close crossing projected onto the retained sample clock.
         steps (int): Actual physics steps performed, retaining sub-frame contact timing.
     """
 

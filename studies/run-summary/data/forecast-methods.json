@@ -1,0 +1,48 @@
+{
+  "frozen_before_live_collection": "2026-11-28T14:55:28.878206+00:00",
+  "seed": 7,
+  "epochs": 200,
+  "stride": 30,
+  "methods": [
+    {
+      "key": "position",
+      "source_sha256": "bf78ccf7497cef5acd1e4e6ce5704d12d6e28bd102335dc36a8a6470b2bafc92",
+      "description": "Fixed CPU neural probability; no fitting or model selection during the live sample"
+    },
+    {
+      "key": "velocity-3",
+      "source_sha256": "6d5701898d975861885ffa347f1703d2620d6617b54682fa136cf13f11bd0d73",
+      "description": "Fixed CPU neural probability; no fitting or model selection during the live sample"
+    },
+    {
+      "key": "velocity-9",
+      "source_sha256": "6b5aee8e538bea2dace9db4329a9ca9befee6face598a5c7db20013839c34795",
+      "description": "Fixed CPU neural probability; no fitting or model selection during the live sample"
+    },
+    {
+      "key": "acceleration-3",
+      "source_sha256": "4fec17e639d792fcbd8f366fb77d0b6e67e03eca2cc9a20cb441cc2b86b929f3",
+      "description": "Fixed CPU neural probability; no fitting or model selection during the live sample"
+    },
+    {
+      "key": "acceleration-9",
+      "source_sha256": "b4bd68d0654633d2b76e1820d0a56fd9627a0d5b9ed674e0d068d8ef79a602b8",
+      "description": "Fixed CPU neural probability; no fitting or model selection during the live sample"
+    },
+    {
+      "key": "physics",
+      "source_sha256": "8bc7b97cd01e22cbf5aba52253f7f695386c9e61bcaf6f40718479a0c48c2deb",
+      "description": "Zero/one side conditional on candidate physics; hidden spin, forces, material and solver uncertainty are uncalibrated"
+    },
+    {
+      "key": "server-mesh",
+      "source_sha256": "e233845dc803ea517bc0feff051fccbf3c6137a5ef6f6e6264145db9245f63d9",
+      "description": "Bounds conditional on solver source e62155467f5b45fc75ac37625268618169ffd6db, 240 Hz, gravity 400, restitution 0.85 and uniform 53-bit launch prior; midpoints are decisions under unresolved mass, not calibrated point probabilities"
+    },
+    {
+      "key": "constant-half",
+      "source_sha256": "",
+      "description": "Constant P(right)=0.50 reference"
+    }
+  ]
+}

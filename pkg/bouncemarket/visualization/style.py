@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import textwrap
 from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
@@ -28,8 +29,8 @@ class Theme:
     Retain the reviewed palette roles and exact source asset binding.
 
     Attributes:
-        foreground (str): Warm light text and annotation color.
-        background (str): Dark brown figure and axes background.
+        foreground (str): Dark text and annotation color on white.
+        background (str): White figure and axes background.
         colors (tuple[str, ...]): Orange, gold, and leaf-green data roles.
         grid (str): Quiet warm grid and spine color.
         sha256 (str): Digest of the packaged palette and its upstream provenance.
@@ -61,7 +62,9 @@ def theme() -> Theme:
     )
 
 
-def create_figure(title: str, question: str, *, rows: int = 1, columns: int = 1) -> tuple[Figure, list[Axes]]:
+def create_figure(
+    title: str, question: str, *, rows: int = 1, columns: int = 1, legend_rows: int = 0, footer_lines: int = 0
+) -> tuple[Figure, list[Axes]]:
     """
     Reserve header space and apply consistent readable plot styling.
 
@@ -70,6 +73,8 @@ def create_figure(title: str, question: str, *, rows: int = 1, columns: int = 1)
         question (str): Evidence question immediately beneath the title.
         rows (int): Positive subplot row count.
         columns (int): Positive subplot column count.
+        legend_rows (int): Extra reserved header rows for legends drawn above the first axes.
+        footer_lines (int): Reserved caption lines below axes, ticks and horizontal labels.
 
     Returns:
         tuple[Figure, list[Axes]]: Owned Agg figure and row-major styled axes.
@@ -79,12 +84,21 @@ def create_figure(title: str, question: str, *, rows: int = 1, columns: int = 1)
     from matplotlib.figure import Figure
 
     palette = theme()
-    result = Figure(figsize=(10 if columns == 1 else 13, 3.2 * rows + 2), facecolor=palette.background)
+    wrapped_title = textwrap.fill(title, width=68 if columns == 1 else 86)
+    wrapped_question = textwrap.fill(question, width=96 if columns == 1 else 124)
+    title_lines = len(wrapped_title.splitlines())
+    question_lines = len(wrapped_question.splitlines())
+    header = 0.72 + 0.29 * title_lines + 0.18 * question_lines + 0.2 * legend_rows
+    footer = 0.9 + 0.3 * footer_lines
+    height = 3.2 * rows + header + footer
+    result = Figure(figsize=(10 if columns == 1 else 13, height), facecolor=palette.background)
     FigureCanvasAgg(result)
-    result.suptitle(title, y=0.975, fontsize=16, color=palette.foreground)
-    result.text(0.5, 0.925, question, ha="center", fontsize=10, color=palette.foreground)
+    result.suptitle(wrapped_title, y=1 - 0.16 / height, fontsize=16, color=palette.foreground, va="top")
+    result.text(
+        0.5, 1 - (0.25 + 0.29 * title_lines) / height, wrapped_question, ha="center", va="top", fontsize=10, color=palette.foreground
+    )
     axes = [result.add_subplot(rows, columns, index + 1) for index in range(rows * columns)]
-    result.subplots_adjust(top=0.85, bottom=0.13, left=0.1, right=0.97, hspace=0.5, wspace=0.28)
+    result.subplots_adjust(top=1 - header / height, bottom=footer / height, left=0.1, right=0.97, hspace=0.65, wspace=0.33)
     for axis in axes:
         axis.set_facecolor(palette.background)
         axis.tick_params(colors=palette.foreground)

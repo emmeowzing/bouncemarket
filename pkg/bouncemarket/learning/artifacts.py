@@ -5,6 +5,7 @@ Load strict finite CPU model weights and training provenance from JSON.
 from __future__ import annotations
 
 import json
+from importlib.resources import as_file, files
 from pathlib import Path
 
 import cattrs
@@ -13,18 +14,18 @@ import torch
 
 from bouncemarket.learning.features import FeatureSpec
 from bouncemarket.learning.fingerprints import MOTION_FINGERPRINT_CONTRACT
-from bouncemarket.learning.network import PathClassifier
+from bouncemarket.learning.network import LEGACY_NETWORK, NetworkSpec, PathClassifier
 from bouncemarket.trajectories.serialization import record_converter
 
 __all__ = ["load_model"]
 
 
-def load_model(path: Path) -> tuple[PathClassifier, tuple[str, ...]]:
+def load_model(path: Path | None = None) -> tuple[PathClassifier, tuple[str, ...]]:
     """
     Load only the fixed CPU classifier's finite JSON tensor shapes.
 
     Args:
-        path (Path): Previously saved model JSON, at most one MiB.
+        path (Path | None): Previously saved model JSON, at most one MiB; None selects the packaged portable default.
 
     Returns:
         tuple[PathClassifier, tuple[str, ...]]: CPU model and original training-round identities.
@@ -32,6 +33,9 @@ def load_model(path: Path) -> tuple[PathClassifier, tuple[str, ...]]:
     Raises:
         ValueError: If metadata, keys, tensor shapes, or numerical values are invalid.
     """
+    if path is None:
+        with as_file(files("bouncemarket").joinpath("assets/default-model.json")) as default:
+            return load_model(default)
     with path.open("rb") as stream:
         data = stream.read(1024 * 1024 + 1)
     if len(data) > 1024 * 1024:
@@ -40,7 +44,7 @@ def load_model(path: Path) -> tuple[PathClassifier, tuple[str, ...]]:
     if (
         not isinstance(payload, dict)
         or type(payload.get("version")) is not int
-        or payload.get("version") not in {1, 2}
+        or payload.get("version") not in {1, 2, 3}
         or payload.get("device") != "cpu"
         or payload.get("feature_contract") not in {"prefix-x-y-vx-vy-normalized-v1", "causal-prefix-polynomial-v2"}
         or not isinstance(payload.get("weights"), dict)
@@ -50,7 +54,7 @@ def load_model(path: Path) -> tuple[PathClassifier, tuple[str, ...]]:
         raise ValueError("Invalid CPU model metadata")
     specification = FeatureSpec()
     fingerprints: tuple[str, ...] = ()
-    if payload["version"] == 2:
+    if payload["version"] in {2, 3}:
         if payload["feature_contract"] != "causal-prefix-polynomial-v2" or "features" not in payload:
             raise ValueError("Invalid model feature contract")
         try:
@@ -70,7 +74,13 @@ def load_model(path: Path) -> tuple[PathClassifier, tuple[str, ...]]:
         fingerprints = tuple(raw_fingerprints)
     elif payload["feature_contract"] != "prefix-x-y-vx-vy-normalized-v1":
         raise ValueError("Invalid legacy model feature contract")
-    model = PathClassifier(0, specification)
+    network = LEGACY_NETWORK
+    if payload["version"] == 3:
+        try:
+            network = record_converter().structure(payload.get("network"), NetworkSpec)
+        except (ValueError, TypeError, cattrs.ClassValidationError) as error:
+            raise ValueError("Invalid model network specification") from error
+    model = PathClassifier(0, specification, network)
     model.training_fingerprints = fingerprints
     contract = payload.get("motion_fingerprint_contract", "legacy-json-motion-v1" if fingerprints else "unavailable")
     if (

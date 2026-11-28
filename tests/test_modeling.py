@@ -16,6 +16,7 @@ from bouncemarket.learning.datasets import dataset_rounds, split_rounds
 from bouncemarket.learning.evaluation import evaluate_model
 from bouncemarket.learning.fingerprints import MOTION_FINGERPRINT_CONTRACT, motion_fingerprint
 from bouncemarket.learning.inference import predict_probability
+from bouncemarket.learning.network import NETWORK_SETTINGS, NetworkSpec, PathClassifier
 from bouncemarket.learning.training import train_model
 from bouncemarket.physics.parameters import PhysicsParameters
 from bouncemarket.physics.simulation import simulate_dataset
@@ -23,6 +24,46 @@ from bouncemarket.trajectories.records import Sample
 from bouncemarket.trajectories.serialization import load_trajectory, save_trajectory
 
 from tests.support import analytic_round
+
+
+def test_static_network_map_and_saved_architecture_are_independent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Train configurable widths and algorithms while preserving older model interpretation after defaults change.
+
+    Args:
+        tmp_path (Path): Isolated safe JSON model outputs.
+        monkeypatch (pytest.MonkeyPatch): Scoped static architecture and algorithm choices.
+
+    Returns:
+        None: Multiple layers, activation, optimizer, CPU weights and legacy loading retain their exact contracts.
+    """
+    rounds = tuple(analytic_round(f"architecture-{index}", x=30 + 20 * index) for index in range(4))
+    legacy_path = tmp_path / "legacy.json"
+    train_model(rounds, legacy_path, epochs=1)
+    legacy = json.loads(legacy_path.read_text())
+    legacy["version"] = 2
+    del legacy["network"]
+    legacy_path.write_text(json.dumps(legacy))
+    monkeypatch.setitem(NETWORK_SETTINGS, "hidden_layers", (16, 8))
+    monkeypatch.setitem(NETWORK_SETTINGS, "activation", "relu")
+    monkeypatch.setitem(NETWORK_SETTINGS, "optimizer", "sgd")
+    path = tmp_path / "custom.json"
+    report = train_model(rounds, path, epochs=2)
+    assert report["version"] == 3
+    model, _ = load_model(path)
+    assert model.network == NetworkSpec((16, 8), "relu", "sgd", 0.02)
+    assert model.output_weight.shape == (8, 1)
+    assert len(model.additional_weights) == 1
+    probability = predict_probability(model, rounds[0], 10)
+    monkeypatch.setitem(NETWORK_SETTINGS, "hidden_layers", (7, 5, 3))
+    restored, _ = load_model(path)
+    assert predict_probability(restored, rounds[0], 10) == probability
+    old, _ = load_model(legacy_path)
+    assert old.hidden_weight.shape[1] == 32 and old.network.activation == "tanh"
+    with pytest.raises(ValueError, match="parameter"):
+        PathClassifier(7, network=NetworkSpec((512, 512), "gelu", "adam", 0.02))
+    with pytest.raises(ValueError, match="widths"):
+        NetworkSpec((), "relu", "adam", 0.02)
 
 
 def test_motion_identity_survives_integer_geometry_json_roundtrip(tmp_path: Path) -> None:

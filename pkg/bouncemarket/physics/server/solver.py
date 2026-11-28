@@ -99,7 +99,7 @@ def _pin_candidates(
 
 
 def simulate_server(
-    board: Board, start_x: float, parameters: ServerParameters = _DEFAULT_PARAMETERS, *, frames: int = 10000
+    board: Board, start_x: float, parameters: ServerParameters = _DEFAULT_PARAMETERS, *, frames: int = 10000, sample_hz: int = 60
 ) -> ServerTrace:
     """
     Simulate a resting launch with fixed 240 Hz updates and four steps per published frame.
@@ -109,6 +109,7 @@ def simulate_server(
         start_x (float): Finite launch position; source precision is applied once.
         parameters (ServerParameters): Explicit gravity and normal restitution.
         frames (int): Maximum retained frames, between one and ten thousand.
+        sample_hz (int): Retained state rate, 60, 120 or native 240 Hz; integration remains exactly 240 Hz.
 
     Returns:
         ServerTrace: Candidate motion, contacts, close frame, and an explicit terminal status.
@@ -116,7 +117,13 @@ def simulate_server(
     Raises:
         ValueError: If inputs are invalid or the exact contact normal is undefined.
     """
-    if type(frames) is not int or not 1 <= frames <= 10000 or not math.isfinite(start_x) or not 0 <= start_x <= board.width:
+    if (
+        type(frames) is not int
+        or not 1 <= frames <= 10000
+        or not math.isfinite(start_x)
+        or not 0 <= start_x <= board.width
+        or sample_hz not in {60, 120, 240}
+    ):
         raise ValueError("Use a finite in-board launch and one-to-ten-thousand frames")
     initial = canonical_start(start_x)
     state = _State(initial)
@@ -133,12 +140,13 @@ def simulate_server(
     steps_done = 0
 
     # Preserve operation and contact order. Extra contact records never feed back into integration.
-    for step in range(frames * _STEPS_PER_FRAME):
+    sample_steps = 240 // sample_hz
+    for step in range(frames * sample_steps):
         if state.y >= board.height - board.ball_r:
             break
-        if step % _STEPS_PER_FRAME == 0:
-            if close_frame is None and round(state.y, 1) > board.last_row_y:
-                close_frame = max(0, len(states) - 12)
+        if step % _STEPS_PER_FRAME == 0 and close_frame is None and round(state.y, 1) > board.last_row_y:
+            close_frame = max(0, (step // _STEPS_PER_FRAME - 12) * sample_hz // 60)
+        if step % sample_steps == 0:
             states.append(ServerState(state.x, state.y, state.vx, state.vy))
         state.vy += parameters.gravity * _STEP_SECONDS
         state.x += state.vx * _STEP_SECONDS

@@ -1,16 +1,22 @@
 # Bounce Market Prediction
 
-[![Combined statement and branch coverage (local): 88.97%](https://img.shields.io/badge/local%20coverage-88.97%25-2F6B2E?labelColor=241A15)](docs/verification.md)
+[![Combined statement and branch coverage (local): 88.27%](https://img.shields.io/badge/local%20coverage-88.27%25-2F6B2E?labelColor=241A15)](docs/verification.md)
 
 My independent CLI and CPU modeling studies for the [Bounce Market points game](https://bouncemarket.minhanhday.com/).
 Inspect the board, collect public game events, choose individual orders interactively, and run reproducible CPU experiments.
 This repository is not affiliated with the game operator.
+
+![Launch-conditioned spatial probability evolving across the board](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/historical/board-probability.gif)
+
+Sampled probability flows across the board at 0.75x physical speed. The white-background animation uses a 10x numerical-resolution
+setting and extra detail for slow playback. Its frame-two launch weights stay fixed; later observed motion does not condition this rollout.
 
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->
 
 - [Quick start](#quick-start)
 - [Game workflows](#game-workflows)
 - [Offline study](#offline-study)
+- [Saved studies](#saved-studies)
 - [Architecture](#architecture)
 - [Inputs](#inputs)
 - [Ball simulation variables](#ball-simulation-variables)
@@ -65,6 +71,11 @@ poetry run bouncemarket buy --base-url https://bouncemarket.minhanhday.com left
 `play` refreshes the market before prompting for each one-share order. `buy` submits one selected share immediately.
 Orders use game points at the server's execution price. Failed or uncertain orders are never retried automatically.
 
+`live-test` and `auto-bet` load the [portable selected CPU weights](pkg/bouncemarket/assets/default-model.json) by default;
+pass `--model` to select another safe JSON export. `live-test` records forecasts only. `auto-bet` explicitly spends game points,
+requires both `--max-orders` and `--max-points`, attempts at most one share per drop and reserves a full point per attempt.
+See [staged learning and bounded automation](docs/research.md#staged-live-learning-and-portable-defaults) for the complete commands.
+
 Collect 100 independent drops, with optional plots rendered after collection:
 
 ```bash
@@ -92,6 +103,25 @@ The bounded study trains a small PyTorch classifier on independent synthetic tra
 Training and held-out trajectories use separate seeded generators. This checks the research pipeline;
 its toy trajectories do not reproduce the game's server-side pin collisions or establish live-game prediction accuracy.
 Reports use JSON rather than executable model serialization.
+
+## Saved studies
+
+Local results live under `studies/<study-name>/`, with plots directly inside each study and raw inputs and reports under `data/`.
+Acquisition dates appear inside `data/<date>/`. The [study guide](studies/README.md) lists the experiments, saved findings,
+mesh controls, and commands for regenerating presentation from existing measurements.
+Every study's retained measurements are included in Git and in the separate signed release study archive;
+installable Python packages exclude that research-data archive.
+
+One held-out live drop illustrates how position becomes velocity and then a candidate trajectory:
+
+![Observed and modeled trajectory of a held-out live drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-008-trajectory.png)
+
+![Full horizontal and vertical velocity of the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-008-velocity.png)
+
+![Horizontal and vertical position over time for the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-008-position.png)
+
+The fitted candidate can diverge sharply after a slightly different contact. The separate published-step model and the neural forecasts
+retain their own scores and assumptions. These figures describe saved evidence, not a guarantee of profitable decisions.
 
 ## Architecture
 
@@ -223,7 +253,9 @@ The NN learns a side probability from observed motion; it does not apply forces 
 `--features position` supplies normalized x/y; `velocity` adds vx/vy; `acceleration` also adds ax/ay.
 Every component is scaled by board width or height. Derivatives use a trailing quadratic fit with
 `--derivative-window 3` by default, configurable from 3 to 121 frames. Feature studies compare windows 3 and 9.
-The model has 32 tanh hidden units and a sigmoid probability output. Adam uses a fixed learning rate of `0.02`.
+The static `NETWORK_SETTINGS` map at the top of [network.py](pkg/bouncemarket/learning/network.py) selects hidden-layer widths,
+activation, optimizer and learning rate. Defaults are one 32-unit tanh layer, Adam and `0.02`; the output is a sigmoid side probability.
+New JSON models retain this network specification. Earlier fixed-32-unit models keep their original architecture when loaded.
 Training uses five prefixes near 10%, 25%, 50%, 75%, and 90% of each development round's recorded duration.
 Whole-round validation reserves `max(1, round_count // 4)` rounds before prefixes are built.
 `--required-training-id` retains selected historical development examples in training; later live test rounds stay separate.
@@ -247,3 +279,7 @@ Coverage XML is attached to the exact CI revision with a two-day development ret
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and the [verification inventory](docs/verification.md).
 Agents should read the checkout's [SKILL.md](SKILL.md) before changing its contracts.
+
+Original project code uses [Apache License 2.0](LICENSE). [Repository metadata](.github/settings.yml), package classifiers and project URLs
+describe the same CPU research tool. The [PyPI publishing guide](docs/publishing.md) covers signed version tags, the protected publisher,
+artifact verification and the one-time account setup. No package release is implied by a branch push.

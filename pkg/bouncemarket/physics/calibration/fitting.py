@@ -9,6 +9,7 @@ from scipy.optimize import lsq_linear
 
 from bouncemarket.physics.calibration.diagnostics import _flight_windows
 from bouncemarket.physics.calibration.impacts import infer_impacts
+from bouncemarket.physics.calibration.launch import launch_evidence
 from bouncemarket.physics.calibration.records import Calibration
 from bouncemarket.physics.parameters import PhysicsParameters
 from bouncemarket.trajectories.records import Trajectory
@@ -49,15 +50,19 @@ def calibrate(trajectories: tuple[Trajectory, ...]) -> Calibration:
     design[0::2, 3] = -speed * velocity[:, 0]
     design[1::2, 3] = -speed * velocity[:, 1]
     target = acceleration.reshape(-1)
-    scale = np.maximum(np.linalg.norm(design, axis=0), 1.0)
+    stationary_launches = all(launch_evidence(trajectory).stationary_launch for trajectory in trajectories)
+    columns = np.asarray([1, 2, 3] if stationary_launches else [0, 1, 2, 3])
+    active_design = design[:, columns]
+    scale = np.maximum(np.linalg.norm(active_design, axis=0), 1.0)
     fit = lsq_linear(
-        design / scale,
+        active_design / scale,
         target,
-        bounds=(np.asarray([-10000, 0, 0, 0]) * scale, np.asarray([10000, 10000, 20, 0.1]) * scale),
+        bounds=(np.asarray([-10000, 0, 0, 0])[columns] * scale, np.asarray([10000, 10000, 20, 0.1])[columns] * scale),
     )
-    values = fit.x / scale
-    singular = np.linalg.svd(design / scale, compute_uv=False)
-    rank = int(np.linalg.matrix_rank(design / scale))
+    values = np.zeros(4)
+    values[columns] = fit.x / scale
+    singular = np.linalg.svd(active_design / scale, compute_uv=False)
+    rank = int(np.linalg.matrix_rank(active_design / scale))
     condition = float(singular[0] / singular[-1]) if singular[-1] > 1e-12 else None
     impacts = [impact for trajectory in trajectories for impact in infer_impacts(trajectory)]
     pins = [impact.restitution for impact in impacts if impact.collider.startswith("pin:") and impact.restitution is not None]
@@ -69,7 +74,11 @@ def calibrate(trajectories: tuple[Trajectory, ...]) -> Calibration:
         "unknown server integrator",
         "measurement noise versus process noise",
     ]
-    if rank < 4 or condition is None or condition > 1e4:
+    if stationary_launches:
+        unidentified.append(
+            "horizontal acceleration constrained to zero by constant-x launch evidence; sub-quantization forcing unresolved"
+        )
+    if rank < len(columns) or condition is None or condition > 1e4:
         unidentified.append("separate linear and quadratic drag coefficients")
     if not pins:
         unidentified.append("pin restitution; candidate default retained")

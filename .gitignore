@@ -1,30 +1,7 @@
-# BEGIN gitignore-template v1 sha256=237950fa54cc1724fdad81848df54349e7d668786fb277536499e7e829969549
-# Categories: go,macos,node,python,visualstudiocode
-# Created by https://www.toptal.com/developers/gitignore/api/go,macos,node,python,visualstudiocode
-# Edit at https://www.toptal.com/developers/gitignore?templates=go,macos,node,python,visualstudiocode
-
-### Go ###
-# If you prefer the allow list template instead of the deny list, see community template:
-# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
-#
-# Binaries for programs and plugins
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-
-# Test binary, built with `go test -c`
-*.test
-
-# Output of the go coverage tool, specifically when used with LiteIDE
-*.out
-
-# Dependency directories (remove the comment below to include it)
-# vendor/
-
-# Go workspace file
-go.work
+# BEGIN gitignore-template v1 sha256=fabefc999c3cc3566b7cd7badb047f4ac632dda307f48919b671d95b3ee17780
+# Categories: macos,node,python,visualstudiocode
+# Created by https://www.toptal.com/developers/gitignore/api/macos,node,python,visualstudiocode
+# Edit at https://www.toptal.com/developers/gitignore?templates=macos,node,python,visualstudiocode
 
 ### macOS ###
 # General
@@ -205,6 +182,7 @@ __pycache__/
 *$py.class
 
 # C extensions
+*.so
 
 # Distribution / packaging
 .Python
@@ -385,7 +363,7 @@ pyrightconfig.json
 .history
 .ionide
 
-# End of https://www.toptal.com/developers/gitignore/api/go,macos,node,python,visualstudiocode
+# End of https://www.toptal.com/developers/gitignore/api/macos,node,python,visualstudiocode
 # END gitignore-template v1
 
 # BEGIN gitignore-custom v1
@@ -397,5 +375,8 @@ pyrightconfig.json
 build/
 captures/
 *.jsonl
+
+# Study observations are reviewed publication inputs, including committed quote JSON Lines.
+!/studies/**/*.jsonl
 
 # END gitignore-custom v1

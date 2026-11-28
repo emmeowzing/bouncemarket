@@ -1,14 +1,37 @@
 [project]
 name = "bouncemarket-research"
 version = "0.1.0.dev0"
-description = "CPU trajectory research, live observation, and outcome modeling for Bounce Market"
+description = "CPU trajectory modeling, live forecasts, and probability studies for Bounce Market"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "Emma Doyle" }]
 readme = "README.md"
 requires-python = ">=3.14,<=3.15"
 dynamic = ["dependencies"]
+keywords = ["bounce-market", "trajectory", "physics", "probability", "pytorch", "cpu"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/emmeowzing/bouncemarket"
+Repository = "https://github.com/emmeowzing/bouncemarket"
+Documentation = "https://github.com/emmeowzing/bouncemarket#readme"
+Issues = "https://github.com/emmeowzing/bouncemarket/issues"
 
 [tool.poetry]
 packages = [{ include = "bouncemarket", from = "pkg" }]
+exclude = ["studies/**", "captures/**", "build/**"]
 include = [
     { path = "pkg/bouncemarket/schemas/*.json", format = ["sdist", "wheel"] },
     { path = "pkg/bouncemarket/assets/*.json", format = ["sdist", "wheel"] },
@@ -22,6 +45,7 @@ jsonschema = "4.26.0"
 numpy = "2.5.5"
 rich = "15.0.0"
 matplotlib = "3.11.2"
+pillow = "13.0.0"
 scipy = "1.18.1"
 pymunk = "7.4.0"
 torch = [
@@ -48,6 +72,7 @@ referencing = "0.37.0"
 pyyaml = "6.0.4"
 types-pyyaml = "6.0.12.20261122"
 scipy-stubs = "1.18.1.1"
+twine = "7.0.0"
 
 [project.scripts]
 bouncemarket = "bouncemarket.cli:main"

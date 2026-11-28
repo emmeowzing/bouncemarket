@@ -18,6 +18,7 @@ from bouncemarket.visualization.style import create_figure, save_figure, theme
 if TYPE_CHECKING:
     from numpy.typing import NDArray
 
+    from bouncemarket.studies.distributions.metrics import RoundSummary
     from bouncemarket.trajectories.records import Trajectory
 from bouncemarket.studies.distributions.metrics import summarize_round
 
@@ -52,6 +53,7 @@ def compare_runs(
     *,
     sample_sizes: tuple[int, ...] = (),
     bins: int = 20,
+    prepared_metrics: tuple[tuple[str, tuple[RoundSummary, ...]], ...] | None = None,
 ) -> dict[str, object]:
     """
     Plot common-bin distributions with per-run mean lines for each selected sample size.
@@ -61,6 +63,7 @@ def compare_runs(
         output (Path): New comparison directory; earlier evidence is preserved.
         sample_sizes (tuple[int, ...]): Positive prefix sizes; empty selects each run's full available sample.
         bins (int): Shared continuous histogram bin count, between two and 100.
+        prepared_metrics (tuple[tuple[str, tuple[RoundSummary, ...]], ...] | None): Saved rows in exact run order for restyling.
 
     Returns:
         dict[str, object]: Exact sampled round metrics, means, bins, source counts, and artifact digests.
@@ -77,7 +80,16 @@ def compare_runs(
     if output.exists() and any(output.iterdir()):
         raise ValueError("Choose a new distribution-study directory")
 
-    summaries = tuple((label, tuple(summarize_round(item) for item in rounds)) for label, rounds in runs)
+    summaries = (
+        prepared_metrics
+        if prepared_metrics is not None
+        else tuple((label, tuple(summarize_round(item) for item in rounds)) for label, rounds in runs)
+    )
+    if len(summaries) != len(runs) or any(
+        label != measured_label or tuple(item.round_id for item in rounds) != tuple(item.round_id for item in measured)
+        for (label, rounds), (measured_label, measured) in zip(runs, summaries, strict=True)
+    ):
+        raise ValueError("Prepared measurements must match every selected run and round identity")
     selections: tuple[int | None, ...] = tuple(dict.fromkeys(sample_sizes)) if sample_sizes else (None,)
     palette = theme()
     artifacts: dict[str, str] = {}

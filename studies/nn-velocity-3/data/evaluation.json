@@ -1,0 +1,292 @@
+{
+  "rounds": 10,
+  "prefixes": 50,
+  "training_overlap": false,
+  "evaluation_scope": "unseen whole rounds",
+  "training_motion_binding": "canonical-numeric-motion-v1",
+  "source_counts": {
+    "live": 10,
+    "historical": 0,
+    "synthetic": 0
+  },
+  "round_ids": [
+    "6e43ca46e80d49aeb312107cc548311c-000001",
+    "6e43ca46e80d49aeb312107cc548311c-000002",
+    "6e43ca46e80d49aeb312107cc548311c-000003",
+    "6e43ca46e80d49aeb312107cc548311c-000004",
+    "6e43ca46e80d49aeb312107cc548311c-000005",
+    "6e43ca46e80d49aeb312107cc548311c-000006",
+    "6e43ca46e80d49aeb312107cc548311c-000007",
+    "6e43ca46e80d49aeb312107cc548311c-000008",
+    "6e43ca46e80d49aeb312107cc548311c-000009",
+    "6e43ca46e80d49aeb312107cc548311c-000010"
+  ],
+  "accuracy": 0.62,
+  "brier_score": 0.2748025059700012,
+  "classes_present": [
+    "left",
+    "right"
+  ],
+  "play_by_play": [
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "outcome": "right",
+      "prefixes": [
+        {
+          "frame": 52,
+          "probability_right": 0.43480366468429565
+        },
+        {
+          "frame": 131,
+          "probability_right": 0.12735046446323395
+        },
+        {
+          "frame": 263,
+          "probability_right": 0.014427524991333485
+        },
+        {
+          "frame": 394,
+          "probability_right": 0.9902850985527039
+        },
+        {
+          "frame": 473,
+          "probability_right": 0.9939181804656982
+        }
+      ]
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "outcome": "right",
+      "prefixes": [
+        {
+          "frame": 64,
+          "probability_right": 0.4838157296180725
+        },
+        {
+          "frame": 161,
+          "probability_right": 0.9124585390090942
+        },
+        {
+          "frame": 322,
+          "probability_right": 0.6455816626548767
+        },
+        {
+          "frame": 483,
+          "probability_right": 0.9360599517822266
+        },
+        {
+          "frame": 580,
+          "probability_right": 0.9964250922203064
+        }
+      ]
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "outcome": "right",
+      "prefixes": [
+        {
+          "frame": 58,
+          "probability_right": 0.010881748050451279
+        },
+        {
+          "frame": 145,
+          "probability_right": 0.6701641082763672
+        },
+        {
+          "frame": 291,
+          "probability_right": 0.004444303922355175
+        },
+        {
+          "frame": 436,
+          "probability_right": 0.7423204779624939
+        },
+        {
+          "frame": 523,
+          "probability_right": 0.9792832732200623
+        }
+      ]
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "outcome": "right",
+      "prefixes": [
+        {
+          "frame": 28,
+          "probability_right": 0.5881723165512085
+        },
+        {
+          "frame": 71,
+          "probability_right": 0.1859011948108673
+        },
+        {
+          "frame": 143,
+          "probability_right": 0.4607759118080139
+        },
+        {
+          "frame": 215,
+          "probability_right": 0.9989280104637146
+        },
+        {
+          "frame": 258,
+          "probability_right": 0.9826342463493347
+        }
+      ]
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "outcome": "left",
+      "prefixes": [
+        {
+          "frame": 44,
+          "probability_right": 0.41566547751426697
+        },
+        {
+          "frame": 110,
+          "probability_right": 0.011225332506000996
+        },
+        {
+          "frame": 221,
+          "probability_right": 0.8515424728393555
+        },
+        {
+          "frame": 332,
+          "probability_right": 0.017264923080801964
+        },
+        {
+          "frame": 398,
+          "probability_right": 0.0036113038659095764
+        }
+      ]
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "outcome": "right",
+      "prefixes": [
+        {
+          "frame": 67,
+          "probability_right": 0.022270668298006058
+        },
+        {
+          "frame": 169,
+          "probability_right": 0.0020808170083910227
+        },
+        {
+          "frame": 339,
+          "probability_right": 0.9570894837379456
+        },
+        {
+          "frame": 509,
+          "probability_right": 0.9942917823791504
+        },
+        {
+          "frame": 611,
+          "probability_right": 0.998482882976532
+        }
+      ]
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "outcome": "right",
+      "prefixes": [
+        {
+          "frame": 66,
+          "probability_right": 0.0033432897180318832
+        },
+        {
+          "frame": 166,
+          "probability_right": 0.7834860682487488
+        },
+        {
+          "frame": 332,
+          "probability_right": 0.4488636553287506
+        },
+        {
+          "frame": 498,
+          "probability_right": 0.6860219836235046
+        },
+        {
+          "frame": 597,
+          "probability_right": 0.9978308081626892
+        }
+      ]
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "outcome": "right",
+      "prefixes": [
+        {
+          "frame": 81,
+          "probability_right": 0.5114173293113708
+        },
+        {
+          "frame": 203,
+          "probability_right": 0.7761573195457458
+        },
+        {
+          "frame": 406,
+          "probability_right": 0.9050289392471313
+        },
+        {
+          "frame": 609,
+          "probability_right": 0.19682468473911285
+        },
+        {
+          "frame": 731,
+          "probability_right": 0.950546383857727
+        }
+      ]
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+      "outcome": "right",
+      "prefixes": [
+        {
+          "frame": 17,
+          "probability_right": 0.5191733837127686
+        },
+        {
+          "frame": 43,
+          "probability_right": 0.4419157803058624
+        },
+        {
+          "frame": 86,
+          "probability_right": 0.9951207041740417
+        },
+        {
+          "frame": 129,
+          "probability_right": 0.2628812789916992
+        },
+        {
+          "frame": 155,
+          "probability_right": 0.9573260545730591
+        }
+      ]
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "outcome": "right",
+      "prefixes": [
+        {
+          "frame": 36,
+          "probability_right": 0.4774736166000366
+        },
+        {
+          "frame": 90,
+          "probability_right": 0.00013629315071739256
+        },
+        {
+          "frame": 180,
+          "probability_right": 0.4716808497905731
+        },
+        {
+          "frame": 270,
+          "probability_right": 0.6317682266235352
+        },
+        {
+          "frame": 324,
+          "probability_right": 0.9912853837013245
+        }
+      ]
+    }
+  ]
+}

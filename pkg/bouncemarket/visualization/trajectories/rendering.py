@@ -23,7 +23,7 @@ from bouncemarket.physics.observations import prefix_state
 from bouncemarket.trajectories.kinematics import ephemerides
 from bouncemarket.trajectories.records import Trajectory, bottom_contact
 from bouncemarket.visualization.provenance import source_digests
-from bouncemarket.visualization.style import save_figure
+from bouncemarket.visualization.style import create_figure, save_figure, theme
 from bouncemarket.visualization.trajectories.charts import (
     acceleration_chart,
     residual_chart,
@@ -33,9 +33,31 @@ from bouncemarket.visualization.trajectories.charts import (
 )
 from bouncemarket.visualization.trajectories.records import TrajectoryPlotData
 
-__all__ = ["render_study"]
+__all__ = ["render_study", "render_position_plot"]
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def render_position_plot(trajectory: Trajectory, path: Path) -> str:
+    """
+    Plot measured horizontal and vertical position on the same independent motion clock.
+
+    Args:
+        trajectory (Trajectory): Stored contiguous round evidence, kept caller-owned.
+        path (Path): New PNG destination beside the study's trajectory and velocity plots.
+
+    Returns:
+        str: Exact image digest after exclusive publication.
+    """
+    motion = ephemerides(trajectory)
+    figure, axes = create_figure(
+        "Ball position throughout one drop", "How do horizontal and vertical positions evolve within this round?", rows=2
+    )
+    for axis, component, label in zip(axes, (1, 2), ("x (pixels)", "y (pixels, downward)"), strict=True):
+        axis.plot(motion[:, 0], motion[:, component], color=theme().colors[component - 1])
+        axis.set(xlabel="Time since launch (seconds)", ylabel=label)
+    _LOGGER.info("Rendering measured position from %d retained round frames", len(motion))
+    return save_figure(figure, path)
 
 
 def render_study(

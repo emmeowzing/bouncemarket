@@ -1,0 +1,107 @@
+"""
+Declare local replay of saved studies with flat white-background output.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import tempfile
+from pathlib import Path
+
+__all__ = ["configure"]
+
+
+def _index(arguments: argparse.Namespace) -> int:
+    """
+    Refresh only generated per-study navigation from the existing artifact inventory.
+
+    Args:
+        arguments (argparse.Namespace): Existing study root.
+
+    Returns:
+        int: Zero after preserving manual guides and refreshing owned indexes.
+    """
+    from bouncemarket.visualization.organization import refresh_study_indexes
+
+    print(json.dumps({"study_indexes": refresh_study_indexes(arguments.input)}))
+    return 0
+
+
+def _organize(arguments: argparse.Namespace) -> int:
+    """
+    Move receipt-owned results into named study folders without rerunning calculations.
+
+    Args:
+        arguments (argparse.Namespace): Study root and original collection cohorts.
+
+    Returns:
+        int: Zero after ownership-checked restructuring.
+    """
+    from bouncemarket.visualization.organization import organize_studies
+
+    organize_studies(arguments.input, tuple(arguments.dataset))
+    print(json.dumps({"output": str(arguments.input), "layout": "named studies with nested data"}))
+    return 0
+
+
+def _render(arguments: argparse.Namespace) -> int:
+    """
+    Render saved values without acquisition, training or player actions.
+
+    Args:
+        arguments (argparse.Namespace): Original campaign, explicit datasets and flat destination.
+
+    Returns:
+        int: Zero after every supported saved study family is rendered and published.
+    """
+    import torch
+
+    from bouncemarket.visualization.saved import render_saved_studies
+
+    torch.set_num_threads(1)
+    cache = Path.cwd() / ".cache"
+    cache.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="study-layout-", dir=cache) as temporary:
+        rendered = Path(temporary) / "studies"
+        report = render_saved_studies(
+            arguments.input, tuple(arguments.dataset), rendered, brier_reports=tuple(arguments.brier_report or ())
+        )
+        arguments.output.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(rendered, arguments.output, dirs_exist_ok=True)
+    print(
+        json.dumps(
+            {
+                "artifacts": len(report["artifacts"]) if isinstance(report["artifacts"], dict) else 0,
+                "output": str(arguments.output),
+                "background": "white",
+            }
+        )
+    )
+    return 0
+
+
+def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    """
+    Register a lightweight saved-study renderer.
+
+    Args:
+        commands (argparse._SubParsersAction[argparse.ArgumentParser]): Owning command registry.
+
+    Returns:
+        None: Adds the flat study rendering command.
+    """
+    command = commands.add_parser("render-studies", help="repaint saved measurements into named white-background studies with nested data")
+    command.add_argument("--input", type=Path, required=True)
+    command.add_argument("--dataset", type=Path, action="append", required=True)
+    command.add_argument("--brier-report", type=Path, action="append")
+    command.add_argument("--output", type=Path, default=Path("studies"))
+    command.set_defaults(handler=_render)
+    organize = commands.add_parser("organize-studies", help="restructure owned plots under named studies with nested data")
+    organize.add_argument("--input", type=Path, default=Path("studies"))
+    organize.add_argument("--dataset", type=Path, action="append", required=True)
+    organize.set_defaults(handler=_organize)
+    index = commands.add_parser("index-studies", help="refresh owned study README navigation without recalculation")
+    index.add_argument("--input", type=Path, default=Path("studies"))
+    index.set_defaults(handler=_index)

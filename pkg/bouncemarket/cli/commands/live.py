@@ -51,7 +51,7 @@ def _live_test(arguments: argparse.Namespace) -> int:
     methods = []
     if comparison:
         for path in (arguments.model, *(arguments.comparison_model or ())):
-            methods.append(neural_method(path, key=path.stem.removeprefix("model-")))
+            methods.append(neural_method(path, key=path.stem.removeprefix("model-") if path is not None else "default"))
         if arguments.parameters is not None:
             development = combine_datasets(tuple(arguments.calibration_dataset), max_bytes=arguments.dataset_byte_budget)
             methods.append(physical_method(arguments.parameters, development, horizon=arguments.horizon))
@@ -100,7 +100,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     live = commands.add_parser("live-test", help="commit NN forecasts before settlement for a small number of live drops")
     live.add_argument("--base-url", required=True)
     live.add_argument("--player-key", type=Path)
-    live.add_argument("--model", type=Path, required=True)
+    live.add_argument("--model", type=Path, help="portable JSON model; defaults to the packaged selected weights")
     live.add_argument("--comparison-model", type=Path, action="append", help="additional fixed NN model on the same live drops")
     live.add_argument("--parameters", type=Path, help="physical calibration fitted before this live sample")
     live.add_argument("--calibration-dataset", type=Path, action="append", help="original physical fitting records for overlap exclusion")

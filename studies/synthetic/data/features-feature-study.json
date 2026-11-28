@@ -1,0 +1,1113 @@
+{
+  "seed": 7,
+  "epochs": 200,
+  "partition": [
+    [
+      "synthetic-a2b171fec932-000006",
+      "synthetic-a2b171fec932-000004",
+      "synthetic-a2b171fec932-000002",
+      "synthetic-a2b171fec932-000000",
+      "synthetic-a2b171fec932-000007",
+      "synthetic-a2b171fec932-000001"
+    ],
+    [
+      "synthetic-a2b171fec932-000003",
+      "synthetic-a2b171fec932-000005"
+    ]
+  ],
+  "evaluation_mode": "internal validation data",
+  "shared_input_contract": "identical source records, round partitions, labels, and prefix/depth cutoffs across all methods",
+  "comparisons": [
+    {
+      "label": "position",
+      "features": {
+        "kind": "position",
+        "window": 3
+      },
+      "evaluation": {
+        "rounds": 2,
+        "prefixes": 10,
+        "training_overlap": false,
+        "evaluation_scope": "unseen whole rounds",
+        "training_motion_binding": "canonical-numeric-motion-v1",
+        "source_counts": {
+          "live": 0,
+          "historical": 0,
+          "synthetic": 2
+        },
+        "round_ids": [
+          "synthetic-a2b171fec932-000003",
+          "synthetic-a2b171fec932-000005"
+        ],
+        "accuracy": 0.9,
+        "brier_score": 0.08739970624446869,
+        "classes_present": [
+          "right"
+        ],
+        "play_by_play": [
+          {
+            "round_id": "synthetic-a2b171fec932-000003",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 21,
+                "probability_right": 0.8779224753379822
+              },
+              {
+                "frame": 53,
+                "probability_right": 0.9340348243713379
+              },
+              {
+                "frame": 107,
+                "probability_right": 0.990628182888031
+              },
+              {
+                "frame": 160,
+                "probability_right": 0.9890967607498169
+              },
+              {
+                "frame": 192,
+                "probability_right": 0.9917289614677429
+              }
+            ]
+          },
+          {
+            "round_id": "synthetic-a2b171fec932-000005",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 32,
+                "probability_right": 0.6402776837348938
+              },
+              {
+                "frame": 81,
+                "probability_right": 0.29355794191360474
+              },
+              {
+                "frame": 162,
+                "probability_right": 0.5269008874893188
+              },
+              {
+                "frame": 243,
+                "probability_right": 0.9665955305099487
+              },
+              {
+                "frame": 291,
+                "probability_right": 0.9673136472702026
+              }
+            ]
+          }
+        ]
+      },
+      "internal_validation": {
+        "rounds": 2,
+        "prefixes": 10,
+        "training_overlap": false,
+        "evaluation_scope": "unseen whole rounds",
+        "training_motion_binding": "canonical-numeric-motion-v1",
+        "source_counts": {
+          "live": 0,
+          "historical": 0,
+          "synthetic": 2
+        },
+        "round_ids": [
+          "synthetic-a2b171fec932-000003",
+          "synthetic-a2b171fec932-000005"
+        ],
+        "accuracy": 0.9,
+        "brier_score": 0.08739970624446869,
+        "classes_present": [
+          "right"
+        ],
+        "play_by_play": [
+          {
+            "round_id": "synthetic-a2b171fec932-000003",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 21,
+                "probability_right": 0.8779224753379822
+              },
+              {
+                "frame": 53,
+                "probability_right": 0.9340348243713379
+              },
+              {
+                "frame": 107,
+                "probability_right": 0.990628182888031
+              },
+              {
+                "frame": 160,
+                "probability_right": 0.9890967607498169
+              },
+              {
+                "frame": 192,
+                "probability_right": 0.9917289614677429
+              }
+            ]
+          },
+          {
+            "round_id": "synthetic-a2b171fec932-000005",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 32,
+                "probability_right": 0.6402776837348938
+              },
+              {
+                "frame": 81,
+                "probability_right": 0.29355794191360474
+              },
+              {
+                "frame": 162,
+                "probability_right": 0.5269008874893188
+              },
+              {
+                "frame": 243,
+                "probability_right": 0.9665955305099487
+              },
+              {
+                "frame": 291,
+                "probability_right": 0.9673136472702026
+              }
+            ]
+          }
+        ]
+      },
+      "training_input_sha256": "9a118997451c9e28f712289813efb8345711d96203c8999ebccf28ab9fe4fae3",
+      "evaluation_input_sha256": "51b6d71838d20875f0f1ba4c2af578ba262cb74414ff1b124f27f3782229c7b9",
+      "by_depth": [
+        {
+          "depth": 0.1,
+          "rounds": 2,
+          "accuracy": 1.0,
+          "brier_score": 0.07081728684960709
+        },
+        {
+          "depth": 0.2,
+          "rounds": 2,
+          "accuracy": 1.0,
+          "brier_score": 0.10870020924983592
+        },
+        {
+          "depth": 0.3,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.16267651503780778
+        },
+        {
+          "depth": 0.4,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.217629619128465
+        },
+        {
+          "depth": 0.5,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.2351419310162961
+        },
+        {
+          "depth": 0.6,
+          "rounds": 2,
+          "accuracy": 1.0,
+          "brier_score": 0.11008192785978466
+        },
+        {
+          "depth": 0.7,
+          "rounds": 2,
+          "accuracy": 1.0,
+          "brier_score": 0.03307544508177784
+        },
+        {
+          "depth": 0.8,
+          "rounds": 2,
+          "accuracy": 1.0,
+          "brier_score": 0.007895814188078276
+        },
+        {
+          "depth": 0.9,
+          "rounds": 2,
+          "accuracy": 1.0,
+          "brier_score": 0.00018455171116471547
+        }
+      ],
+      "model": "features-model-position.json",
+      "model_sha256": "bdb059b1e17dde1f170d86173ca13619e728c9fe277de5b199f0406b46d4b620"
+    },
+    {
+      "label": "velocity-3",
+      "features": {
+        "kind": "velocity",
+        "window": 3
+      },
+      "evaluation": {
+        "rounds": 2,
+        "prefixes": 10,
+        "training_overlap": false,
+        "evaluation_scope": "unseen whole rounds",
+        "training_motion_binding": "canonical-numeric-motion-v1",
+        "source_counts": {
+          "live": 0,
+          "historical": 0,
+          "synthetic": 2
+        },
+        "round_ids": [
+          "synthetic-a2b171fec932-000003",
+          "synthetic-a2b171fec932-000005"
+        ],
+        "accuracy": 0.7,
+        "brier_score": 0.2074938267469406,
+        "classes_present": [
+          "right"
+        ],
+        "play_by_play": [
+          {
+            "round_id": "synthetic-a2b171fec932-000003",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 21,
+                "probability_right": 0.06448473036289215
+              },
+              {
+                "frame": 53,
+                "probability_right": 0.05507345497608185
+              },
+              {
+                "frame": 107,
+                "probability_right": 0.9999971389770508
+              },
+              {
+                "frame": 160,
+                "probability_right": 1.0
+              },
+              {
+                "frame": 192,
+                "probability_right": 0.9999996423721313
+              }
+            ]
+          },
+          {
+            "round_id": "synthetic-a2b171fec932-000005",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 32,
+                "probability_right": 0.44906073808670044
+              },
+              {
+                "frame": 81,
+                "probability_right": 0.9423165321350098
+              },
+              {
+                "frame": 162,
+                "probability_right": 0.9986238479614258
+              },
+              {
+                "frame": 243,
+                "probability_right": 0.9999954700469971
+              },
+              {
+                "frame": 291,
+                "probability_right": 0.9999740123748779
+              }
+            ]
+          }
+        ]
+      },
+      "internal_validation": {
+        "rounds": 2,
+        "prefixes": 10,
+        "training_overlap": false,
+        "evaluation_scope": "unseen whole rounds",
+        "training_motion_binding": "canonical-numeric-motion-v1",
+        "source_counts": {
+          "live": 0,
+          "historical": 0,
+          "synthetic": 2
+        },
+        "round_ids": [
+          "synthetic-a2b171fec932-000003",
+          "synthetic-a2b171fec932-000005"
+        ],
+        "accuracy": 0.7,
+        "brier_score": 0.2074938267469406,
+        "classes_present": [
+          "right"
+        ],
+        "play_by_play": [
+          {
+            "round_id": "synthetic-a2b171fec932-000003",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 21,
+                "probability_right": 0.06448473036289215
+              },
+              {
+                "frame": 53,
+                "probability_right": 0.05507345497608185
+              },
+              {
+                "frame": 107,
+                "probability_right": 0.9999971389770508
+              },
+              {
+                "frame": 160,
+                "probability_right": 1.0
+              },
+              {
+                "frame": 192,
+                "probability_right": 0.9999996423721313
+              }
+            ]
+          },
+          {
+            "round_id": "synthetic-a2b171fec932-000005",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 32,
+                "probability_right": 0.44906073808670044
+              },
+              {
+                "frame": 81,
+                "probability_right": 0.9423165321350098
+              },
+              {
+                "frame": 162,
+                "probability_right": 0.9986238479614258
+              },
+              {
+                "frame": 243,
+                "probability_right": 0.9999954700469971
+              },
+              {
+                "frame": 291,
+                "probability_right": 0.9999740123748779
+              }
+            ]
+          }
+        ]
+      },
+      "training_input_sha256": "9a118997451c9e28f712289813efb8345711d96203c8999ebccf28ab9fe4fae3",
+      "evaluation_input_sha256": "51b6d71838d20875f0f1ba4c2af578ba262cb74414ff1b124f27f3782229c7b9",
+      "by_depth": [
+        {
+          "depth": 0.1,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.6269893616690085
+        },
+        {
+          "depth": 0.2,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.7685345758581257
+        },
+        {
+          "depth": 0.3,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.8764843928288764
+        },
+        {
+          "depth": 0.4,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.881192795001426
+        },
+        {
+          "depth": 0.5,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.375890203297331
+        },
+        {
+          "depth": 0.6,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.23158008295579302
+        },
+        {
+          "depth": 0.7,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.4492270250791712
+        },
+        {
+          "depth": 0.8,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.37705236895449723
+        },
+        {
+          "depth": 0.9,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.27849846871721695
+        }
+      ],
+      "model": "features-model-velocity-3.json",
+      "model_sha256": "c1911d37e940dce1d4cf4406b28dde7f97ea788d4433a114ebb2724113892806"
+    },
+    {
+      "label": "velocity-9",
+      "features": {
+        "kind": "velocity",
+        "window": 9
+      },
+      "evaluation": {
+        "rounds": 2,
+        "prefixes": 10,
+        "training_overlap": false,
+        "evaluation_scope": "unseen whole rounds",
+        "training_motion_binding": "canonical-numeric-motion-v1",
+        "source_counts": {
+          "live": 0,
+          "historical": 0,
+          "synthetic": 2
+        },
+        "round_ids": [
+          "synthetic-a2b171fec932-000003",
+          "synthetic-a2b171fec932-000005"
+        ],
+        "accuracy": 0.7,
+        "brier_score": 0.22739818692207336,
+        "classes_present": [
+          "right"
+        ],
+        "play_by_play": [
+          {
+            "round_id": "synthetic-a2b171fec932-000003",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 21,
+                "probability_right": 0.0163530632853508
+              },
+              {
+                "frame": 53,
+                "probability_right": 0.018460653722286224
+              },
+              {
+                "frame": 107,
+                "probability_right": 0.9999376535415649
+              },
+              {
+                "frame": 160,
+                "probability_right": 1.0
+              },
+              {
+                "frame": 192,
+                "probability_right": 0.9999995231628418
+              }
+            ]
+          },
+          {
+            "round_id": "synthetic-a2b171fec932-000005",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 32,
+                "probability_right": 0.4143393337726593
+              },
+              {
+                "frame": 81,
+                "probability_right": 0.9985682964324951
+              },
+              {
+                "frame": 162,
+                "probability_right": 0.9993883371353149
+              },
+              {
+                "frame": 243,
+                "probability_right": 0.9999914169311523
+              },
+              {
+                "frame": 291,
+                "probability_right": 0.9999518394470215
+              }
+            ]
+          }
+        ]
+      },
+      "internal_validation": {
+        "rounds": 2,
+        "prefixes": 10,
+        "training_overlap": false,
+        "evaluation_scope": "unseen whole rounds",
+        "training_motion_binding": "canonical-numeric-motion-v1",
+        "source_counts": {
+          "live": 0,
+          "historical": 0,
+          "synthetic": 2
+        },
+        "round_ids": [
+          "synthetic-a2b171fec932-000003",
+          "synthetic-a2b171fec932-000005"
+        ],
+        "accuracy": 0.7,
+        "brier_score": 0.22739818692207336,
+        "classes_present": [
+          "right"
+        ],
+        "play_by_play": [
+          {
+            "round_id": "synthetic-a2b171fec932-000003",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 21,
+                "probability_right": 0.0163530632853508
+              },
+              {
+                "frame": 53,
+                "probability_right": 0.018460653722286224
+              },
+              {
+                "frame": 107,
+                "probability_right": 0.9999376535415649
+              },
+              {
+                "frame": 160,
+                "probability_right": 1.0
+              },
+              {
+                "frame": 192,
+                "probability_right": 0.9999995231628418
+              }
+            ]
+          },
+          {
+            "round_id": "synthetic-a2b171fec932-000005",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 32,
+                "probability_right": 0.4143393337726593
+              },
+              {
+                "frame": 81,
+                "probability_right": 0.9985682964324951
+              },
+              {
+                "frame": 162,
+                "probability_right": 0.9993883371353149
+              },
+              {
+                "frame": 243,
+                "probability_right": 0.9999914169311523
+              },
+              {
+                "frame": 291,
+                "probability_right": 0.9999518394470215
+              }
+            ]
+          }
+        ]
+      },
+      "training_input_sha256": "9a118997451c9e28f712289813efb8345711d96203c8999ebccf28ab9fe4fae3",
+      "evaluation_input_sha256": "51b6d71838d20875f0f1ba4c2af578ba262cb74414ff1b124f27f3782229c7b9",
+      "by_depth": [
+        {
+          "depth": 0.1,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.6606668444939618
+        },
+        {
+          "depth": 0.2,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.8250962748224732
+        },
+        {
+          "depth": 0.3,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.9299217383342215
+        },
+        {
+          "depth": 0.4,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.9310675505568262
+        },
+        {
+          "depth": 0.5,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.4139486486097549
+        },
+        {
+          "depth": 0.6,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.2469991513897125
+        },
+        {
+          "depth": 0.7,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.29164135920174283
+        },
+        {
+          "depth": 0.8,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.3963401863387612
+        },
+        {
+          "depth": 0.9,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.19437173455463608
+        }
+      ],
+      "model": "features-model-velocity-9.json",
+      "model_sha256": "e7d2a86c96db4a4c8f2d7982c592ef68f4583848981904c255b263c94b8e4257"
+    },
+    {
+      "label": "acceleration-3",
+      "features": {
+        "kind": "acceleration",
+        "window": 3
+      },
+      "evaluation": {
+        "rounds": 2,
+        "prefixes": 10,
+        "training_overlap": false,
+        "evaluation_scope": "unseen whole rounds",
+        "training_motion_binding": "canonical-numeric-motion-v1",
+        "source_counts": {
+          "live": 0,
+          "historical": 0,
+          "synthetic": 2
+        },
+        "round_ids": [
+          "synthetic-a2b171fec932-000003",
+          "synthetic-a2b171fec932-000005"
+        ],
+        "accuracy": 0.7,
+        "brier_score": 0.2909392714500427,
+        "classes_present": [
+          "right"
+        ],
+        "play_by_play": [
+          {
+            "round_id": "synthetic-a2b171fec932-000003",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 21,
+                "probability_right": 1.0
+              },
+              {
+                "frame": 53,
+                "probability_right": 0.9999994039535522
+              },
+              {
+                "frame": 107,
+                "probability_right": 0.012336192652583122
+              },
+              {
+                "frame": 160,
+                "probability_right": 0.9919449687004089
+              },
+              {
+                "frame": 192,
+                "probability_right": 0.9999926090240479
+              }
+            ]
+          },
+          {
+            "round_id": "synthetic-a2b171fec932-000005",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 32,
+                "probability_right": 0.018456995487213135
+              },
+              {
+                "frame": 81,
+                "probability_right": 0.01698177494108677
+              },
+              {
+                "frame": 162,
+                "probability_right": 0.9374313354492188
+              },
+              {
+                "frame": 243,
+                "probability_right": 0.9999709129333496
+              },
+              {
+                "frame": 291,
+                "probability_right": 0.986522376537323
+              }
+            ]
+          }
+        ]
+      },
+      "internal_validation": {
+        "rounds": 2,
+        "prefixes": 10,
+        "training_overlap": false,
+        "evaluation_scope": "unseen whole rounds",
+        "training_motion_binding": "canonical-numeric-motion-v1",
+        "source_counts": {
+          "live": 0,
+          "historical": 0,
+          "synthetic": 2
+        },
+        "round_ids": [
+          "synthetic-a2b171fec932-000003",
+          "synthetic-a2b171fec932-000005"
+        ],
+        "accuracy": 0.7,
+        "brier_score": 0.2909392714500427,
+        "classes_present": [
+          "right"
+        ],
+        "play_by_play": [
+          {
+            "round_id": "synthetic-a2b171fec932-000003",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 21,
+                "probability_right": 1.0
+              },
+              {
+                "frame": 53,
+                "probability_right": 0.9999994039535522
+              },
+              {
+                "frame": 107,
+                "probability_right": 0.012336192652583122
+              },
+              {
+                "frame": 160,
+                "probability_right": 0.9919449687004089
+              },
+              {
+                "frame": 192,
+                "probability_right": 0.9999926090240479
+              }
+            ]
+          },
+          {
+            "round_id": "synthetic-a2b171fec932-000005",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 32,
+                "probability_right": 0.018456995487213135
+              },
+              {
+                "frame": 81,
+                "probability_right": 0.01698177494108677
+              },
+              {
+                "frame": 162,
+                "probability_right": 0.9374313354492188
+              },
+              {
+                "frame": 243,
+                "probability_right": 0.9999709129333496
+              },
+              {
+                "frame": 291,
+                "probability_right": 0.986522376537323
+              }
+            ]
+          }
+        ]
+      },
+      "training_input_sha256": "9a118997451c9e28f712289813efb8345711d96203c8999ebccf28ab9fe4fae3",
+      "evaluation_input_sha256": "51b6d71838d20875f0f1ba4c2af578ba262cb74414ff1b124f27f3782229c7b9",
+      "by_depth": [
+        {
+          "depth": 0.1,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.61991117607508
+        },
+        {
+          "depth": 0.2,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.5448448196689312
+        },
+        {
+          "depth": 0.3,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.9980434827680672
+        },
+        {
+          "depth": 0.4,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.8723039209697057
+        },
+        {
+          "depth": 0.5,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.8821326218750042
+        },
+        {
+          "depth": 0.6,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.9953055746310562
+        },
+        {
+          "depth": 0.7,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.499997308220394
+        },
+        {
+          "depth": 0.8,
+          "rounds": 2,
+          "accuracy": 1.0,
+          "brier_score": 0.056023396793055014
+        },
+        {
+          "depth": 0.9,
+          "rounds": 2,
+          "accuracy": 1.0,
+          "brier_score": 0.007750627524973908
+        }
+      ],
+      "model": "features-model-acceleration-3.json",
+      "model_sha256": "3aa691d669211fdab68f709d25f4fd202627d18543e5416301344263ce93d867"
+    },
+    {
+      "label": "acceleration-9",
+      "features": {
+        "kind": "acceleration",
+        "window": 9
+      },
+      "evaluation": {
+        "rounds": 2,
+        "prefixes": 10,
+        "training_overlap": false,
+        "evaluation_scope": "unseen whole rounds",
+        "training_motion_binding": "canonical-numeric-motion-v1",
+        "source_counts": {
+          "live": 0,
+          "historical": 0,
+          "synthetic": 2
+        },
+        "round_ids": [
+          "synthetic-a2b171fec932-000003",
+          "synthetic-a2b171fec932-000005"
+        ],
+        "accuracy": 0.6,
+        "brier_score": 0.39941349625587463,
+        "classes_present": [
+          "right"
+        ],
+        "play_by_play": [
+          {
+            "round_id": "synthetic-a2b171fec932-000003",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 21,
+                "probability_right": 0.0053549231961369514
+              },
+              {
+                "frame": 53,
+                "probability_right": 0.010459916666150093
+              },
+              {
+                "frame": 107,
+                "probability_right": 0.00034506252268329263
+              },
+              {
+                "frame": 160,
+                "probability_right": 1.0
+              },
+              {
+                "frame": 192,
+                "probability_right": 0.9999998807907104
+              }
+            ]
+          },
+          {
+            "round_id": "synthetic-a2b171fec932-000005",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 32,
+                "probability_right": 0.8346283435821533
+              },
+              {
+                "frame": 81,
+                "probability_right": 0.0005203798646107316
+              },
+              {
+                "frame": 162,
+                "probability_right": 0.9969581365585327
+              },
+              {
+                "frame": 243,
+                "probability_right": 0.9999874830245972
+              },
+              {
+                "frame": 291,
+                "probability_right": 0.9999935626983643
+              }
+            ]
+          }
+        ]
+      },
+      "internal_validation": {
+        "rounds": 2,
+        "prefixes": 10,
+        "training_overlap": false,
+        "evaluation_scope": "unseen whole rounds",
+        "training_motion_binding": "canonical-numeric-motion-v1",
+        "source_counts": {
+          "live": 0,
+          "historical": 0,
+          "synthetic": 2
+        },
+        "round_ids": [
+          "synthetic-a2b171fec932-000003",
+          "synthetic-a2b171fec932-000005"
+        ],
+        "accuracy": 0.6,
+        "brier_score": 0.39941349625587463,
+        "classes_present": [
+          "right"
+        ],
+        "play_by_play": [
+          {
+            "round_id": "synthetic-a2b171fec932-000003",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 21,
+                "probability_right": 0.0053549231961369514
+              },
+              {
+                "frame": 53,
+                "probability_right": 0.010459916666150093
+              },
+              {
+                "frame": 107,
+                "probability_right": 0.00034506252268329263
+              },
+              {
+                "frame": 160,
+                "probability_right": 1.0
+              },
+              {
+                "frame": 192,
+                "probability_right": 0.9999998807907104
+              }
+            ]
+          },
+          {
+            "round_id": "synthetic-a2b171fec932-000005",
+            "outcome": "right",
+            "prefixes": [
+              {
+                "frame": 32,
+                "probability_right": 0.8346283435821533
+              },
+              {
+                "frame": 81,
+                "probability_right": 0.0005203798646107316
+              },
+              {
+                "frame": 162,
+                "probability_right": 0.9969581365585327
+              },
+              {
+                "frame": 243,
+                "probability_right": 0.9999874830245972
+              },
+              {
+                "frame": 291,
+                "probability_right": 0.9999935626983643
+              }
+            ]
+          }
+        ]
+      },
+      "training_input_sha256": "9a118997451c9e28f712289813efb8345711d96203c8999ebccf28ab9fe4fae3",
+      "evaluation_input_sha256": "51b6d71838d20875f0f1ba4c2af578ba262cb74414ff1b124f27f3782229c7b9",
+      "by_depth": [
+        {
+          "depth": 0.1,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.4992594748738595
+        },
+        {
+          "depth": 0.2,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.6853924351441845
+        },
+        {
+          "depth": 0.3,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.938917932129073
+        },
+        {
+          "depth": 0.4,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.7396464245906675
+        },
+        {
+          "depth": 0.5,
+          "rounds": 2,
+          "accuracy": 0.0,
+          "brier_score": 0.4242046825760082
+        },
+        {
+          "depth": 0.6,
+          "rounds": 2,
+          "accuracy": 1.0,
+          "brier_score": 0.020960291628194128
+        },
+        {
+          "depth": 0.7,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.35106501008432567
+        },
+        {
+          "depth": 0.8,
+          "rounds": 2,
+          "accuracy": 0.5,
+          "brier_score": 0.4466028903755743
+        },
+        {
+          "depth": 0.9,
+          "rounds": 2,
+          "accuracy": 1.0,
+          "brier_score": 0.05211463369955993
+        }
+      ],
+      "model": "features-model-acceleration-9.json",
+      "model_sha256": "261d27bd51cd1b9f24f009ea31532bc30e0a251b9ffefb5d6c628a7bab6380c3"
+    }
+  ],
+  "scope": "exploratory validation comparison; choosing a model from these results needs a separate final test set",
+  "derivatives": "trailing quadratic fits only; acceleration can amplify quantization and impact noise",
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "artifacts": {
+    "../features-feature-comparison.png": "2b2cd426dbffc1239afa2dfccc931441e0cc413daff67e851df1568215a8d3fa"
+  }
+}

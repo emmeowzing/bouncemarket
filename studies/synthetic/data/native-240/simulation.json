@@ -1,0 +1,61 @@
+{
+  "generator": "published-fixed-step-v1",
+  "source_revision": "e62155467f5b45fc75ac37625268618169ffd6db",
+  "seed": 7,
+  "parameters": {
+    "gravity": 400.0,
+    "restitution": 0.85
+  },
+  "board": {
+    "width": 300.0,
+    "height": 400.0,
+    "ball_r": 5.0,
+    "pin_r": 3.0,
+    "last_row_y": 320.0,
+    "pins": [
+      [
+        80.0,
+        100.0
+      ],
+      [
+        150.0,
+        100.0
+      ],
+      [
+        220.0,
+        100.0
+      ],
+      [
+        60.0,
+        180.0
+      ],
+      [
+        120.0,
+        180.0
+      ],
+      [
+        180.0,
+        180.0
+      ],
+      [
+        240.0,
+        180.0
+      ],
+      [
+        100.0,
+        260.0
+      ],
+      [
+        200.0,
+        260.0
+      ]
+    ],
+    "wall_slant": 30.0,
+    "countdown_seconds": 5.0
+  },
+  "fps": 240,
+  "physics_hz": 240,
+  "position_decimals": 1,
+  "process_noise": 0,
+  "measurement_noise": 0
+}

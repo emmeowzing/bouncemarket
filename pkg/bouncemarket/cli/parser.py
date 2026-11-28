@@ -8,17 +8,22 @@ import argparse
 
 from bouncemarket.cli.commands import (
     analysis,
+    automation,
     brier,
     capture,
+    corners,
     game,
     history,
     live,
+    mesh,
     modeling,
     player_key,
     prediction,
     refresh,
+    rendering,
     replay,
     simulation,
+    staged,
     studies,
     synthetic,
     watch,
@@ -59,6 +64,11 @@ def build_parser() -> argparse.ArgumentParser:
         live.configure,
         simulation.configure,
         refresh.configure,
+        mesh.configure,
+        rendering.configure,
+        corners.configure,
+        staged.configure,
+        automation.configure,
     ):
         configure(commands)
     return parser

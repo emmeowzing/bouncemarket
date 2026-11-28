@@ -34,6 +34,7 @@ def simulate_dataset(
     measurement_noise: float = 0.0,
     process_noise: float = 0.0,
     quantization: float = 0.1,
+    sample_hz: int = 60,
 ) -> tuple[Trajectory, ...]:
     """
     Create a bounded CPU dataset whose noise is explicitly synthetic.
@@ -47,6 +48,7 @@ def simulate_dataset(
         measurement_noise (float): Gaussian coordinate noise standard deviation in pixels.
         process_noise (float): Gaussian per-frame acceleration noise standard deviation in pixels/second squared.
         quantization (float): Coordinate rounding interval in pixels.
+        sample_hz (int): Synthetic measurement cadence, 60 through 1000 Hz; integration follows the declared smaller step.
 
     Returns:
         tuple[Trajectory, ...]: Retained complete or explicitly partial synthetic examples.
@@ -56,6 +58,7 @@ def simulate_dataset(
     """
     if (
         rounds < 1
+        or not 60 <= sample_hz <= 1000
         or not 0 <= seed < 2**32
         or not all(math.isfinite(value) for value in (measurement_noise, process_noise, quantization))
         or not 0 <= measurement_noise <= 10
@@ -75,6 +78,7 @@ def simulate_dataset(
         "measurement_noise_pixels": measurement_noise,
         "process_noise_acceleration": process_noise,
         "quantization_pixels": quantization,
+        "sample_hz": sample_hz,
     }
     identity = hashlib.sha256(json.dumps(metadata, sort_keys=True).encode()).hexdigest()[:12]
     result: list[Trajectory] = []
@@ -83,7 +87,15 @@ def simulate_dataset(
     for index in range(rounds):
         random = np.random.default_rng(np.random.SeedSequence([seed, index]))
         initial = BallState(float(random.uniform(board.width * 0.15, board.width * 0.85)), 0, float(random.uniform(-20, 20)), 0)
-        trace = trace_ball(board, initial, parameters, acceleration_noise=process_noise, seed=(seed + index) % 2**32)
+        trace = trace_ball(
+            board,
+            initial,
+            parameters,
+            fps=sample_hz,
+            frames=min(10000, 30 * sample_hz),
+            acceleration_noise=process_noise,
+            seed=(seed + index) % 2**32,
+        )
         positions = np.asarray([(state.x, state.y) for state in trace.states])
         if measurement_noise:
             positions += random.normal(0.0, measurement_noise, size=positions.shape)
@@ -96,6 +108,7 @@ def simulate_dataset(
             "synthetic",
             board,
             samples,
+            fps=sample_hz,
             start_observed=True,
             result_added=trace.landed,
             outcome=outcome if trace.landed else None,

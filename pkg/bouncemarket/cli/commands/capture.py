@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 
 __all__ = ["configure"]
@@ -36,7 +37,30 @@ def _capture(arguments: argparse.Namespace) -> int:
     remaining = max(0, arguments.rounds - existing)
     count = existing
     if remaining:
-        count += capture_rounds(player_config(arguments), arguments.output, rounds=remaining, seconds=arguments.seconds)
+        if arguments.market_model is not None or arguments.market_output is not None:
+            import torch
+
+            from bouncemarket.learning.artifacts import load_model
+            from bouncemarket.studies.live.market import MarketRecorder
+
+            if arguments.market_model is None or arguments.market_output is None:
+                raise ValueError("Quote capture requires both --market-model and --market-output")
+            torch.set_num_threads(1)
+            model, _ = load_model(arguments.market_model)
+            arguments.market_output.parent.mkdir(parents=True, exist_ok=True)
+            descriptor = os.open(arguments.market_output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+                recorder = MarketRecorder(model, stream)
+                count += capture_rounds(
+                    player_config(arguments),
+                    arguments.output,
+                    rounds=remaining,
+                    seconds=arguments.seconds,
+                    on_market=recorder.observe,
+                    on_round=recorder.settle,
+                )
+        else:
+            count += capture_rounds(player_config(arguments), arguments.output, rounds=remaining, seconds=arguments.seconds)
     if arguments.plots:
         from bouncemarket.visualization.trajectories import render_study
 
@@ -66,4 +90,6 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     capture.add_argument("--seconds", type=float, default=3600.0)
     capture.add_argument("--plots", action="store_true", help="render per-round studies after collection")
     capture.add_argument("--resume", action="store_true", help="count validated existing complete examples toward the target")
+    capture.add_argument("--market-model", type=Path, help="fixed CPU model for public quote/decision commitment")
+    capture.add_argument("--market-output", type=Path, help="exclusive JSONL of quotes, forecasts and actual betting status")
     capture.set_defaults(handler=_capture)

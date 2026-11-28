@@ -5,10 +5,12 @@ Initialize and fit the small explicitly seeded CPU neural network.
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+import math
+from typing import TYPE_CHECKING, Literal, TypedDict
 
 import numpy as np
 import torch
+from attrs import frozen
 from torch import nn
 
 from bouncemarket.learning.features import DEFAULT_FEATURE_SPEC, FeatureSpec
@@ -16,9 +18,70 @@ from bouncemarket.learning.features import DEFAULT_FEATURE_SPEC, FeatureSpec
 if TYPE_CHECKING:
     from numpy.typing import NDArray
 
-__all__ = ["PathClassifier", "train_classifier"]
+__all__ = ["NETWORK_SETTINGS", "LEGACY_NETWORK", "NetworkSettings", "NetworkSpec", "PathClassifier", "train_classifier"]
 
 _LOGGER = logging.getLogger(__name__)
+
+
+class NetworkSettings(TypedDict):
+    """
+    Declare the editable static architecture and training algorithm keys.
+    """
+
+    hidden_layers: tuple[int, ...]
+    activation: Literal["tanh", "relu", "gelu"]
+    optimizer: Literal["adam", "sgd"]
+    learning_rate: float
+
+
+# Edit this map to select new models. Saved artifacts retain their own specification.
+NETWORK_SETTINGS: NetworkSettings = {
+    "hidden_layers": (32,),
+    "activation": "tanh",
+    "optimizer": "adam",
+    "learning_rate": 0.02,
+}
+
+
+@frozen
+class NetworkSpec:
+    """
+    Freeze the architecture and optimizer selected for one CPU model.
+
+    Attributes:
+        hidden_layers (tuple[int, ...]): One through eight hidden widths, each one through 512.
+        activation (Literal["tanh", "relu", "gelu"]): Hidden-layer nonlinear function.
+        optimizer (Literal["adam", "sgd"]): Training update algorithm.
+        learning_rate (float): Finite positive learning rate, at most one.
+    """
+
+    hidden_layers: tuple[int, ...]
+    activation: Literal["tanh", "relu", "gelu"]
+    optimizer: Literal["adam", "sgd"]
+    learning_rate: float
+
+    def __attrs_post_init__(self) -> None:
+        """
+        Reject unsupported architecture and training values before allocating tensors.
+
+        Returns:
+            None: Validates immutable network inputs.
+
+        Raises:
+            ValueError: If any layer or algorithm is outside the supported domain.
+        """
+        if (
+            not 1 <= len(self.hidden_layers) <= 8
+            or any(type(width) is not int or not 1 <= width <= 512 for width in self.hidden_layers)
+            or self.activation not in {"tanh", "relu", "gelu"}
+            or self.optimizer not in {"adam", "sgd"}
+            or not math.isfinite(self.learning_rate)
+            or not 0 < self.learning_rate <= 1
+        ):
+            raise ValueError("Use bounded hidden widths, a supported activation/optimizer and a positive learning rate")
+
+
+LEGACY_NETWORK = NetworkSpec((32,), "tanh", "adam", 0.02)
 
 
 class PathClassifier(nn.Module):
@@ -27,31 +90,46 @@ class PathClassifier(nn.Module):
 
     Attributes:
         specification (FeatureSpec): Causal input feature contract.
+        network (NetworkSpec): Frozen layer widths, activation and training algorithm.
         training_fingerprints (tuple[str, ...]): Recorded training-motion digests for overlap exclusion.
         training_fingerprint_contract (str): Numeric normalization contract, legacy binding, or unavailable provenance.
     """
 
     specification: FeatureSpec
+    network: NetworkSpec
     training_fingerprints: tuple[str, ...]
     training_fingerprint_contract: str
 
-    def __init__(self, seed: int, specification: FeatureSpec = DEFAULT_FEATURE_SPEC) -> None:
+    def __init__(self, seed: int, specification: FeatureSpec = DEFAULT_FEATURE_SPEC, network: NetworkSpec | None = None) -> None:
         """
         Initialize a small hidden layer and binary prediction head.
 
         Args:
             seed (int): Seed for a private CPU parameter generator.
             specification (FeatureSpec): Causal feature contract and input tensor width.
+            network (NetworkSpec | None): Explicit saved configuration; None snapshots the static NETWORK_SETTINGS map.
+
+        Raises:
+            ValueError: If the selected network exceeds the safe JSON model parameter budget.
 
         """
         super().__init__()
         self.specification = specification
+        self.network = network if network is not None else NetworkSpec(**NETWORK_SETTINGS)
+        widths = (specification.dimensions, *self.network.hidden_layers, 1)
+        if sum(left * right + right for left, right in zip(widths, widths[1:], strict=False)) > 32000:
+            raise ValueError("Network exceeds the 32000-parameter JSON model budget")
         self.training_fingerprints = ()
         self.training_fingerprint_contract = "unavailable"
         generator = torch.Generator(device="cpu").manual_seed(seed)
-        self.hidden_weight = nn.Parameter(torch.randn(specification.dimensions, 32, generator=generator, device="cpu") * 0.25)
-        self.hidden_bias = nn.Parameter(torch.zeros(32, device="cpu"))
-        self.output_weight = nn.Parameter(torch.randn(32, 1, generator=generator, device="cpu") * 0.1)
+        self.hidden_weight = nn.Parameter(torch.randn(specification.dimensions, widths[1], generator=generator, device="cpu") * 0.25)
+        self.hidden_bias = nn.Parameter(torch.zeros(widths[1], device="cpu"))
+        self.additional_weights = nn.ParameterList()
+        self.additional_biases = nn.ParameterList()
+        for left, right in zip(widths[1:-2], widths[2:-1], strict=True):
+            self.additional_weights.append(nn.Parameter(torch.randn(left, right, generator=generator, device="cpu") * 0.25))
+            self.additional_biases.append(nn.Parameter(torch.zeros(right, device="cpu")))
+        self.output_weight = nn.Parameter(torch.randn(widths[-2], 1, generator=generator, device="cpu") * 0.1)
         self.output_bias = nn.Parameter(torch.zeros(1, device="cpu"))
 
     def forward(self, features: torch.Tensor) -> torch.Tensor:
@@ -64,7 +142,10 @@ class PathClassifier(nn.Module):
         Returns:
             torch.Tensor: A one-dimensional logit for each trajectory.
         """
-        hidden = torch.tanh(features @ self.hidden_weight + self.hidden_bias)
+        activation = {"tanh": torch.tanh, "relu": torch.relu, "gelu": nn.functional.gelu}[self.network.activation]
+        hidden = activation(features @ self.hidden_weight + self.hidden_bias)
+        for weight, bias in zip(self.additional_weights, self.additional_biases, strict=True):
+            hidden = activation(hidden @ weight + bias)
         return (hidden @ self.output_weight + self.output_bias).squeeze(1)
 
 
@@ -107,7 +188,11 @@ def train_classifier(
     x_train = torch.tensor(features, dtype=torch.float32, device="cpu")
     y_train = torch.tensor(labels, dtype=torch.float32, device="cpu")
     model = PathClassifier(seed, specification)
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.02)
+    optimizer = (
+        torch.optim.Adam(model.parameters(), lr=model.network.learning_rate)
+        if model.network.optimizer == "adam"
+        else torch.optim.SGD(model.parameters(), lr=model.network.learning_rate)
+    )
     model.train()
     for epoch in range(epochs):
         optimizer.zero_grad(set_to_none=True)

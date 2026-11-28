@@ -1,0 +1,398 @@
+"""
+Re-render saved measurements and publish flat local study artifacts without training or acquisition.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import shutil
+import tempfile
+from collections import Counter
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import cattrs
+
+from bouncemarket.visualization.style import create_figure, save_figure, theme
+
+if TYPE_CHECKING:
+    from bouncemarket.trajectories.records import Trajectory
+
+__all__ = ["render_saved_studies", "publish_flat_studies"]
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def _object(value: object) -> dict[str, object]:
+    """
+    Validate a stored report object at its JSON boundary.
+
+    Args:
+        value (object): Decoded JSON value.
+
+    Returns:
+        dict[str, object]: Newly owned shallow mapping with string keys.
+
+    Raises:
+        ValueError: If the value is not a JSON object.
+    """
+    if not isinstance(value, dict) or any(not isinstance(key, str) for key in value):
+        raise ValueError("Saved study requires JSON object fields")
+    return dict(value)
+
+
+def _list(value: object) -> list[object]:
+    """
+    Validate a report's sequence without coercing other input shapes.
+
+    Args:
+        value (object): Decoded JSON sequence candidate.
+
+    Returns:
+        list[object]: Newly owned shallow list.
+
+    Raises:
+        ValueError: If the value is not a list.
+    """
+    if not isinstance(value, list):
+        raise ValueError("Saved study requires a JSON list")
+    return list(value)
+
+
+def _read(path: Path) -> dict[str, object]:
+    """
+    Read a bounded saved report without executing serialized model code.
+
+    Args:
+        path (Path): Existing JSON report.
+
+    Returns:
+        dict[str, object]: Validated top-level JSON object.
+
+    Raises:
+        ValueError: If the source is oversized or malformed.
+    """
+    with path.open("rb") as stream:
+        data = stream.read(32 * 1024 * 1024 + 1)
+    if len(data) > 32 * 1024 * 1024:
+        raise ValueError("Saved study report exceeds 32 MiB")
+    return _object(json.loads(data))
+
+
+def _write(path: Path, report: dict[str, object]) -> None:
+    """
+    Exclusively save a structured plotting receipt.
+
+    Args:
+        path (Path): New report path.
+        report (dict[str, object]): Prepared JSON data, retained caller-owned.
+
+    Returns:
+        None: Writes strict JSON with its final newline.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as stream:
+        json.dump(report, stream, indent=2, allow_nan=False)
+        stream.write("\n")
+
+
+def _feature(report: dict[str, object], output: Path) -> None:
+    """
+    Repaint measured feature scores without fitting or loading any model.
+
+    Args:
+        report (dict[str, object]): Saved feature-study measurements.
+        output (Path): New scratch directory for the plot and receipt.
+
+    Returns:
+        None: Saves the same score comparison with current white styling.
+    """
+    output.mkdir(parents=True, exist_ok=True)
+    comparisons = [_object(item) for item in _list(report["comparisons"])]
+    figure, axes = create_figure(
+        "Do derivatives help the NN?", "How do derivative order and causal smoothing change matched held-out performance?", rows=2
+    )
+    for axis, metric in zip(axes, ("accuracy", "brier_score"), strict=True):
+        values = [cattrs.structure(_object(item["evaluation"])[metric], float) for item in comparisons]
+        axis.bar([str(item["label"]) for item in comparisons], values, color=[theme().colors[index % 3] for index in range(len(values))])
+        axis.set(ylabel=metric.replace("_", " "), ylim=(0, 1))
+        axis.tick_params(axis="x", labelrotation=20)
+    report = dict(report)
+    report["artifacts"] = {"feature-comparison.png": save_figure(figure, output / "feature-comparison.png")}
+    report["palette_sha256"] = theme().sha256
+    _write(output / "feature-study.json", report)
+
+
+def _distributions(report: dict[str, object], output: Path, rounds: dict[str, Trajectory]) -> None:
+    """
+    Reuse saved contact/speed measurements and the original selected cohorts.
+
+    Args:
+        report (dict[str, object]): Stored distribution report.
+        output (Path): New scratch output directory.
+        rounds (dict[str, Trajectory]): Exact retained raw evidence by round identity.
+
+    Returns:
+        None: Draws the saved distributions without recalculating inferred contacts.
+    """
+    from bouncemarket.studies.distributions.metrics import RoundSummary
+    from bouncemarket.studies.distributions.rendering import compare_runs
+
+    measured: dict[str, tuple[RoundSummary, ...]] = {}
+    sizes = []
+    bins = 20
+    for selection in _list(report["comparisons"]):
+        chosen = _object(selection)
+        if chosen["selection"] != "all":
+            sizes.append(int(str(chosen["selection"])))
+        edges = _list(chosen["bin_edges"])
+        bins = len(_list(edges[1])) - 1
+        for run in _list(chosen["runs"]):
+            data = _object(run)
+            label = str(data["label"])
+            rows = cattrs.structure(data["rounds"], tuple[RoundSummary, ...])
+            if label not in measured or len(rows) > len(measured[label]):
+                measured[label] = rows
+    prepared = tuple(measured.items())
+    runs = tuple((label, tuple(rounds[row.round_id] for row in rows)) for label, rows in prepared)
+    compare_runs(runs, output, sample_sizes=tuple(sizes), bins=bins, prepared_metrics=prepared)
+
+
+def _online(report: dict[str, object], output: Path, rounds: dict[str, Trajectory], label: str) -> None:
+    """
+    Repaint originally committed probabilities without forecasting again.
+
+    Args:
+        report (dict[str, object]): Saved online report with explicit eligible IDs.
+        output (Path): New scratch output directory.
+        rounds (dict[str, Trajectory]): Original independently settled evidence.
+        label (str): Fixed method label.
+
+    Returns:
+        None: Saves the original probabilities and scores with refreshed figure digests.
+    """
+    from bouncemarket.studies.live.records import LiveEvaluation, OnlinePrediction
+    from bouncemarket.studies.live.rendering import render_live_study
+    from bouncemarket.studies.models.records import DepthScore
+
+    output.mkdir(parents=True, exist_ok=True)
+    eligible = {str(key): rounds[str(key)] for key in _list(report["eligible_round_ids"])}
+    predictions = cattrs.structure(report["predictions"], tuple[OnlinePrediction, ...])
+    selected = tuple(item for item in predictions if item.round_id in eligible)
+    evaluation = LiveEvaluation(
+        eligible,
+        selected,
+        cattrs.structure(report["by_depth"], tuple[DepthScore, ...]),
+        None if report["accuracy"] is None else cattrs.structure(report["accuracy"], float),
+        None if report["brier_score"] is None else cattrs.structure(report["brier_score"], float),
+    )
+    report = dict(report)
+    report["artifacts"] = render_live_study(evaluation, output, label=label)
+    _write(output / "online-evaluation.json", report)
+
+
+def _alias(relative: Path, labels: dict[str, str]) -> str:
+    """
+    Give one artifact a descriptive, collision-checkable flat filename.
+
+    Args:
+        relative (Path): Artifact path within its owning campaign.
+        labels (dict[str, str]): Stable descriptive labels for measured rounds.
+
+    Returns:
+        str: A single filename with no directory components.
+    """
+    parts = list(relative.parts)
+    if parts[0] == "motion" and len(parts) == 3:
+        return f"{labels.get(parts[1], parts[1])}-{parts[2]}"
+    if parts[0] == "models":
+        return "-".join(parts[1:])
+    if parts[0] == "neural":
+        parts[0] = "nn"
+    return "-".join(parts)
+
+
+def publish_flat_studies(source: Path, output: Path, *, labels: dict[str, str] | None = None) -> dict[str, object]:
+    """
+    Copy reviewable results into one flat folder while updating relative artifact references.
+
+    Args:
+        source (Path): Owned campaign directory with rendered plots and saved model outputs.
+        output (Path): Flat local study destination; existing unrelated files remain untouched.
+        labels (dict[str, str] | None): Optional descriptive labels for per-round plot filenames.
+
+    Returns:
+        dict[str, object]: Published artifact names and digests with source-byte provenance.
+
+    Raises:
+        ValueError: If aliases collide, outputs already exist or a source crosses a symlink boundary.
+    """
+    output.mkdir(parents=True, exist_ok=True)
+    selected = []
+    for path in sorted(source.rglob("*")):
+        if not path.is_file() or path.suffix not in {".png", ".gif", ".csv", ".json", ".jsonl"}:
+            continue
+        relative = path.relative_to(source)
+        if path.is_symlink():
+            raise ValueError("Flat publication rejects symlinked study inputs")
+        if path.name.startswith("round-") or ".cache" in relative.parts:
+            continue
+        selected.append(path)
+    aliases = {path.resolve(): _alias(path.relative_to(source), labels or {}) for path in selected}
+    if len(set(aliases.values())) != len(aliases) or any((output / name).exists() for name in aliases.values()):
+        raise ValueError("Flat study aliases must be unique and unused")
+
+    def rewrite(value: object, origin: Path) -> object:
+        """
+        Remap exact owned relative references while preserving unknown strings.
+
+        Args:
+            value (object): JSON value, never modified in place.
+            origin (Path): Report owning its relative paths.
+
+        Returns:
+            object: New JSON value with known paths remapped to flat filenames.
+        """
+        if isinstance(value, str):
+            return aliases.get((origin.parent / value).resolve(), value)
+        if isinstance(value, list):
+            return [rewrite(item, origin) for item in value]
+        if isinstance(value, dict):
+            return {str(rewrite(key, origin)): rewrite(item, origin) for key, item in value.items()}
+        return value
+
+    provenance = {}
+    for path in selected:
+        destination = output / aliases[path.resolve()]
+        if path.suffix == ".json" and path.name != "refresh.json":
+            original = _read(path)
+            transformed = _object(rewrite(original, path))
+            # Preserve exact weight bytes when this file contains no artifact references.
+            if transformed == original:
+                shutil.copyfile(path, destination)
+            else:
+                _write(destination, transformed)
+        elif path.name != "refresh.json":
+            shutil.copyfile(path, destination)
+        provenance[destination.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    artifacts = {name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in provenance if (output / name).exists()}
+    report: dict[str, object] = {"background": "white", "layout": "flat", "artifacts": artifacts, "source_sha256": provenance}
+    _write(output / "plot-index.json", report)
+    links = [f"- [{name}]({name})" for name in sorted(artifacts) if Path(name).suffix in {".png", ".gif"}]
+    with (output / "RESULTS.md").open("x", encoding="utf-8") as stream:
+        stream.write(
+            "# Study results\n\nWhite-background plots and GIFs are stored directly in this directory.\n"
+            "Collected records are separate under `data/<collection-date>/`.\n\n"
+            "[Live comparison](live-live-comparison.json) | [Physical fit](physics-fit.json) | [Artifact receipt](plot-index.json)\n\n"
+        )
+        stream.write("\n".join(links) + "\n")
+    _LOGGER.info("Published %d flat study artifacts", len(artifacts))
+    return report
+
+
+def render_saved_studies(
+    source: Path, datasets: tuple[Path, ...], output: Path, *, brier_reports: tuple[Path, ...] = ()
+) -> dict[str, object]:
+    """
+    Re-render the campaign from saved evidence and fixed weights, then flatten its public results.
+
+    Args:
+        source (Path): Original campaign reports and safe model weights.
+        datasets (tuple[Path, ...]): Explicit original real-data cohorts, kept separate on disk.
+        output (Path): Flat white plot destination.
+        brier_reports (tuple[Path, ...]): Additional saved Brier reports to render with unchanged measurements.
+
+    Returns:
+        dict[str, object]: Named artifact and source-byte inventory.
+
+    Raises:
+        ValueError: If saved cohort membership, scores or output ownership cannot be preserved.
+    """
+    from bouncemarket.learning.artifacts import load_model
+    from bouncemarket.learning.datasets import combine_datasets
+    from bouncemarket.physics.calibration.serialization import load_calibration
+    from bouncemarket.studies.brier.records import BrierStudy
+    from bouncemarket.studies.brier.rendering import render_brier_study
+    from bouncemarket.studies.models.rendering import render_model_study
+    from bouncemarket.visualization.trajectories import render_study
+
+    raw_directories = (*datasets, *(path for path in source.glob("synthetic-*") if path.is_dir() and any(path.glob("round-*.json"))))
+    all_rounds = combine_datasets(raw_directories)
+    rounds = {item.round_id: item for item in all_rounds}
+    labels = {}
+    for category in ("historical", "live", "synthetic"):
+        members = sorted((item for item in all_rounds if item.source == category), key=lambda item: item.round_id)
+        for index, item in enumerate(members, start=1):
+            labels[item.round_id] = f"{category}-{index:03d}"
+    scratch_root = Path.cwd() / ".cache"
+    scratch_root.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="white-studies-", dir=scratch_root) as temporary:
+        work = Path(temporary) / "campaign"
+        shutil.copytree(
+            source,
+            work,
+            ignore=shutil.ignore_patterns(
+                "*.png",
+                "*.csv",
+                "round-*.json",
+                "study.json",
+                "model-study.json",
+                "feature-study.json",
+                "online-evaluation.json",
+                "brier-study.json",
+                "distributions.json",
+                "refresh.json",
+                ".cache",
+            ),
+        )
+        calibration = load_calibration(source / "physics-fit.json")
+        for path in sorted(source.glob("motion/*/study.json")):
+            trajectory = rounds[str(_read(path)["round_id"])]
+            render_study(trajectory, work / path.parent.relative_to(source), calibration=calibration)
+        for path in sorted(source.glob("neural/*/model-study.json")):
+            old = _read(path)
+            identifiers = {
+                str(key) for group in _object(old["groups"]).values() for key in _list(_object(_object(group)["metrics"])["round_ids"])
+            }
+            traces = [_object(item) for item in _list(old["traces"])]
+            examples = max(Counter(str(item["group"]) for item in traces).values())
+            model, training = load_model(source / "models" / f"model-{path.parent.name}.json")
+            fresh = render_model_study(
+                model,
+                training,
+                tuple(item for item in all_rounds if item.round_id in identifiers),
+                work / path.parent.relative_to(source),
+                examples=examples,
+                every=3,
+            )
+            if fresh["groups"] != old["groups"]:
+                raise ValueError("Restyling changed a saved model score; retain the original evidence")
+        for path in sorted(source.rglob("feature-study.json")):
+            _feature(_read(path), work / path.parent.relative_to(source))
+        for path in sorted(source.rglob("distributions.json")):
+            _distributions(_read(path), work / path.parent.relative_to(source), rounds)
+        for path in sorted(source.rglob("online-evaluation.json")):
+            _online(_read(path), work / path.parent.relative_to(source), rounds, path.parent.name)
+        for path in sorted(source.rglob("brier-study.json")):
+            destination = work / path.parent.relative_to(source)
+            if (destination / "brier-study.json").exists():
+                continue
+            report = _read(path)
+            render_brier_study(
+                cattrs.structure(report["study"], BrierStudy),
+                destination,
+                source_sha256=cattrs.structure(report["source_sha256"], tuple[str, ...]),
+            )
+        for index, path in enumerate(brier_reports, start=1):
+            report = _read(path)
+            render_brier_study(
+                cattrs.structure(report["study"], BrierStudy),
+                work / f"online-full-coverage-{index}",
+                source_sha256=cattrs.structure(report["source_sha256"], tuple[str, ...]),
+            )
+        from bouncemarket.visualization.organization import organize_studies
+
+        publish_flat_studies(work, output, labels=labels)
+        return organize_studies(output, datasets)

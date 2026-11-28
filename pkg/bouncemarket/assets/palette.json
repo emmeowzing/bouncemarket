@@ -10,11 +10,11 @@
   "base_accent": "#C9971A",
   "base_secondary": "#2F6B2E",
   "base_text": "#F5E6D8",
-  "foreground": "#F5E6D8",
-  "background": "#14110F",
+  "foreground": "#241A15",
+  "background": "#FFFFFF",
   "primary": "#C44A11",
   "secondary": "#C9971A",
   "tertiary": "#618A59",
-  "grid": "#584D46",
-  "derivation": "Tertiary and grid mix base_secondary/base_surface with 25 percent base_text in sRGB, rounded half up"
+  "grid": "#DDD5CE",
+  "derivation": "White plotting canvas with base_surface text; tertiary mixes base_secondary with 25 percent base_text in sRGB, rounded half up; pale warm grid preserves the brand hue"
 }

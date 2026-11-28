@@ -11,7 +11,14 @@ import numpy as np
 from attrs import define, field, frozen
 
 from bouncemarket.physics.server.enclosure import CellEnvelope, enclose_start
-from bouncemarket.physics.server.mesh_records import MeshConfig, MeshForecast, NextContactEstimate, WeightedLanding
+from bouncemarket.physics.server.mesh_records import (
+    MeshCellView,
+    MeshConfig,
+    MeshForecast,
+    MeshParticlePath,
+    NextContactEstimate,
+    WeightedLanding,
+)
 from bouncemarket.physics.server.prior import LaunchPrior
 from bouncemarket.physics.server.records import ServerContact, ServerParameters
 from bouncemarket.physics.server.solver import simulate_server
@@ -36,6 +43,7 @@ class _Candidate:
         outcome (Literal["left", "right"] | None): Simulated terminal side, not the observed result.
         contacts (tuple[ServerContact, ...]): Ordered simulated corrections.
         steps (int): Simulated physics-step count.
+        floor_x (float | None): Exact terminal center x, absent when the trace did not land.
     """
 
     start: float
@@ -43,6 +51,7 @@ class _Candidate:
     outcome: Literal["left", "right"] | None
     contacts: tuple[ServerContact, ...]
     steps: int
+    floor_x: float | None
 
 
 @frozen
@@ -220,7 +229,7 @@ class AdaptiveStartMesh:
             trace = simulate_server(self.board, start, self.parameters, frames=self.config.horizon)
             positions = np.asarray([(round(state.x, 1), round(state.y, 1)) for state in trace.states], dtype=np.float64)
             positions.setflags(write=False)
-            self._cache[start] = _Candidate(start, positions, trace.outcome, trace.contacts, trace.steps)
+            self._cache[start] = _Candidate(start, positions, trace.outcome, trace.contacts, trace.steps, trace.floor_x)
         return self._cache[start]
 
     def _cell(self, lower: int, upper: int, depth: int) -> _Cell:
@@ -343,6 +352,53 @@ class AdaptiveStartMesh:
         self._observed = observed
         self._forecast = self._summarize(assessments, frame, len(self._cache) - before)
         return self._forecast
+
+    def cells(self) -> tuple[MeshCellView, ...]:
+        """
+        Inspect current launch intervals without refining, dropping mass, or exposing mutable state.
+
+        Returns:
+            tuple[MeshCellView, ...]: Remaining possible mass and supported side labels; empty before the first update.
+        """
+        if self._observed is None:
+            return ()
+        possible = sum(cell.upper - cell.lower for cell in self._cells)
+        return tuple(
+            MeshCellView(
+                self._prior.start(cell.lower),
+                self._prior.start(cell.upper - 1),
+                (cell.upper - cell.lower) / possible,
+                cell.depth,
+                assessment.side,
+                len(assessment.valid_probes),
+            )
+            for cell in self._cells
+            for assessment in (_assess(cell, self._observed),)
+        )
+
+    def particle_paths(self) -> tuple[MeshParticlePath, ...]:
+        """
+        Freeze sampled prefix-consistent paths for a launch-conditioned forward animation.
+
+        Returns:
+            tuple[MeshParticlePath, ...]: Normalized matching-probe quadrature; empty when no probe matches.
+        """
+        if self._observed is None:
+            return ()
+        weighted: dict[float, tuple[_Candidate, float]] = {}
+        for cell in self._cells:
+            assessment = _assess(cell, self._observed)
+            weight = (cell.upper - cell.lower) / len(cell.probes)
+            for candidate in assessment.valid_probes:
+                previous = weighted.get(candidate.start)
+                weighted[candidate.start] = (candidate, weight + (previous[1] if previous is not None else 0.0))
+        total = math.fsum(weight for _, weight in weighted.values())
+        return tuple(
+            MeshParticlePath(
+                candidate.start, weight / total, tuple((float(x), float(y)) for x, y in candidate.positions), candidate.floor_x
+            )
+            for candidate, weight in weighted.values()
+        )
 
     def _summarize(self, assessments: list[_Assessment], frame: int, new_starts: int) -> MeshForecast:
         """

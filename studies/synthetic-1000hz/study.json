@@ -1,0 +1,108 @@
+{
+  "round_id": "synthetic-406f5408cedd-000000",
+  "source": "synthetic",
+  "complete": true,
+  "bottom_contact_evidence": "observed",
+  "input_sha256": "ed689609487b6949e0c5bc0bca2e3b1433831297854d46c3d64840e683160be3",
+  "renderer_sha256": "73f808d348c9c6bef960c346dd5a97e58547f8e9ed80a8cafbce5d7d67cabb8a",
+  "renderer_inputs": {
+    "visualization/trajectories/rendering.py": "73f808d348c9c6bef960c346dd5a97e58547f8e9ed80a8cafbce5d7d67cabb8a",
+    "visualization/trajectories/charts.py": "cd801fa94294ab2ba2517c6a0b3e5d56cce9e9bbb92a35d3754745875a0c3b96",
+    "visualization/trajectories/records.py": "d0984b50f5b6c523aa437036326061b597b2e1317816188ec2ad56e477e62423",
+    "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
+    "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6",
+    "trajectories/records.py": "dd01444f842ce0ab2f5fe9e302a60671b9a4dff4c24a48f9dadfd484d6678e4b",
+    "trajectories/kinematics.py": "985edbae375fdddf76dbbebd39c602efbf1f6c6010fdf3efa5977ca5491af068",
+    "game/board.py": "a710b8ee696fcf219b5bab0852e2bbea58247b9c430c51e23f6a81351563df83",
+    "physics/engine.py": "f28e31852ad167071522fd15f2f99a3a6eff610972f3094a03d5b0c1e8357ffd",
+    "physics/parameters.py": "c61df917e8b658099d5966f91e37bd5c4238738de353cdcbd07d6b01a3775e2e",
+    "physics/records.py": "a7c7e7e0f17d2a42a746d0a8f1ecf5903e5129f990d79da4c846d41e70363073",
+    "physics/observations.py": "6a106e93bd47a063ce18947750878dc186da4abe30c6e7fab1504cf54992b18c",
+    "physics/calibration/records.py": "76accf8e89caedf672a6996251c8563114b881418ac54a2eb0c9c31d04f2f2de",
+    "physics/calibration/geometry.py": "bbc239e89659c30c1ced3bdd65e671cf2982a8786ebfc6f03756fb7f86e38248",
+    "physics/calibration/impacts.py": "d9b990ba3f81a46acc3e2442a1230059aeb815b46430ba55ec57c45b0b43f43f",
+    "physics/calibration/diagnostics.py": "ef53c3791eae098f7a9c5daf489452ccefa9a2e2af2667cfc0a0308b14b8c25f",
+    "physics/calibration/fitting.py": "63ed3a06d0828efa6391551feade9a05271f8af58815e0084b6f912f5d7fd485"
+  },
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "calibration": {
+    "parameters": {
+      "gravity": 232.60805897146216,
+      "horizontal_acceleration": -36.82319838907105,
+      "linear_drag": 5.386407528095201e-10,
+      "quadratic_drag": 0.0016299961839124912,
+      "wind_x": 0.0,
+      "wind_y": 0.0,
+      "pin_restitution": 0.5194401244168019,
+      "wall_restitution": 0.6422174840085193,
+      "friction": 0.0,
+      "magnus": 0.0
+    },
+    "flight_windows": 264,
+    "design_rank": 4,
+    "condition_number": 16.137466943263014,
+    "acceleration_rmse": 7372.724784746453,
+    "pin_impacts": 1,
+    "wall_impacts": 2,
+    "unidentified": [
+      "wind versus constant acceleration",
+      "friction versus unobserved spin",
+      "Magnus lift versus unobserved spin",
+      "unknown server integrator",
+      "measurement noise versus process noise"
+    ],
+    "training_rounds": [
+      "synthetic-406f5408cedd-000000"
+    ]
+  },
+  "evaluation_scope": "retrospective fit on this round",
+  "impacts": [
+    {
+      "frame": 1127,
+      "collider": "pin:8",
+      "normal_x": -0.6657876226837711,
+      "normal_y": -0.7461413012835388,
+      "restitution": 0.5194401244168019,
+      "tangential_ratio": 1.3916849015317991,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 1537,
+      "collider": "wall:left",
+      "normal_x": 0.9971993098884564,
+      "normal_y": -0.07478994824163424,
+      "restitution": 0.5701492537313418,
+      "tangential_ratio": 0.7670454545454805,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 1872,
+      "collider": "divider",
+      "normal_x": -1.0,
+      "normal_y": 0.0,
+      "restitution": 0.7142857142856969,
+      "tangential_ratio": 1.0,
+      "frame_uncertainty": 1
+    }
+  ],
+  "timing": {
+    "observations": 0,
+    "absolute_delay_identifiable": false,
+    "reason": "No live receipt timing for this path"
+  },
+  "noise": {
+    "one_step_rmse_pixels": 0.06470957524264778,
+    "assumed_quantization_pixels": 0.1,
+    "nominal_residual_sigma_pixels": 0.07071067811865475,
+    "exceeds_three_sigma": false,
+    "conclusion": "Model error, coordinate rounding, hidden state, and injected process noise are not uniquely distinguishable from one position trace"
+  },
+  "prediction_landed": true,
+  "artifacts": {
+    "trajectory.png": "fcd61ba3d82dc80b6f6f8d22f1b17435d2ba951d394e08be2609277dbbdc1ce4",
+    "velocity.png": "a1d87cc4fb1cabee2bc4378e24326984efa8251c4b2e7f41a4461c68a416f6a2",
+    "acceleration.png": "8f4d44f6a1b9f697e10c8f12e1cbb1d7f203b9688bba5a441a1b966bc4a8b7fe",
+    "timing.png": "80f18d6931cff0701028b65f8801073e281a292b113461faf923ac4c417f6281",
+    "residuals.png": "5ec0eabc92671f0c9b0596e93a2847dd0beaf3dfbc8404564016674a28aeeaee"
+  }
+}

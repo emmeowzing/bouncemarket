@@ -1,0 +1,12 @@
+# Reviewed repository metadata. Applied with gh; this file does not install a settings service.
+repository:
+  name: bouncemarket
+  description: CPU trajectory modeling, live forecasts, and probability studies for Bounce Market
+  homepage: https://bouncemarket.minhanhday.com/
+  topics:
+    - bounce-market
+    - trajectory-prediction
+    - physics-simulation
+    - probability
+    - pytorch
+    - cpu

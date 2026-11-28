@@ -1,0 +1,108 @@
+{
+  "complete_live_rounds": 10,
+  "methods": [
+    {
+      "method": "position",
+      "source_sha256": "bf78ccf7497cef5acd1e4e6ce5704d12d6e28bd102335dc36a8a6470b2bafc92",
+      "description": "Fixed CPU neural probability; no fitting or model selection during the live sample",
+      "issued_predictions": 151,
+      "abstentions": 0,
+      "unseen_rounds": 10,
+      "accuracy": 0.6622516556291391,
+      "brier_score": 0.204162402785509,
+      "report": "position-online-evaluation.json"
+    },
+    {
+      "method": "velocity-3",
+      "source_sha256": "6d5701898d975861885ffa347f1703d2620d6617b54682fa136cf13f11bd0d73",
+      "description": "Fixed CPU neural probability; no fitting or model selection during the live sample",
+      "issued_predictions": 151,
+      "abstentions": 0,
+      "unseen_rounds": 10,
+      "accuracy": 0.6158940397350994,
+      "brier_score": 0.26542916527322313,
+      "report": "velocity-3-online-evaluation.json"
+    },
+    {
+      "method": "velocity-9",
+      "source_sha256": "6b5aee8e538bea2dace9db4329a9ca9befee6face598a5c7db20013839c34795",
+      "description": "Fixed CPU neural probability; no fitting or model selection during the live sample",
+      "issued_predictions": 151,
+      "abstentions": 0,
+      "unseen_rounds": 10,
+      "accuracy": 0.6291390728476821,
+      "brier_score": 0.2691381954024125,
+      "report": "velocity-9-online-evaluation.json"
+    },
+    {
+      "method": "acceleration-3",
+      "source_sha256": "4fec17e639d792fcbd8f366fb77d0b6e67e03eca2cc9a20cb441cc2b86b929f3",
+      "description": "Fixed CPU neural probability; no fitting or model selection during the live sample",
+      "issued_predictions": 151,
+      "abstentions": 0,
+      "unseen_rounds": 10,
+      "accuracy": 0.6026490066225165,
+      "brier_score": 0.3368922879257826,
+      "report": "acceleration-3-online-evaluation.json"
+    },
+    {
+      "method": "acceleration-9",
+      "source_sha256": "b4bd68d0654633d2b76e1820d0a56fd9627a0d5b9ed674e0d068d8ef79a602b8",
+      "description": "Fixed CPU neural probability; no fitting or model selection during the live sample",
+      "issued_predictions": 151,
+      "abstentions": 0,
+      "unseen_rounds": 10,
+      "accuracy": 0.5629139072847682,
+      "brier_score": 0.34322871353623485,
+      "report": "acceleration-9-online-evaluation.json"
+    },
+    {
+      "method": "physics",
+      "source_sha256": "8bc7b97cd01e22cbf5aba52253f7f695386c9e61bcaf6f40718479a0c48c2deb",
+      "description": "Zero/one side conditional on candidate physics; hidden spin, forces, material and solver uncertainty are uncalibrated",
+      "issued_predictions": 151,
+      "abstentions": 0,
+      "unseen_rounds": 10,
+      "accuracy": 0.7350993377483444,
+      "brier_score": 0.26490066225165565,
+      "report": "physics-online-evaluation.json"
+    },
+    {
+      "method": "server-mesh",
+      "source_sha256": "e233845dc803ea517bc0feff051fccbf3c6137a5ef6f6e6264145db9245f63d9",
+      "description": "Bounds conditional on solver source e62155467f5b45fc75ac37625268618169ffd6db, 240 Hz, gravity 400, restitution 0.85 and uniform 53-bit launch prior; midpoints are decisions under unresolved mass, not calibrated point probabilities",
+      "issued_predictions": 26,
+      "abstentions": 125,
+      "unseen_rounds": 10,
+      "accuracy": 0.8846153846153846,
+      "brier_score": 0.25,
+      "report": "server-mesh-online-evaluation.json"
+    },
+    {
+      "method": "constant-half",
+      "source_sha256": "",
+      "description": "Constant P(right)=0.50 reference",
+      "issued_predictions": 151,
+      "abstentions": 0,
+      "unseen_rounds": 10,
+      "accuracy": 0.9072847682119205,
+      "brier_score": 0.25,
+      "report": "constant-half-online-evaluation.json"
+    }
+  ],
+  "common_brier_rounds": [
+    "6e43ca46e80d49aeb312107cc548311c-000001",
+    "6e43ca46e80d49aeb312107cc548311c-000002",
+    "6e43ca46e80d49aeb312107cc548311c-000003",
+    "6e43ca46e80d49aeb312107cc548311c-000004",
+    "6e43ca46e80d49aeb312107cc548311c-000005",
+    "6e43ca46e80d49aeb312107cc548311c-000006",
+    "6e43ca46e80d49aeb312107cc548311c-000007",
+    "6e43ca46e80d49aeb312107cc548311c-000008",
+    "6e43ca46e80d49aeb312107cc548311c-000009",
+    "6e43ca46e80d49aeb312107cc548311c-000010"
+  ],
+  "training_exclusion": "Union of every selected method's training IDs and known motion fingerprints",
+  "scope": "Fixed methods, shared actually received cutoffs, forecasts flushed before settlement; no orders placed",
+  "timing": "Computation is synchronous; audit events retain compute and batch delays. No claim of order execution latency."
+}

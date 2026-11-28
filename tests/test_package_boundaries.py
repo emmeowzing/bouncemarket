@@ -72,6 +72,16 @@ print(json.dumps(commands))
         "live-test",
         "simulate",
         "refresh",
+        "mesh-study",
+        "render-studies",
+        "organize-studies",
+        "index-studies",
+        "staged-study",
+        "auto-bet",
+        "corner-study",
+        "launch-study",
+        "contact-study",
+        "likelihood-study",
     }
 
 

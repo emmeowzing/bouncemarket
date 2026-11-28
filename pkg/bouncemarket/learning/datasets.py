@@ -78,7 +78,7 @@ def combine_datasets(directories: tuple[Path, ...], *, max_bytes: int = 256 * 10
 
 
 def split_rounds(
-    rounds: tuple[Trajectory, ...], seed: int, *, required_training_ids: tuple[str, ...] = ()
+    rounds: tuple[Trajectory, ...], seed: int, *, required_training_ids: tuple[str, ...] = (), validation_ids: tuple[str, ...] | None = None
 ) -> tuple[tuple[Trajectory, ...], tuple[Trajectory, ...]]:
     """
     Assign complete rounds before deriving any training or evaluation prefixes.
@@ -87,6 +87,7 @@ def split_rounds(
         rounds (tuple[Trajectory, ...]): At least four unique complete examples.
         seed (int): Explicit stable partition seed.
         required_training_ids (tuple[str, ...]): Selected development examples that must remain in training.
+        validation_ids (tuple[str, ...] | None): Fixed nonempty validation identities; None uses the original seeded split.
 
     Returns:
         tuple[tuple[Trajectory, ...], tuple[Trajectory, ...]]: Training and held-out partitions.
@@ -106,6 +107,18 @@ def split_rounds(
     }:
         raise ValueError("Required training identities must uniquely select existing development examples")
     ordered = sorted(rounds, key=lambda trajectory: hashlib.sha256(f"{seed}:{trajectory.round_id}".encode()).digest())
+    if validation_ids is not None:
+        selected = set(validation_ids)
+        if (
+            not selected
+            or len(selected) != len(validation_ids)
+            or not selected < {item.round_id for item in rounds}
+            or selected.intersection(required_training_ids)
+        ):
+            raise ValueError("Fixed validation identities must uniquely select a separate nonempty existing partition")
+        return tuple(item for item in ordered if item.round_id not in selected), tuple(
+            item for item in ordered if item.round_id in selected
+        )
     test_count = max(1, len(rounds) // 4)
     eligible = [item for item in ordered if item.round_id not in required_training_ids]
     if len(eligible) < test_count:

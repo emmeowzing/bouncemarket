@@ -1,0 +1,137 @@
+# Local studies
+
+Saved CPU experiments connect observed ball motion, candidate physics, neural probabilities, and decisions made before settlement.
+Plots sit directly inside each named study. Inputs and numerical results live in that study's `data/`, with acquisition dates only
+under `data/<date>/`. Most outputs stay local; the root README publishes a selected GIF and three example plots.
+
+<!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->
+
+- [Regenerate from saved evidence](#regenerate-from-saved-evidence)
+- [Study inventory](#study-inventory)
+- [Mesh animation controls](#mesh-animation-controls)
+- [Observed findings](#observed-findings)
+- [Endpoint likelihood and synthetic time](#endpoint-likelihood-and-synthetic-time)
+- [Logarithmic GIF contrast and replay](#logarithmic-gif-contrast-and-replay)
+
+<!-- mdformat-toc end -->
+
+## Regenerate from saved evidence
+
+From the repository root, after `poetry sync`, this presentation-only command reuses the saved campaign and collected rounds:
+
+```bash
+poetry run bouncemarket render-studies \
+    --input build/refresh-20261128/campaign \
+    --dataset studies/development/data/2026-11-28 \
+    --dataset studies/historical/data/2026-11-28 \
+    --dataset studies/live-comparison/data/2026-11-28 \
+    --output build/studies-preview
+```
+
+Use an empty output destination. This performs no acquisition, model training, or orders.
+For new evidence, use the [complete refresh](../docs/research.md#complete-local-refresh), which exports named studies after scoring.
+
+## Study inventory
+
+| Study                             | Evidence and outputs                                                                                                                    |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `historical/`                     | The same selected 762-frame public replay, trajectory and derivative plots, adaptive launch refinement and spatial probability GIFs.    |
+| `development/`                    | Twenty complete new live training/validation drops, partial records, per-drop motion plots and measured ephemerides.                    |
+| `live-comparison/`                | Ten later independent drops scored by eight fixed methods; confidence, depth accuracy, exact/rounded Brier components and motion plots. |
+| `nn-*`                            | Fixed position, velocity and acceleration models, causal prefix probabilities, and separately labeled training/held-out groups.         |
+| `features/`                       | Identical whole-round partitions and CPU JSON weights for the five feature variants.                                                    |
+| `physics/`                        | Original frozen calibration, launch evidence, corrected zero-lateral-force fit and held-out free-flight residuals.                      |
+| `first-contact-restarted/`        | Drop four's force comparison and restitution/friction sensitivity, restarted six frames before the detected contact.                    |
+| `corner-thresholds/`              | Mirrored lower-left/right visits, narrower/deeper threshold counts, causal model revisions and actual quote costs.                      |
+| `corner-cases/`                   | Ten additional complete drops plus partial records and committed public quotes; no orders.                                              |
+| `brier-replay/`, `distributions/` | Fixed-method replay decompositions and bounce, landing and speed histograms across sample sizes.                                        |
+| `synthetic/`                      | Clearly labeled pipeline controls, including source-matched simulated motion and mesh animations.                                       |
+
+## Mesh animation controls
+
+```bash
+poetry run bouncemarket mesh-study \
+    --input studies/historical/data/2026-11-28/round-replay-FYv-qiLU.json \
+    --output build/mesh-preview --resolution 10 --speed 0.75
+```
+
+`--resolution` defaults to 10 and supports 1-16. It multiplies hypothesis budgets and both axes of the base 24-by-32 spatial grid.
+The field is a normalized Gaussian-smoothed weighted sample on accessible board geometry. It is computed at that resolution,
+not an enlarged coarse image. `--bandwidth` controls smoothing in pixels, default 8.
+
+`--speed 1.1` plays faster than physical time; `--speed 0.75` plays at three quarters of physical speed.
+Below one, inverse speed also multiplies grid/hypothesis detail and adds intermediate display samples.
+Bounded frame, grid and hypothesis limits reject oversized combinations. GIF timing uses ten-millisecond units.
+The original 60 Hz measurements and 240 Hz source-step model retain their actual cadence.
+
+`adaptive-mesh.gif` shows successive observed prefixes refining launch intervals and conservative outcome bounds.
+`board-probability.gif` rolls out one frozen frame-two sample distribution over the board without admitting later measurements.
+Sampled density is distinct from the interval mesh's rigorous unresolved mass. Their settings, paths, weights and digests are in `data/mesh.json`.
+
+For synthetic motion with explicit truth:
+
+```bash
+poetry run bouncemarket simulate --engine server --rounds 1 --output build/server-demo/data \
+    --mesh-output build/server-demo --mesh-resolution 10 --mesh-speed 1.1
+```
+
+## Observed findings
+
+The original fixed-method live comparison used ten drops. Position-only NN prefix Brier was 0.2042 versus the neutral baseline's 0.25;
+prefix accuracy was 0.6623. Nine outcomes were right and one left. Repeated prefixes are correlated, and that aggregate includes
+forecasts after betting closes. The interval method frequently abstained. This small sample does not establish live profitability.
+
+All 41 complete measured drops had constant rounded x before the first possible pin contact. The earlier fitted lateral acceleration
+of about -0.95 pixels/second squared was a fit artifact, not observed launch drift. The corrected candidate constrains that term to zero
+when every training round supports a stationary launch, while retaining sub-quantization uncertainty. Original online scores stay frozen.
+
+On drop four, restarting shortly before contact favored restitution 0.85 and zero friction in the local grid, with position RMSE 1.56 pixels.
+The following window's RMSE was 27.73 pixels. Adding friction improved a different following-window comparison but worsened the local fit.
+These competing fits do not identify hidden spin or rolling friction from position alone.
+
+At the broad 0.65 side/depth thresholds, lower-left visits reversed in 6/22 drops and lower-right visits in 7/27.
+The threshold-sensitivity plot retains counts for narrower and deeper regions instead of calling every lower-side visit a rare corner.
+Ten additional complete quote-observed drops retain early picks and revisions while the actual market remained open.
+The decision comparison uses `P(side) - executable one-share cost`, assuming a winning share pays one point.
+A cheap marginal price alone does not establish positive expected value or calibration; retrospective one-cent scenarios are labeled hypothetical.
+
+## Endpoint likelihood and synthetic time
+
+The 1000-run `endpoint-likelihood/` study uses independent synthetic launches and the selected real board geometry.
+Each run counts once per cell visited strictly before the modeled betting deadline. `visit-likelihood.png` uses a logarithmic
+visit-frequency scale so holes and uncommon positions remain visible; `right-endpoint-likelihood.png` shows the empirical right-side
+fraction after a cell visit, with at least five independent visits. `mean-endpoint.png` shows terminal center x conditioned on the same visits.
+The full support counts, 40-bin endpoint distributions and per-run cell memberships are retained in `data/likelihood.json`.
+Zero visits are evidence gaps, not impossible states. These are synthetic conditional visit statistics, without conditioning on
+current velocity, exact time or quoted cost, and do not establish live calibration.
+
+```bash
+poetry run bouncemarket likelihood-study \
+    --input studies/historical/data/2026-11-28/round-replay-FYv-qiLU.json \
+    --runs 1000 --sample-hz 240 --output build/endpoint-likelihood-preview
+```
+
+Synthetic cadence is independent of the web feed. `simulate --engine server --sample-hz 240` retains every native physics step,
+while its 60 Hz projection is identical to the published-step observations. `simulate --engine pymunk --sample-hz 1000` uses a finer
+candidate integration and measurement clock. The CLI defaults to 240 Hz; the candidate Python API retains its 60 Hz default.
+The generated examples and full velocity/acceleration plots are saved locally in `synthetic-1000hz/` and the synthetic data folders.
+High-rate synthetic evidence does not invent missing live observations. GIF playback remains separately controlled by `--fps`,
+`--every`, `--max-frames` and `--speed`.
+
+## Logarithmic GIF contrast and replay
+
+Mesh GIF density now uses a logarithmic scale over five decades below the global peak. Positive low-density regions use visibly
+contrasting green/gold/orange colors; zero density remains white. `--density-decades 3` narrows the displayed dynamic range,
+while `--density-decades 7` exposes more faint tails. The actual floor and global peak are recorded alongside each animation.
+
+Numerical paths, mesh cells and timing are saved before rendering in `data/mesh-inputs.json`. To change palette presentation or contrast
+without rerunning simulations or refinement, select a new output and replay that snapshot:
+
+```bash
+poetry run bouncemarket mesh-study \
+    --input studies/historical/data/2026-11-28/round-replay-FYv-qiLU.json \
+    --replay studies/historical/data/mesh-inputs.json \
+    --density-decades 5 --output build/mesh-contrast-preview
+```
+
+Replay keeps the recorded numerical resolution and playback timing. It validates the motion and source binding before rendering.

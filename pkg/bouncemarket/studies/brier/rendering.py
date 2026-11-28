@@ -7,6 +7,7 @@ from __future__ import annotations
 import csv
 import json
 import logging
+import math
 from pathlib import Path
 
 import cattrs
@@ -45,6 +46,8 @@ def render_brier_study(study: BrierStudy, output: Path, *, source_sha256: tuple[
         "Brier decomposition throughout the drops",
         "How do reliability, resolution, and outcome uncertainty evolve with observed round time?",
         rows=3,
+        legend_rows=math.ceil(len(study.curves) / min(3, max(1, len(study.curves)))),
+        footer_lines=3,
     )
     components = (
         ("reliability", "Reliability (lower is better)"),
@@ -79,13 +82,14 @@ def render_brier_study(study: BrierStudy, output: Path, *, source_sha256: tuple[
         provenance = "Source modes and missing evidence are recorded in JSON"
     figure.text(
         0.5,
-        0.035,
+        0.22 / figure.get_figheight(),
         f"BS = reliability - resolution + uncertainty; {rounding}\n"
         f"n = {len(study.round_ids)} independent drops at every cutoff; empirical terms, uncorrected for small-sample bias\n"
         f"{provenance}",
         color=palette.foreground,
         ha="center",
         fontsize=9,
+        va="bottom",
     )
     artifact = save_figure(figure, output / "brier-time.png")
     with (output / "brier-time.csv").open("x", encoding="utf-8") as stream:

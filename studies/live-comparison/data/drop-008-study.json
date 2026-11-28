@@ -1,0 +1,523 @@
+{
+  "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+  "source": "live",
+  "complete": true,
+  "bottom_contact_evidence": "bracketed",
+  "input_sha256": "8b9b1434fd313cef350e1abe8b4dacb93db3f272b792451d06ef32c0ba2fce90",
+  "renderer_sha256": "73f808d348c9c6bef960c346dd5a97e58547f8e9ed80a8cafbce5d7d67cabb8a",
+  "renderer_inputs": {
+    "visualization/trajectories/rendering.py": "73f808d348c9c6bef960c346dd5a97e58547f8e9ed80a8cafbce5d7d67cabb8a",
+    "visualization/trajectories/charts.py": "cd801fa94294ab2ba2517c6a0b3e5d56cce9e9bbb92a35d3754745875a0c3b96",
+    "visualization/trajectories/records.py": "d0984b50f5b6c523aa437036326061b597b2e1317816188ec2ad56e477e62423",
+    "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
+    "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6",
+    "trajectories/records.py": "dd01444f842ce0ab2f5fe9e302a60671b9a4dff4c24a48f9dadfd484d6678e4b",
+    "trajectories/kinematics.py": "985edbae375fdddf76dbbebd39c602efbf1f6c6010fdf3efa5977ca5491af068",
+    "game/board.py": "a710b8ee696fcf219b5bab0852e2bbea58247b9c430c51e23f6a81351563df83",
+    "physics/engine.py": "f28e31852ad167071522fd15f2f99a3a6eff610972f3094a03d5b0c1e8357ffd",
+    "physics/parameters.py": "c61df917e8b658099d5966f91e37bd5c4238738de353cdcbd07d6b01a3775e2e",
+    "physics/records.py": "a7c7e7e0f17d2a42a746d0a8f1ecf5903e5129f990d79da4c846d41e70363073",
+    "physics/observations.py": "6a106e93bd47a063ce18947750878dc186da4abe30c6e7fab1504cf54992b18c",
+    "physics/calibration/records.py": "76accf8e89caedf672a6996251c8563114b881418ac54a2eb0c9c31d04f2f2de",
+    "physics/calibration/geometry.py": "bbc239e89659c30c1ced3bdd65e671cf2982a8786ebfc6f03756fb7f86e38248",
+    "physics/calibration/impacts.py": "d9b990ba3f81a46acc3e2442a1230059aeb815b46430ba55ec57c45b0b43f43f",
+    "physics/calibration/diagnostics.py": "ef53c3791eae098f7a9c5daf489452ccefa9a2e2af2667cfc0a0308b14b8c25f",
+    "physics/calibration/fitting.py": "63ed3a06d0828efa6391551feade9a05271f8af58815e0084b6f912f5d7fd485"
+  },
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "calibration": {
+    "parameters": {
+      "gravity": 403.85125184083995,
+      "horizontal_acceleration": -0.9499263623965652,
+      "linear_drag": 7.93038125478628e-23,
+      "quadratic_drag": 1.0102789427602063e-24,
+      "wind_x": 0.0,
+      "wind_y": 0.0,
+      "pin_restitution": 0.6625633019075662,
+      "wall_restitution": 0.8512073130839397,
+      "friction": 0.0,
+      "magnus": 0.0
+    },
+    "flight_windows": 388,
+    "design_rank": 4,
+    "condition_number": 6.545980589098083,
+    "acceleration_rmse": 21.68771608502461,
+    "pin_impacts": 271,
+    "wall_impacts": 52,
+    "unidentified": [
+      "wind versus constant acceleration",
+      "friction versus unobserved spin",
+      "Magnus lift versus unobserved spin",
+      "unknown server integrator",
+      "measurement noise versus process noise",
+      "apparent contact energy gain; restitution estimate exceeds passive model"
+    ],
+    "training_rounds": [
+      "09080714700041fda2f51f9c647f31c1-000004",
+      "09080714700041fda2f51f9c647f31c1-000017",
+      "replay-FYv-qiLU",
+      "09080714700041fda2f51f9c647f31c1-000005",
+      "09080714700041fda2f51f9c647f31c1-000018",
+      "09080714700041fda2f51f9c647f31c1-000008",
+      "09080714700041fda2f51f9c647f31c1-000014",
+      "09080714700041fda2f51f9c647f31c1-000021",
+      "09080714700041fda2f51f9c647f31c1-000016",
+      "09080714700041fda2f51f9c647f31c1-000010",
+      "09080714700041fda2f51f9c647f31c1-000002",
+      "09080714700041fda2f51f9c647f31c1-000020",
+      "09080714700041fda2f51f9c647f31c1-000009",
+      "09080714700041fda2f51f9c647f31c1-000007",
+      "09080714700041fda2f51f9c647f31c1-000012",
+      "09080714700041fda2f51f9c647f31c1-000011"
+    ]
+  },
+  "evaluation_scope": "separate round",
+  "impacts": [
+    {
+      "frame": 58,
+      "collider": "pin:8",
+      "normal_x": 0.390802314390996,
+      "normal_y": -0.9204746335813068,
+      "restitution": 0.5152042723631521,
+      "tangential_ratio": 2.020075471698117,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 69,
+      "collider": "wall:right",
+      "normal_x": -0.994309153919809,
+      "normal_y": -0.10653312363426524,
+      "restitution": 0.8464912280701772,
+      "tangential_ratio": 0.3128654970760287,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 97,
+      "collider": "pin:7",
+      "normal_x": 0.9357586140391163,
+      "normal_y": 0.3526412004454279,
+      "restitution": null,
+      "tangential_ratio": 1.133688396279036,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 105,
+      "collider": "pin:11",
+      "normal_x": 0.581901189927489,
+      "normal_y": -0.8132594943564891,
+      "restitution": 0.1988976592269994,
+      "tangential_ratio": 2.3005378044922584,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 113,
+      "collider": "pin:6",
+      "normal_x": 0.943753106155412,
+      "normal_y": 0.3306509861198234,
+      "restitution": 0.2856882073749551,
+      "tangential_ratio": 2.105942181472033,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 123,
+      "collider": "pin:3",
+      "normal_x": -0.5603093677042111,
+      "normal_y": 0.8282834131279626,
+      "restitution": 0.8032568959787301,
+      "tangential_ratio": 2.4166666666666967,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 147,
+      "collider": "pin:16",
+      "normal_x": 0.9692606427937003,
+      "normal_y": -0.24603618906807825,
+      "restitution": null,
+      "tangential_ratio": 1.0841362992481425,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 157,
+      "collider": "pin:30",
+      "normal_x": 0.03149349118170419,
+      "normal_y": -0.9995039569772538,
+      "restitution": 0.8372008474682501,
+      "tangential_ratio": 2.3751284686536245,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 168,
+      "collider": "pin:16",
+      "normal_x": 0.1588417743225955,
+      "normal_y": 0.9873040518148649,
+      "restitution": 0.8591288524000437,
+      "tangential_ratio": 1.796644113667108,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 187,
+      "collider": "pin:39",
+      "normal_x": -0.07124704998790755,
+      "normal_y": -0.9974586998307352,
+      "restitution": 0.7532956685499022,
+      "tangential_ratio": 3.079831932773057,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 193,
+      "collider": "pin:31",
+      "normal_x": -0.6413814702087218,
+      "normal_y": 0.7672221384142265,
+      "restitution": 0.8358537849982666,
+      "tangential_ratio": 1.4471384884228546,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 203,
+      "collider": "pin:38",
+      "normal_x": 0.8250872204917516,
+      "normal_y": -0.565005379249787,
+      "restitution": 0.8197813121272364,
+      "tangential_ratio": 4.9337260677469255,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 209,
+      "collider": "pin:39",
+      "normal_x": -0.7213873210309508,
+      "normal_y": -0.6925318281897143,
+      "restitution": null,
+      "tangential_ratio": 1.0478821362799267,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 234,
+      "collider": "pin:42",
+      "normal_x": -0.8992741632056758,
+      "normal_y": -0.43738539000603543,
+      "restitution": 0.8334732326058556,
+      "tangential_ratio": 0.503575607853229,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 265,
+      "collider": "pin:39",
+      "normal_x": 0.3541067509896652,
+      "normal_y": -0.9352050090239805,
+      "restitution": null,
+      "tangential_ratio": 1.4424178154824985,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 275,
+      "collider": "pin:38",
+      "normal_x": 0.47687390180561845,
+      "normal_y": -0.8789717184168586,
+      "restitution": null,
+      "tangential_ratio": 0.9108108821278815,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 283,
+      "collider": "pin:37",
+      "normal_x": 0.9760179032069383,
+      "normal_y": -0.2176902676270393,
+      "restitution": 0.7982747419331554,
+      "tangential_ratio": 3.766265803268694,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 289,
+      "collider": "pin:38",
+      "normal_x": -0.9520698847128304,
+      "normal_y": 0.30588058882985336,
+      "restitution": null,
+      "tangential_ratio": 1.7345334596624074,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 305,
+      "collider": "pin:58",
+      "normal_x": 0.16734526571995348,
+      "normal_y": -0.9858983527935921,
+      "restitution": 0.44492992876239534,
+      "tangential_ratio": 2.2481786956617005,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 329,
+      "collider": "pin:62",
+      "normal_x": -0.3481865296036278,
+      "normal_y": -0.937425272009765,
+      "restitution": null,
+      "tangential_ratio": 0.9508506616257089,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 333,
+      "collider": "pin:63",
+      "normal_x": -0.9410515730681311,
+      "normal_y": -0.33826311774415496,
+      "restitution": 0.8427097993567388,
+      "tangential_ratio": null,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 336,
+      "collider": "pin:62",
+      "normal_x": 0.9451566334102385,
+      "normal_y": -0.3266174188873339,
+      "restitution": 0.35125295508273585,
+      "tangential_ratio": 2.268956992455587,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 347,
+      "collider": "pin:51",
+      "normal_x": 0.9623629311549436,
+      "normal_y": 0.2717675270131908,
+      "restitution": null,
+      "tangential_ratio": 0.825194881600239,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 385,
+      "collider": "pin:51",
+      "normal_x": 0.2602906072454495,
+      "normal_y": -0.9655303204870344,
+      "restitution": 0.8093973516044043,
+      "tangential_ratio": 2.2056901943263254,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 410,
+      "collider": "pin:52",
+      "normal_x": -0.5582960507180825,
+      "normal_y": -0.8296418020764096,
+      "restitution": 0.9229345550532364,
+      "tangential_ratio": -4.081674673986786,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 430,
+      "collider": "pin:51",
+      "normal_x": 0.6468238718028645,
+      "normal_y": -0.7626394160190986,
+      "restitution": 0.8673530749802454,
+      "tangential_ratio": -0.3120677274273745,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 450,
+      "collider": "pin:52",
+      "normal_x": -0.8768495560666442,
+      "normal_y": -0.480764865631557,
+      "restitution": 0.6557783018867954,
+      "tangential_ratio": 2.7091075236065114,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 481,
+      "collider": "pin:73",
+      "normal_x": -0.18955038519889975,
+      "normal_y": -0.9818709953303176,
+      "restitution": 0.2727171243581171,
+      "tangential_ratio": 1.9403439803439906,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 485,
+      "collider": "pin:72",
+      "normal_x": 0.7340198916324746,
+      "normal_y": -0.6791279693016996,
+      "restitution": null,
+      "tangential_ratio": 1.2186113165680452,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 511,
+      "collider": "pin:68",
+      "normal_x": 0.603563742268957,
+      "normal_y": -0.7973147490284448,
+      "restitution": 0.16817946306921744,
+      "tangential_ratio": 1.6206612251628283,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 521,
+      "collider": "pin:56",
+      "normal_x": 0.04223632914725872,
+      "normal_y": 0.9991076481041291,
+      "restitution": null,
+      "tangential_ratio": 1.029701417638939,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 527,
+      "collider": "pin:55",
+      "normal_x": 0.9898048538141517,
+      "normal_y": 0.14243016311844098,
+      "restitution": 0.7890177906224659,
+      "tangential_ratio": 1.1403560591821225,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 532,
+      "collider": "pin:56",
+      "normal_x": -0.9841391082114747,
+      "normal_y": -0.17739846585786334,
+      "restitution": 0.7483663520381694,
+      "tangential_ratio": 1.0228029720727345,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 558,
+      "collider": "pin:54",
+      "normal_x": 0.9991549812433501,
+      "normal_y": 0.041101380227442044,
+      "restitution": null,
+      "tangential_ratio": 1.5557163044209947,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 568,
+      "collider": "pin:65",
+      "normal_x": 0.24948463688928033,
+      "normal_y": -0.968378756456493,
+      "restitution": 0.8191265644459891,
+      "tangential_ratio": 2.573097617217493,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 582,
+      "collider": "pin:55",
+      "normal_x": -0.23551172012991564,
+      "normal_y": 0.9718715088330598,
+      "restitution": 0.4047257922886432,
+      "tangential_ratio": 1.3017960230917138,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 596,
+      "collider": "pin:67",
+      "normal_x": -0.2773364928491525,
+      "normal_y": -0.960772850227426,
+      "restitution": 0.7389830508474584,
+      "tangential_ratio": 1.384357541899437,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 610,
+      "collider": "pin:56",
+      "normal_x": 0.4084694031553817,
+      "normal_y": 0.9127720124356826,
+      "restitution": null,
+      "tangential_ratio": 0.8592011526454899,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 637,
+      "collider": "pin:68",
+      "normal_x": 0.3457759471152443,
+      "normal_y": -0.9383171075902622,
+      "restitution": 0.44779197489352507,
+      "tangential_ratio": 1.5653479641929011,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 643,
+      "collider": "pin:69",
+      "normal_x": -0.7513365766634165,
+      "normal_y": -0.6599191985142561,
+      "restitution": 0.5668155811583987,
+      "tangential_ratio": 1.1651503799635976,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 680,
+      "collider": "pin:69",
+      "normal_x": 0.4001241927635712,
+      "normal_y": -0.9164609268077394,
+      "restitution": 0.5959749382950319,
+      "tangential_ratio": 1.7016347718292324,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 688,
+      "collider": "pin:70",
+      "normal_x": -0.6666595222913437,
+      "normal_y": -0.7453623825618497,
+      "restitution": 0.5872432793454587,
+      "tangential_ratio": 1.0764381402679266,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 721,
+      "collider": "pin:70",
+      "normal_x": 0.930376553598482,
+      "normal_y": -0.366605330722578,
+      "restitution": null,
+      "tangential_ratio": 1.2358965457385842,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 732,
+      "collider": "pin:83",
+      "normal_x": 0.14026612714841702,
+      "normal_y": -0.990113838694715,
+      "restitution": 0.7249423963133595,
+      "tangential_ratio": 2.2557310239429786,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 769,
+      "collider": "pin:87",
+      "normal_x": -0.619254542999951,
+      "normal_y": -0.7851903023942168,
+      "restitution": 0.8065994746153482,
+      "tangential_ratio": 0.8227235593539759,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 785,
+      "collider": "pin:73",
+      "normal_x": 0.47310484288776145,
+      "normal_y": 0.8810061337108537,
+      "restitution": 0.5141439205955215,
+      "tangential_ratio": 1.764763658686404,
+      "frame_uncertainty": 1
+    },
+    {
+      "frame": 801,
+      "collider": "pin:85",
+      "normal_x": 0.8794441362906841,
+      "normal_y": -0.47600211254145997,
+      "restitution": null,
+      "tangential_ratio": 1.6220558541566377,
+      "frame_uncertainty": 1
+    }
+  ],
+  "timing": {
+    "observations": 39,
+    "absolute_delay_identifiable": false,
+    "receipt_interval_median_seconds": 0.4975722290109843,
+    "relative_jitter_p95_seconds": 0.03085541225406843,
+    "buffer_lookahead_median_seconds": 0.8,
+    "reason": "Server-frame origin and one-way clock offset are not synchronized"
+  },
+  "noise": {
+    "one_step_rmse_pixels": 0.0714439430191209,
+    "assumed_quantization_pixels": 0.1,
+    "nominal_residual_sigma_pixels": 0.07071067811865475,
+    "exceeds_three_sigma": false,
+    "conclusion": "Model error, coordinate rounding, hidden state, and injected process noise are not uniquely distinguishable from one position trace"
+  },
+  "prediction_landed": true,
+  "artifacts": {
+    "../drop-008-trajectory.png": "0038165bcd734e35fd8872a47dc0b9611d01681edb57f9d0f878a50820093253",
+    "../drop-008-velocity.png": "769e6466d4037b4e2ffd449a3032911d0c4cfad5c176332692582a109ff22180",
+    "../drop-008-acceleration.png": "809082f14a27f3207d2ae14bb881e951784cc80d9d1528ded417740e8b9db7c9",
+    "../drop-008-timing.png": "5e3267cd55b2fc4aef2617c8784f64c676ef28e6b3cf31e164025e80de07ccd2",
+    "../drop-008-residuals.png": "2210e89a696256803daf186688f5f12e35729a4a6a5b920abdaabd93bbc390f1"
+  }
+}

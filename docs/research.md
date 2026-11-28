@@ -130,6 +130,13 @@ poetry run bouncemarket fit --dataset captures/session --output build/physics-fi
 A single-round fit is retrospective. Dataset fitting splits complete rounds before evaluation.
 Neither establishes exact server physics merely by returning coefficients.
 
+`launch-study --dataset PATH --output build/launch-evidence.json` measures horizontal span and acceleration before the earliest possible
+pin contact. If every training round has at least twelve frame-zero constant-x positions, calibration constrains lateral acceleration
+to zero and records the unresolved sub-quantization forcing. Otherwise it keeps the lateral fit channel.
+`contact-study --input ROUND --parameters FIT --output studies/first-contact` compares original and zero-lateral-force paths,
+then restarts from measured precontact state for a restitution/friction grid and a separate following-window check.
+Position-only captures do not uniquely distinguish rolling, spin and contact friction.
+
 ## Forecast initial and live motion
 
 ```bash
@@ -288,7 +295,7 @@ poetry run bouncemarket refresh \
     --share-id PUBLIC_SHARE_ID \
     --development-rounds 20 --test-rounds 10 --seconds 1200 \
     --seed 7 --epochs 200 --prediction-stride 30 \
-    --output build/refresh-new
+    --output build/refresh-new --studies-output studies
 ```
 
 Replace `PUBLIC_SHARE_ID` with the same previously selected public replay ID; repeat `--share-id` for multiple segments.
@@ -296,6 +303,11 @@ Choose a new output directory. The command re-reads board geometry, re-fetches t
 collects the requested live development rounds, and fits the physical and five neural feature models locally.
 Historical examples stay in training, while whole live development rounds form the internal validation partition.
 Every model is fixed before a separate later live collection starts. No synthetic records enter these real-data models.
+
+`--studies-output` defaults to `studies` and must be empty before collection starts. After scoring, the command exports plots directly
+under `studies/<study-name>/` and results beneath that study's `data/`; original raw copies are retained under `data/<acquisition-date>/`.
+The internal campaign directory below remains the computation and recovery record. See [the study guide](../studies/README.md)
+for mesh GIF controls, saved-data rendering, symmetric corner cases and the measured findings.
 
 The shared live sample compares position, velocity windows 3/9, acceleration windows 3/9, fitted physical tracing,
 the conditional published-solver interval mesh, and a constant 50/50 baseline.
@@ -438,4 +450,88 @@ This memory/input budget is separate from sample count; no fixed 100-drop or 100
 
 Trace horizons are bounded at 10000 frames, ensembles at 128 members, and individual round files at eight MiB.
 Integration rejects states beyond its supported travel/drag/lift budget.
-These workflows need a checkout and locked environment. Player actions remain explicit `buy` or interactive `play` commands.
+These workflows need a checkout and locked environment. Player actions require explicit `buy`, interactive `play`, or bounded `auto-bet` commands.
+
+## Static network shape and training algorithm
+
+Edit the `NETWORK_SETTINGS` dictionary near the top of [network.py](../pkg/bouncemarket/learning/network.py) to select new CPU models:
+
+```python
+NETWORK_SETTINGS: NetworkSettings = {
+    "hidden_layers": (32,),
+    "activation": "tanh",
+    "optimizer": "adam",
+    "learning_rate": 0.02,
+}
+```
+
+`hidden_layers` accepts one through eight widths, each 1-512, within a total 32000-parameter JSON model budget.
+For example `(64, 32)` selects two hidden layers. Activations are `tanh`, `relu`, or `gelu`; optimizers are `adam` or `sgd`.
+The learning rate must be finite, positive and at most one. Feature width still follows the separately declared position/derivative inputs.
+Changing this map affects newly initialized models, not existing saved weights or frozen online scores.
+New version-three JSON artifacts save the full network contract. Legacy versions one/two explicitly retain their original 32-unit tanh shape.
+
+The [study guide](../studies/README.md#endpoint-likelihood-and-synthetic-time) documents native-rate synthetic sampling and the
+1000-run, before-close conditional endpoint heatmap. [PyPI publishing](publishing.md) describes package metadata and release gates.
+
+## Staged live learning and portable defaults
+
+`staged-study` collects fresh drops in bounded stages. Both the initial baseline and current selected weights issue and flush forecasts
+from the same announced prefix while the server reports betting open. Settlement scores the last such pair before that label can enter
+training for the next stage. Buffered future coordinates and later outcomes never enter forecast features.
+
+The baseline artifact's original validation identities remain fixed as training grows. After each stage, a new candidate trains on the
+original training records and all newly settled drops. Lower Brier on that frozen validation cohort selects the incumbent;
+every candidate is saved, including rejected candidates. Repeated validation selection is model selection, not an independent test.
+The fresh chronological forecasts provide separate prequential evidence, with one paired forecast per independent eligible drop.
+Repeated known motion and drops without an observed-open forecast remain explicit exclusions.
+
+From the repository root, with the existing encrypted observer and the original retained cohorts:
+
+```bash
+poetry run bouncemarket staged-study \
+  --base-url https://bouncemarket.minhanhday.com \
+  --player-key .config/local/observer.gpg \
+  --dataset studies/development/data/2026-11-28 \
+  --dataset studies/historical/data/2026-11-28 \
+  --baseline-model studies/features/data/model-position.json \
+  --output studies/staged-live-50 \
+  --export-model pkg/bouncemarket/assets/default-model.json \
+  --rounds 50 --stage-size 5 --seconds 600 --epochs 200 --commit-best
+```
+
+Choose a new output directory for each campaign. Its `data/<date>/stage-NNN/` contains raw complete/partial rounds and append-only
+prediction/settlement events. `data/checkpoints/` retains every candidate; `data/progress.json` binds the source cohorts, baseline,
+validation identities, selected model digests and stage outcomes. Stage-specific plots preserve intermediate results, while
+`accuracy.png` and `brier.png` show the latest cumulative and baseline-relative evidence versus fresh completed-drop number.
+Missing forecasts do not count as correct or incorrect observations. Stage connections close before fitting or signed checkpoint hooks run.
+
+`--commit-best` requires a clean existing checkout, enabled Git signing, working hooks and an available signing key. It signs a local
+commit of each completed stage's evidence and selected export. Remote publication remains a separate operator action.
+An interrupted or failed stage retains its captured inputs and flushed events; it does not claim all 50 drops completed.
+Capture stages never call the order endpoint.
+
+The selected export is non-executable JSON with CPU tensor values, architecture, feature contract, training motion and validation evidence.
+`live-test`, `evaluate`, and `auto-bet` load the packaged export by default; use `--model PATH` to override it.
+For example, record three live drops without orders:
+
+```bash
+poetry run bouncemarket live-test \
+  --base-url https://bouncemarket.minhanhday.com \
+  --player-key .config/local/observer.gpg --rounds 3 --seconds 180 \
+  --output build/default-model-live-test
+```
+
+Explicit automation can spend the existing player's game points. With `BOUNCEMARKET_PLAYER_ID` supplied through the secret manager:
+
+```bash
+poetry run bouncemarket auto-bet \
+  --base-url https://bouncemarket.minhanhday.com \
+  --max-orders 2 --max-points 2 --minimum-edge 0.05 \
+  --rounds 3 --seconds 180 --output build/explicit-orders
+```
+
+Each attempted one-share order reserves one whole point against the budget, including an unknown response outcome.
+The pinned server's one-share cost is capped below one point; execution quotes can move between observation and the request.
+The command requires actual one-share costs, an open market and a positive model edge, attempts at most one order per drop,
+and never retries a failed or uncertain order. Probabilities and quote edges do not establish profit or calibration.

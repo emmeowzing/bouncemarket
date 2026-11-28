@@ -8,7 +8,47 @@ from typing import Literal
 
 from attrs import frozen
 
-__all__ = ["MeshConfig", "WeightedLanding", "NextContactEstimate", "MeshForecast"]
+__all__ = ["MeshConfig", "WeightedLanding", "NextContactEstimate", "MeshForecast", "MeshCellView", "MeshParticlePath"]
+
+
+@frozen
+class MeshCellView:
+    """
+    Expose one retained launch interval without granting mutable mesh access.
+
+    Attributes:
+        lower_x (float): Inclusive canonical launch-position boundary.
+        upper_x (float): Inclusive canonical launch-position boundary.
+        mass (float): Share of remaining possible generator outputs, not an asserted posterior density.
+        depth (int): Binary subdivision depth.
+        side (Literal["left", "right"] | None): Uniform supported terminal conclusion, otherwise unresolved.
+        consistent_probes (int): Sampled starts agreeing with the visible prefix.
+    """
+
+    lower_x: float
+    upper_x: float
+    mass: float
+    depth: int
+    side: Literal["left", "right"] | None
+    consistent_probes: int
+
+
+@frozen
+class MeshParticlePath:
+    """
+    Retain a sampled conditional trajectory for explicitly approximate spatial views.
+
+    Attributes:
+        start_x (float): Canonical launch position of this point simulation.
+        weight (float): Normalized quadrature weight among matching probes, not a certified probability bound.
+        positions (tuple[tuple[float, float], ...]): Rounded frame positions from the fixed solver.
+        floor_x (float | None): Exact terminal center x, absent when the horizon did not land.
+    """
+
+    start_x: float
+    weight: float
+    positions: tuple[tuple[float, float], ...]
+    floor_x: float | None
 
 
 @frozen

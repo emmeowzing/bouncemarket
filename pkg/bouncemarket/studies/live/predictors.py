@@ -161,12 +161,12 @@ class _PhysicalPredictor:
         return ForecastValue(float(trace.states[-1].x >= trajectory.board.width / 2))
 
 
-def neural_method(path: Path, *, key: str) -> ForecastMethod:
+def neural_method(path: Path | None, *, key: str) -> ForecastMethod:
     """
     Load a safe fixed CPU model and preserve its exact training exclusions.
 
     Args:
-        path (Path): Previously saved JSON model.
+        path (Path | None): Previously saved JSON model; None selects the packaged portable default.
         key (str): Safe unique method label.
 
     Returns:
@@ -179,7 +179,9 @@ def neural_method(path: Path, *, key: str) -> ForecastMethod:
         training_ids,
         model.training_fingerprints,
         model.training_fingerprint_contract,
-        hashlib.sha256(path.read_bytes()).hexdigest(),
+        hashlib.sha256(
+            path.read_bytes() if path is not None else files("bouncemarket").joinpath("assets/default-model.json").read_bytes()
+        ).hexdigest(),
         "Fixed CPU neural probability; no fitting or model selection during the live sample",
     )
 

@@ -59,6 +59,23 @@ def test_fixed_step_launch_and_terminal_boundary() -> None:
             simulate_server(board, invalid)
 
 
+def test_native_synthetic_sampling_preserves_the_published_solver() -> None:
+    """
+    Retain native 240 Hz states without changing any integration step or published 60 Hz observation.
+
+    Returns:
+        None: Nested sampling, identical endpoint, contacts and close time are verified.
+    """
+    board = _snapshot().board
+    web = simulate_server(board, 40.01)
+    native = simulate_server(board, 40.01, sample_hz=240)
+    assert native.states[::4] == web.states
+    assert native.floor_x == web.floor_x
+    assert native.contacts == web.contacts
+    assert native.close_frame is not None and web.close_frame is not None
+    assert native.close_frame / 240 == web.close_frame / 60
+
+
 @given(st.floats(-1000, 1000, allow_nan=False), st.floats(-1000, 1000, allow_nan=False))
 @settings(max_examples=40)
 def test_interval_arithmetic_contains_high_precision_values(left: float, right: float) -> None:

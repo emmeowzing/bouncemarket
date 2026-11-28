@@ -1,0 +1,105 @@
+"""
+Bound explicitly invoked one-share automation using the packaged or caller-selected CPU model.
+"""
+
+from __future__ import annotations
+
+import logging
+import math
+from typing import TYPE_CHECKING, Literal
+
+from attrs import define, field
+
+from bouncemarket.game.client import buy_share
+from bouncemarket.learning.inference import predict_probability
+
+if TYPE_CHECKING:
+    from bouncemarket.game.models import GameState, PlayerConfig
+    from bouncemarket.learning.network import PathClassifier
+    from bouncemarket.trajectories.records import Trajectory
+
+__all__ = ["AutomaticBuyer"]
+
+_LOGGER = logging.getLogger(__name__)
+
+
+@define
+class AutomaticBuyer:
+    """
+    Own explicit game-point order limits and never retry an attempted drop.
+
+    Attributes:
+        config (PlayerConfig): Existing player's explicit origin and credential, excluded from representations.
+        model (PathClassifier): Fixed CPU weights selected before the session.
+        max_orders (int): Maximum one-share attempts across all drops.
+        max_points (float): Worst-case reservation budget, one full game point per attempt.
+        minimum_edge (float): Required model probability minus quoted one-share cost.
+        attempted (set[str]): Drop identities whose order was attempted, including unknown outcomes.
+        orders (int): Attempt count reserved before each request.
+    """
+
+    config: PlayerConfig = field(repr=False)
+    model: PathClassifier = field(repr=False)
+    max_orders: int
+    max_points: float
+    minimum_edge: float = 0.05
+    attempted: set[str] = field(factory=set)
+    orders: int = 0
+
+    def __attrs_post_init__(self) -> None:
+        """
+        Reject unbounded or invalid game-point authorization before opening a stream.
+
+        Returns:
+            None: Confirms finite explicit order and worst-case point budgets.
+
+        Raises:
+            ValueError: If limits or the probability edge are outside the supported domain.
+        """
+        if (
+            not 1 <= self.max_orders <= 100
+            or not math.isfinite(self.max_points)
+            or not 1 <= self.max_points <= 100
+            or not math.isfinite(self.minimum_edge)
+            or not 0 < self.minimum_edge < 1
+        ):
+            raise ValueError("Authorize 1-100 one-share attempts, 1-100 worst-case game points and a positive probability edge below one")
+
+    def observe(self, trajectory: Trajectory, frame: int, state: GameState) -> None:
+        """
+        Submit at most one favorable one-share attempt per drop while retaining worst-case budget ownership.
+
+        Args:
+            trajectory (Trajectory): Current caller-owned observation prefix.
+            frame (int): Announced server cutoff, excluding future buffered coordinates.
+            state (GameState): Same update's public order-admission status and actual one-share costs.
+
+        Returns:
+            None: Abstains or reserves one full point before a single order request; no action is retried.
+
+        Raises:
+            ValueError: If a quote is invalid or the single order fails or has an unknown outcome.
+        """
+        if (
+            not state.dropping
+            or not state.betting_open
+            or state.costs is None
+            or trajectory.round_id in self.attempted
+            or self.orders >= self.max_orders
+            or self.orders + 1 > self.max_points
+        ):
+            return
+        costs = state.costs
+        if any(not math.isfinite(cost) or not 0 <= cost <= 1 for cost in (costs.left, costs.right)):
+            raise ValueError("Automatic orders require finite one-share costs between zero and one game point")
+        probability = predict_probability(self.model, trajectory, frame)
+        left, right = 1 - probability - costs.left, probability - costs.right
+        if max(left, right) < self.minimum_edge:
+            return
+        side: Literal["left", "right"] = "left" if left > right else "right"
+
+        # A failed response may follow acceptance; reserve the attempt and full-point budget before any transport effect.
+        self.attempted.add(trajectory.round_id)
+        self.orders += 1
+        _LOGGER.info("Reserved one automatic %s share attempt, %d/%d attempts used", side, self.orders, self.max_orders)
+        buy_share(self.config, side)

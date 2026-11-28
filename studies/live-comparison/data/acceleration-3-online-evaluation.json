@@ -1,0 +1,1608 @@
+{
+  "complete_rounds": 10,
+  "unseen_rounds": 10,
+  "training_overlap_excluded": 0,
+  "training_motion_binding": "canonical-numeric-motion-v1",
+  "eligible_round_ids": [
+    "6e43ca46e80d49aeb312107cc548311c-000001",
+    "6e43ca46e80d49aeb312107cc548311c-000002",
+    "6e43ca46e80d49aeb312107cc548311c-000003",
+    "6e43ca46e80d49aeb312107cc548311c-000004",
+    "6e43ca46e80d49aeb312107cc548311c-000005",
+    "6e43ca46e80d49aeb312107cc548311c-000006",
+    "6e43ca46e80d49aeb312107cc548311c-000007",
+    "6e43ca46e80d49aeb312107cc548311c-000008",
+    "6e43ca46e80d49aeb312107cc548311c-000009",
+    "6e43ca46e80d49aeb312107cc548311c-000010"
+  ],
+  "committed_predictions": 151,
+  "scored_predictions": 151,
+  "accuracy": 0.6026490066225165,
+  "brier_score": 0.3368922879257826,
+  "by_depth": [
+    {
+      "depth": 0.1,
+      "rounds": 10,
+      "accuracy": 0.1,
+      "brier_score": 0.7210103783852663
+    },
+    {
+      "depth": 0.2,
+      "rounds": 10,
+      "accuracy": 0.5,
+      "brier_score": 0.3851018461141148
+    },
+    {
+      "depth": 0.3,
+      "rounds": 10,
+      "accuracy": 0.3,
+      "brier_score": 0.5646973853281635
+    },
+    {
+      "depth": 0.4,
+      "rounds": 10,
+      "accuracy": 0.4,
+      "brier_score": 0.515260159056625
+    },
+    {
+      "depth": 0.5,
+      "rounds": 10,
+      "accuracy": 0.7,
+      "brier_score": 0.18663055099928696
+    },
+    {
+      "depth": 0.6,
+      "rounds": 10,
+      "accuracy": 0.6,
+      "brier_score": 0.2712680973659516
+    },
+    {
+      "depth": 0.7,
+      "rounds": 10,
+      "accuracy": 0.5,
+      "brier_score": 0.4115864350795241
+    },
+    {
+      "depth": 0.8,
+      "rounds": 10,
+      "accuracy": 0.8,
+      "brier_score": 0.21735530866546124
+    },
+    {
+      "depth": 0.9,
+      "rounds": 7,
+      "accuracy": 0.8571428571428571,
+      "brier_score": 0.13423973385258542
+    }
+  ],
+  "predictions": [
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 4,
+        "seconds": 0.06666666666666667,
+        "depth": 0.0016216216216216218,
+        "probability_right": 0.01445811614394188
+      },
+      "received_seconds": 0.5102357499999925
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 40,
+        "seconds": 0.6666666666666666,
+        "depth": 0.1610810810810811,
+        "probability_right": 0.15295085310935974
+      },
+      "received_seconds": 1.1034177909896243
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 76,
+        "seconds": 1.2666666666666666,
+        "depth": 0.18828828828828828,
+        "probability_right": 0.9088338017463684
+      },
+      "received_seconds": 1.70725916599622
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 112,
+        "seconds": 1.8666666666666667,
+        "depth": 0.10594594594594595,
+        "probability_right": 0.8948265910148621
+      },
+      "received_seconds": 2.3113296660012566
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 148,
+        "seconds": 2.466666666666667,
+        "depth": 0.2751351351351351,
+        "probability_right": 0.5782427191734314
+      },
+      "received_seconds": 2.918539290985791
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 184,
+        "seconds": 3.066666666666667,
+        "depth": 0.4837837837837838,
+        "probability_right": 0.006320399232208729
+      },
+      "received_seconds": 3.5130562499980442
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 220,
+        "seconds": 3.6666666666666665,
+        "depth": 0.6881081081081081,
+        "probability_right": 0.9917435050010681
+      },
+      "received_seconds": 4.109804499981692
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 256,
+        "seconds": 4.266666666666667,
+        "depth": 0.6394594594594594,
+        "probability_right": 2.4374163331231102e-05
+      },
+      "received_seconds": 4.720425624982454
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 287,
+        "seconds": 4.783333333333333,
+        "depth": 0.718018018018018,
+        "probability_right": 0.00032413535518571734
+      },
+      "received_seconds": 5.210100875003263
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 323,
+        "seconds": 5.383333333333334,
+        "depth": 0.7345945945945945,
+        "probability_right": 0.02419324778020382
+      },
+      "received_seconds": 5.82041604098049
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 359,
+        "seconds": 5.983333333333333,
+        "depth": 0.8365765765765766,
+        "probability_right": 0.945450484752655
+      },
+      "received_seconds": 6.429873957997188
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 395,
+        "seconds": 6.583333333333333,
+        "depth": 0.8645045045045046,
+        "probability_right": 0.9252758026123047
+      },
+      "received_seconds": 7.058990958001232
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 425,
+        "seconds": 7.083333333333333,
+        "depth": 0.8252252252252252,
+        "probability_right": 0.9880526065826416
+      },
+      "received_seconds": 7.532988541002851
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 455,
+        "seconds": 7.583333333333333,
+        "depth": 0.9138738738738739,
+        "probability_right": 0.9974647760391235
+      },
+      "received_seconds": 8.04335287498543
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 486,
+        "seconds": 8.1,
+        "depth": 0.8908108108108108,
+        "probability_right": 0.9980858564376831
+      },
+      "received_seconds": 8.53773783298675
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 516,
+        "seconds": 8.6,
+        "depth": 0.945045045045045,
+        "probability_right": 0.6738775372505188
+      },
+      "received_seconds": 9.046981958003016
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 36,
+        "seconds": 0.6,
+        "depth": 0.13063063063063063,
+        "probability_right": 0.06150594726204872
+      },
+      "received_seconds": 14.87104412500048
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 72,
+        "seconds": 1.2,
+        "depth": 0.4354954954954955,
+        "probability_right": 6.92307366989553e-06
+      },
+      "received_seconds": 15.47821049997583
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 108,
+        "seconds": 1.8,
+        "depth": 0.37765765765765763,
+        "probability_right": 3.313358683953993e-05
+      },
+      "received_seconds": 16.0653056250012
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 144,
+        "seconds": 2.4,
+        "depth": 0.3798198198198198,
+        "probability_right": 0.0006181113421916962
+      },
+      "received_seconds": 16.680599874991458
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 180,
+        "seconds": 3.0,
+        "depth": 0.41063063063063066,
+        "probability_right": 0.017494281753897667
+      },
+      "received_seconds": 17.278495082980953
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 216,
+        "seconds": 3.6,
+        "depth": 0.606126126126126,
+        "probability_right": 2.153688456019154e-06
+      },
+      "received_seconds": 17.86755883297883
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 252,
+        "seconds": 4.2,
+        "depth": 0.6877477477477477,
+        "probability_right": 0.25943562388420105
+      },
+      "received_seconds": 18.47957862500334
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 288,
+        "seconds": 4.8,
+        "depth": 0.679099099099099,
+        "probability_right": 0.1983094960451126
+      },
+      "received_seconds": 19.080183249985566
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 324,
+        "seconds": 5.4,
+        "depth": 0.6567567567567567,
+        "probability_right": 0.9965805411338806
+      },
+      "received_seconds": 19.691734207997797
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 355,
+        "seconds": 5.916666666666667,
+        "depth": 0.7866666666666667,
+        "probability_right": 0.1744811087846756
+      },
+      "received_seconds": 20.182672707975144
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 391,
+        "seconds": 6.516666666666667,
+        "depth": 0.754054054054054,
+        "probability_right": 0.9767249226570129
+      },
+      "received_seconds": 20.779667583003175
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 427,
+        "seconds": 7.116666666666666,
+        "depth": 0.7767567567567568,
+        "probability_right": 0.9956246018409729
+      },
+      "received_seconds": 21.38609491600073
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 463,
+        "seconds": 7.716666666666667,
+        "depth": 0.7810810810810811,
+        "probability_right": 0.8643389940261841
+      },
+      "received_seconds": 21.990494832978584
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 499,
+        "seconds": 8.316666666666666,
+        "depth": 0.8201801801801801,
+        "probability_right": 0.6898306012153625
+      },
+      "received_seconds": 22.608789999998407
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 529,
+        "seconds": 8.816666666666666,
+        "depth": 0.8801801801801802,
+        "probability_right": 0.9999736547470093
+      },
+      "received_seconds": 23.09222745799343
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 560,
+        "seconds": 9.333333333333334,
+        "depth": 0.910990990990991,
+        "probability_right": 0.9961280822753906
+      },
+      "received_seconds": 23.594001999998
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 590,
+        "seconds": 9.833333333333334,
+        "depth": 0.9144144144144144,
+        "probability_right": 0.9965643286705017
+      },
+      "received_seconds": 24.099638165993383
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 620,
+        "seconds": 10.333333333333334,
+        "depth": 0.914054054054054,
+        "probability_right": 0.9999994039535522
+      },
+      "received_seconds": 24.607985457987525
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 37,
+        "seconds": 0.6166666666666667,
+        "depth": 0.138018018018018,
+        "probability_right": 0.12404770404100418
+      },
+      "received_seconds": 30.730613624997204
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 73,
+        "seconds": 1.2166666666666666,
+        "depth": 0.13063063063063063,
+        "probability_right": 0.17806276679039001
+      },
+      "received_seconds": 31.342630957980873
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 104,
+        "seconds": 1.7333333333333334,
+        "depth": 0.09711711711711711,
+        "probability_right": 0.4410780370235443
+      },
+      "received_seconds": 31.830443499988178
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 140,
+        "seconds": 2.3333333333333335,
+        "depth": 0.2998198198198198,
+        "probability_right": 0.8966357111930847
+      },
+      "received_seconds": 32.460100374999456
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 176,
+        "seconds": 2.933333333333333,
+        "depth": 0.37171171171171175,
+        "probability_right": 0.0014412269229069352
+      },
+      "received_seconds": 33.04505812498974
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 212,
+        "seconds": 3.533333333333333,
+        "depth": 0.4609009009009009,
+        "probability_right": 0.9905486702919006
+      },
+      "received_seconds": 33.64426970799104
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 248,
+        "seconds": 4.133333333333334,
+        "depth": 0.4515315315315315,
+        "probability_right": 0.012609409168362617
+      },
+      "received_seconds": 34.24776962498436
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 284,
+        "seconds": 4.733333333333333,
+        "depth": 0.7140540540540541,
+        "probability_right": 0.3390125632286072
+      },
+      "received_seconds": 34.850024082988966
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 320,
+        "seconds": 5.333333333333333,
+        "depth": 0.6926126126126125,
+        "probability_right": 0.06044763699173927
+      },
+      "received_seconds": 35.45639212499373
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 351,
+        "seconds": 5.85,
+        "depth": 0.6936936936936937,
+        "probability_right": 0.9928861260414124
+      },
+      "received_seconds": 35.959191457979614
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 387,
+        "seconds": 6.45,
+        "depth": 0.7048648648648649,
+        "probability_right": 0.9999822378158569
+      },
+      "received_seconds": 36.55762516599498
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 423,
+        "seconds": 7.05,
+        "depth": 0.7169369369369369,
+        "probability_right": 0.8549215197563171
+      },
+      "received_seconds": 37.16221666597994
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 459,
+        "seconds": 7.65,
+        "depth": 0.7834234234234234,
+        "probability_right": 0.23417605459690094
+      },
+      "received_seconds": 37.75413429099717
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 489,
+        "seconds": 8.15,
+        "depth": 0.7735135135135135,
+        "probability_right": 0.08563937246799469
+      },
+      "received_seconds": 38.276470832992345
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 519,
+        "seconds": 8.65,
+        "depth": 0.8151351351351351,
+        "probability_right": 0.0024963098112493753
+      },
+      "received_seconds": 38.7681900409807
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 550,
+        "seconds": 9.166666666666666,
+        "depth": 0.838918918918919,
+        "probability_right": 0.9998713731765747
+      },
+      "received_seconds": 39.27264658297645
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 580,
+        "seconds": 9.666666666666666,
+        "depth": 0.9816216216216216,
+        "probability_right": 0.8797592520713806
+      },
+      "received_seconds": 39.78126183297718
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "point": {
+        "frame": 2,
+        "seconds": 0.03333333333333333,
+        "depth": 0.00036036036036036037,
+        "probability_right": 0.18687990307807922
+      },
+      "received_seconds": 44.89669850000064
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "point": {
+        "frame": 38,
+        "seconds": 0.6333333333333333,
+        "depth": 0.14540540540540542,
+        "probability_right": 0.005347611382603645
+      },
+      "received_seconds": 45.492072082997765
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "point": {
+        "frame": 74,
+        "seconds": 1.2333333333333334,
+        "depth": 0.5500900900900901,
+        "probability_right": 0.4415939152240753
+      },
+      "received_seconds": 46.087948540982325
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "point": {
+        "frame": 110,
+        "seconds": 1.8333333333333333,
+        "depth": 0.6050450450450451,
+        "probability_right": 0.4034225046634674
+      },
+      "received_seconds": 46.695002915977966
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "point": {
+        "frame": 146,
+        "seconds": 2.433333333333333,
+        "depth": 0.7005405405405406,
+        "probability_right": 0.005511918570846319
+      },
+      "received_seconds": 47.30238695797743
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "point": {
+        "frame": 176,
+        "seconds": 2.933333333333333,
+        "depth": 0.6962162162162162,
+        "probability_right": 0.9996249675750732
+      },
+      "received_seconds": 47.80162549999659
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "point": {
+        "frame": 207,
+        "seconds": 3.45,
+        "depth": 0.7466666666666666,
+        "probability_right": 0.03683857619762421
+      },
+      "received_seconds": 48.30976608299534
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "point": {
+        "frame": 237,
+        "seconds": 3.95,
+        "depth": 0.8342342342342343,
+        "probability_right": 0.5820598602294922
+      },
+      "received_seconds": 48.807207665988244
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "point": {
+        "frame": 267,
+        "seconds": 4.45,
+        "depth": 0.881981981981982,
+        "probability_right": 0.9998875856399536
+      },
+      "received_seconds": 49.31651504099136
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 2,
+        "seconds": 0.03333333333333333,
+        "depth": 0.00036036036036036037,
+        "probability_right": 0.24129952490329742
+      },
+      "received_seconds": 54.76516787498258
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 38,
+        "seconds": 0.6333333333333333,
+        "depth": 0.14540540540540542,
+        "probability_right": 0.007469822186976671
+      },
+      "received_seconds": 55.35341591597535
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 69,
+        "seconds": 1.15,
+        "depth": 0.4783783783783784,
+        "probability_right": 0.8474839329719543
+      },
+      "received_seconds": 55.86180908299866
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 105,
+        "seconds": 1.75,
+        "depth": 0.3747747747747748,
+        "probability_right": 0.08409625291824341
+      },
+      "received_seconds": 56.46660629098187
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 141,
+        "seconds": 2.35,
+        "depth": 0.5039639639639639,
+        "probability_right": 0.05093861743807793
+      },
+      "received_seconds": 57.081526665977435
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 177,
+        "seconds": 2.95,
+        "depth": 0.8057657657657658,
+        "probability_right": 0.9310729503631592
+      },
+      "received_seconds": 57.67502662498737
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 213,
+        "seconds": 3.55,
+        "depth": 0.787927927927928,
+        "probability_right": 0.007330939173698425
+      },
+      "received_seconds": 58.266189499991015
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 249,
+        "seconds": 4.15,
+        "depth": 0.7724324324324324,
+        "probability_right": 0.001457473263144493
+      },
+      "received_seconds": 58.87229104098515
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 285,
+        "seconds": 4.75,
+        "depth": 0.7574774774774774,
+        "probability_right": 0.7458672523498535
+      },
+      "received_seconds": 59.4936257499794
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 321,
+        "seconds": 5.35,
+        "depth": 0.836036036036036,
+        "probability_right": 0.06548198312520981
+      },
+      "received_seconds": 60.07797320798272
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 352,
+        "seconds": 5.866666666666666,
+        "depth": 0.8486486486486486,
+        "probability_right": 0.13073846697807312
+      },
+      "received_seconds": 60.579233582975576
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 382,
+        "seconds": 6.366666666666666,
+        "depth": 0.8304504504504504,
+        "probability_right": 0.9997549653053284
+      },
+      "received_seconds": 61.083740082976874
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 412,
+        "seconds": 6.866666666666666,
+        "depth": 0.8378378378378378,
+        "probability_right": 0.9994269609451294
+      },
+      "received_seconds": 61.594557749980595
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 443,
+        "seconds": 7.383333333333334,
+        "depth": 0.9998198198198198,
+        "probability_right": 0.9387934803962708
+      },
+      "received_seconds": 62.093927624984644
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 37,
+        "seconds": 0.6166666666666667,
+        "depth": 0.138018018018018,
+        "probability_right": 0.16843558847904205
+      },
+      "received_seconds": 67.80827237499761
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 68,
+        "seconds": 1.1333333333333333,
+        "depth": 0.15963963963963962,
+        "probability_right": 0.05584472045302391
+      },
+      "received_seconds": 68.3118806249986
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 104,
+        "seconds": 1.7333333333333334,
+        "depth": 0.11027027027027028,
+        "probability_right": 0.001761807594448328
+      },
+      "received_seconds": 68.9250956659962
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 140,
+        "seconds": 2.3333333333333335,
+        "depth": 0.32036036036036036,
+        "probability_right": 0.11805810034275055
+      },
+      "received_seconds": 69.52275774997543
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 176,
+        "seconds": 2.933333333333333,
+        "depth": 0.48954954954954955,
+        "probability_right": 0.036085907369852066
+      },
+      "received_seconds": 70.12781554099638
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 212,
+        "seconds": 3.533333333333333,
+        "depth": 0.6969369369369369,
+        "probability_right": 0.999908447265625
+      },
+      "received_seconds": 70.71574600000167
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 248,
+        "seconds": 4.133333333333334,
+        "depth": 0.6464864864864865,
+        "probability_right": 0.9999481439590454
+      },
+      "received_seconds": 71.33839420799632
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 284,
+        "seconds": 4.733333333333333,
+        "depth": 0.6327927927927928,
+        "probability_right": 0.9940285682678223
+      },
+      "received_seconds": 71.92418545798864
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 315,
+        "seconds": 5.25,
+        "depth": 0.7138738738738738,
+        "probability_right": 0.9985085129737854
+      },
+      "received_seconds": 72.44188137497986
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 351,
+        "seconds": 5.85,
+        "depth": 0.6317117117117117,
+        "probability_right": 0.9994243383407593
+      },
+      "received_seconds": 73.02558633298031
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 387,
+        "seconds": 6.45,
+        "depth": 0.6985585585585585,
+        "probability_right": 0.9987988471984863
+      },
+      "received_seconds": 73.63882566598477
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 423,
+        "seconds": 7.05,
+        "depth": 0.676036036036036,
+        "probability_right": 0.9677944183349609
+      },
+      "received_seconds": 74.23605033298372
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 459,
+        "seconds": 7.65,
+        "depth": 0.7736936936936937,
+        "probability_right": 0.08825650066137314
+      },
+      "received_seconds": 74.83909708299325
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 495,
+        "seconds": 8.25,
+        "depth": 0.7836036036036036,
+        "probability_right": 0.9993311166763306
+      },
+      "received_seconds": 75.44306929098093
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 526,
+        "seconds": 8.766666666666667,
+        "depth": 0.7632432432432433,
+        "probability_right": 0.2340531200170517
+      },
+      "received_seconds": 75.95060299997567
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 562,
+        "seconds": 9.366666666666667,
+        "depth": 0.7655855855855855,
+        "probability_right": 0.9992927312850952
+      },
+      "received_seconds": 76.55855016599526
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 592,
+        "seconds": 9.866666666666667,
+        "depth": 0.861981981981982,
+        "probability_right": 0.8162916302680969
+      },
+      "received_seconds": 77.05188970800373
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 622,
+        "seconds": 10.366666666666667,
+        "depth": 0.9012612612612613,
+        "probability_right": 0.9991080164909363
+      },
+      "received_seconds": 77.5595962079824
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 653,
+        "seconds": 10.883333333333333,
+        "depth": 0.8812612612612613,
+        "probability_right": 0.9404428005218506
+      },
+      "received_seconds": 78.06830837499001
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 37,
+        "seconds": 0.6166666666666667,
+        "depth": 0.138018018018018,
+        "probability_right": 0.12314552068710327
+      },
+      "received_seconds": 84.18469649998588
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 73,
+        "seconds": 1.2166666666666666,
+        "depth": 0.12792792792792793,
+        "probability_right": 2.0621062503778376e-05
+      },
+      "received_seconds": 84.80545766599244
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 109,
+        "seconds": 1.8166666666666667,
+        "depth": 0.10270270270270271,
+        "probability_right": 0.9906678795814514
+      },
+      "received_seconds": 85.39251612499356
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 145,
+        "seconds": 2.4166666666666665,
+        "depth": 0.33693693693693694,
+        "probability_right": 0.9917906522750854
+      },
+      "received_seconds": 85.99139295797795
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 181,
+        "seconds": 3.0166666666666666,
+        "depth": 0.6259459459459459,
+        "probability_right": 0.7710698843002319
+      },
+      "received_seconds": 86.60218929097755
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 217,
+        "seconds": 3.6166666666666667,
+        "depth": 0.4974774774774775,
+        "probability_right": 0.9898590445518494
+      },
+      "received_seconds": 87.1939940409793
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 253,
+        "seconds": 4.216666666666667,
+        "depth": 0.6326126126126127,
+        "probability_right": 0.9999667406082153
+      },
+      "received_seconds": 87.79128774997662
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 284,
+        "seconds": 4.733333333333333,
+        "depth": 0.6268468468468468,
+        "probability_right": 0.9982128143310547
+      },
+      "received_seconds": 88.29768249997869
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 320,
+        "seconds": 5.333333333333333,
+        "depth": 0.5344144144144145,
+        "probability_right": 0.8286607265472412
+      },
+      "received_seconds": 88.89424374999362
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 356,
+        "seconds": 5.933333333333334,
+        "depth": 0.6308108108108108,
+        "probability_right": 0.9751331210136414
+      },
+      "received_seconds": 89.50113912500092
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 392,
+        "seconds": 6.533333333333333,
+        "depth": 0.5758558558558559,
+        "probability_right": 0.9999992847442627
+      },
+      "received_seconds": 90.10191787499934
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 428,
+        "seconds": 7.133333333333334,
+        "depth": 0.7111711711711711,
+        "probability_right": 0.6231877207756042
+      },
+      "received_seconds": 90.7111853749957
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 464,
+        "seconds": 7.733333333333333,
+        "depth": 0.6403603603603604,
+        "probability_right": 0.999087929725647
+      },
+      "received_seconds": 91.31589124997845
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 495,
+        "seconds": 8.25,
+        "depth": 0.6535135135135135,
+        "probability_right": 0.9145176410675049
+      },
+      "received_seconds": 91.81184266597847
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 531,
+        "seconds": 8.85,
+        "depth": 0.8526126126126126,
+        "probability_right": 0.9856078624725342
+      },
+      "received_seconds": 92.50966566600255
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 561,
+        "seconds": 9.35,
+        "depth": 0.8344144144144144,
+        "probability_right": 0.9999988079071045
+      },
+      "received_seconds": 92.92867620798643
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 591,
+        "seconds": 9.85,
+        "depth": 0.9016216216216216,
+        "probability_right": 0.999997615814209
+      },
+      "received_seconds": 93.43300570797874
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 622,
+        "seconds": 10.366666666666667,
+        "depth": 0.9154954954954956,
+        "probability_right": 0.9634974598884583
+      },
+      "received_seconds": 93.93873899997561
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 652,
+        "seconds": 10.866666666666667,
+        "depth": 0.9277477477477477,
+        "probability_right": 0.949638843536377
+      },
+      "received_seconds": 94.44238920797943
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 37,
+        "seconds": 0.6166666666666667,
+        "depth": 0.138018018018018,
+        "probability_right": 0.11264386773109436
+      },
+      "received_seconds": 100.35680420798599
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 73,
+        "seconds": 1.2166666666666666,
+        "depth": 0.32036036036036036,
+        "probability_right": 0.17357784509658813
+      },
+      "received_seconds": 100.96138104097918
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 109,
+        "seconds": 1.8166666666666667,
+        "depth": 0.372972972972973,
+        "probability_right": 4.714985607279232e-06
+      },
+      "received_seconds": 101.56795741600217
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 145,
+        "seconds": 2.4166666666666665,
+        "depth": 0.4607207207207207,
+        "probability_right": 0.009050383232533932
+      },
+      "received_seconds": 102.15569616598077
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 176,
+        "seconds": 2.933333333333333,
+        "depth": 0.5497297297297298,
+        "probability_right": 0.9657037854194641
+      },
+      "received_seconds": 102.66398058299092
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 212,
+        "seconds": 3.533333333333333,
+        "depth": 0.6515315315315315,
+        "probability_right": 0.9817742109298706
+      },
+      "received_seconds": 103.27131941600237
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 248,
+        "seconds": 4.133333333333334,
+        "depth": 0.6356756756756757,
+        "probability_right": 0.9862434267997742
+      },
+      "received_seconds": 103.85847895799088
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 279,
+        "seconds": 4.65,
+        "depth": 0.6598198198198199,
+        "probability_right": 6.444995233323425e-05
+      },
+      "received_seconds": 104.39737470800173
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 315,
+        "seconds": 5.25,
+        "depth": 0.7722522522522522,
+        "probability_right": 0.9920252561569214
+      },
+      "received_seconds": 104.99740100000054
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 352,
+        "seconds": 5.866666666666666,
+        "depth": 0.7172972972972973,
+        "probability_right": 0.46967995166778564
+      },
+      "received_seconds": 105.58748633298092
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 388,
+        "seconds": 6.466666666666667,
+        "depth": 0.7147747747747748,
+        "probability_right": 0.9587122797966003
+      },
+      "received_seconds": 106.20443929100293
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 424,
+        "seconds": 7.066666666666666,
+        "depth": 0.7154954954954955,
+        "probability_right": 0.9999995231628418
+      },
+      "received_seconds": 106.7961006659898
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 460,
+        "seconds": 7.666666666666667,
+        "depth": 0.747927927927928,
+        "probability_right": 0.06276330351829529
+      },
+      "received_seconds": 107.40514141597669
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 496,
+        "seconds": 8.266666666666667,
+        "depth": 0.8349549549549549,
+        "probability_right": 0.938096284866333
+      },
+      "received_seconds": 107.99745383299887
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 532,
+        "seconds": 8.866666666666667,
+        "depth": 0.7962162162162162,
+        "probability_right": 0.596026599407196
+      },
+      "received_seconds": 108.61395958298817
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 568,
+        "seconds": 9.466666666666667,
+        "depth": 0.8493693693693694,
+        "probability_right": 0.05065620318055153
+      },
+      "received_seconds": 109.2106784999778
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 599,
+        "seconds": 9.983333333333333,
+        "depth": 0.8394594594594594,
+        "probability_right": 0.0017416864866390824
+      },
+      "received_seconds": 109.71150187499006
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 635,
+        "seconds": 10.583333333333334,
+        "depth": 0.8452252252252253,
+        "probability_right": 0.15261706709861755
+      },
+      "received_seconds": 110.30791737500113
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 671,
+        "seconds": 11.183333333333334,
+        "depth": 0.8275675675675676,
+        "probability_right": 0.11258825659751892
+      },
+      "received_seconds": 110.9140835829894
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 701,
+        "seconds": 11.683333333333334,
+        "depth": 0.8306306306306306,
+        "probability_right": 0.9999337196350098
+      },
+      "received_seconds": 111.40840466599911
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 731,
+        "seconds": 12.183333333333334,
+        "depth": 0.9081081081081082,
+        "probability_right": 0.7905605435371399
+      },
+      "received_seconds": 111.92101208298118
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 761,
+        "seconds": 12.683333333333334,
+        "depth": 0.8960360360360361,
+        "probability_right": 0.9983665347099304
+      },
+      "received_seconds": 112.42089412498171
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 792,
+        "seconds": 13.2,
+        "depth": 0.8920720720720721,
+        "probability_right": 0.6561646461486816
+      },
+      "received_seconds": 112.93613537499914
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+      "point": {
+        "frame": 32,
+        "seconds": 0.5333333333333333,
+        "depth": 0.10324324324324324,
+        "probability_right": 0.13524208962917328
+      },
+      "received_seconds": 118.86855991597986
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+      "point": {
+        "frame": 68,
+        "seconds": 1.1333333333333333,
+        "depth": 0.46450450450450453,
+        "probability_right": 0.6677687764167786
+      },
+      "received_seconds": 119.45834154100157
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+      "point": {
+        "frame": 98,
+        "seconds": 1.6333333333333333,
+        "depth": 0.7320720720720721,
+        "probability_right": 0.9874525666236877
+      },
+      "received_seconds": 119.97294033298385
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+      "point": {
+        "frame": 128,
+        "seconds": 2.1333333333333333,
+        "depth": 0.6765765765765765,
+        "probability_right": 0.8616901636123657
+      },
+      "received_seconds": 120.47413837499334
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+      "point": {
+        "frame": 159,
+        "seconds": 2.65,
+        "depth": 0.8873873873873874,
+        "probability_right": 0.9999797344207764
+      },
+      "received_seconds": 120.98115937499097
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 2,
+        "seconds": 0.03333333333333333,
+        "depth": 0.00036036036036036037,
+        "probability_right": 0.7126202583312988
+      },
+      "received_seconds": 126.32324574998347
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 38,
+        "seconds": 0.6333333333333333,
+        "depth": 0.14540540540540542,
+        "probability_right": 0.07286541163921356
+      },
+      "received_seconds": 126.92791945798672
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 74,
+        "seconds": 1.2333333333333334,
+        "depth": 0.5500900900900901,
+        "probability_right": 0.7526490688323975
+      },
+      "received_seconds": 127.52107254098519
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 110,
+        "seconds": 1.8333333333333333,
+        "depth": 0.5987387387387387,
+        "probability_right": 0.017655491828918457
+      },
+      "received_seconds": 128.13217054097913
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 146,
+        "seconds": 2.433333333333333,
+        "depth": 0.5915315315315316,
+        "probability_right": 0.9986099004745483
+      },
+      "received_seconds": 128.72191687498707
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 177,
+        "seconds": 2.95,
+        "depth": 0.5147747747747747,
+        "probability_right": 0.8096846342086792
+      },
+      "received_seconds": 129.22233395799412
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 213,
+        "seconds": 3.55,
+        "depth": 0.5715315315315315,
+        "probability_right": 0.7466372847557068
+      },
+      "received_seconds": 129.83202799997525
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 249,
+        "seconds": 4.15,
+        "depth": 0.5834234234234235,
+        "probability_right": 0.8405433297157288
+      },
+      "received_seconds": 130.43968791599036
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 279,
+        "seconds": 4.65,
+        "depth": 0.5576576576576576,
+        "probability_right": 0.9905807375907898
+      },
+      "received_seconds": 130.94277479097946
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 309,
+        "seconds": 5.15,
+        "depth": 0.7122522522522523,
+        "probability_right": 0.9964575171470642
+      },
+      "received_seconds": 131.43619074998423
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 340,
+        "seconds": 5.666666666666667,
+        "depth": 0.8473873873873874,
+        "probability_right": 0.9999728202819824
+      },
+      "received_seconds": 131.9618969159783
+    }
+  ],
+  "settlements": {
+    "6e43ca46e80d49aeb312107cc548311c-000001": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000002": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000003": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000004": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000005": "left",
+    "6e43ca46e80d49aeb312107cc548311c-000006": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000007": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000008": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000009": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000010": "right"
+  },
+  "artifacts": {
+    "../acceleration-3-confidence.png": "4220338a926149555136d88cda9b8dcb7511b0844808c490c3c236b9a7bdbb71",
+    "../acceleration-3-accuracy-depth.png": "7d6f35e7e585ce4576bcd9a8b097a2765107a22a51a066b43f52ec7f8905b42a"
+  },
+  "scope": "Online predictions committed before settlement; prefix scores share drops. Small cohorts provide limited accuracy evidence.",
+  "depth_measurement": "First actually received prediction at or beyond each threshold, one per independently settled unseen drop"
+}

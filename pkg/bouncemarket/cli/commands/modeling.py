@@ -38,6 +38,7 @@ def _train(arguments: argparse.Namespace) -> int:
         epochs=arguments.epochs,
         specification=specification,
         required_training_ids=tuple(arguments.required_training_id or ()),
+        validation_ids=tuple(arguments.validation_id) if arguments.validation_id is not None else None,
     )
     print(json.dumps(report["evaluation"], indent=2, allow_nan=False))
     return 0
@@ -83,9 +84,10 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     train.add_argument("--features", choices=("position", "velocity", "acceleration"), default="velocity")
     train.add_argument("--derivative-window", type=int, default=3)
     train.add_argument("--required-training-id", action="append", help="development round to retain in training; repeat as needed")
+    train.add_argument("--validation-id", action="append", help="fixed held-out identity; repeat to freeze a validation cohort")
     train.set_defaults(handler=_train)
     evaluate = commands.add_parser("evaluate", help="test stored or newly captured rounds excluded from training")
     evaluate.add_argument("--dataset", type=Path, action="append", required=True)
-    evaluate.add_argument("--model", type=Path, required=True)
+    evaluate.add_argument("--model", type=Path, help="portable JSON model; defaults to the packaged selected weights")
     evaluate.add_argument("--output", type=Path)
     evaluate.set_defaults(handler=_evaluate)

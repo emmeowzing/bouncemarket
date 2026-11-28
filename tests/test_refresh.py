@@ -135,3 +135,13 @@ def test_refresh_freezes_real_models_before_one_shared_live_sample(tmp_path: Pat
     assert all(event["event"] != "settlement" for event in events[:24])
     with pytest.raises(ValueError, match="new refresh"):
         RefreshConfig(output, ("test-segment",))
+
+    # A presentation refresh reuses saved scores and weights, with no new history or stream callbacks.
+    from bouncemarket.visualization.saved import render_saved_studies
+
+    restored = tmp_path / "restored"
+    render_saved_studies(output, (development, output / "history", output / "live/rounds"), restored)
+    assert (restored / "historical/trajectory.png").exists()
+    assert (restored / "historical/data/study.json").exists()
+    assert (restored / "nn-position/accuracy-depth.png").exists()
+    assert not list(restored.glob("*.png"))

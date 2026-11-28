@@ -5,3 +5,7 @@ brew "poetry"
 brew "node"
 # Optional generated observer identities use the owner's existing GnuPG key.
 brew "gnupg"
+# Optional authorized release setup and verification use official CLIs.
+brew "gh"
+brew "cosign"
+cask "1password-cli"

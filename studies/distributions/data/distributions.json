@@ -1,0 +1,582 @@
+{
+  "sampling": "first N complete drops in each explicitly selected dataset's stable filename order",
+  "bounce_measurement": "geometry-supported contact candidates, one-frame timing uncertainty; floor settlement is separate",
+  "velocity_measurement": "speed is the nonnegative Euclidean norm of full-round finite-difference velocity, including launch",
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "renderer_sha256": "43f2ded5067178dc5d34bacb162b95eb4c9a58321ee3a858c22cb50bf94503d9",
+  "renderer_inputs": {
+    "studies/distributions/rendering.py": "43f2ded5067178dc5d34bacb162b95eb4c9a58321ee3a858c22cb50bf94503d9",
+    "studies/distributions/metrics.py": "f3e73a2bde24850c4492c27f80b0656dcb688a0e8143ea16fe48585962a75273",
+    "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
+    "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6"
+  },
+  "comparisons": [
+    {
+      "selection": "all",
+      "runs": [
+        {
+          "label": "Historical",
+          "sample_size": 1,
+          "source_counts": {
+            "live": 0,
+            "historical": 1,
+            "synthetic": 0
+          },
+          "means": {
+            "bounces": 45.0,
+            "landing_fraction": 0.51575,
+            "minimum_speed": 2.9999999999998295,
+            "maximum_speed": 407.8345252672952
+          },
+          "outcome_counts": {
+            "left": 0,
+            "right": 1
+          },
+          "rounds": [
+            {
+              "round_id": "replay-FYv-qiLU",
+              "source": "historical",
+              "bounces": 45,
+              "pin_bounces": 43,
+              "wall_bounces": 2,
+              "landing_fraction": 0.51575,
+              "outcome": "right",
+              "minimum_speed": 2.9999999999998295,
+              "maximum_speed": 407.8345252672952,
+              "maximum_acceleration": 18672.560081574233
+            }
+          ]
+        },
+        {
+          "label": "Development",
+          "sample_size": 20,
+          "source_counts": {
+            "live": 20,
+            "historical": 0,
+            "synthetic": 0
+          },
+          "means": {
+            "bounces": 30.3,
+            "landing_fraction": 0.4460499999999999,
+            "minimum_speed": 4.862132034355954,
+            "maximum_speed": 474.5638816433764
+          },
+          "outcome_counts": {
+            "left": 13,
+            "right": 7
+          },
+          "rounds": [
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000002",
+              "source": "live",
+              "bounces": 25,
+              "pin_bounces": 18,
+              "wall_bounces": 7,
+              "landing_fraction": 0.7697499999999999,
+              "outcome": "right",
+              "minimum_speed": 6.0,
+              "maximum_speed": 450.0,
+              "maximum_acceleration": 19927.430842936086
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+              "source": "live",
+              "bounces": 18,
+              "pin_bounces": 14,
+              "wall_bounces": 4,
+              "landing_fraction": 0.26125,
+              "outcome": "left",
+              "minimum_speed": 6.0,
+              "maximum_speed": 430.21506249781584,
+              "maximum_acceleration": 17526.9078847354
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000004",
+              "source": "live",
+              "bounces": 12,
+              "pin_bounces": 10,
+              "wall_bounces": 2,
+              "landing_fraction": 0.452,
+              "outcome": "left",
+              "minimum_speed": 6.0,
+              "maximum_speed": 547.3170927351048,
+              "maximum_acceleration": 15551.260399080204
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000005",
+              "source": "live",
+              "bounces": 41,
+              "pin_bounces": 34,
+              "wall_bounces": 7,
+              "landing_fraction": 0.52575,
+              "outcome": "right",
+              "minimum_speed": 2.9999999999998295,
+              "maximum_speed": 434.699896480318,
+              "maximum_acceleration": 22772.845671984003
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+              "source": "live",
+              "bounces": 37,
+              "pin_bounces": 37,
+              "wall_bounces": 0,
+              "landing_fraction": 0.63225,
+              "outcome": "right",
+              "minimum_speed": 6.0,
+              "maximum_speed": 497.999999999999,
+              "maximum_acceleration": 23665.037502611303
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000007",
+              "source": "live",
+              "bounces": 47,
+              "pin_bounces": 45,
+              "wall_bounces": 2,
+              "landing_fraction": 0.3515,
+              "outcome": "left",
+              "minimum_speed": 2.999999999998977,
+              "maximum_speed": 461.0639868825158,
+              "maximum_acceleration": 18476.54188423797
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000008",
+              "source": "live",
+              "bounces": 25,
+              "pin_bounces": 19,
+              "wall_bounces": 6,
+              "landing_fraction": 0.16175,
+              "outcome": "left",
+              "minimum_speed": 6.0,
+              "maximum_speed": 441.0000000000005,
+              "maximum_acceleration": 22121.882831260096
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000009",
+              "source": "live",
+              "bounces": 30,
+              "pin_bounces": 29,
+              "wall_bounces": 1,
+              "landing_fraction": 0.45649999999999996,
+              "outcome": "left",
+              "minimum_speed": 0.0,
+              "maximum_speed": 475.3651228266546,
+              "maximum_acceleration": 23096.882906574207
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000010",
+              "source": "live",
+              "bounces": 27,
+              "pin_bounces": 22,
+              "wall_bounces": 5,
+              "landing_fraction": 0.67925,
+              "outcome": "right",
+              "minimum_speed": 6.0,
+              "maximum_speed": 459.4801410289674,
+              "maximum_acceleration": 19464.35973773607
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000011",
+              "source": "live",
+              "bounces": 34,
+              "pin_bounces": 32,
+              "wall_bounces": 2,
+              "landing_fraction": 0.37274999999999997,
+              "outcome": "left",
+              "minimum_speed": 6.0,
+              "maximum_speed": 497.999999999999,
+              "maximum_acceleration": 21818.27215890387
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000012",
+              "source": "live",
+              "bounces": 39,
+              "pin_bounces": 36,
+              "wall_bounces": 3,
+              "landing_fraction": 0.27025,
+              "outcome": "left",
+              "minimum_speed": 3.0000000000000426,
+              "maximum_speed": 420.1071291944485,
+              "maximum_acceleration": 18961.827443577215
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+              "source": "live",
+              "bounces": 20,
+              "pin_bounces": 20,
+              "wall_bounces": 0,
+              "landing_fraction": 0.4035,
+              "outcome": "left",
+              "minimum_speed": 4.24264068712025,
+              "maximum_speed": 523.6353693172377,
+              "maximum_acceleration": 18969.72851677108
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000014",
+              "source": "live",
+              "bounces": 19,
+              "pin_bounces": 19,
+              "wall_bounces": 0,
+              "landing_fraction": 0.80625,
+              "outcome": "right",
+              "minimum_speed": 6.0,
+              "maximum_speed": 474.00000000000034,
+              "maximum_acceleration": 20384.751654116386
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+              "source": "live",
+              "bounces": 49,
+              "pin_bounces": 45,
+              "wall_bounces": 4,
+              "landing_fraction": 0.38775,
+              "outcome": "left",
+              "minimum_speed": 6.0,
+              "maximum_speed": 480.54344236499566,
+              "maximum_acceleration": 19883.483095272848
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000016",
+              "source": "live",
+              "bounces": 24,
+              "pin_bounces": 19,
+              "wall_bounces": 5,
+              "landing_fraction": 0.32325000000000004,
+              "outcome": "left",
+              "minimum_speed": 6.0,
+              "maximum_speed": 517.8802950489614,
+              "maximum_acceleration": 24488.270661686158
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000017",
+              "source": "live",
+              "bounces": 26,
+              "pin_bounces": 23,
+              "wall_bounces": 3,
+              "landing_fraction": 0.6367499999999999,
+              "outcome": "right",
+              "minimum_speed": 6.0,
+              "maximum_speed": 540.6745786515212,
+              "maximum_acceleration": 23655.623010185143
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000018",
+              "source": "live",
+              "bounces": 42,
+              "pin_bounces": 33,
+              "wall_bounces": 9,
+              "landing_fraction": 0.266,
+              "outcome": "left",
+              "minimum_speed": 6.0,
+              "maximum_speed": 474.00000000000034,
+              "maximum_acceleration": 19134.685782630488
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+              "source": "live",
+              "bounces": 26,
+              "pin_bounces": 22,
+              "wall_bounces": 4,
+              "landing_fraction": 0.217,
+              "outcome": "left",
+              "minimum_speed": 6.0,
+              "maximum_speed": 417.0107912272775,
+              "maximum_acceleration": 17414.941860368068
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000020",
+              "source": "live",
+              "bounces": 18,
+              "pin_bounces": 17,
+              "wall_bounces": 1,
+              "landing_fraction": 0.2515,
+              "outcome": "left",
+              "minimum_speed": 6.0,
+              "maximum_speed": 474.28472461171077,
+              "maximum_acceleration": 17037.596661501277
+            },
+            {
+              "round_id": "09080714700041fda2f51f9c647f31c1-000021",
+              "source": "live",
+              "bounces": 47,
+              "pin_bounces": 45,
+              "wall_bounces": 2,
+              "landing_fraction": 0.696,
+              "outcome": "right",
+              "minimum_speed": 0.0,
+              "maximum_speed": 474.00000000000034,
+              "maximum_acceleration": 18636.955223426405
+            }
+          ]
+        },
+        {
+          "label": "Later live test",
+          "sample_size": 10,
+          "source_counts": {
+            "live": 10,
+            "historical": 0,
+            "synthetic": 0
+          },
+          "means": {
+            "bounces": 33.4,
+            "landing_fraction": 0.71565,
+            "minimum_speed": 5.472792206135679,
+            "maximum_speed": 470.12317838124534
+          },
+          "outcome_counts": {
+            "left": 1,
+            "right": 9
+          },
+          "rounds": [
+            {
+              "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+              "source": "live",
+              "bounces": 32,
+              "pin_bounces": 26,
+              "wall_bounces": 6,
+              "landing_fraction": 0.79425,
+              "outcome": "right",
+              "minimum_speed": 6.0,
+              "maximum_speed": 428.3176391417937,
+              "maximum_acceleration": 22237.286255296523
+            },
+            {
+              "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+              "source": "live",
+              "bounces": 43,
+              "pin_bounces": 37,
+              "wall_bounces": 6,
+              "landing_fraction": 0.7517499999999999,
+              "outcome": "right",
+              "minimum_speed": 6.0,
+              "maximum_speed": 441.0000000000005,
+              "maximum_acceleration": 21378.74177775668
+            },
+            {
+              "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+              "source": "live",
+              "bounces": 35,
+              "pin_bounces": 29,
+              "wall_bounces": 6,
+              "landing_fraction": 0.8125,
+              "outcome": "right",
+              "minimum_speed": 4.242640687117838,
+              "maximum_speed": 441.41816908686485,
+              "maximum_acceleration": 22114.55855313421
+            },
+            {
+              "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+              "source": "live",
+              "bounces": 29,
+              "pin_bounces": 28,
+              "wall_bounces": 1,
+              "landing_fraction": 0.6895,
+              "outcome": "right",
+              "minimum_speed": 5.999999999999659,
+              "maximum_speed": 497.999999999999,
+              "maximum_acceleration": 20880.969805064084
+            },
+            {
+              "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+              "source": "live",
+              "bounces": 28,
+              "pin_bounces": 27,
+              "wall_bounces": 1,
+              "landing_fraction": 0.2695,
+              "outcome": "left",
+              "minimum_speed": 6.0,
+              "maximum_speed": 503.75887088963475,
+              "maximum_acceleration": 23890.719955664776
+            },
+            {
+              "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+              "source": "live",
+              "bounces": 37,
+              "pin_bounces": 30,
+              "wall_bounces": 7,
+              "landing_fraction": 0.8165,
+              "outcome": "right",
+              "minimum_speed": 4.242640687119647,
+              "maximum_speed": 465.96673701027277,
+              "maximum_acceleration": 20880.000000000047
+            },
+            {
+              "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+              "source": "live",
+              "bounces": 40,
+              "pin_bounces": 33,
+              "wall_bounces": 7,
+              "landing_fraction": 0.8242499999999999,
+              "outcome": "right",
+              "minimum_speed": 4.242640687119647,
+              "maximum_speed": 472.2308757377059,
+              "maximum_acceleration": 23014.849554146556
+            },
+            {
+              "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+              "source": "live",
+              "bounces": 47,
+              "pin_bounces": 46,
+              "wall_bounces": 1,
+              "landing_fraction": 0.6459999999999999,
+              "outcome": "right",
+              "minimum_speed": 6.0,
+              "maximum_speed": 396.9193872816004,
+              "maximum_acceleration": 20970.193132157856
+            },
+            {
+              "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+              "source": "live",
+              "bounces": 19,
+              "pin_bounces": 18,
+              "wall_bounces": 1,
+              "landing_fraction": 0.7859999999999999,
+              "outcome": "right",
+              "minimum_speed": 6.0,
+              "maximum_speed": 537.6113838080453,
+              "maximum_acceleration": 25187.461166223125
+            },
+            {
+              "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+              "source": "live",
+              "bounces": 24,
+              "pin_bounces": 21,
+              "wall_bounces": 3,
+              "landing_fraction": 0.76625,
+              "outcome": "right",
+              "minimum_speed": 6.0,
+              "maximum_speed": 516.0087208565368,
+              "maximum_acceleration": 24314.329108572972
+            }
+          ]
+        }
+      ],
+      "bin_edges": [
+        [
+          -0.5,
+          0.5,
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.5,
+          11.5,
+          12.5,
+          13.5,
+          14.5,
+          15.5,
+          16.5,
+          17.5,
+          18.5,
+          19.5,
+          20.5,
+          21.5,
+          22.5,
+          23.5,
+          24.5,
+          25.5,
+          26.5,
+          27.5,
+          28.5,
+          29.5,
+          30.5,
+          31.5,
+          32.5,
+          33.5,
+          34.5,
+          35.5,
+          36.5,
+          37.5,
+          38.5,
+          39.5,
+          40.5,
+          41.5,
+          42.5,
+          43.5,
+          44.5,
+          45.5,
+          46.5,
+          47.5,
+          48.5,
+          49.5
+        ],
+        [
+          0.0,
+          0.05,
+          0.1,
+          0.15000000000000002,
+          0.2,
+          0.25,
+          0.30000000000000004,
+          0.35000000000000003,
+          0.4,
+          0.45,
+          0.5,
+          0.55,
+          0.6000000000000001,
+          0.65,
+          0.7000000000000001,
+          0.75,
+          0.8,
+          0.8500000000000001,
+          0.9,
+          0.9500000000000001,
+          1.0
+        ],
+        [
+          0.0,
+          0.3,
+          0.6,
+          0.8999999999999999,
+          1.2,
+          1.5,
+          1.7999999999999998,
+          2.1,
+          2.4,
+          2.6999999999999997,
+          3.0,
+          3.3,
+          3.5999999999999996,
+          3.9,
+          4.2,
+          4.5,
+          4.8,
+          5.1,
+          5.3999999999999995,
+          5.7,
+          6.0
+        ],
+        [
+          396.9193872816004,
+          404.4392725542756,
+          411.95915782695084,
+          419.47904309962604,
+          426.9989283723013,
+          434.5188136449765,
+          442.0386989176517,
+          449.55858419032694,
+          457.07846946300214,
+          464.5983547356774,
+          472.1182400083526,
+          479.6381252810278,
+          487.15801055370304,
+          494.67789582637823,
+          502.1977810990535,
+          509.7176663717287,
+          517.2375516444039,
+          524.7574369170791,
+          532.2773221897544,
+          539.7972074624296,
+          547.3170927351048
+        ]
+      ]
+    }
+  ],
+  "artifacts": {
+    "../distributions-n-all-page-01.png": "97d184e59436365dffdc61ef3a8030cf754e3eb996932b3971ab4c9b6d924553"
+  }
+}
