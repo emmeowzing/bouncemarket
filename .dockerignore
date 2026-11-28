@@ -1,3 +1,25 @@
+# BEGIN dockerignore-template v1 sha256=f9db4461168b9383b07dbdac53f875c66ad4d8b3911be9e2de8bf72dc1836296
+# Categories: macos,node,python
+# Ignorecraft bundled Docker baseline: docker-v1
+# Common build-context metadata
+.git
+**/.git
+**/.DS_Store
+**/._*
+# macos: no additional conservative exclusions
+# node
+**/node_modules
+# python
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.venv
+# END dockerignore-template v1
+
+# BEGIN dockerignore-custom v1
 # Default-deny context: no credentials, runtime state, Git history, studies or host environments.
 **
 !Dockerfile
@@ -41,3 +63,5 @@
 **/.env.*
 **/*.gpg
 **/*.key
+
+# END dockerignore-custom v1
