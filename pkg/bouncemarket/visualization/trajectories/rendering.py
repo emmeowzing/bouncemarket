@@ -1,0 +1,156 @@
+"""
+Render optional per-round motion, force, timing, and residual studies from retained measurements.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import math
+from importlib.resources import files
+from pathlib import Path
+
+import cattrs
+import numpy as np
+
+from bouncemarket.physics.calibration.diagnostics import flight_residuals, timing_summary
+from bouncemarket.physics.calibration.fitting import calibrate
+from bouncemarket.physics.calibration.impacts import infer_impacts
+from bouncemarket.physics.calibration.records import Calibration
+from bouncemarket.physics.engine import trace_ball
+from bouncemarket.physics.observations import prefix_state
+from bouncemarket.trajectories.kinematics import ephemerides
+from bouncemarket.trajectories.records import Trajectory, bottom_contact
+from bouncemarket.visualization.provenance import source_digests
+from bouncemarket.visualization.style import save_figure
+from bouncemarket.visualization.trajectories.charts import (
+    acceleration_chart,
+    residual_chart,
+    timing_chart,
+    trajectory_chart,
+    velocity_chart,
+)
+from bouncemarket.visualization.trajectories.records import TrajectoryPlotData
+
+__all__ = ["render_study"]
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def render_study(
+    trajectory: Trajectory,
+    output: Path,
+    *,
+    calibration: Calibration | None = None,
+    quantization: float = 0.1,
+) -> dict[str, object]:
+    """
+    Write a complete optional study without rerunning data collection.
+
+    Args:
+        trajectory (Trajectory): One complete measured example with independent frame boundaries.
+        output (Path): New study directory; existing evidence files are not overwritten.
+        calibration (Calibration | None): Previously fitted model; None fits this round retrospectively.
+        quantization (float): Assumed coordinate rounding interval in pixels for residual interpretation.
+
+    Returns:
+        dict[str, object]: Metrics and artifact digests with fitting and measurement limits explicit.
+
+    Raises:
+        ValueError: If the round is incomplete or the quantization assumption is invalid.
+    """
+    if not trajectory.complete or not math.isfinite(quantization) or not 0 < quantization <= 10:
+        raise ValueError("Studies require a complete round and a positive bounded quantization interval")
+    output.mkdir(parents=True, exist_ok=True)
+    if any(output.glob("*.png")) or (output / "study.json").exists():
+        raise ValueError("Choose a new study directory to preserve earlier outputs")
+    palette_bytes = files("bouncemarket").joinpath("assets/palette.json").read_bytes()
+    palette: dict[str, str] = json.loads(palette_bytes)
+    model = calibration if calibration is not None else calibrate((trajectory,))
+    motion = ephemerides(trajectory)
+    impacts = infer_impacts(trajectory)
+    residuals = flight_residuals(trajectory, model.parameters)
+    prediction = trace_ball(
+        trajectory.board,
+        prefix_state(trajectory, trajectory.samples[2].frame),
+        model.parameters,
+        frames=min(10000, len(trajectory.samples) + 300),
+        fps=trajectory.fps,
+    )
+    source = json.dumps(cattrs.unstructure(trajectory), sort_keys=True, allow_nan=False).encode()
+    artifacts: dict[str, str] = {}
+    _LOGGER.info("Rendering five per-round studies from %d retained positions", len(motion))
+
+    timing = timing_summary(trajectory)
+    expected_sigma = quantization / math.sqrt(2)
+    data = TrajectoryPlotData(trajectory, model, motion, impacts, residuals, prediction, palette, quantization)
+
+    # Charts read the same prepared evidence; the renderer owns final bytes and receipts.
+    for name, draw in (
+        ("trajectory.png", trajectory_chart),
+        ("velocity.png", velocity_chart),
+        ("acceleration.png", acceleration_chart),
+        ("timing.png", timing_chart),
+        ("residuals.png", residual_chart),
+    ):
+        artifacts[name] = save_figure(draw(data), output / name)
+
+    np.savetxt(
+        output / "ephemerides.csv",
+        motion,
+        delimiter=",",
+        header="seconds,x_pixels,y_pixels,vx_pixels_per_second,vy_pixels_per_second,ax_pixels_per_second_squared,ay_pixels_per_second_squared",
+        comments="",
+    )
+    rms = float(np.sqrt(np.mean(residuals[:, 1:] ** 2))) if len(residuals) else None
+    renderer_inputs = source_digests(
+        (
+            "visualization/trajectories/rendering.py",
+            "visualization/trajectories/charts.py",
+            "visualization/trajectories/records.py",
+            "visualization/style.py",
+            "visualization/provenance.py",
+            "trajectories/records.py",
+            "trajectories/kinematics.py",
+            "game/board.py",
+            "physics/engine.py",
+            "physics/parameters.py",
+            "physics/records.py",
+            "physics/observations.py",
+            "physics/calibration/records.py",
+            "physics/calibration/geometry.py",
+            "physics/calibration/impacts.py",
+            "physics/calibration/diagnostics.py",
+            "physics/calibration/fitting.py",
+        )
+    )
+    report: dict[str, object] = {
+        "round_id": trajectory.round_id,
+        "source": trajectory.source,
+        "complete": trajectory.complete,
+        "bottom_contact_evidence": bottom_contact(trajectory.samples, trajectory.board),
+        "input_sha256": hashlib.sha256(source).hexdigest(),
+        "renderer_sha256": renderer_inputs["visualization/trajectories/rendering.py"],
+        "renderer_inputs": renderer_inputs,
+        "palette_sha256": hashlib.sha256(palette_bytes).hexdigest(),
+        "calibration": cattrs.unstructure(model),
+        "evaluation_scope": "retrospective fit on this round" if trajectory.round_id in model.training_rounds else "separate round",
+        "impacts": cattrs.unstructure(impacts),
+        "timing": timing,
+        "noise": {
+            "one_step_rmse_pixels": rms,
+            "assumed_quantization_pixels": quantization,
+            "nominal_residual_sigma_pixels": expected_sigma,
+            "exceeds_three_sigma": rms is not None and rms > 3 * expected_sigma,
+            "conclusion": (
+                "Model error, coordinate rounding, hidden state, and injected process noise "
+                "are not uniquely distinguishable from one position trace"
+            ),
+        },
+        "prediction_landed": prediction.landed,
+        "artifacts": artifacts,
+    }
+    (output / "study.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    _LOGGER.info("Saved five studies, complete ephemerides, collision evidence, and a source-bound report")
+    return report

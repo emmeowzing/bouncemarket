@@ -8,11 +8,13 @@ import json
 from collections.abc import Iterator
 from http import HTTPStatus
 
+import bouncemarket.game.client as game_module
 import httpx
 import pytest
-from bouncemarket import game as game_module
 from bouncemarket.exceptions import GameError
-from bouncemarket.game import PlayerConfig, buy_share, decode_events, watch_game
+from bouncemarket.game.client import buy_share, watch_game
+from bouncemarket.game.events import decode_events
+from bouncemarket.game.models import PlayerConfig
 from hypothesis import given, settings
 from hypothesis import strategies as st
 

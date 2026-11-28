@@ -7,8 +7,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 from attrs import evolve
-from bouncemarket.features import FeatureSpec, prefix_features
-from bouncemarket.trajectories import Sample
+from bouncemarket.learning.features import FeatureSpec, prefix_features
+from bouncemarket.trajectories.records import Sample
 
 from tests.support import analytic_round
 

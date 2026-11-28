@@ -13,8 +13,8 @@ from uuid import UUID
 
 import pytest
 from bouncemarket import env
-from bouncemarket.cli import player_config
-from bouncemarket.player_key import PlayerSecret, create_player_key, derive_player_id, load_player_key
+from bouncemarket.cli.configuration import player_config
+from bouncemarket.game.player_key import PlayerSecret, create_player_key, derive_player_id, load_player_key
 
 
 def test_username_key_is_repeatable_salted_and_server_scoped() -> None:
@@ -69,7 +69,7 @@ def test_encrypted_key_round_trip_and_exclusive_creation(tmp_path: Path, monkeyp
         assert "--max-output" in command and input == b"synthetic-ciphertext"
         return subprocess.CompletedProcess(command, 0, plaintext, b"")
 
-    monkeypatch.setattr("bouncemarket.player_key.subprocess.run", run)
+    monkeypatch.setattr("bouncemarket.game.player_key.subprocess.run", run)
     output = tmp_path / "observer.gpg"
     create_player_key("https://game.example", "test observer", output, "SYNTHETIC-RECIPIENT")
     assert output.read_bytes() == b"synthetic-ciphertext"

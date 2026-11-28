@@ -11,13 +11,19 @@ from pathlib import Path
 import numpy as np
 import pytest
 from attrs import evolve
-from bouncemarket.cli import main
-from bouncemarket.distributions import compare_runs, summarize_round
-from bouncemarket.features import FeatureSpec
-from bouncemarket.live_study import LiveRecorder
-from bouncemarket.model_studies import depth_scores, probability_trace, render_feature_study
-from bouncemarket.modeling import combine_datasets, evaluate_model, load_model, train_model
-from bouncemarket.trajectories import Arrival, save_trajectory
+from bouncemarket.cli.app import main
+from bouncemarket.learning.artifacts import load_model
+from bouncemarket.learning.datasets import combine_datasets
+from bouncemarket.learning.evaluation import evaluate_model
+from bouncemarket.learning.features import FeatureSpec
+from bouncemarket.learning.training import train_model
+from bouncemarket.studies.distributions.metrics import summarize_round
+from bouncemarket.studies.distributions.rendering import compare_runs
+from bouncemarket.studies.live.recording import LiveRecorder
+from bouncemarket.studies.models.comparison import render_feature_study
+from bouncemarket.studies.models.metrics import depth_scores, probability_trace
+from bouncemarket.trajectories.records import Arrival
+from bouncemarket.trajectories.serialization import save_trajectory
 
 from tests.support import analytic_round
 

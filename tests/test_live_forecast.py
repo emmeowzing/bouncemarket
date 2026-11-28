@@ -9,16 +9,16 @@ import signal
 from collections.abc import Generator
 from pathlib import Path
 
+import bouncemarket.game.board as board_module
+import bouncemarket.game.client as game_module
 import cattrs
 import pytest
-from bouncemarket import board as board_module
 from bouncemarket import env
-from bouncemarket import game as game_module
-from bouncemarket.calibration import calibrate
-from bouncemarket.cli import main
-from bouncemarket.game import GameState, MarketPrices, PlayerConfig
-from bouncemarket.lifecycle import cancellation_scope
-from bouncemarket.modeling import train_model
+from bouncemarket.cli.app import main
+from bouncemarket.cli.lifecycle import cancellation_scope
+from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
+from bouncemarket.learning.training import train_model
+from bouncemarket.physics.calibration.fitting import calibrate
 
 from tests.support import analytic_round
 

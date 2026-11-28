@@ -1,5 +1,22 @@
 # Development and protocol
 
+## Package responsibilities
+
+`pkg/bouncemarket/` is organized by ownership. `game/` handles public protocol and transport,
+`trajectories/` owns independent motion records and storage, `physics/` computes candidate dynamics,
+and `learning/` trains and evaluates CPU classifiers. `studies/` composes experiments from those layers;
+its Brier, distribution, model, and live subpackages separate measurements from rendering.
+`visualization/` provides shared figure styling and independent per-round chart builders.
+
+`cli/` owns executable configuration and process lifecycle. Its command modules register argument declarations
+without importing PyTorch, SciPy, Pymunk, or Matplotlib. Scientific code receives explicit inputs and does not
+depend on CLI namespaces. The package-level environment mapping remains the single process-input owner.
+Exceptions remain centralized in `exceptions.py`; exclusive byte publication stays in `storage.py`.
+
+The command syntax and round/model JSON formats are preserved. Rendering receipts use package-relative
+source paths, including the calculation and styling modules involved after the split. The existing
+`bouncemarket` console command and `python -m bouncemarket.cli` use the same dispatcher.
+
 ## Protocol evidence
 
 The public [game frontend](https://bouncemarket.minhanhday.com/) was inspected on 2026-11-27.

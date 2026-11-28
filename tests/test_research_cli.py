@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 
 import pytest
-from bouncemarket.cli import main
-from bouncemarket.trajectories import save_trajectory
+from bouncemarket.cli.app import main
+from bouncemarket.trajectories.serialization import save_trajectory
 
 from tests.support import analytic_round
 

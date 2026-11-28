@@ -9,14 +9,16 @@ from collections.abc import Generator
 from http import HTTPStatus
 from pathlib import Path
 
+import bouncemarket.game.capture as collection
 import cattrs
 import httpx
 import pytest
-from bouncemarket import collection
-from bouncemarket.board import Board, parse_board
-from bouncemarket.collection import capture_rounds, fetch_replay
-from bouncemarket.game import GameState, MarketPrices, PlayerConfig
-from bouncemarket.trajectories import Trajectory, load_trajectory, save_trajectory
+from bouncemarket.game.board import Board, parse_board
+from bouncemarket.game.capture import capture_rounds
+from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
+from bouncemarket.game.replays import fetch_replay
+from bouncemarket.trajectories.records import Trajectory
+from bouncemarket.trajectories.serialization import load_trajectory, save_trajectory
 
 _CONFIG = PlayerConfig("https://game.example", "00000000-0000-4000-8000-000000000001")
 

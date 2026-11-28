@@ -9,10 +9,12 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from bouncemarket.board import parse_board
-from bouncemarket.collection import RoundTracker
-from bouncemarket.game import GameState, MarketPrices
-from bouncemarket.trajectories import Sample, Trajectory, bottom_contact, ephemerides, load_trajectory, save_trajectory
+from bouncemarket.game.board import parse_board
+from bouncemarket.game.models import GameState, MarketPrices
+from bouncemarket.game.tracking import RoundTracker
+from bouncemarket.trajectories.kinematics import ephemerides
+from bouncemarket.trajectories.records import Sample, Trajectory, bottom_contact
+from bouncemarket.trajectories.serialization import load_trajectory, save_trajectory
 
 
 def test_internal_board_tuple_projection(board_payload: dict[str, object]) -> None:

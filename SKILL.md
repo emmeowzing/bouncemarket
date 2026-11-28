@@ -3,10 +3,13 @@ name: bouncemarket-research
 description: Run and maintain CPU trajectory research and explicit public-game workflows from this checkout.
 ---
 
-# Bounce Market research
+# Bounce Market Prediction
 
 Use this existing checkout with its selected Python and committed Poetry lockfile.
 Implementation lives under `pkg/bouncemarket/`, tests under `tests/`, and tooling under `scripts/`.
+The package separates `cli/`, `game/`, `trajectories/`, `physics/`, `learning/`, `studies/`, and `visualization/`.
+Keep scientific calculations independent of CLI namespaces, and preserve lightweight help at every command leaf.
+See [package responsibilities](docs/development.md#package-responsibilities) before moving definitions or source receipt inputs.
 
 ## First useful workflow
 

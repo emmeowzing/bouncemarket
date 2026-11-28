@@ -11,19 +11,16 @@ from pathlib import Path
 import cattrs
 import pytest
 from attrs import evolve
-from bouncemarket.modeling import (
-    MOTION_FINGERPRINT_CONTRACT,
-    dataset_rounds,
-    evaluate_model,
-    load_model,
-    motion_fingerprint,
-    predict_probability,
-    split_rounds,
-    train_model,
-)
-from bouncemarket.physics import PhysicsParameters
-from bouncemarket.simulation import simulate_dataset
-from bouncemarket.trajectories import Sample, load_trajectory, save_trajectory
+from bouncemarket.learning.artifacts import load_model
+from bouncemarket.learning.datasets import dataset_rounds, split_rounds
+from bouncemarket.learning.evaluation import evaluate_model
+from bouncemarket.learning.fingerprints import MOTION_FINGERPRINT_CONTRACT, motion_fingerprint
+from bouncemarket.learning.inference import predict_probability
+from bouncemarket.learning.training import train_model
+from bouncemarket.physics.parameters import PhysicsParameters
+from bouncemarket.physics.simulation import simulate_dataset
+from bouncemarket.trajectories.records import Sample
+from bouncemarket.trajectories.serialization import load_trajectory, save_trajectory
 
 from tests.support import analytic_round
 

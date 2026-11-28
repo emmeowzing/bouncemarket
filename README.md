@@ -1,4 +1,4 @@
-# Bounce Market research
+# Bounce Market Prediction
 
 My independent CLI and CPU modeling studies for the [Bounce Market points game](https://bouncemarket.minhanhday.com/).
 Inspect the board, collect public game events, choose individual orders interactively, and run reproducible CPU experiments.
@@ -87,22 +87,20 @@ Reports use JSON rather than executable model serialization.
 
 ## Architecture
 
-- `pkg/bouncemarket/board.py` validates and reads public geometry.
-- `pkg/bouncemarket/game.py` bounds SSE decoding, projects public fields, and owns explicit single-share requests.
-- `pkg/bouncemarket/study.py` owns synthetic generation, CPU fitting, and held-out evaluation.
-- `collection.py` and `trajectories.py` own independent round capture, evidence, and ephemerides.
-- `physics.py` and `calibration.py` trace candidate forces and fit collision-free motion.
-- `modeling.py`, `simulation.py`, and `plots.py` own round-level learning, replayable experiments, and optional figures.
-- `features.py`, `model_studies.py`, and `live_study.py` compare causal derivatives and retain NN prediction evidence.
-- `brier.py` and `brier_cli.py` decompose reliability, resolution, and uncertainty at matched times across independent drops.
-- `distributions.py` compares bounce counts, landing positions, and speed extrema at configurable sample sizes.
-- `pkg/bouncemarket/cli.py` resolves configuration, composes commands, and owns process-wide thread settings.
-- `tests/` uses synthetic records and HTTPX transports without live player actions.
+- [CLI](pkg/bouncemarket/cli/) composes lightweight command declarations and owns configuration, cancellation, logging, and CPU thread settings.
+- [Game adapters](pkg/bouncemarket/game/) validate geometry and public events, track independent rounds, and own bounded network operations.
+- [Trajectories](pkg/bouncemarket/trajectories/) separate immutable round evidence, strict JSON storage, and within-round derivatives.
+- [Physics](pkg/bouncemarket/physics/) separates candidate forces, collision integration, calibration, uncertainty forecasts, and synthetic motion.
+- [Learning](pkg/bouncemarket/learning/) separates causal features, dataset identity and partitions, CPU networks, fitting, evaluation, and model artifacts.
+- [Studies](pkg/bouncemarket/studies/) compare synthetic baselines, run distributions, feature variants, live predictions, and matched Brier components.
+  Their nested modules keep measurements separate from plotting and publication.
+- [Visualization](pkg/bouncemarket/visualization/) owns the cached palette, independent trajectory charts, and package-relative source receipts.
+- [Tests](tests/) use synthetic records and HTTPX transports without live player actions.
 
 The package-level environment snapshot is the single owner of application environment inputs.
 Domain functions receive explicit configuration. HTTP clients ignore ambient proxy and credential settings by default,
 use bounded reads, close owned connections, and keep caller-owned clients open.
-See [development and protocol details](docs/development.md).
+See [package responsibilities and protocol details](docs/development.md).
 
 ## Inputs
 

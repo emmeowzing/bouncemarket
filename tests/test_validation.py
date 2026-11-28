@@ -250,3 +250,46 @@ def test_python_tools_receive_explicit_owned_files(monkeypatch: pytest.MonkeyPat
         assert check.run_quality_check(name, {}) == 0
         assert calls[0][-len(sources) :] == sources
         assert not {"pkg", "tests", "scripts"}.intersection(calls[0])
+
+
+def test_source_inventory_handles_deleted_files_without_hiding_broken_links(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Keep working-tree moves usable before staging while preserving real read failures.
+
+    Args:
+        tmp_path (Path): Existing additions, a deleted path, and a broken link.
+        monkeypatch (pytest.MonkeyPatch): Synthetic Git inventory and owning source root.
+
+    Returns:
+        None: Only the deleted entry is excluded; broken source access still fails explicitly.
+    """
+    package = tmp_path / "pkg"
+    package.mkdir()
+    (package / "added.py").write_text('"""\nSynthetic module.\n"""\n')
+    (package / "broken.py").symlink_to("missing-target.py")
+    (tmp_path / "README.md").write_text("# Synthetic project\n")
+
+    def run(command: list[str], *, cwd: Path, capture_output: bool, text: bool, check: bool) -> subprocess.CompletedProcess[str]:
+        """
+        Supply Git's cached and untracked entries without creating a repository fixture.
+
+        Args:
+            command (list[str]): Explicit Git inventory invocation.
+            cwd (Path): Owning synthetic workspace.
+            capture_output (bool): Whether output capture is requested.
+            text (bool): Whether NUL-delimited output is decoded as text.
+            check (bool): Whether Git failure must raise.
+
+        Returns:
+            subprocess.CompletedProcess[str]: Successful inventory with a deleted cached path.
+        """
+        assert command == ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+        assert cwd == tmp_path
+        assert capture_output and text and check
+        return subprocess.CompletedProcess(command, 0, stdout="pkg/deleted.py\0pkg/added.py\0README.md\0pkg/broken.py\0pkg/added.py\0")
+
+    monkeypatch.setattr(check, "_ROOT", tmp_path)
+    monkeypatch.setattr(subprocess, "run", run)
+    assert check.source_paths() == ["README.md", "pkg/added.py", "pkg/broken.py"]
+    with pytest.raises(FileNotFoundError):
+        check.python_findings(check.docstring_findings)

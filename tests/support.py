@@ -5,8 +5,8 @@ Construct analytic round evidence independently of the candidate rigid-body engi
 from __future__ import annotations
 
 import numpy as np
-from bouncemarket.board import Board
-from bouncemarket.trajectories import Sample, Trajectory
+from bouncemarket.game.board import Board
+from bouncemarket.trajectories.records import Sample, Trajectory
 
 __all__ = ["analytic_round"]
 

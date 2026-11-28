@@ -9,12 +9,16 @@ from pathlib import Path
 
 import pytest
 from attrs import evolve
-from bouncemarket.brier import ForecastSeries, ScoredForecast, decompose_brier, render_brier_study, time_decomposition
-from bouncemarket.brier_cli import load_online_forecasts
-from bouncemarket.cli import main
-from bouncemarket.features import FeatureSpec
-from bouncemarket.modeling import load_model, train_model
-from bouncemarket.trajectories import save_trajectory
+from bouncemarket.cli.app import main
+from bouncemarket.learning.artifacts import load_model
+from bouncemarket.learning.features import FeatureSpec
+from bouncemarket.learning.training import train_model
+from bouncemarket.studies.brier.alignment import time_decomposition
+from bouncemarket.studies.brier.decomposition import decompose_brier
+from bouncemarket.studies.brier.inputs import load_online_forecasts
+from bouncemarket.studies.brier.records import ForecastSeries, ScoredForecast
+from bouncemarket.studies.brier.rendering import render_brier_study
+from bouncemarket.trajectories.serialization import save_trajectory
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -165,7 +169,15 @@ def test_stored_online_report_and_rendered_receipt(tmp_path: Path) -> None:
     assert main(["brier-study", "--input", str(path), "--output", str(tmp_path / "study")]) == 0
     report = json.loads((tmp_path / "study/brier-study.json").read_text())
     assert len(report["source_sha256"]) == 1
-    assert set(report["renderer_inputs"]) == {"brier.py", "figures.py", "palette"}
+    assert set(report["renderer_inputs"]) == {
+        "studies/brier/records.py",
+        "studies/brier/decomposition.py",
+        "studies/brier/alignment.py",
+        "studies/brier/rendering.py",
+        "visualization/style.py",
+        "visualization/provenance.py",
+        "palette",
+    }
     assert report["study"]["round_ids"] == ["a", "b"]
     assert report["study"]["curves"][0]["mode"] == "online_committed"
     assert report["study"]["curves"][0]["points"][0]["components"]["brier_score"] == pytest.approx(0.04)

@@ -11,11 +11,14 @@ from pathlib import Path
 import httpx
 import pytest
 from attrs import evolve
-from bouncemarket import collection, env
-from bouncemarket.cli import main
-from bouncemarket.game import PlayerConfig
-from bouncemarket.modeling import dataset_rounds
-from bouncemarket.trajectories import Arrival, Sample, Trajectory, save_trajectory
+from bouncemarket import env
+from bouncemarket.cli.app import main
+from bouncemarket.game import capture as collection
+from bouncemarket.game import replays
+from bouncemarket.game.models import PlayerConfig
+from bouncemarket.learning.datasets import dataset_rounds
+from bouncemarket.trajectories.records import Arrival, Sample, Trajectory
+from bouncemarket.trajectories.serialization import save_trajectory
 
 from tests.support import analytic_round
 
@@ -48,7 +51,7 @@ def test_public_history_and_online_cli_workflow(tmp_path: Path, monkeypatch: pyt
         requested.append(share_id)
         return evolve(analytic_round(f"replay-{share_id}", x=25 + int(share_id[-1]) * 20), source="historical")
 
-    monkeypatch.setattr(collection, "fetch_replay", fetch)
+    monkeypatch.setattr(replays, "fetch_replay", fetch)
     identifiers = [f"synthetic-{index}" for index in range(4)]
     manifest = tmp_path / "shares.json"
     manifest.write_text(json.dumps(identifiers))

@@ -7,10 +7,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 import torch
+from bouncemarket.studies.synthetic import StudyConfig, run_study, synthetic_paths
 from hypothesis import given, settings
 from hypothesis import strategies as st
-
-from bouncemarket.study import StudyConfig, run_study, synthetic_paths
 
 
 @given(seed=st.integers(min_value=0, max_value=2**32 - 2), samples=st.integers(min_value=1, max_value=100))

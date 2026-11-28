@@ -7,11 +7,16 @@ from __future__ import annotations
 import numpy as np
 import pytest
 from attrs import evolve
-from bouncemarket.board import Board
-from bouncemarket.calibration import calibrate, flight_residuals, infer_impacts, timing_summary
-from bouncemarket.forecast import forecast_ensemble
-from bouncemarket.physics import BallState, PhysicsParameters, prefix_state, trace_ball
-from bouncemarket.trajectories import Arrival, Sample, Trajectory
+from bouncemarket.game.board import Board
+from bouncemarket.physics.calibration.diagnostics import flight_residuals, timing_summary
+from bouncemarket.physics.calibration.fitting import calibrate
+from bouncemarket.physics.calibration.impacts import infer_impacts
+from bouncemarket.physics.engine import trace_ball
+from bouncemarket.physics.ensemble import forecast_ensemble
+from bouncemarket.physics.observations import prefix_state
+from bouncemarket.physics.parameters import PhysicsParameters
+from bouncemarket.physics.records import BallState
+from bouncemarket.trajectories.records import Arrival, Sample, Trajectory
 
 from tests.support import analytic_round
 

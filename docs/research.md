@@ -18,7 +18,8 @@ The observed public replay omits its terminal floor-contact frame. Landing evide
 | `bracketed`  | The final downward step brackets contact within the next frame, and a separate market result confirms settlement. |
 | `unobserved` | Available motion cannot establish bottom contact; the example remains incomplete.                                 |
 
-The invariant is enforced in `pkg/bouncemarket/trajectories.py`; live transition ownership is in `collection.py`.
+The invariant is enforced in [trajectory records](../pkg/bouncemarket/trajectories/records.py);
+live transition ownership is in [round tracking](../pkg/bouncemarket/game/tracking.py).
 Each record contains board geometry, frame-indexed positions, nominal frame rate, receipt observations,
 launch/result evidence, and completion status. A whole round is the unit of training/test separation.
 

@@ -1,0 +1,168 @@
+"""
+Build scientific trajectory charts from explicit prepared data without writing files.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import TYPE_CHECKING
+
+import numpy as np
+
+from bouncemarket.visualization.style import create_figure
+from bouncemarket.visualization.trajectories.records import TrajectoryPlotData
+
+if TYPE_CHECKING:
+    from matplotlib.figure import Figure
+
+__all__ = ["trajectory_chart", "velocity_chart", "acceleration_chart", "timing_chart", "residual_chart"]
+
+
+def trajectory_chart(data: TrajectoryPlotData) -> Figure:
+    """
+    Build the trajectory view from one prepared independent drop.
+
+    Args:
+        data (TrajectoryPlotData): Explicit measurements, candidate model, and palette inputs.
+
+    Returns:
+        Figure: Caller-owned Agg figure ready for exclusive publication.
+    """
+    trajectory = data.trajectory
+    motion = data.motion
+    prediction = data.prediction
+    palette = data.palette
+    path_figure, (axis,) = create_figure("Round trajectory", "Where do measured motion and the candidate collision model disagree?")
+    board = trajectory.board
+    if board.pins:
+        centers = np.asarray(board.pins)
+        axis.scatter(centers[:, 0], centers[:, 1], s=14, c=palette["grid"], label="Observed pin centers")
+    axis.plot(motion[:, 1], motion[:, 2], color=palette["primary"], label="Measured center path")
+    predicted = np.asarray([(state.x, state.y) for state in prediction.states])
+    axis.plot(predicted[:, 0], predicted[:, 1], "--", color=palette["secondary"], label="Candidate simulation")
+    axis.set(xlabel="x (pixels)", ylabel="y (pixels)", xlim=(0, board.width), ylim=(board.height, -board.ball_r))
+    axis.legend(fontsize=8)
+    return path_figure
+
+
+def velocity_chart(data: TrajectoryPlotData) -> Figure:
+    """
+    Build the velocity view from one prepared independent drop.
+
+    Args:
+        data (TrajectoryPlotData): Explicit measurements, candidate model, and palette inputs.
+
+    Returns:
+        Figure: Caller-owned Agg figure ready for exclusive publication.
+    """
+    motion = data.motion
+    palette = data.palette
+    impacts = data.impacts
+    trajectory = data.trajectory
+    velocity_figure, (axis,) = create_figure(
+        "Velocity throughout the round", "How do horizontal, vertical, and total speed change at contacts?"
+    )
+    axis.plot(motion[:, 0], motion[:, 3], color=palette["primary"], label="vx, finite-difference estimate")
+    axis.plot(motion[:, 0], motion[:, 4], color=palette["secondary"], label="vy, finite-difference estimate")
+    axis.plot(motion[:, 0], np.linalg.norm(motion[:, 3:5], axis=1), ":", color=palette["tertiary"], label="Speed")
+    for impact in impacts:
+        axis.axvline(impact.frame / trajectory.fps, ymin=0.02, ymax=0.08, color=palette["foreground"], alpha=0.4)
+    axis.set(xlabel="Round time (seconds)", ylabel="Velocity / speed (pixels/second)")
+    axis.legend(fontsize=8)
+    return velocity_figure
+
+
+def acceleration_chart(data: TrajectoryPlotData) -> Figure:
+    """
+    Build the acceleration view from one prepared independent drop.
+
+    Args:
+        data (TrajectoryPlotData): Explicit measurements, candidate model, and palette inputs.
+
+    Returns:
+        Figure: Caller-owned Agg figure ready for exclusive publication.
+    """
+    motion = data.motion
+    model = data.model
+    palette = data.palette
+    force_figure, axes = create_figure(
+        "Acceleration and continuous forces", "Which acceleration remains after gravity and atmospheric drag are modeled?", rows=2
+    )
+    relative = motion[:, 3:5] - np.asarray((model.parameters.wind_x, model.parameters.wind_y))
+    drag = model.parameters.linear_drag + model.parameters.quadratic_drag * np.linalg.norm(relative, axis=1)
+    candidate_acceleration = np.asarray((model.parameters.horizontal_acceleration, model.parameters.gravity)) - drag[:, None] * relative
+    for component, axis in enumerate(axes):
+        axis.plot(motion[:, 0], motion[:, 5 + component], color=palette["primary"], label="Derived acceleration, includes impacts")
+        axis.plot(
+            motion[:, 0],
+            candidate_acceleration[:, component],
+            "--",
+            color=palette["secondary"],
+            label="Fitted continuous force / unit mass",
+        )
+        axis.set(xlabel="Round time (seconds)", ylabel=f"a{'x' if component == 0 else 'y'} (pixels/second squared)")
+        axis.legend(fontsize=7)
+    return force_figure
+
+
+def timing_chart(data: TrajectoryPlotData) -> Figure:
+    """
+    Build the timing view from one prepared independent drop.
+
+    Args:
+        data (TrajectoryPlotData): Explicit measurements, candidate model, and palette inputs.
+
+    Returns:
+        Figure: Caller-owned Agg figure ready for exclusive publication.
+    """
+    trajectory = data.trajectory
+    palette = data.palette
+    timing_figure, axes = create_figure(
+        "Receipt timing and trajectory buffering", "How much relative arrival jitter and future buffering are observed?", rows=2
+    )
+    if trajectory.arrivals:
+        received = np.asarray([arrival.received_seconds for arrival in trajectory.arrivals])
+        frame_time = np.asarray([arrival.server_frame for arrival in trajectory.arrivals]) / trajectory.fps
+        jitter = received - frame_time
+        jitter -= jitter.min()
+        lookahead = [
+            max(0, item.first_position + item.positions_count - 1 - item.server_frame) / trajectory.fps for item in trajectory.arrivals
+        ]
+        axes[0].plot(frame_time, jitter, color=palette["primary"])
+        axes[1].plot(frame_time, lookahead, color=palette["secondary"])
+        axes[0].set(ylabel="Relative jitter (seconds)")
+        axes[1].set(xlabel="Server frame time (seconds)", ylabel="Buffered future (seconds)")
+    else:
+        for axis in axes:
+            axis.text(0.5, 0.5, "No receipt timestamps in historical replay", ha="center", va="center", transform=axis.transAxes)
+            axis.set_axis_off()
+    return timing_figure
+
+
+def residual_chart(data: TrajectoryPlotData) -> Figure:
+    """
+    Build the residual view from one prepared independent drop.
+
+    Args:
+        data (TrajectoryPlotData): Explicit measurements, candidate model, and palette inputs.
+
+    Returns:
+        Figure: Caller-owned Agg figure ready for exclusive publication.
+    """
+    residuals = data.residuals
+    quantization = data.quantization
+    palette = data.palette
+    residual_figure, (axis,) = create_figure(
+        "Unexplained flight residuals", "Do one-step discrepancies exceed the assumed coordinate quantization?"
+    )
+    expected_sigma = quantization / math.sqrt(2)
+    if len(residuals):
+        axis.hist(residuals[:, 1], bins=30, alpha=0.5, color=palette["primary"], label="Horizontal residual")
+        axis.hist(residuals[:, 2], bins=30, alpha=0.5, color=palette["secondary"], label="Vertical residual")
+        axis.axvline(
+            -3 * expected_sigma, color=palette["foreground"], linestyle="--", label="Three nominal quantization standard deviations"
+        )
+        axis.axvline(3 * expected_sigma, color=palette["foreground"], linestyle="--")
+        axis.legend(fontsize=7)
+    axis.set(xlabel="One-step position residual (pixels)", ylabel="Independent triplet count")
+    return residual_figure

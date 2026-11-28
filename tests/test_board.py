@@ -9,8 +9,8 @@ from http import HTTPStatus
 
 import httpx
 import pytest
-from bouncemarket.board import fetch_board, parse_board
 from bouncemarket.exceptions import BoardError
+from bouncemarket.game.board import fetch_board, parse_board
 
 
 def test_board_extensions_preserve_input(board_payload: dict[str, object]) -> None:

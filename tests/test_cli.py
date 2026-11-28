@@ -10,13 +10,13 @@ import sys
 from collections.abc import Generator
 from pathlib import Path
 
+import bouncemarket.game.board as board_module
+import bouncemarket.game.client as game_module
 import pytest
-from bouncemarket import board as board_module
 from bouncemarket import env
-from bouncemarket import game as game_module
-from bouncemarket.board import parse_board
-from bouncemarket.cli import main
-from bouncemarket.game import GameState, MarketPrices, PlayerConfig
+from bouncemarket.cli.app import main
+from bouncemarket.game.board import parse_board
+from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
 from rich.console import Console
 
 

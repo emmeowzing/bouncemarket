@@ -181,10 +181,13 @@ def schema_findings(root: Path) -> list[Finding]:
 
 def source_paths() -> list[str]:
     """
-    Discover maintained files through Git, including intended untracked additions.
+    Discover existing maintained entries through Git, including untracked additions.
+
+    Deleted tracked paths are excluded. Broken links and inaccessible entries remain
+    visible to the selected checker instead of being mistaken for deleted files.
 
     Returns:
-        list[str]: Sorted tracked and nonignored source paths.
+        list[str]: Sorted existing tracked and nonignored source paths.
 
     Raises:
         ValueError: If the source inventory cannot be read.
@@ -199,7 +202,18 @@ def source_paths() -> list[str]:
         )
     except subprocess.CalledProcessError as error:
         raise ValueError("Could not inventory maintained sources") from error
-    return sorted({name for name in result.stdout.split("\0") if name})
+    paths = set()
+    for name in result.stdout.split("\0"):
+        if not name:
+            continue
+
+        # Git's index can still name a removed working-tree file during a move.
+        try:
+            (_ROOT / name).lstat()
+        except FileNotFoundError:
+            continue
+        paths.add(name)
+    return sorted(paths)
 
 
 def markdown_paths() -> list[str]:
