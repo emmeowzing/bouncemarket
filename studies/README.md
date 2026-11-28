@@ -2,7 +2,7 @@
 
 Saved CPU experiments connect observed ball motion, candidate physics, neural probabilities, and decisions made before settlement.
 Plots sit directly inside each named study. Inputs and numerical results live in that study's `data/`, with acquisition dates only
-under `data/<date>/`. Most outputs stay local; the root README publishes a selected GIF and three example plots.
+under `data/<date>/`. Most outputs stay local; the root README publishes a selected GIF and four example plots.
 
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->
 

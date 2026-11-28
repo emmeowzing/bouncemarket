@@ -227,6 +227,12 @@ retain their own scores and assumptions. These figures describe saved evidence, 
 The angular-velocity panel shows Pymunk candidate spin in radians per second. Position-only game captures do not measure rotation;
 the initial candidate spin is an explicit assumption, and the published server solver has no spin state.
 
+Across 1,000 synthetic launches, the map below connects each visited board cell to the mean final horizontal position of those runs.
+Only visits before the modeled betting deadline contribute. The [endpoint study](studies/README.md#endpoint-likelihood-and-synthetic-time)
+retains support counts and full landing distributions behind these averages. The map groups visits by position alone.
+
+![Mean terminal horizontal position for cells visited before modeled close in 1,000 synthetic launches](https://raw.githubusercontent.com/emmeowzing/bouncemarket/74dd9c4e91d17cf5082be8033b2224b7830d2b3c/studies/endpoint-likelihood/mean-endpoint.png)
+
 ## Architecture
 
 - [CLI](pkg/bouncemarket/cli/) composes lightweight command declarations and owns configuration, cancellation, logging, and CPU thread settings.
