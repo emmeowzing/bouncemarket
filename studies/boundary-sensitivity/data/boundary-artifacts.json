@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "runtime-brier.png": "32507b6f9fcfb4af1c65acc8365be5676fb70e4967082c31dd8df9852d3fca7b",
+    "launch-boundaries.png": "350c80d1bbf133ee1108e9aad60cb419028c3b9ee910f1cf4eaa9644aaa0ec61",
+    "finite-sensitivity.png": "55a0970948725965521e08050b4b984cfff8706bdb42f942eb51b199259d174c",
+    "metrics.csv": "71996697ed7c28dff10bb06fc4bfb46051865d8b9169fd24c2258bdb1046a1ba",
+    "README.md": "7a17441442ac266aadb1db1020558be426a131575217058f4c544405908d2982",
+    "data/boundary-report.json": "77336e2df33ec8376fce99cb7ae8ad5315b72325081e00ef1b4f5a7b20bc6ed2"
+  },
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "render_sources": {
+    "studies/boundary/rendering.py": "374ef64a49a5b5bcf8cd54e66de18bd6c0841e4ef95ec33acbd7332bc2261b5b",
+    "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0"
+  },
+  "forecasts_recomputed": false
+}

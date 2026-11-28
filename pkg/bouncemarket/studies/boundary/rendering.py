@@ -227,6 +227,28 @@ def _readme(report: BoundaryReport, *, retains_rounds: bool) -> str:
         for row in rows
     ]
     separator = "| " + " | ".join("-" * width if index == 0 else "-" * (width - 1) + ":" for index, width in enumerate(widths)) + " |"
+    primary = next(
+        item
+        for item in report.metrics
+        if item.method == "boundary-mass"
+        and item.seconds == report.settings.primary_seconds
+        and item.budget == report.settings.primary_budget
+    )
+    benchmark = "Neutral P(right)=0.5 scores 0.25 on every drop."
+    if primary.brier is not None and primary.brier >= 0.25:
+        benchmark += (
+            " The boundary-mass score remains worse than that benchmark, so its paired refinement gain does not establish decision value."
+        )
+    gain = next(
+        item
+        for item in report.gains
+        if item.candidate == "boundary-mass"
+        and item.reference == "uniform-mass"
+        and item.seconds == report.settings.primary_seconds
+        and item.budget == report.settings.primary_budget
+    )
+    if gain.interval is not None:
+        benchmark += f" The paired gain's independent-drop 95% bootstrap interval is [{gain.interval[0]:.4f}, {gain.interval[1]:.4f}]."
     lines = [
         "# Launch-boundary resolution and finite-time sensitivity",
         "",
@@ -253,6 +275,8 @@ def _readme(report: BoundaryReport, *, retains_rounds: bool) -> str:
         rendered[0],
         separator,
         *rendered[1:],
+        "",
+        benchmark,
         "",
         "## Figures",
         "",
@@ -293,6 +317,7 @@ def _readme(report: BoundaryReport, *, retains_rounds: bool) -> str:
         "only the predeclared primary comparison governs the conclusion. Validation illustrations use the first declared drops, "
         "and zoom only between adjacent matching opposite-side samples. Empty opposition remains explicit. All other budget/cutoff "
         "comparisons are exploratory. Close eligibility is retrospective, not observed live execution or an executable market quote. "
+        "This is one measured timed execution; bootstrap intervals resample drops and do not measure scheduler variability. "
         "No collection, neural fitting, orders or default-model replacement occurred.",
         "",
     ]

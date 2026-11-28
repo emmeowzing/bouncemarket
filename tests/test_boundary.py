@@ -258,6 +258,7 @@ def test_saved_render_roundtrip_is_canonical_and_rejects_changed_scores(tmp_path
     assert (tmp_path / "first/metrics.csv").read_bytes() == (tmp_path / "second/metrics.csv").read_bytes()
     assert b"\r" not in (tmp_path / "first/metrics.csv").read_bytes()
     assert (tmp_path / "first/README.md").read_bytes() == (tmp_path / "second/README.md").read_bytes()
+    assert b"Neutral P(right)=0.5 scores 0.25" in (tmp_path / "first/README.md").read_bytes()
     changed = cattrs.unstructure(report)
     changed["metrics"][0]["brier"] = 0.0
     import json

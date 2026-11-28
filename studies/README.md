@@ -33,21 +33,22 @@ For new evidence, use the [complete refresh](../docs/research.md#complete-local-
 
 ## Study inventory
 
-| Study                                         | Evidence and outputs                                                                                                                       |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `historical/`                                 | The same selected 762-frame public replay, trajectory and derivative plots, adaptive launch refinement and spatial probability GIFs.       |
-| `development/`                                | Twenty complete new live training/validation drops, partial records, per-drop motion plots and measured ephemerides.                       |
-| `live-comparison/`                            | Ten later independent drops scored by eight fixed methods; confidence, depth accuracy, exact/rounded Brier components and motion plots.    |
-| `nn-*`                                        | Fixed position, velocity and acceleration models, causal prefix probabilities, and separately labeled training/held-out groups.            |
-| `features/`                                   | Identical whole-round partitions and CPU JSON weights for the five feature variants.                                                       |
-| [`nn-necessity/`](nn-necessity/README.md)     | Eighty retained real drops split 45/15/20; zero-weight physics, one contact coefficient and a small shared contact NN under equal budgets. |
-| `physics/`                                    | Original frozen calibration, launch evidence, corrected zero-lateral-force fit and held-out free-flight residuals.                         |
-| `first-contact-restarted/`                    | Drop four's force comparison and restitution/friction sensitivity, restarted six frames before the detected contact.                       |
-| `corner-thresholds/`                          | Mirrored lower-left/right visits, narrower/deeper threshold counts, causal model revisions and actual quote costs.                         |
-| `corner-cases/`                               | Ten additional complete drops plus partial records and committed public quotes; no orders.                                                 |
-| [`staged-live-50/`](staged-live-50/README.md) | Fifty fresh drops in ten signed stages, every CPU candidate, committed observed-open forecasts, cumulative/relative accuracy and Brier.    |
-| `brier-replay/`, `distributions/`             | Fixed-method replay decompositions and bounce, landing and speed histograms across sample sizes.                                           |
-| `synthetic/`                                  | Clearly labeled pipeline controls, including source-matched simulated motion and mesh animations.                                          |
+| Study                                                     | Evidence and outputs                                                                                                                            |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `historical/`                                             | The same selected 762-frame public replay, trajectory and derivative plots, adaptive launch refinement and spatial probability GIFs.            |
+| `development/`                                            | Twenty complete new live training/validation drops, partial records, per-drop motion plots and measured ephemerides.                            |
+| `live-comparison/`                                        | Ten later independent drops scored by eight fixed methods; confidence, depth accuracy, exact/rounded Brier components and motion plots.         |
+| `nn-*`                                                    | Fixed position, velocity and acceleration models, causal prefix probabilities, and separately labeled training/held-out groups.                 |
+| `features/`                                               | Identical whole-round partitions and CPU JSON weights for the five feature variants.                                                            |
+| [`nn-necessity/`](nn-necessity/README.md)                 | Eighty retained real drops split 45/15/20; zero-weight physics, one contact coefficient and a small shared contact NN under equal budgets.      |
+| [`boundary-sensitivity/`](boundary-sensitivity/README.md) | Uniform/boundary refinement crossed with single/mass readouts on 20 reused test drops; validation-only launch zooms and finite-time separation. |
+| `physics/`                                                | Original frozen calibration, launch evidence, corrected zero-lateral-force fit and held-out free-flight residuals.                              |
+| `first-contact-restarted/`                                | Drop four's force comparison and restitution/friction sensitivity, restarted six frames before the detected contact.                            |
+| `corner-thresholds/`                                      | Mirrored lower-left/right visits, narrower/deeper threshold counts, causal model revisions and actual quote costs.                              |
+| `corner-cases/`                                           | Ten additional complete drops plus partial records and committed public quotes; no orders.                                                      |
+| [`staged-live-50/`](staged-live-50/README.md)             | Fifty fresh drops in ten signed stages, every CPU candidate, committed observed-open forecasts, cumulative/relative accuracy and Brier.         |
+| `brier-replay/`, `distributions/`                         | Fixed-method replay decompositions and bounce, landing and speed histograms across sample sizes.                                                |
+| `synthetic/`                                              | Clearly labeled pipeline controls, including source-matched simulated motion and mesh animations.                                               |
 
 The staged campaign scored 45/50 correct with Brier 0.0805883 on one last observed-open forecast per drop.
 Its 26 right and 24 left outcomes were scored before entering any subsequent training stage.
@@ -92,6 +93,15 @@ poetry run bouncemarket simulate --engine server --rounds 1 --output build/serve
 ```
 
 ## Observed findings
+
+The [launch-boundary study](boundary-sensitivity/README.md) reused the earlier 20-drop test partition and selected the first three
+validation drops for illustrations. At the predeclared one-second cutoff and 100-ms update allowance, boundary-focused mass forecasts
+had Brier 0.3021 versus uniform mass forecasts' 0.3313, with paired improvement 0.0292 and a drop-bootstrap 95% interval of
+[0.0055, 0.0615]. Both scored worse than neutral 0.25. Mean measured update costs were 100.54 and 100.61 ms; each mass strategy had
+13/20 available readouts, with missing or late cases scored at neutral probability. Formal interval mass remained entirely unresolved.
+The three validation maps retained opposite outcomes through four nested views, with 25-37 adjacent sampled side changes per view.
+Neighboring initial positions about 0.00156 pixels apart separated by more than 220 pixels before either landing. These are
+finite-time hybrid-dynamics observations from one timed replay, rather than an asymptotic chaos proof or fresh confirmation of decision value.
 
 The [physics-first NN necessity study](nn-necessity/README.md) used 80 retained real drops, with 45 for training, 15 for material
 selection and 20 for outer testing. At the predeclared three-second cutoff, 17 drops remained eligible under the retrospective close
