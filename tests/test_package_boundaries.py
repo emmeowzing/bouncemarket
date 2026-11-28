@@ -39,6 +39,7 @@ commands = sorted(registry.choices)
 help_arguments = [["--help"], *[[name, "--help"] for name in commands]]
 help_arguments.extend([["matrix-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
 help_arguments.extend([["necessity-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
+help_arguments.extend([["boundary-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
 for arguments in help_arguments:
     with contextlib.redirect_stdout(io.StringIO()):
         try:
@@ -74,6 +75,7 @@ print(json.dumps(commands))
         "feature-study",
         "matrix-study",
         "necessity-study",
+        "boundary-study",
         "live-test",
         "simulate",
         "refresh",
