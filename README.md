@@ -17,7 +17,7 @@ This repository is not affiliated with the game operator.
 
 ## Quick start
 
-From this checkout, with Python 3.13 and Poetry installed:
+From this checkout, with Python 3.14 through 3.15.0 and Poetry installed:
 
 ```bash
 poetry sync

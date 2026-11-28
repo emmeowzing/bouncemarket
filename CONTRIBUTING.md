@@ -1,6 +1,7 @@
 # Contributing
 
-Use Python 3.13 and Poetry from the repository root. System prerequisites for macOS are in `Brewfile`.
+Use Python 3.14 through 3.15.0 and Poetry from the repository root. The selected local and CI runtime is in `.python-version`.
+System prerequisites for macOS are in `Brewfile`.
 
 ```bash
 poetry sync

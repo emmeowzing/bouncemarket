@@ -124,7 +124,7 @@ def export_findings(source: str, path: str) -> list[Finding]:
         return [Finding(path, 1, "Declare a literal __all__ for the runtime package")]
     try:
         names: object = ast.literal_eval(exports)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return [Finding(path, exports.lineno, "__all__ must be a literal list or tuple of names")]
     if not isinstance(names, (list, tuple)) or any(not isinstance(name, str) for name in names):
         return [Finding(path, exports.lineno, "__all__ must contain only strings")]

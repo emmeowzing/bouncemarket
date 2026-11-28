@@ -45,7 +45,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         with cancellation_scope():
             status = handler(arguments)
-    except (KeyboardInterrupt, EOFError):
+    except KeyboardInterrupt, EOFError:
         logging.info("Cancelled %s command", arguments.command)
         return 130
     except httpx.HTTPError:
