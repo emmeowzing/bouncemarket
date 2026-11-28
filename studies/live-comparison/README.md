@@ -25,6 +25,7 @@ Plots are directly in this study; retained inputs and results are in `data/`.
 - [constant-half-all-methods-brier-time.png](constant-half-all-methods-brier-time.png)
 - [constant-half-confidence.png](constant-half-confidence.png)
 - [drop-001-acceleration.png](drop-001-acceleration.png)
+- [drop-001-position.png](drop-001-position.png)
 - [drop-001-residuals.png](drop-001-residuals.png)
 - [drop-001-timing.png](drop-001-timing.png)
 - [drop-001-trajectory.png](drop-001-trajectory.png)

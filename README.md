@@ -214,13 +214,15 @@ The incumbent scored 45/50 correct (90%) and Brier 0.0806 at the last observed o
 All candidates scored worse on the frozen five-round validation cohort, so the packaged default remains the incumbent.
 See the [cumulative and relative accuracy](studies/staged-live-50/accuracy.png) and [Brier progress](studies/staged-live-50/brier.png).
 
-One held-out live drop illustrates how position becomes velocity and then a candidate trajectory:
+One correctly classified [held-out live drop](studies/live-comparison/data/drop-001-study.json) illustrates how position becomes velocity
+and then a candidate trajectory. Both the candidate simulation and the
+[observed result](studies/live-comparison/data/2026-11-28/round-6e43ca46e80d49aeb312107cc548311c-000001.json) finish on the right:
 
-![Observed and modeled trajectory of a held-out live drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-008-trajectory.png)
+![Observed and modeled trajectory of a correctly classified held-out live drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-001-trajectory.png)
 
-![Linear velocity, speed and candidate spin of the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-008-velocity.png)
+![Linear velocity, speed and candidate spin of the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-001-velocity.png)
 
-![Horizontal and vertical position over time for the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-008-position.png)
+![Horizontal and vertical position over time for the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-001-position.png)
 
 The fitted candidate can diverge sharply after a slightly different contact. The separate published-step model and the neural forecasts
 retain their own scores and assumptions. These figures describe saved evidence, not a guarantee of profitable decisions.
