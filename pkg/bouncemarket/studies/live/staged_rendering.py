@@ -4,15 +4,118 @@ Render matched prequential accuracy and Brier progress from retained stage obser
 
 from __future__ import annotations
 
+import hashlib
+import json
+import logging
 import math
 import shutil
 from pathlib import Path
 
 import numpy as np
 
+from bouncemarket.visualization.provenance import source_digests
 from bouncemarket.visualization.style import create_figure, save_figure, theme
 
-__all__ = ["progress_curves", "render_staged_study"]
+__all__ = ["progress_curves", "record_staged_plots", "render_staged_report", "render_staged_study"]
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def record_staged_plots(output: Path, input_sha256: str) -> dict[str, object]:
+    """
+    Bind the complete owned plot inventory to its saved observations, renderer and palette.
+
+    Args:
+        output (Path): Owned study root containing regular PNG files and its data directory.
+        input_sha256 (str): Exact progress-report digest resolved before rendering.
+
+    Returns:
+        dict[str, object]: Source, input, palette and artifact bindings, atomically retained beneath data/.
+
+    Raises:
+        ValueError: If a plot crosses a symlink boundary or its source digest is malformed.
+    """
+    if len(input_sha256) != 64 or any(character not in "0123456789abcdef" for character in input_sha256):
+        raise ValueError("Plot provenance requires the exact progress-report SHA-256")
+    artifacts: dict[str, str] = {}
+    for path in sorted(output.glob("*.png")):
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Staged plot provenance requires owned regular PNG files")
+        artifacts[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    report: dict[str, object] = {
+        "input_sha256": input_sha256,
+        "source_sha256": source_digests(("studies/live/staged_rendering.py", "visualization/style.py")),
+        "palette_sha256": theme().sha256,
+        "artifacts": artifacts,
+    }
+    directory = output / "data"
+    directory.mkdir(exist_ok=True)
+    temporary = directory / "staged-plot-index.tmp"
+    with temporary.open("x", encoding="utf-8") as stream:
+        json.dump(report, stream, indent=2, allow_nan=False)
+        stream.write("\n")
+    temporary.replace(directory / "staged-plot-index.json")
+    _LOGGER.info("Recorded %d exact staged plot artifact bindings", len(artifacts))
+    return report
+
+
+def _records(value: object) -> tuple[dict[str, object], ...]:
+    """
+    Validate selected record arrays without coercing unknown JSON shapes.
+
+    Args:
+        value (object): Explicit scores or stage records from a saved report.
+
+    Returns:
+        tuple[dict[str, object], ...]: Newly owned string-keyed records.
+
+    Raises:
+        ValueError: If the value is not an array of string-keyed objects.
+    """
+    if not isinstance(value, list) or any(not isinstance(item, dict) or any(not isinstance(key, str) for key in item) for item in value):
+        raise ValueError("Staged replay requires arrays of structured records")
+    return tuple(dict(item) for item in value)
+
+
+def render_staged_report(path: Path, output: Path) -> dict[str, object]:
+    """
+    Replay every saved stage's plots without acquisition, inference or retraining.
+
+    Args:
+        path (Path): Version-one progress report, at most eight MiB.
+        output (Path): New exclusively owned plot destination; raw observation inputs are never rewritten.
+
+    Returns:
+        dict[str, object]: Exact input, renderer, palette and complete replayed-artifact bindings.
+
+    Raises:
+        ValueError: If the saved format, score ordering, stage boundaries or output ownership are invalid.
+    """
+    with path.open("rb") as stream:
+        data = stream.read(8 * 1024 * 1024 + 1)
+    if len(data) > 8 * 1024 * 1024:
+        raise ValueError("Staged replay report exceeds eight MiB")
+    payload = json.loads(data)
+    if not isinstance(payload, dict) or type(payload.get("version")) is not int or payload.get("version") != 1 or output.exists():
+        raise ValueError("Use a version-one staged report and a new replay destination")
+    scores, stages = _records(payload.get("scores")), _records(payload.get("stages"))
+    progress_curves(scores)
+    if any(score.get("drop_number") != index for index, score in enumerate(scores, start=1)):
+        raise ValueError("Saved staged reports must retain every complete-drop number, including abstentions")
+    previous = 0
+    for stage in stages:
+        count = stage.get("complete_drops")
+        if type(count) is not int or not previous < count <= len(scores):
+            raise ValueError("Saved stages require increasing boundaries within the scored drop inventory")
+        previous = count
+    output.mkdir(parents=True)
+
+    # Replay each stage's original prefix, preserving when later observations became available.
+    for index, stage in enumerate(stages, start=1):
+        count = int(str(stage["complete_drops"]))
+        render_staged_study(scores[:count], stages[:index], output)
+    _LOGGER.info("Replayed %d saved stages without acquisition, inference or training", len(stages))
+    return record_staged_plots(output, hashlib.sha256(data).hexdigest())
 
 
 def progress_curves(scores: tuple[dict[str, object], ...]) -> dict[str, list[float]]:

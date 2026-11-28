@@ -55,9 +55,13 @@ def _render(arguments: argparse.Namespace) -> int:
 
     Returns:
         int: Zero after every supported saved study family is rendered and published.
+
+    Raises:
+        ValueError: If replay modes, original datasets or the explicit staged output are inconsistent.
     """
     import torch
 
+    from bouncemarket.studies.live.staged_rendering import render_staged_report
     from bouncemarket.visualization.saved import render_saved_studies
 
     torch.set_num_threads(1)
@@ -65,9 +69,18 @@ def _render(arguments: argparse.Namespace) -> int:
     cache.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="study-layout-", dir=cache) as temporary:
         rendered = Path(temporary) / "studies"
-        report = render_saved_studies(
-            arguments.input, tuple(arguments.dataset), rendered, brier_reports=tuple(arguments.brier_report or ())
-        )
+        if arguments.staged_report is not None:
+            if arguments.output == Path("studies"):
+                raise ValueError("Staged replay requires an explicit named study directory through --output")
+            if arguments.dataset or arguments.brier_report:
+                raise ValueError("A staged replay uses its retained forecasts directly; do not combine it with model datasets")
+            report = render_staged_report(arguments.staged_report, rendered)
+        else:
+            if not arguments.dataset:
+                raise ValueError("A saved campaign replay requires its original datasets")
+            report = render_saved_studies(
+                arguments.input, tuple(arguments.dataset), rendered, brier_reports=tuple(arguments.brier_report or ())
+            )
         arguments.output.mkdir(parents=True, exist_ok=True)
         shutil.copytree(rendered, arguments.output, dirs_exist_ok=True)
     print(
@@ -93,8 +106,10 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
         None: Adds the flat study rendering command.
     """
     command = commands.add_parser("render-studies", help="repaint saved measurements into named white-background studies with nested data")
-    command.add_argument("--input", type=Path, required=True)
-    command.add_argument("--dataset", type=Path, action="append", required=True)
+    source = command.add_mutually_exclusive_group(required=True)
+    source.add_argument("--input", type=Path, help="saved fixed-method campaign")
+    source.add_argument("--staged-report", type=Path, help="saved staged progress report; no acquisition, inference or training")
+    command.add_argument("--dataset", type=Path, action="append")
     command.add_argument("--brier-report", type=Path, action="append")
     command.add_argument("--output", type=Path, default=Path("studies"))
     command.set_defaults(handler=_render)

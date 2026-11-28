@@ -314,9 +314,10 @@ def run_staged_study(
         report["complete_drops"] = len(live)
         report["selected_model_sha256"] = hashlib.sha256(incumbent_path.read_bytes()).hexdigest()
         _write_progress(output, report)
-        from bouncemarket.studies.live.staged_rendering import render_staged_study
+        from bouncemarket.studies.live.staged_rendering import record_staged_plots, render_staged_study
 
         render_staged_study(tuple(scores), tuple(stages), output)
+        record_staged_plots(output, hashlib.sha256((output / "data/progress.json").read_bytes()).hexdigest())
         _LOGGER.info(
             "Completed stage %d: %d/%d fresh drops; candidate selected=%s; validation Brier %.6f", stage, len(live), target, improved, best
         )

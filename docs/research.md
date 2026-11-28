@@ -511,6 +511,24 @@ commit of each completed stage's evidence and selected export. Remote publicatio
 An interrupted or failed stage retains its captured inputs and flushed events; it does not claim all 50 drops completed.
 Capture stages never call the order endpoint.
 
+The completed 2026-11-28 campaign scored 50 eligible fresh drops: 45 correct (90%), Brier 0.0805883,
+with 26 right outcomes and 24 left outcomes. Every candidate was trained and saved after its stage settled.
+The best new candidate's fixed-validation Brier was 0.1760615, compared with the incumbent's 0.1508151;
+the final 66-training-round candidate scored 0.1822257. The incumbent therefore remains the portable default.
+These are observed-open forecast scores, not order-execution or profitability evidence.
+
+Replay every intermediate and final accuracy/Brier figure directly from the saved observations:
+
+```bash
+poetry run bouncemarket render-studies \
+  --staged-report studies/staged-live-50/data/progress.json \
+  --output studies/staged-live-50
+```
+
+This command rerenders the original score prefix for each stage, preserving when later observations became available.
+It records exact input, renderer, palette and PNG digests in `data/staged-plot-index.json`.
+It does not collect new drops, recompute predictions or train models.
+
 The selected export is non-executable JSON with CPU tensor values, architecture, feature contract, training motion and validation evidence.
 `live-test`, `evaluate`, and `auto-bet` load the packaged export by default; use `--model PATH` to override it.
 For example, record three live drops without orders:

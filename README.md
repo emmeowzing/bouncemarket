@@ -1,6 +1,6 @@
 # Bounce Market Prediction
 
-[![Combined statement and branch coverage (local): 88.27%](https://img.shields.io/badge/local%20coverage-88.27%25-2F6B2E?labelColor=241A15)](docs/verification.md)
+[![Combined statement and branch coverage (local): 88.04%](https://img.shields.io/badge/local%20coverage-88.04%25-2F6B2E?labelColor=241A15)](docs/verification.md)
 
 My independent CLI and CPU modeling studies for the [Bounce Market points game](https://bouncemarket.minhanhday.com/).
 Inspect the board, collect public game events, choose individual orders interactively, and run reproducible CPU experiments.
@@ -111,6 +111,11 @@ Acquisition dates appear inside `data/<date>/`. The [study guide](studies/README
 mesh controls, and commands for regenerating presentation from existing measurements.
 Every study's retained measurements are included in Git and in the separate signed release study archive;
 installable Python packages exclude that research-data archive.
+
+The [50-drop staged campaign](studies/staged-live-50/README.md) retained ten signed training checkpoints and all candidates.
+The incumbent scored 45/50 correct (90%) and Brier 0.0806 at the last observed open-market cutoff; no orders were placed.
+All candidates scored worse on the frozen five-round validation cohort, so the packaged default remains the incumbent.
+See the [cumulative and relative accuracy](studies/staged-live-50/accuracy.png) and [Brier progress](studies/staged-live-50/brier.png).
 
 One held-out live drop illustrates how position becomes velocity and then a candidate trajectory:
 

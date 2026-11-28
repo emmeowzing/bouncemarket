@@ -1,0 +1,32 @@
+{
+  "input_sha256": "2146adb3c0c4981967c866bed15bc7e696dd3d2cf0a0f82729fe7f46cafc5dd4",
+  "source_sha256": {
+    "studies/live/staged_rendering.py": "c57cdd2dd39855426a08644572eeb6b86caae19b3b751076dfda57335eab5ac6",
+    "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0"
+  },
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "artifacts": {
+    "accuracy.png": "e8ff255f6c6d3589d2d3adbeb61c26522eaa7c9a9cf4d5c39aba397bea2b3f13",
+    "brier.png": "7a71b5c42f91c825eb20ca712f51136ac3bb9568f3c95ba6196663605db4415b",
+    "stage-001-accuracy.png": "b5587aabb0213b5b1ca59092ca98e57728e133ca809245ce91315560c3faf06d",
+    "stage-001-brier.png": "ff6638fc40108431ef3b0a9264d38be80da1a858373594ffaf1615d9694da8dd",
+    "stage-002-accuracy.png": "299d1c3d5e35417951d49a1bd6964947ba3672e56a6de95a39dfed048bf7e68c",
+    "stage-002-brier.png": "817bcbe905843847230869b70aa65367cd67434f67572136f46fe43d6e777758",
+    "stage-003-accuracy.png": "c93073479c4b4b1170fd1a0549a0083251b70583c7f8623ec6fa782ae06bfa7e",
+    "stage-003-brier.png": "d2f68a190f47fe40f75975b3c27498bdb6f531f3a50e82c6f32ca40eb1e6963c",
+    "stage-004-accuracy.png": "907b6ebe38d436e3b62a04ed7b827e993e657a80d48f2a0958fa70585c5f395c",
+    "stage-004-brier.png": "5a8eefb75742179b3b248d1bda98d9c16cd0a3dffc2096f188a1005de7c34a6e",
+    "stage-005-accuracy.png": "20b5078ddf9598aebcbb701a60a20372c18aef2995d6e6c5d56954942dd3efac",
+    "stage-005-brier.png": "a937caab63a66156af21cd19b93a23130c218873b0867d84f47b32089873b084",
+    "stage-006-accuracy.png": "6c2a3b0a1394ee6a946c8d39614650a6659ebddeaf676a4c167daabf9063b3be",
+    "stage-006-brier.png": "42ceba269de6e40c38f3104dbafda3d5e795d58f12218fe0b5e69ff6337e9ccc",
+    "stage-007-accuracy.png": "5b57c84e7a284b6cd761d7463682e0204bc1114f65b2c5541f3467685e9094be",
+    "stage-007-brier.png": "14a0830170d3cd0f9e8c6509e24949ad3a5d21d60f595f2d70cacf0304c5027e",
+    "stage-008-accuracy.png": "fc776baca3ae348dc3856343028dbf534728f623f6b141460c610ace50cf938e",
+    "stage-008-brier.png": "d5a3299cf97b12d2b527d91c08160db3cff7562bc3e0c449ad5689b540a9a354",
+    "stage-009-accuracy.png": "26bd00a1c15cbe20be527a06ac492d1a5228b8aa6119f837f36212fbb150cd28",
+    "stage-009-brier.png": "801726e5bd7caf74b61115171a6b942e2c546fedec96de533c81590f3d8eff91",
+    "stage-010-accuracy.png": "e8ff255f6c6d3589d2d3adbeb61c26522eaa7c9a9cf4d5c39aba397bea2b3f13",
+    "stage-010-brier.png": "7a71b5c42f91c825eb20ca712f51136ac3bb9568f3c95ba6196663605db4415b"
+  }
+}

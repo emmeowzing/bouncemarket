@@ -33,19 +33,34 @@ For new evidence, use the [complete refresh](../docs/research.md#complete-local-
 
 ## Study inventory
 
-| Study                             | Evidence and outputs                                                                                                                    |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `historical/`                     | The same selected 762-frame public replay, trajectory and derivative plots, adaptive launch refinement and spatial probability GIFs.    |
-| `development/`                    | Twenty complete new live training/validation drops, partial records, per-drop motion plots and measured ephemerides.                    |
-| `live-comparison/`                | Ten later independent drops scored by eight fixed methods; confidence, depth accuracy, exact/rounded Brier components and motion plots. |
-| `nn-*`                            | Fixed position, velocity and acceleration models, causal prefix probabilities, and separately labeled training/held-out groups.         |
-| `features/`                       | Identical whole-round partitions and CPU JSON weights for the five feature variants.                                                    |
-| `physics/`                        | Original frozen calibration, launch evidence, corrected zero-lateral-force fit and held-out free-flight residuals.                      |
-| `first-contact-restarted/`        | Drop four's force comparison and restitution/friction sensitivity, restarted six frames before the detected contact.                    |
-| `corner-thresholds/`              | Mirrored lower-left/right visits, narrower/deeper threshold counts, causal model revisions and actual quote costs.                      |
-| `corner-cases/`                   | Ten additional complete drops plus partial records and committed public quotes; no orders.                                              |
-| `brier-replay/`, `distributions/` | Fixed-method replay decompositions and bounce, landing and speed histograms across sample sizes.                                        |
-| `synthetic/`                      | Clearly labeled pipeline controls, including source-matched simulated motion and mesh animations.                                       |
+| Study                                         | Evidence and outputs                                                                                                                    |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `historical/`                                 | The same selected 762-frame public replay, trajectory and derivative plots, adaptive launch refinement and spatial probability GIFs.    |
+| `development/`                                | Twenty complete new live training/validation drops, partial records, per-drop motion plots and measured ephemerides.                    |
+| `live-comparison/`                            | Ten later independent drops scored by eight fixed methods; confidence, depth accuracy, exact/rounded Brier components and motion plots. |
+| `nn-*`                                        | Fixed position, velocity and acceleration models, causal prefix probabilities, and separately labeled training/held-out groups.         |
+| `features/`                                   | Identical whole-round partitions and CPU JSON weights for the five feature variants.                                                    |
+| `physics/`                                    | Original frozen calibration, launch evidence, corrected zero-lateral-force fit and held-out free-flight residuals.                      |
+| `first-contact-restarted/`                    | Drop four's force comparison and restitution/friction sensitivity, restarted six frames before the detected contact.                    |
+| `corner-thresholds/`                          | Mirrored lower-left/right visits, narrower/deeper threshold counts, causal model revisions and actual quote costs.                      |
+| `corner-cases/`                               | Ten additional complete drops plus partial records and committed public quotes; no orders.                                              |
+| [`staged-live-50/`](staged-live-50/README.md) | Fifty fresh drops in ten signed stages, every CPU candidate, committed observed-open forecasts, cumulative/relative accuracy and Brier. |
+| `brier-replay/`, `distributions/`             | Fixed-method replay decompositions and bounce, landing and speed histograms across sample sizes.                                        |
+| `synthetic/`                                  | Clearly labeled pipeline controls, including source-matched simulated motion and mesh animations.                                       |
+
+The staged campaign scored 45/50 correct with Brier 0.0805883 on one last observed-open forecast per drop.
+Its 26 right and 24 left outcomes were scored before entering any subsequent training stage.
+No new candidate improved the frozen five-round validation score, so the initial incumbent remains the portable default.
+All ten candidates and their exact partitions remain under `staged-live-50/data/checkpoints/`.
+
+```bash
+poetry run bouncemarket render-studies \
+  --staged-report studies/staged-live-50/data/progress.json \
+  --output studies/staged-live-50
+```
+
+This replays every stage from its original score prefix and retains exact input, source, palette and PNG bindings in
+`staged-live-50/data/staged-plot-index.json`; acquisition, model inference and training are not repeated.
 
 ## Mesh animation controls
 

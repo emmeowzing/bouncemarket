@@ -56,6 +56,7 @@ and spatial-probability GIFs; resolution changes numerical budgets, while slowdo
 `launch-study`, `contact-study`, and `corner-study` separate observed launch drift, material hypotheses, and symmetric reversal evidence.
 See [the study guide](studies/README.md). Maintain white backgrounds and a separate readable title and question on every figure.
 `index-studies` refreshes owned per-study README navigation; preserve the manually authored root guide.
+`render-studies --staged-report PATH --output STUDY` replays all staged score prefixes and writes source/palette/artifact receipts.
 Retain every reviewed study input and report in Git. Packages exclude `studies/`; the signed release attaches a separate complete archive.
 
 ## Validation

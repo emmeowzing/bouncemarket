@@ -78,7 +78,7 @@ class AutomaticBuyer:
             None: Abstains or reserves one full point before a single order request; no action is retried.
 
         Raises:
-            ValueError: If a quote is invalid or the single order fails or has an unknown outcome.
+            ValueError: If a forecast or quote is invalid, or the single order fails or has an unknown outcome.
         """
         if (
             not state.dropping
@@ -93,6 +93,8 @@ class AutomaticBuyer:
         if any(not math.isfinite(cost) or not 0 <= cost <= 1 for cost in (costs.left, costs.right)):
             raise ValueError("Automatic orders require finite one-share costs between zero and one game point")
         probability = predict_probability(self.model, trajectory, frame)
+        if not math.isfinite(probability) or not 0 <= probability <= 1:
+            raise ValueError("Automatic orders require a finite probability between zero and one")
         left, right = 1 - probability - costs.left, probability - costs.right
         if max(left, right) < self.minimum_edge:
             return

@@ -4,6 +4,7 @@ Verify frozen validation, causal stage scoring and portable default-model loadin
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 from collections.abc import Callable
@@ -19,7 +20,7 @@ from bouncemarket.learning.inference import predict_probability
 from bouncemarket.learning.training import train_model
 from bouncemarket.studies.live import staged
 from bouncemarket.studies.live.staged import StageRecorder, run_staged_study
-from bouncemarket.studies.live.staged_rendering import progress_curves
+from bouncemarket.studies.live.staged_rendering import progress_curves, render_staged_report
 from bouncemarket.trajectories.records import Arrival, Trajectory
 from bouncemarket.trajectories.serialization import save_trajectory
 
@@ -156,6 +157,28 @@ def test_stages_train_only_after_fresh_forecasts_and_keep_all_candidates(tmp_pat
         assert {f"fresh-{number}" for number in range(1, 2 * index + 1)} <= set(metadata["training_rounds"])
     assert load_model(exported)[0].training_fingerprint_contract == "canonical-numeric-motion-v1"
     assert (output / "accuracy.png").is_file() and (output / "brier.png").is_file()
+    original = (output / "data/progress.json").read_bytes()
+    replayed = tmp_path / "replayed"
+    receipt = render_staged_report(output / "data/progress.json", replayed)
+    assert receipt["input_sha256"] == hashlib.sha256(original).hexdigest()
+    assert (output / "data/progress.json").read_bytes() == original
+    assert (replayed / "data/staged-plot-index.json").is_file()
+    assert {path.name for path in replayed.glob("*.png")} == {
+        "stage-001-accuracy.png",
+        "stage-001-brier.png",
+        "stage-002-accuracy.png",
+        "stage-002-brier.png",
+        "accuracy.png",
+        "brier.png",
+    }
+    assert (replayed / "accuracy.png").read_bytes() == (replayed / "stage-002-accuracy.png").read_bytes()
+    invalid = json.loads(original)
+    invalid["stages"][0]["complete_drops"] = 0
+    malformed = tmp_path / "malformed.json"
+    malformed.write_text(json.dumps(invalid))
+    with pytest.raises(ValueError, match="increasing boundaries"):
+        render_staged_report(malformed, tmp_path / "must-not-exist")
+    assert not (tmp_path / "must-not-exist").exists()
 
 
 def test_packaged_default_is_the_explicit_portable_model() -> None:

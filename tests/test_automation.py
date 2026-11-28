@@ -70,3 +70,24 @@ def test_automatic_buyer_reserves_worst_case_points_and_never_retries(monkeypatc
     assert calls == ["right", "right"] and uncertain.orders == 1
     with pytest.raises(ValueError, match="Authorize"):
         AutomaticBuyer(config, model, max_orders=0, max_points=1)
+
+
+def test_automatic_buyer_rejects_nonfinite_forecasts_before_reserving_or_ordering(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Stop undefined model output before a comparison can fall through to an authorized order.
+
+    Args:
+        monkeypatch (pytest.MonkeyPatch): Non-finite predictor and synthetic order spy, without network access.
+
+    Returns:
+        None: Undefined probabilities consume no order attempt and cannot reach the transport.
+    """
+    config = PlayerConfig("https://example.test", "00000000-0000-4000-8000-000000000001")
+    buyer = AutomaticBuyer(config, PathClassifier(7), max_orders=1, max_points=1)
+    calls: list[str] = []
+    monkeypatch.setattr(automation, "predict_probability", lambda model, trajectory, frame: float("nan"))
+    monkeypatch.setattr(automation, "buy_share", lambda selected, side: calls.append(side))
+    state = GameState(True, True, MarketPrices(0.5, 0.5), costs=MarketPrices(0.4, 0.6))
+    with pytest.raises(ValueError, match="finite probability"):
+        buyer.observe(analytic_round(), 10, state)
+    assert not calls and buyer.orders == 0
