@@ -6,12 +6,13 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import cattrs
 import numpy as np
-from attrs import evolve
+from attrs import evolve, frozen
 
 from bouncemarket.physics.engine import trace_ball
 from bouncemarket.physics.observations import prefix_state
@@ -22,7 +23,75 @@ if TYPE_CHECKING:
     from bouncemarket.physics.parameters import PhysicsParameters
     from bouncemarket.trajectories.records import Trajectory
 
-__all__ = ["render_contact_study"]
+__all__ = ["ContactMaterialTrial", "render_contact_grid", "render_contact_study"]
+
+
+@frozen
+class ContactMaterialTrial:
+    """
+    Retain one material hypothesis and its already measured diagnostic outcomes.
+
+    Attributes:
+        pin_restitution (float): Candidate normal restitution.
+        friction (float): Assigned shape friction; the effective contact coefficient is its square.
+        effective_contact_friction (float): Product of the ball and obstacle shape coefficients.
+        fit_rmse_pixels (float): Local retrospective position discrepancy.
+        following_window_rmse_pixels (float | None): Separate following-window discrepancy, absent without a complete window.
+        maximum_simulated_spin (float): Peak absolute candidate angular velocity in radians per second.
+    """
+
+    pin_restitution: float
+    friction: float
+    effective_contact_friction: float
+    fit_rmse_pixels: float
+    following_window_rmse_pixels: float | None
+    maximum_simulated_spin: float
+
+
+def render_contact_grid(materials: tuple[ContactMaterialTrial, ...], path: Path) -> str:
+    """
+    Compare stored contact fit and spin without repeating physical simulations or material selection.
+
+    Args:
+        materials (tuple[ContactMaterialTrial, ...]): Original row-major material evaluations, including repeated restitution columns.
+        path (Path): New exclusive PNG destination.
+
+    Returns:
+        str: Exact generated artifact digest.
+
+    Raises:
+        ValueError: If the retained material grid is empty, ragged or contains invalid measurements.
+    """
+    friction = tuple(dict.fromkeys(item.friction for item in materials))
+    rows = tuple(tuple(item for item in materials if item.friction == coefficient) for coefficient in friction)
+    if not rows or len(rows) > 64 or len(rows[0]) > 64:
+        raise ValueError("A contact-spin view requires a complete retained material grid")
+    restitution = tuple(item.pin_restitution for item in rows[0])
+    if any(tuple(item.pin_restitution for item in row) != restitution for row in rows) or any(
+        not math.isfinite(value) or value < 0 for item in materials for value in (item.fit_rmse_pixels, item.maximum_simulated_spin)
+    ):
+        raise ValueError("A contact-spin view requires consistent nonnegative retained grid measurements")
+    losses = np.asarray([[item.fit_rmse_pixels for item in row] for row in rows])
+    spins = np.asarray([[item.maximum_simulated_spin for item in row] for row in rows])
+    figure, axes = create_figure(
+        "Contact fit and candidate spin",
+        "How do material assumptions change local fit error and modeled angular speed?",
+        columns=2,
+        footer_lines=1,
+    )
+    for axis, values, label in zip(axes, (losses, spins), ("Local position RMSE (pixels)", "Maximum |spin| (radians/second)"), strict=True):
+        field = axis.imshow(values, origin="lower", aspect="auto", cmap="YlOrRd")
+        axis.set_xticks(range(len(restitution)), [f"{value:.2f}" for value in restitution])
+        axis.set_yticks(range(len(friction)), [f"{value:.2f}" for value in friction])
+        axis.set(xlabel="Pin restitution", ylabel="Assigned shape friction")
+        figure.colorbar(field, ax=axis, label=label)
+    figure.text(
+        0.1,
+        0.035,
+        "Effective contact friction is the square of the assigned value. Spin is simulated; rotation was not measured.",
+        fontsize=9,
+    )
+    return save_figure(figure, path)
 
 
 def render_contact_study(trajectory: Trajectory, parameters: PhysicsParameters, output: Path) -> dict[str, object]:
@@ -60,7 +129,10 @@ def render_contact_study(trajectory: Trajectory, parameters: PhysicsParameters, 
     )
     artifacts = {}
     figure, axes = create_figure(
-        "First-contact model diagnosis", "Does the mismatch come from launch drift, rebound strength or contact friction?", rows=3
+        "First-contact model diagnosis",
+        "How do launch forcing and contact assumptions change linear motion and candidate spin?",
+        rows=4,
+        footer_lines=2,
     )
     axes[0].plot(motion[: end + 1, 1], motion[: end + 1, 2], color=theme().foreground, label="Measured path")
     axes[1].plot(motion[: end + 1, 0], motion[: end + 1, 1], color=theme().foreground, label="Measured x")
@@ -75,6 +147,7 @@ def render_contact_study(trajectory: Trajectory, parameters: PhysicsParameters, 
         axes[0].plot(positions[:, 0], positions[:, 1], color=color, linestyle="--", label=label)
         axes[1].plot(times, positions[:, 0], color=color, linestyle="--", label=label)
         axes[2].plot(times, np.linalg.norm(velocities, axis=1), color=color, linestyle="--", label=label)
+        axes[3].plot(times, [state.spin for state in trace.states], color=color, linestyle="--", label=label)
         compare = min(len(positions), len(motion) - 2)
         error = positions[:compare] - motion[2 : compare + 2, 1:3]
         diagnostics.append(
@@ -88,18 +161,25 @@ def render_contact_study(trajectory: Trajectory, parameters: PhysicsParameters, 
     axes[0].set(xlabel="x (pixels)", ylabel="y (pixels)", ylim=(float(motion[: end + 1, 2].max()) + 20, 0))
     axes[1].set(xlabel="Time since launch (seconds)", ylabel="Horizontal center x (pixels)")
     axes[2].set(xlabel="Time since launch (seconds)", ylabel="Speed (pixels/second)")
+    axes[3].set(xlabel="Time since launch (seconds)", ylabel="Candidate spin (radians/second)")
     for axis in axes:
         axis.legend(fontsize=7)
+    figure.text(
+        0.1,
+        0.035,
+        "Measured spin is unavailable from position-only captures. Candidate spin starts at zero.\n"
+        "Angular velocity is a model state; a flat zero trace is an assumption-dependent simulation result.",
+        fontsize=9,
+    )
     artifacts["first-contact.png"] = save_figure(figure, output / "first-contact.png")
     restitution = (0.55, parameters.pin_restitution, 0.75, 0.85, 0.95)
     friction = (0.0, 0.2, 0.5)
-    losses = np.zeros((len(friction), len(restitution)))
     results = []
     # Restart close to the impact so launch integration error cannot choose the material hypothesis.
     material_start = max(2, contact - 6)
     material_initial = prefix_state(trajectory, material_start)
-    for row, coefficient in enumerate(friction):
-        for column, bounce in enumerate(restitution):
+    for coefficient in friction:
+        for bounce in restitution:
             candidate = evolve(neutral, pin_restitution=bounce, friction=coefficient)
             trace = trace_ball(trajectory.board, material_initial, candidate, frames=end - material_start, fps=trajectory.fps)
             positions = np.asarray([(state.x, state.y) for state in trace.states])
@@ -109,26 +189,12 @@ def render_contact_study(trajectory: Trajectory, parameters: PhysicsParameters, 
             fit_error = float(np.sqrt(np.mean(error[start:stop] ** 2)))
             following = error[stop : min(count, stop + 20)]
             validation = float(np.sqrt(np.mean(following**2))) if len(following) else None
-            losses[row, column] = fit_error
             results.append(
-                {
-                    "pin_restitution": bounce,
-                    "friction": coefficient,
-                    "effective_contact_friction": coefficient**2,
-                    "fit_rmse_pixels": fit_error,
-                    "following_window_rmse_pixels": validation,
-                    "maximum_simulated_spin": max(abs(state.spin) for state in trace.states),
-                }
+                ContactMaterialTrial(
+                    bounce, coefficient, coefficient**2, fit_error, validation, max(abs(state.spin) for state in trace.states)
+                )
             )
-    figure, (axis,) = create_figure(
-        "Restitution and friction sensitivity", "Which material hypotheses match the first contact, before checking the following window?"
-    )
-    field = axis.imshow(losses, origin="lower", aspect="auto", cmap="YlOrRd")
-    axis.set_xticks(range(len(restitution)), [f"{value:.2f}" for value in restitution])
-    axis.set_yticks(range(len(friction)), [f"{value:.2f}" for value in friction])
-    axis.set(xlabel="Pin restitution", ylabel="Assigned shape friction; effective coefficient is its square")
-    figure.colorbar(field, ax=axis, label="Local position RMSE (pixels)")
-    artifacts["contact-sensitivity.png"] = save_figure(figure, output / "contact-sensitivity.png")
+    artifacts["contact-sensitivity.png"] = render_contact_grid(tuple(results), output / "contact-sensitivity.png")
     report: dict[str, object] = {
         "round_id": trajectory.round_id,
         "first_velocity_change_frame": contact,
@@ -136,7 +202,8 @@ def render_contact_study(trajectory: Trajectory, parameters: PhysicsParameters, 
         "original_horizontal_acceleration": parameters.horizontal_acceleration,
         "measured_initial_horizontal_span_pixels": float(np.ptp(motion[: contact - 2, 1])),
         "scenarios": diagnostics,
-        "material_grid": results,
+        "material_grid": cattrs.unstructure(results),
+        "spin": {"measured": False, "units": "radians/second", "initial_radians_per_second": 0.0},
         "artifacts": {f"../{key}": value for key, value in artifacts.items()},
         "limits": "The local contact window is retrospective fitting, not independent generalization evidence. "
         "The following window is reported separately. Position-only evidence does not uniquely identify spin or friction. "

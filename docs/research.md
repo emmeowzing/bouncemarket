@@ -407,20 +407,43 @@ poetry run bouncemarket replay --input captures/history/round-imported.json --mo
 
 Each complete round can produce:
 
-| Artifact           | Evidence                                                                                        |
-| ------------------ | ----------------------------------------------------------------------------------------------- |
-| `trajectory.png`   | Measured path, pin geometry, and candidate physical prediction.                                 |
-| `velocity.png`     | Full-round horizontal velocity, vertical velocity, speed, and contact markers.                  |
-| `acceleration.png` | Derived acceleration versus fitted continuous forces.                                           |
-| `timing.png`       | Relative arrival jitter and future buffering; unavailable historical timing stays missing.      |
-| `residuals.png`    | One-step flight discrepancies versus the assumed rounding scale.                                |
-| `ephemerides.csv`  | Every frame's time, position, velocity, and acceleration.                                       |
-| `study.json`       | Source/renderer/palette digests, parameters, contact identities, timing, residuals, and limits. |
+| Artifact             | Evidence                                                                                                       |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `trajectory.png`     | Measured path, pin geometry, and candidate physical prediction.                                                |
+| `velocity.png`       | Full-round horizontal velocity, vertical velocity, speed, contact markers and a separate candidate-spin panel. |
+| `acceleration.png`   | Derived acceleration versus fitted continuous forces.                                                          |
+| `timing.png`         | Relative arrival jitter and future buffering; unavailable historical timing stays missing.                     |
+| `residuals.png`      | One-step flight discrepancies versus the assumed rounding scale.                                               |
+| `ephemerides.csv`    | Every frame's time, position, velocity, and acceleration.                                                      |
+| `candidate-spin.csv` | Candidate angular velocity in radians per second, aligned to time since the original launch.                   |
+| `study.json`         | Source/renderer/palette digests, parameters, contact identities, timing, residuals, and limits.                |
 
 Velocity and acceleration are numerical estimates. Central differences near contacts average a discontinuity;
 they are not instantaneous impulse measurements. Each figure has a question subtitle below its title.
+Spin is the Pymunk candidate's [angular velocity](https://www.pymunk.org/en/latest/pymunk.html#pymunk.Body.angular_velocity),
+in radians per second. The panel retains its signed value; positive rotation appears clockwise on the downward-y board.
+Position-only captures contain no orientation or angular-velocity measurements. The model restarts at frame two with an assumed zero spin;
+that assumption and the CSV reference are retained in `study.json`. A flat zero trace is a model result, not observed absence of rotation.
+The published-step solver has no spin state. Contact-material grids separately display peak absolute simulated spin beside fit error.
 The cached Tiger Lily Plants palette lives under `pkg/bouncemarket/assets/`, with its public source digest and documented contrast adjustments.
 Agg rendering uses CPU. Set standard `MPLCONFIGDIR` to choose a cache; otherwise `.cache/matplotlib/` is used in the working directory.
+
+Refresh only existing per-round motion and contact-spin views from their retained calibrations and material measurements:
+
+```bash
+poetry run bouncemarket render-studies --input studies --motion-only \
+  --dataset studies/development/data/2026-11-28 \
+  --dataset studies/historical/data/2026-11-28 \
+  --dataset studies/live-comparison/data/2026-11-28 \
+  --dataset studies/corner-cases/data/2026-11-28 \
+  --dataset studies/synthetic/data/candidate-1000 \
+  --output studies
+```
+
+This mode checks original round and artifact bindings, replays fixed candidate traces and preserves the original material-grid numbers.
+It refreshes velocity/spin figures, retained contact grids, candidate-spin CSVs and their reports, while reusing other motion figures.
+No calibration fitting, NN forecasting, collection or
+orders run. Changed or unowned source artifacts fail before replacement. Existing score reports and measured ephemerides remain intact.
 
 Delay analysis separates receipt cadence, relative jitter, and buffered lookahead. Absolute one-way latency
 requires a synchronized server clock or independently measured time origin.

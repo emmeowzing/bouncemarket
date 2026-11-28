@@ -31,7 +31,7 @@ from bouncemarket.visualization.trajectories.charts import (
     trajectory_chart,
     velocity_chart,
 )
-from bouncemarket.visualization.trajectories.records import TrajectoryPlotData
+from bouncemarket.visualization.trajectories.records import SpinEvidence, TrajectoryPlotData
 
 __all__ = ["render_study", "render_position_plot"]
 
@@ -66,6 +66,7 @@ def render_study(
     *,
     calibration: Calibration | None = None,
     quantization: float = 0.1,
+    figures: tuple[str, ...] = ("trajectory.png", "velocity.png", "acceleration.png", "timing.png", "residuals.png"),
 ) -> dict[str, object]:
     """
     Write a complete optional study without rerunning data collection.
@@ -75,15 +76,23 @@ def render_study(
         output (Path): New study directory; existing evidence files are not overwritten.
         calibration (Calibration | None): Previously fitted model; None fits this round retrospectively.
         quantization (float): Assumed coordinate rounding interval in pixels for residual interpretation.
+        figures (tuple[str, ...]): Nonempty subset of supported figure filenames.
+            Numerical reports and candidate-spin CSV are always retained.
 
     Returns:
         dict[str, object]: Metrics and artifact digests with fitting and measurement limits explicit.
 
     Raises:
-        ValueError: If the round is incomplete or the quantization assumption is invalid.
+        ValueError: If the round, quantization assumption or requested figure subset is invalid.
     """
     if not trajectory.complete or not math.isfinite(quantization) or not 0 < quantization <= 10:
         raise ValueError("Studies require a complete round and a positive bounded quantization interval")
+    if (
+        not figures
+        or len(figures) != len(set(figures))
+        or not set(figures) <= {"trajectory.png", "velocity.png", "acceleration.png", "timing.png", "residuals.png"}
+    ):
+        raise ValueError("Select a distinct nonempty subset of the supported motion figures")
     output.mkdir(parents=True, exist_ok=True)
     if any(output.glob("*.png")) or (output / "study.json").exists():
         raise ValueError("Choose a new study directory to preserve earlier outputs")
@@ -102,7 +111,7 @@ def render_study(
     )
     source = json.dumps(cattrs.unstructure(trajectory), sort_keys=True, allow_nan=False).encode()
     artifacts: dict[str, str] = {}
-    _LOGGER.info("Rendering five per-round studies from %d retained positions", len(motion))
+    _LOGGER.info("Rendering %d per-round figures from %d retained positions", len(figures), len(motion))
 
     timing = timing_summary(trajectory)
     expected_sigma = quantization / math.sqrt(2)
@@ -116,7 +125,8 @@ def render_study(
         ("timing.png", timing_chart),
         ("residuals.png", residual_chart),
     ):
-        artifacts[name] = save_figure(draw(data), output / name)
+        if name in figures:
+            artifacts[name] = save_figure(draw(data), output / name)
 
     np.savetxt(
         output / "ephemerides.csv",
@@ -124,6 +134,23 @@ def render_study(
         delimiter=",",
         header="seconds,x_pixels,y_pixels,vx_pixels_per_second,vy_pixels_per_second,ax_pixels_per_second_squared,ay_pixels_per_second_squared",
         comments="",
+    )
+    spin_path = output / "candidate-spin.csv"
+    spin_series = np.asarray(
+        [
+            (data.prediction_start_frame / trajectory.fps + index / prediction.fps, state.spin)
+            for index, state in enumerate(prediction.states)
+        ]
+    )
+    np.savetxt(spin_path, spin_series, delimiter=",", header="seconds_since_launch,candidate_spin_radians_per_second", comments="")
+    artifacts[spin_path.name] = hashlib.sha256(spin_path.read_bytes()).hexdigest()
+    spin = SpinEvidence(
+        False,
+        "radians/second",
+        prediction.states[0].spin,
+        max(abs(state.spin) for state in prediction.states),
+        data.prediction_start_frame,
+        spin_path.name,
     )
     rms = float(np.sqrt(np.mean(residuals[:, 1:] ** 2))) if len(residuals) else None
     renderer_inputs = source_digests(
@@ -171,8 +198,9 @@ def render_study(
             ),
         },
         "prediction_landed": prediction.landed,
+        "spin": cattrs.unstructure(spin),
         "artifacts": artifacts,
     }
     (output / "study.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    _LOGGER.info("Saved five studies, complete ephemerides, collision evidence, and a source-bound report")
+    _LOGGER.info("Saved %d figures, ephemerides, candidate spin, collision evidence and a source-bound report", len(figures))
     return report

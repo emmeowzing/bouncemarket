@@ -20,7 +20,7 @@ from bouncemarket.visualization.style import create_figure, save_figure, theme
 if TYPE_CHECKING:
     from bouncemarket.trajectories.records import Trajectory
 
-__all__ = ["render_saved_studies", "publish_flat_studies"]
+__all__ = ["render_saved_studies", "publish_flat_studies", "render_motion_studies"]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -396,3 +396,201 @@ def render_saved_studies(
 
         publish_flat_studies(work, output, labels=labels)
         return organize_studies(output, datasets)
+
+
+def _contact_spin_replay(path: Path, old: dict[str, object], root: Path, output: Path) -> dict[str, str]:
+    """
+    Refresh an existing material grid from its retained spin measurements.
+
+    Args:
+        path (Path): Original contact report within the selected study root.
+        old (dict[str, object]): Retained material measurements and owned image references.
+        root (Path): Resolved existing study boundary.
+        output (Path): New presentation staging root.
+
+    Returns:
+        dict[str, str]: Refreshed grid, reused first-contact view and new report digests.
+
+    Raises:
+        ValueError: If references are ambiguous, changed, symlinked or outside their study boundary.
+    """
+    from bouncemarket.studies.contact import ContactMaterialTrial, render_contact_grid
+    from bouncemarket.trajectories.serialization import record_converter
+    from bouncemarket.visualization.provenance import source_digests
+
+    materials = record_converter().structure(old["material_grid"], tuple[ContactMaterialTrial, ...])
+    artifacts = {}
+    references = dict(_object(old["artifacts"]))
+    matched = 0
+    for reference, expected in references.items():
+        original = path.parent / reference
+        if (
+            original.is_symlink()
+            or not original.resolve().is_relative_to(root)
+            or hashlib.sha256(original.read_bytes()).hexdigest() != expected
+        ):
+            raise ValueError("A contact-spin replay requires unchanged owned study figures")
+        relative = original.resolve().relative_to(root)
+        destination = output / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists():
+            raise ValueError("Contact-spin replay destinations must be unique and unused")
+        if original.name == "contact-sensitivity.png" or original.name.endswith("-contact-sensitivity.png"):
+            references[reference] = render_contact_grid(materials, destination)
+            matched += 1
+        else:
+            shutil.copyfile(original, destination)
+        artifacts[str(relative)] = str(references[reference])
+    if matched != 1:
+        raise ValueError("A contact-spin replay requires one owned material-sensitivity figure")
+    report = dict(old)
+    report["artifacts"] = references
+    report["spin"] = {"measured": False, "units": "radians/second", "displayed_quantity": "maximum absolute candidate angular velocity"}
+    report["presentation_replay"] = {
+        "previous_report_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "renderer_inputs": source_digests(("studies/contact.py", "visualization/style.py", "visualization/saved.py")),
+        "simulations_recomputed": False,
+        "refreshed_figure": "contact-sensitivity.png",
+    }
+    relative_report = path.resolve().relative_to(root)
+    _write(output / relative_report, report)
+    artifacts[str(relative_report)] = hashlib.sha256((output / relative_report).read_bytes()).hexdigest()
+    return artifacts
+
+
+def render_motion_studies(source: Path, datasets: tuple[Path, ...], output: Path, *, max_bytes: int = 256 * 1024**2) -> dict[str, object]:
+    """
+    Refresh receipt-owned per-round motion views with their original saved calibrations.
+
+    Args:
+        source (Path): Existing organized studies with per-round reports and owned artifact references.
+        datasets (tuple[Path, ...]): Explicit retained raw cohorts providing every selected round identity.
+        output (Path): New staging root preserving each original study-relative destination.
+        max_bytes (int): Aggregate retained-dataset byte budget.
+
+    Returns:
+        dict[str, object]: Refreshed motion/contact report counts and exact artifact digests, without acquisition or fitting.
+
+    Raises:
+        ValueError: If an input binding, calibration, artifact ownership or destination is invalid.
+    """
+    import os
+
+    from bouncemarket.learning.datasets import combine_datasets
+    from bouncemarket.physics.calibration.records import Calibration
+    from bouncemarket.trajectories.records import Trajectory
+    from bouncemarket.trajectories.serialization import record_converter
+    from bouncemarket.visualization.provenance import source_digests
+    from bouncemarket.visualization.trajectories import render_study
+
+    rounds = {item.round_id: item for item in combine_datasets(datasets, max_bytes=max_bytes)}
+    wire_bindings: dict[str, set[str]] = {}
+    for directory in datasets:
+        for raw in sorted(directory.glob("round-*.json")):
+            payload = _read(raw)
+            parsed = record_converter().structure(payload, Trajectory)
+            if parsed.round_id in rounds and parsed == rounds[parsed.round_id]:
+                # Legacy in-memory records can spell float fields as integers. Accept only their exact retained JSON binding.
+                digest = hashlib.sha256(json.dumps(payload, sort_keys=True, allow_nan=False).encode()).hexdigest()
+                wire_bindings.setdefault(parsed.round_id, set()).add(digest)
+    root = source.resolve()
+    artifacts: dict[str, str] = {}
+    count = 0
+    contacts = 0
+    output.mkdir(parents=True, exist_ok=True)
+    for path in sorted(source.rglob("*study.json")):
+        if path.is_symlink() or not path.resolve().is_relative_to(root):
+            raise ValueError("Motion-study replay requires owned regular report files")
+        old = _read(path)
+        if not {"calibration", "round_id", "input_sha256", "renderer_inputs", "artifacts"} <= old.keys():
+            if {"material_grid", "artifacts", "round_id", "first_velocity_change_frame"} <= old.keys():
+                artifacts.update(_contact_spin_replay(path, old, root, output))
+                contacts += 1
+            continue
+        round_id = old["round_id"]
+        if not isinstance(round_id, str) or round_id not in rounds:
+            raise ValueError("A saved motion study requires its original retained round")
+        trajectory = rounds[round_id]
+        expected_input = old["input_sha256"]
+        if not isinstance(expected_input, str) or len(expected_input) != 64:
+            raise ValueError("A saved motion study requires its original SHA-256 input binding")
+        motion = json.dumps(cattrs.unstructure(trajectory), sort_keys=True, allow_nan=False).encode()
+        normalized_digest = hashlib.sha256(motion).hexdigest()
+        if normalized_digest != expected_input and expected_input not in wire_bindings.get(round_id, set()):
+            raise ValueError("Saved motion-study input binding changed; do not mix study generations")
+        calibration = record_converter().structure(old["calibration"], Calibration)
+        previous = _object(old["artifacts"])
+        owned: dict[str, Path] = {}
+        verified: dict[str, object] = {}
+        for name in ("trajectory.png", "velocity.png", "acceleration.png", "timing.png", "residuals.png"):
+            references = [key for key in previous if Path(key).name == name or Path(key).name.endswith("-" + name)]
+            if len(references) != 1:
+                raise ValueError("Saved motion studies require one unambiguous owned reference per figure")
+            target = path.parent / references[0]
+            if (
+                target.is_symlink()
+                or not target.resolve().is_relative_to(root)
+                or hashlib.sha256(target.read_bytes()).hexdigest() != previous[references[0]]
+            ):
+                raise ValueError("A receipt-owned motion figure changed or crossed its study boundary")
+            owned[name] = target.resolve().relative_to(root)
+            verified[name] = previous[references[0]]
+        prefix = owned["velocity.png"].name.removesuffix("velocity.png")
+        csv_directory = path.parent if path.parent.name == "data" else path.parent / "data"
+        owned["candidate-spin.csv"] = (csv_directory / f"{prefix}candidate-spin.csv").resolve().relative_to(root)
+        existing_csv = root / owned["candidate-spin.csv"]
+        if existing_csv.exists():
+            reference = os.path.relpath(existing_csv, path.parent)
+            if existing_csv.is_symlink() or hashlib.sha256(existing_csv.read_bytes()).hexdigest() != previous.get(reference):
+                raise ValueError("Preserve changed or unowned candidate-spin data before refreshing it")
+
+        # Replay fixed candidate parameters only; all score reports, source rounds and fitted weights remain separate.
+        with tempfile.TemporaryDirectory(prefix="motion-replay-", dir=output.parent) as temporary:
+            generated = Path(temporary) / "study"
+            fresh = render_study(
+                trajectory,
+                generated,
+                calibration=calibration,
+                quantization=cattrs.structure(_object(old["noise"])["assumed_quantization_pixels"], float),
+                figures=("velocity.png",),
+            )
+            relative_report = path.resolve().relative_to(root)
+            fresh_artifacts = _object(fresh["artifacts"])
+            new_references: dict[str, object] = {}
+            for name, relative in owned.items():
+                destination = output / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                if destination.exists():
+                    raise ValueError("Refreshed motion artifacts must have unique unused destinations")
+                if name in fresh_artifacts:
+                    shutil.copyfile(generated / name, destination)
+                    artifact_digest = fresh_artifacts[name]
+                else:
+                    shutil.copyfile(root / relative, destination)
+                    artifact_digest = verified[name]
+                if not isinstance(artifact_digest, str) or len(artifact_digest) != 64:
+                    raise ValueError("Motion artifacts require explicit SHA-256 bindings")
+                new_references[os.path.relpath(relative, relative_report.parent)] = artifact_digest
+                artifacts[str(relative)] = artifact_digest
+            fresh["artifacts"] = new_references
+            spin = _object(fresh["spin"])
+            spin["series"] = os.path.relpath(owned["candidate-spin.csv"], relative_report.parent)
+            fresh["spin"] = spin
+            fresh["presentation_replay"] = {
+                "previous_report_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "original_input_sha256": old["input_sha256"],
+                "input_number_spelling_normalized": normalized_digest != old["input_sha256"],
+                "refreshed_figures": ["velocity.png"],
+                "reused_figures": [name for name in verified if name != "velocity.png"],
+                "renderer_inputs": source_digests(("visualization/saved.py",)),
+                "retrained": False,
+                "recollected": False,
+            }
+            _write(output / relative_report, fresh)
+            artifacts[str(relative_report)] = hashlib.sha256((output / relative_report).read_bytes()).hexdigest()
+        count += 1
+        _LOGGER.info("Refreshed motion and candidate-spin view %d from its saved calibration", count)
+    if not count and not contacts:
+        raise ValueError("No supported saved per-round motion reports were found")
+    _LOGGER.info("Refreshed %d saved motion views and %d retained contact-spin grids", count, contacts)
+    return {"round_studies": count, "contact_studies": contacts, "artifacts": artifacts, "retrained": False, "recollected": False}

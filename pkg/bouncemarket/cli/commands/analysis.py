@@ -150,7 +150,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     contact.add_argument("--output", type=Path, default=Path("studies/first-contact"))
     contact.set_defaults(handler=_contact_study)
     for name, handler, description in (
-        ("analyze", _analyze, "render per-round trajectory, velocity, acceleration, timing, and noise studies"),
+        ("analyze", _analyze, "render per-round trajectory, velocity, candidate spin, acceleration, timing, and noise studies"),
         ("fit", _fit, "fit physical coefficients from separate complete examples"),
     ):
         command = commands.add_parser(name, help=description)

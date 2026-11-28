@@ -59,8 +59,11 @@ def velocity_chart(data: TrajectoryPlotData) -> Figure:
     palette = data.palette
     impacts = data.impacts
     trajectory = data.trajectory
-    velocity_figure, (axis,) = create_figure(
-        "Velocity throughout the round", "How do horizontal, vertical, and total speed change at contacts?"
+    velocity_figure, (axis, angular_axis) = create_figure(
+        "Velocity and candidate spin throughout the round",
+        "How do linear motion and modeled angular velocity change at contacts?",
+        rows=2,
+        footer_lines=2,
     )
     axis.plot(motion[:, 0], motion[:, 3], color=palette["primary"], label="vx, finite-difference estimate")
     axis.plot(motion[:, 0], motion[:, 4], color=palette["secondary"], label="vy, finite-difference estimate")
@@ -69,6 +72,23 @@ def velocity_chart(data: TrajectoryPlotData) -> Figure:
         axis.axvline(impact.frame / trajectory.fps, ymin=0.02, ymax=0.08, color=palette["foreground"], alpha=0.4)
     axis.set(xlabel="Round time (seconds)", ylabel="Velocity / speed (pixels/second)")
     axis.legend(fontsize=8)
+    times = data.prediction_start_frame / trajectory.fps + np.arange(len(data.prediction.states)) / data.prediction.fps
+    angular_axis.plot(times, [state.spin for state in data.prediction.states], color=palette["tertiary"], label="Candidate model spin")
+    angular_axis.axhline(0, color=palette["grid"], linestyle=":", linewidth=1)
+    angular_axis.set(xlabel="Round time (seconds)", ylabel="Angular velocity (radians/second)")
+    limits = (min(float(motion[0, 0]), float(times[0])), max(float(motion[-1, 0]), float(times[-1])))
+    axis.set_xlim(*limits)
+    angular_axis.set_xlim(*limits)
+    angular_axis.legend(fontsize=8)
+    initial = data.prediction.states[0].spin
+    velocity_figure.text(
+        0.1,
+        0.035,
+        f"Measured spin is unavailable from position-only captures. Candidate initial spin: {initial:g} rad/s at frame "
+        f"{data.prediction_start_frame}.\nPositive spin appears clockwise on the downward-y board; "
+        "the published server solver has no spin state.",
+        fontsize=9,
+    )
     return velocity_figure
 
 

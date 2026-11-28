@@ -62,7 +62,7 @@ def _render(arguments: argparse.Namespace) -> int:
     import torch
 
     from bouncemarket.studies.live.staged_rendering import render_staged_report
-    from bouncemarket.visualization.saved import render_saved_studies
+    from bouncemarket.visualization.saved import render_motion_studies, render_saved_studies
 
     torch.set_num_threads(1)
     cache = Path.cwd() / ".cache"
@@ -72,15 +72,20 @@ def _render(arguments: argparse.Namespace) -> int:
         if arguments.staged_report is not None:
             if arguments.output == Path("studies"):
                 raise ValueError("Staged replay requires an explicit named study directory through --output")
-            if arguments.dataset or arguments.brier_report:
+            if arguments.dataset or arguments.brier_report or arguments.motion_only:
                 raise ValueError("A staged replay uses its retained forecasts directly; do not combine it with model datasets")
             report = render_staged_report(arguments.staged_report, rendered)
         else:
             if not arguments.dataset:
                 raise ValueError("A saved campaign replay requires its original datasets")
-            report = render_saved_studies(
-                arguments.input, tuple(arguments.dataset), rendered, brier_reports=tuple(arguments.brier_report or ())
-            )
+            if arguments.motion_only:
+                if arguments.brier_report:
+                    raise ValueError("Motion-only rendering uses stored motion and calibrations; do not combine Brier reports")
+                report = render_motion_studies(arguments.input, tuple(arguments.dataset), rendered, max_bytes=arguments.dataset_byte_budget)
+            else:
+                report = render_saved_studies(
+                    arguments.input, tuple(arguments.dataset), rendered, brier_reports=tuple(arguments.brier_report or ())
+                )
         arguments.output.mkdir(parents=True, exist_ok=True)
         shutil.copytree(rendered, arguments.output, dirs_exist_ok=True)
     print(
@@ -111,6 +116,11 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     source.add_argument("--staged-report", type=Path, help="saved staged progress report; no acquisition, inference or training")
     command.add_argument("--dataset", type=Path, action="append")
     command.add_argument("--brier-report", type=Path, action="append")
+    command.add_argument(
+        "--motion-only",
+        action="store_true",
+        help="refresh only saved per-round motion and candidate-spin views with their original calibrations",
+    )
     command.add_argument("--output", type=Path, default=Path("studies"))
     command.set_defaults(handler=_render)
     organize = commands.add_parser("organize-studies", help="restructure owned plots under named studies with nested data")

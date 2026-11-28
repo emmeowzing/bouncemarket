@@ -218,12 +218,14 @@ One held-out live drop illustrates how position becomes velocity and then a cand
 
 ![Observed and modeled trajectory of a held-out live drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-008-trajectory.png)
 
-![Full horizontal and vertical velocity of the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-008-velocity.png)
+![Linear velocity, speed and candidate spin of the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-008-velocity.png)
 
 ![Horizontal and vertical position over time for the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-008-position.png)
 
 The fitted candidate can diverge sharply after a slightly different contact. The separate published-step model and the neural forecasts
 retain their own scores and assumptions. These figures describe saved evidence, not a guarantee of profitable decisions.
+The angular-velocity panel shows Pymunk candidate spin in radians per second. Position-only game captures do not measure rotation;
+the initial candidate spin is an explicit assumption, and the published server solver has no spin state.
 
 ## Architecture
 
