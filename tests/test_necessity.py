@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
@@ -19,7 +21,7 @@ from bouncemarket.physics.server.mesh_records import MeshConfig
 from bouncemarket.studies.necessity import fitting
 from bouncemarket.studies.necessity.operations import run_study
 from bouncemarket.studies.necessity.records import CallObservation, ContactExample, MethodDefinition, NecessitySettings
-from bouncemarket.studies.necessity.rendering import render_report
+from bouncemarket.studies.necessity.rendering import _csv, render_report
 from bouncemarket.studies.necessity.replay import hypothetical_call, replay_methods
 from bouncemarket.studies.necessity.scoring import paired_gains, score_observations, study_conclusion
 from bouncemarket.studies.necessity.statistics import paired_interval
@@ -333,6 +335,8 @@ def test_offline_study_retains_partitions_and_saved_data_rendering(tmp_path: Pat
     )
     restored = read_report(output / "data/necessity-report.json")
     assert restored == report
+    assert _csv(report) == _csv(restored)
+    assert b"\r" not in _csv(report)
     assert "synthetic control" in report.conclusion
     assert not report.fit.methods[2].available
     assert {item.motion_sha256 for item in report.specification.sources} == {motion_fingerprint(item) for item in rounds}
@@ -349,6 +353,7 @@ def test_offline_study_retains_partitions_and_saved_data_rendering(tmp_path: Pat
     assert artifacts == {name: hashlib.sha256((presentation / name).read_bytes()).hexdigest() for name in artifacts}
     assert not (presentation / "data/rounds").exists()
     assert "[Original independent source drops](data/rounds/)" not in (presentation / "README.md").read_text()
+    subprocess.run([sys.executable, "-m", "mdformat", "--check", str(presentation / "README.md")], check=True, capture_output=True)
     receipt = json.loads((presentation / "data/necessity-artifacts.json").read_bytes())
     assert receipt["retrained"] is receipt["forecasts_recomputed"] is False
     with pytest.raises(ValueError, match="new presentation"):

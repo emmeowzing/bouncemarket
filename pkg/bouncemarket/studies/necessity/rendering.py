@@ -15,8 +15,9 @@ import numpy as np
 
 from bouncemarket.physics.server.records import SOURCE_REVISION
 from bouncemarket.storage import publish_bytes
-from bouncemarket.studies.necessity.records import NecessityReport
+from bouncemarket.studies.necessity.records import MethodMetric, NecessityReport
 from bouncemarket.studies.necessity.storage import read_report, write_record
+from bouncemarket.trajectories.serialization import record_converter
 from bouncemarket.visualization.provenance import source_digests
 from bouncemarket.visualization.style import create_figure, save_figure, theme
 
@@ -51,15 +52,55 @@ def _csv(report: NecessityReport) -> bytes:
     stream = io.StringIO(newline="")
     rows = []
     definitions = {method.key: method for method in report.fit.methods}
+    converter = record_converter()
     for metric in report.metrics:
-        row = cattrs.unstructure(metric)
+        # JSON admits integer spellings for number fields. Normalize through the authoritative record before CSV formatting.
+        canonical = converter.structure(cattrs.unstructure(metric), MethodMetric)
+        row = cattrs.unstructure(canonical)
         row["learned_parameters"] = definitions[metric.method].learned_parameters
         row["method_available"] = definitions[metric.method].available
         rows.append(row)
-    writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+    writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
     return stream.getvalue().encode()
+
+
+def _comparison_table(report: NecessityReport) -> list[str]:
+    """
+    Generate the primary score table in the repository's canonical GFM alignment.
+
+    Args:
+        report (NecessityReport): Saved primary-cutoff scores and fixed method labels.
+
+    Returns:
+        list[str]: Header, alignment rule and complete rows requiring no later formatting mutation.
+    """
+    rows = [("Method", "Fitted scalars", "Usable/eligible drops", "Brier", "Calls", "Utility/eligible drop")]
+    metrics = {metric.method: metric for metric in report.metrics if metric.seconds == report.specification.settings.primary_seconds}
+    for method in report.fit.methods:
+        metric = metrics[method.key]
+        rows.append(
+            (
+                method.label,
+                str(method.learned_parameters),
+                f"{metric.forecast_drops}/{metric.eligible_drops}",
+                _number(metric.brier),
+                str(metric.calls),
+                _number(metric.utility_per_drop),
+            )
+        )
+    widths = [max(3, *(len(row[index]) for row in rows)) for index in range(len(rows[0]))]
+    rendered = [
+        "| "
+        + " | ".join(
+            cell.ljust(width) if index == 0 else cell.rjust(width) for index, (cell, width) in enumerate(zip(row, widths, strict=True))
+        )
+        + " |"
+        for row in rows
+    ]
+    separator = "| " + " | ".join("-" * width if index == 0 else "-" * (width - 1) + ":" for index, width in enumerate(widths)) + " |"
+    return [rendered[0], separator, *rendered[1:]]
 
 
 def _readme(report: NecessityReport, *, retains_rounds: bool) -> str:
@@ -97,16 +138,8 @@ def _readme(report: NecessityReport, *, retains_rounds: bool) -> str:
         f"{settings.deadline_slack_seconds * 1000:g} ms quantum/summary allowance. The hypothetical contract cost was "
         f"{settings.call_cost:g} and the required lower-bound edge was {settings.minimum_edge:g}.",
         "",
-        "| Method | Fitted scalars | Usable/eligible drops | Brier | Calls | Utility/eligible drop |",
-        "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
-    metrics = {metric.method: metric for metric in report.metrics if metric.seconds == settings.primary_seconds}
-    for method in report.fit.methods:
-        metric = metrics[method.key]
-        lines.append(
-            f"| {method.label} | {method.learned_parameters} | {metric.forecast_drops}/{metric.eligible_drops} "
-            f"| {_number(metric.brier)} | {metric.calls} | {_number(metric.utility_per_drop)} |"
-        )
+    lines.extend(_comparison_table(report))
     lines.extend(
         [
             "",
