@@ -38,6 +38,7 @@ registry = next(action for action in build_parser()._actions if isinstance(actio
 commands = sorted(registry.choices)
 help_arguments = [["--help"], *[[name, "--help"] for name in commands]]
 help_arguments.extend([["matrix-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
+help_arguments.extend([["necessity-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
 for arguments in help_arguments:
     with contextlib.redirect_stdout(io.StringIO()):
         try:
@@ -72,6 +73,7 @@ print(json.dumps(commands))
         "model-study",
         "feature-study",
         "matrix-study",
+        "necessity-study",
         "live-test",
         "simulate",
         "refresh",

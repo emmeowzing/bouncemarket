@@ -136,6 +136,8 @@ It also covers [configurable salted observer keys](docs/research.md#configurable
 [NN confidence and depth accuracy](docs/research.md#nn-confidence-and-accuracy-versus-depth), and derivative feature comparisons.
 The [real-data model matrix](docs/model-matrix.md) collects 1,000 training drops before comparing depths 1-10 across the five neural
 input methods and three fixed seeds on one later 100-drop live cohort, alongside physical, server-solver and neutral references.
+The [physics-first necessity study](docs/nn-necessity.md) compares the zero-weight published solver, one shared contact coefficient,
+and a tiny shared contact NN on held-out decisions with explicit unresolved mass and equal compute budgets.
 The [endpoint inventory](docs/endpoints.md) documents all routes observed in the game and sharing frontends.
 
 ## Offline study

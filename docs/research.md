@@ -488,6 +488,10 @@ poetry run bouncemarket train --dataset captures/session --output captures/custo
 The [collect-first architecture matrix](model-matrix.md) compares one through ten hidden layers across all five neural input methods,
 with three initialization replicates and a common later live test cohort.
 
+The [physics-first necessity study](nn-necessity.md) asks whether learning improves a decision at all. It compares published dynamics
+with zero fitted weights against one shared contact coefficient and a 17-weight shared local-speed correction. Branching remains in
+the adaptive launch mesh; fixed-time forecasts retain unresolved mass and abstain when their probability bounds do not support a call.
+
 The [study guide](../studies/README.md#endpoint-likelihood-and-synthetic-time) documents native-rate synthetic sampling and the
 1000-run, before-close conditional endpoint heatmap. [PyPI publishing](publishing.md) describes package metadata and release gates.
 

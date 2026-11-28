@@ -1,0 +1,31 @@
+{
+  "source_revision": "60f2ac3d5e26398166801673e1c68fd0eed5fa67",
+  "source_sha256": "3079f2416d08a3dc9a1a69482708db7df4ba16556bcc4a3dc57901a786e306cf",
+  "scope": "Synthetic canonical-board arithmetic regression, before contact and resumable-rollout changes",
+  "records": [
+    {
+      "start_x": 40.01,
+      "trace_sha256": "f7738b946d25c31f45b8804e43c14c7b455b54a65e6272040e60404d4fbcd35a",
+      "contacts": 5,
+      "outcome": "left"
+    },
+    {
+      "start_x": 137.001,
+      "trace_sha256": "9ecc0c38c46b9bd6afca5b4a6d7e902ff556b83d14cdf16c20efafd6cf755f54",
+      "contacts": 24,
+      "outcome": "left"
+    },
+    {
+      "start_x": 200.031,
+      "trace_sha256": "e32a34935f0f6dee6d28ecbdc10176b7d448f488a5b445e7c4ea2ac71150d784",
+      "contacts": 28,
+      "outcome": "left"
+    },
+    {
+      "start_x": 300.017,
+      "trace_sha256": "9bf2034f74659bffe8e6ae07a21b38204016b7e75cbc579684b9559547ed863e",
+      "contacts": 29,
+      "outcome": "left"
+    }
+  ]
+}

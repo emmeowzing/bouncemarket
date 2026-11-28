@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Literal
 import numpy as np
 from attrs import define, field, frozen
 
-from bouncemarket.physics.server.enclosure import CellEnvelope, enclose_start
+from bouncemarket.physics.server.enclosure import CellEnvelope, EnclosureRollout
 from bouncemarket.physics.server.mesh_records import (
     MeshCellView,
     MeshConfig,
@@ -21,18 +21,21 @@ from bouncemarket.physics.server.mesh_records import (
 )
 from bouncemarket.physics.server.prior import LaunchPrior
 from bouncemarket.physics.server.records import ServerContact, ServerParameters
-from bouncemarket.physics.server.solver import simulate_server
+from bouncemarket.physics.server.solver import ServerRollout
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from numpy.typing import NDArray
 
     from bouncemarket.game.board import Board
+    from bouncemarket.physics.server.contact import ContactCorrection
     from bouncemarket.trajectories.records import Trajectory
 
 __all__ = ["AdaptiveStartMesh"]
 
 
-@frozen
+@define
 class _Candidate:
     """
     Cache one fixed candidate independently of later observed outcomes.
@@ -44,6 +47,7 @@ class _Candidate:
         contacts (tuple[ServerContact, ...]): Ordered simulated corrections.
         steps (int): Simulated physics-step count.
         floor_x (float | None): Exact terminal center x, absent when the trace did not land.
+        rollout (ServerRollout | None): Owned unfinished native path; released after its terminal snapshot is retained.
     """
 
     start: float
@@ -52,9 +56,41 @@ class _Candidate:
     contacts: tuple[ServerContact, ...]
     steps: int
     floor_x: float | None
+    rollout: ServerRollout | None = field(default=None, repr=False)
+
+    @property
+    def finished(self) -> bool:
+        """
+        Query whether this path still owns unfinished native work.
+
+        Returns:
+            bool: True for an immutable landed or horizon-exhausted snapshot.
+        """
+        return self.rollout is None
+
+    def advance(self, steps: int) -> None:
+        """
+        Retain one bounded native quantum without restarting this launch.
+
+        Args:
+            steps (int): Positive native-step quantum.
+
+        Returns:
+            None: Updates the owned snapshot and releases finished integration state.
+        """
+        if self.rollout is None:
+            return
+        self.rollout.advance(steps)
+        trace = self.rollout.trace()
+        positions = np.asarray([(round(state.x, 1), round(state.y, 1)) for state in trace.states], dtype=np.float64).reshape(-1, 2)
+        positions.setflags(write=False)
+        self.positions, self.outcome = positions, trace.outcome
+        self.contacts, self.steps, self.floor_x = trace.contacts, trace.steps, trace.floor_x
+        if self.rollout.finished:
+            self.rollout = None
 
 
-@frozen
+@define
 class _Cell:
     """
     Own a prior interval, its interior probes, and an independent enclosure.
@@ -65,6 +101,7 @@ class _Cell:
         depth (int): Binary depth after the initial partition.
         probes (tuple[_Candidate, ...]): Quarter, midpoint, and three-quarter candidates.
         envelope (CellEnvelope | None): None only when source precision maps the entire interval to one exact start.
+        rollout (EnclosureRollout | None): Owned unfinished interval work, retained across timed forecast calls.
     """
 
     lower: int
@@ -72,6 +109,33 @@ class _Cell:
     depth: int
     probes: tuple[_Candidate, ...]
     envelope: CellEnvelope | None
+    rollout: EnclosureRollout | None = field(default=None, repr=False)
+
+    @property
+    def finished(self) -> bool:
+        """
+        Detect whether both numerical probes and interval work reached their current horizons.
+
+        Returns:
+            bool: False while any owned path or interval can still advance.
+        """
+        return self.rollout is None and all(probe.finished for probe in self.probes)
+
+    def advance(self, steps: int) -> None:
+        """
+        Preserve a bounded interval quantum without dropping an unresolved branch.
+
+        Args:
+            steps (int): Positive native interval-step quantum.
+
+        Returns:
+            None: Updates the enclosure and releases completed or ambiguous integration state.
+        """
+        if self.rollout is not None:
+            self.rollout.advance(steps)
+            self.envelope = self.rollout.result()
+            if self.rollout.finished:
+                self.rollout = None
 
 
 @frozen
@@ -190,12 +254,14 @@ class AdaptiveStartMesh:
         board (Board): Fixed observed geometry for this independent round.
         parameters (ServerParameters): Gravity and restitution fixed before this live sample.
         config (MeshConfig): Explicit replayable computation and precision budget.
+        correction (ContactCorrection | None): Optional shared contact model; None preserves the published zero-weight solver.
         round_id (str | None): Bound on first use, preventing cross-round posterior reuse.
     """
 
     board: Board
     parameters: ServerParameters = field(factory=ServerParameters)
     config: MeshConfig = field(factory=MeshConfig)
+    correction: ContactCorrection | None = None
     round_id: str | None = field(default=None, init=False)
     _cells: list[_Cell] = field(factory=list, init=False, repr=False)
     _cache: dict[float, _Candidate] = field(factory=dict, init=False, repr=False)
@@ -205,6 +271,7 @@ class AdaptiveStartMesh:
     _observed: NDArray[np.float64] | None = field(default=None, init=False, repr=False)
     _forecast: MeshForecast | None = field(default=None, init=False, repr=False)
     _prior: LaunchPrior = field(init=False, repr=False)
+    _work_cursor: int = field(default=0, init=False)
 
     def __attrs_post_init__(self) -> None:
         """
@@ -215,24 +282,27 @@ class AdaptiveStartMesh:
         """
         self._prior = LaunchPrior(self.board.width)
 
-    def _candidate(self, start: float) -> _Candidate:
+    def _candidate(self, start: float, *, eager: bool) -> _Candidate:
         """
         Simulate one canonical start once without reading any observed future.
 
         Args:
             start (float): Canonical source-precision launch position.
+            eager (bool): Whether to finish the bounded path immediately instead of admitting it to timed work.
 
         Returns:
             _Candidate: Owned cached trajectory and sampled terminal evidence.
         """
         if start not in self._cache:
-            trace = simulate_server(self.board, start, self.parameters, frames=self.config.horizon)
-            positions = np.asarray([(round(state.x, 1), round(state.y, 1)) for state in trace.states], dtype=np.float64)
+            rollout = ServerRollout(self.board, start, self.parameters, self.config.horizon, correction=self.correction)
+            positions = np.empty((0, 2), dtype=np.float64)
             positions.setflags(write=False)
-            self._cache[start] = _Candidate(start, positions, trace.outcome, trace.contacts, trace.steps, trace.floor_x)
+            self._cache[start] = _Candidate(start, positions, None, (), 0, None, rollout)
+        if eager:
+            self._cache[start].advance(self.config.horizon * 4)
         return self._cache[start]
 
-    def _cell(self, lower: int, upper: int, depth: int) -> _Cell:
+    def _cell(self, lower: int, upper: int, depth: int, *, eager: bool) -> _Cell:
         """
         Bind three interior probes and a separate interval enclosure.
 
@@ -240,16 +310,57 @@ class AdaptiveStartMesh:
             lower (int): Inclusive generator-key boundary.
             upper (int): Exclusive generator-key boundary.
             depth (int): Binary refinement depth.
+            eager (bool): Whether to finish this bounded cell before returning it.
 
         Returns:
             _Cell: Newly owned cell, with exact-start handling at source precision.
         """
-        probes = tuple(self._candidate(self._prior.start(key)) for key in _probe_keys(lower, upper))
+        probes = tuple(self._candidate(self._prior.start(key), eager=eager) for key in _probe_keys(lower, upper))
         envelope = None
+        rollout = None
         first, last = self._prior.start(lower), self._prior.start(upper - 1)
         if first != last:
-            envelope = enclose_start(self.board, first, last, self.parameters, frames=self.config.horizon)
-        return _Cell(lower, upper, depth, probes, envelope)
+            rollout = EnclosureRollout(self.board, first, last, self.parameters, self.config.horizon, self.correction)
+            envelope = rollout.result()
+        cell = _Cell(lower, upper, depth, probes, envelope, rollout)
+        if eager:
+            cell.advance(self.config.horizon * 4)
+        return cell
+
+    def _advance_pending(self, deadline: float, clock: Callable[[], float], maximum_started: int) -> None:
+        """
+        Share a cooperative time budget across all retained point and interval paths.
+
+        Args:
+            deadline (float): Monotonic deadline resolved by the calling update.
+            clock (Callable[[], float]): Explicit monotonic source, injected at orchestration.
+            maximum_started (int): Maximum cumulative point paths allowed to begin during this update.
+
+        Returns:
+            None: Advances small quanta and carries all unfinished state into the next forecast.
+        """
+        tasks: list[_Candidate | _Cell] = []
+        seen: set[float] = set()
+        for cell in self._cells:
+            for candidate in cell.probes:
+                if candidate.start not in seen:
+                    seen.add(candidate.start)
+                    tasks.append(candidate)
+            tasks.append(cell)
+        while clock() < deadline:
+            started = sum(candidate.steps > 0 for candidate in self._cache.values())
+            eligible = [
+                task
+                for task in tasks
+                if (isinstance(task, _Candidate) and not task.finished and (task.steps > 0 or started < maximum_started))
+                or (isinstance(task, _Cell) and task.rollout is not None)
+            ]
+            if not eligible:
+                break
+            task = eligible[self._work_cursor % len(eligible)]
+            self._work_cursor += 1
+            # Interval arithmetic costs more per native step; either quantum remains independent of a path's full horizon.
+            task.advance(2 if isinstance(task, _Cell) else 8)
 
     def _prune(self, observed: NDArray[np.float64]) -> list[_Assessment]:
         """
@@ -271,13 +382,22 @@ class AdaptiveStartMesh:
         self._cells = [item.cell for item in remaining]
         return remaining
 
-    def update(self, trajectory: Trajectory, frame: int) -> MeshForecast:
+    def update(
+        self,
+        trajectory: Trajectory,
+        frame: int,
+        *,
+        budget_seconds: float | None = None,
+        clock: Callable[[], float] | None = None,
+    ) -> MeshForecast:
         """
         Refine a monotonic observed prefix under a fixed new-simulation budget.
 
         Args:
             trajectory (Trajectory): Caller-owned snapshot; outcomes and later buffered positions are ignored.
             frame (int): Last contiguous visible frame, including frame zero.
+            budget_seconds (float | None): Optional zero-to-ten-second cooperative forecast budget; None uses deterministic work limits.
+            clock (Callable[[], float] | None): Explicit monotonic clock, required exactly when a time budget is selected.
 
         Returns:
             MeshForecast: Conservative conditional probability bounds and sampled cluster diagnostics.
@@ -285,6 +405,14 @@ class AdaptiveStartMesh:
         Raises:
             ValueError: If geometry, clock, round identity, or monotonic prefix ownership changes.
         """
+        if (
+            (budget_seconds is None) != (clock is None)
+            or budget_seconds is not None
+            and (not math.isfinite(budget_seconds) or not 0 <= budget_seconds <= 10)
+        ):
+            raise ValueError("Supply both an explicit monotonic clock and a finite zero-to-ten-second forecast budget")
+        deadline = clock() + budget_seconds if clock is not None and budget_seconds is not None else None
+        eager = deadline is None
         samples = tuple(sample for sample in trajectory.samples if sample.frame <= frame)
         if (
             trajectory.board != self.board
@@ -299,9 +427,10 @@ class AdaptiveStartMesh:
         if self._observed is not None:
             if len(observed) < len(self._observed) or not np.array_equal(observed[: len(self._observed)], self._observed):
                 raise ValueError("A mesh posterior cannot be reused for an older or changed prefix")
-            if len(observed) == len(self._observed) and self._forecast is not None:
+            if eager and len(observed) == len(self._observed) and self._forecast is not None:
                 return self._forecast
         before = len(self._cache)
+        started_before = sum(candidate.steps > 0 for candidate in self._cache.values())
         self.round_id = trajectory.round_id
         if self._root_count == 0:
             # Count generator outputs exactly, including the source's fifteen-digit and display rounding boundaries.
@@ -309,11 +438,16 @@ class AdaptiveStartMesh:
             self._root_count = upper - lower
             cells = min(self.config.initial_cells, self._root_count)
             edges = [lower + self._root_count * index // cells for index in range(cells + 1)]
-            self._cells = [self._cell(left, right, 0) for left, right in zip(edges, edges[1:], strict=False)]
+            self._cells = [self._cell(left, right, 0, eager=eager) for left, right in zip(edges, edges[1:], strict=False)]
         assessments = self._prune(observed)
+        if deadline is not None and clock is not None:
+            self._advance_pending(deadline, clock, started_before + self.config.new_points_per_update)
+            assessments = self._prune(observed)
 
         # Reserve regular widest-cell exploration so a locally attractive branch cannot consume every refinement.
         while len(self._cells) < self.config.max_cells:
+            if deadline is not None and clock is not None and (clock() >= deadline or any(not cell.finished for cell in self._cells)):
+                break
             candidates = [
                 (index, item)
                 for index, item in enumerate(assessments)
@@ -345,12 +479,18 @@ class AdaptiveStartMesh:
                 or len(self._cache) - before + len(needed) > self.config.new_points_per_update
             ):
                 break
-            children = [self._cell(cell.lower, middle, cell.depth + 1), self._cell(middle, cell.upper, cell.depth + 1)]
+            children = [
+                self._cell(cell.lower, middle, cell.depth + 1, eager=eager),
+                self._cell(middle, cell.upper, cell.depth + 1, eager=eager),
+            ]
             self._cells[index : index + 1] = children
             self._refinements += 1
+            if deadline is not None and clock is not None:
+                self._advance_pending(deadline, clock, started_before + self.config.new_points_per_update)
             assessments = self._prune(observed)
         self._observed = observed
-        self._forecast = self._summarize(assessments, frame, len(self._cache) - before)
+        started_after = sum(candidate.steps > 0 for candidate in self._cache.values())
+        self._forecast = self._summarize(assessments, frame, started_after - started_before)
         return self._forecast
 
     def cells(self) -> tuple[MeshCellView, ...]:
@@ -460,7 +600,7 @@ class AdaptiveStartMesh:
             unknown / possible if possible else 1.0,
             self._rejected_count / self._root_count,
             len(assessments),
-            len(self._cache),
+            sum(candidate.steps > 0 for candidate in self._cache.values()),
             len(consistent),
             new_starts,
             distribution,

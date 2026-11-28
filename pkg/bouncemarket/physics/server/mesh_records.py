@@ -145,7 +145,7 @@ class MeshForecast:
         unresolved_mass (float): Fraction of remaining possible mass without a uniform valid terminal conclusion.
         rejected_prior_mass (float): Initial support fraction excluded by interval or canonical-start evidence.
         active_cells (int): Feasible cells remaining after this update.
-        simulated_starts (int): Cached canonical point trajectories.
+        simulated_starts (int): Distinct canonical point paths given native work, including unfinished paths in timed mode.
         consistent_starts (int): Distinct sampled starts matching every visible rounded position.
         new_starts (int): Point simulations consumed by this update.
         landing_distribution (tuple[WeightedLanding, ...]): Conditional sampled clusters, with unresolved mass separate.

@@ -90,4 +90,7 @@ Preserve saved network contracts and legacy loading when changing those defaults
 `train --hidden-layers` overrides each hidden width for one fit; feature inputs and the one-logit binary head remain contract-derived.
 `matrix-study` collects the full real training target before any fitting, freezes every method, then acquires a separate shared live test.
 Its status/results leaves are read-only; keep source/settings pinned during a resumable run. See [the matrix guide](docs/model-matrix.md).
+`necessity-study` compares zero-weight published physics, one shared contact coefficient and a tiny shared contact correction NN.
+Keep whole-drop training, material-selection and outer-test partitions separate; use the same branch mesh and forecast budgets.
+Its calls use conditional probability bounds and hypothetical costs, with unresolved/late forecasts abstaining. See [the guide](docs/nn-necessity.md).
 See [contribution guidance](CONTRIBUTING.md) and [security reporting](SECURITY.md).

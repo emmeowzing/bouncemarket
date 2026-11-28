@@ -299,7 +299,7 @@ def server_method() -> ForecastMethod:
     from bouncemarket.physics.server.records import SOURCE_REVISION
 
     source = hashlib.sha256()
-    for name in ("records.py", "solver.py", "prior.py", "bounds.py", "enclosure.py", "mesh.py", "mesh_records.py"):
+    for name in ("records.py", "solver.py", "prior.py", "bounds.py", "contact.py", "enclosure.py", "mesh.py", "mesh_records.py"):
         source.update(files("bouncemarket").joinpath("physics/server", name).read_bytes())
     predictor = _ServerPredictor()
     return ForecastMethod(
