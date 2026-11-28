@@ -36,14 +36,14 @@ def _run(arguments: argparse.Namespace) -> int:
     series: tuple[ForecastSeries, ...]
     digests: tuple[str, ...]
     if arguments.input is not None:
-        if arguments.dataset or arguments.label and len(arguments.label) != 1:
-            raise ValueError("Online report mode accepts one label and no replay datasets")
-        method, digest = load_online_forecasts(
-            arguments.input,
-            max_bytes=arguments.dataset_byte_budget,
-            label=arguments.label[0] if arguments.label else "Committed live NN",
+        labels = arguments.label or (["Committed live NN"] if len(arguments.input) == 1 else [path.parent.name for path in arguments.input])
+        if arguments.dataset or len(labels) != len(arguments.input):
+            raise ValueError("Online report mode accepts one label per input and no replay datasets")
+        loaded = tuple(
+            load_online_forecasts(path, max_bytes=arguments.dataset_byte_budget, label=label)
+            for path, label in zip(arguments.input, labels, strict=True)
         )
-        series, digests = (method,), (digest,)
+        series, digests = tuple(value[0] for value in loaded), tuple(value[1] for value in loaded)
     else:
         if not arguments.dataset:
             raise ValueError("Fixed-model replay requires at least one captured dataset")
@@ -80,7 +80,7 @@ def configure_brier(commands: argparse._SubParsersAction[argparse.ArgumentParser
     """
     command = commands.add_parser("brier-study", help="plot reliability, resolution, and uncertainty versus round time")
     inputs = command.add_mutually_exclusive_group(required=True)
-    inputs.add_argument("--input", type=Path, help="saved online-evaluation.json; no new forecasts are generated")
+    inputs.add_argument("--input", type=Path, action="append", help="saved online-evaluation.json; repeat for matched committed methods")
     inputs.add_argument("--model", type=Path, action="append", help="fixed model for retrospective replay; repeat for matched methods")
     command.add_argument("--dataset", type=Path, action="append", help="captured replay data, required with --model")
     command.add_argument("--label", action="append", help="one label per selected method")

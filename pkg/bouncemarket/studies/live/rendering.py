@@ -15,13 +15,14 @@ from bouncemarket.visualization.style import create_figure, save_figure, theme
 __all__ = ["render_live_study"]
 
 
-def render_live_study(evaluation: LiveEvaluation, output: Path) -> dict[str, str]:
+def render_live_study(evaluation: LiveEvaluation, output: Path, *, label: str = "NN") -> dict[str, str]:
     """
     Plot the fixed live cohort's actual probabilities, depth scores, and Brier terms.
 
     Args:
         evaluation (LiveEvaluation): Previously computed unseen selections and measurements.
         output (Path): Owned session directory for new figure artifacts.
+        label (str): Fixed method identity used in figure titles and Brier labels.
 
     Returns:
         dict[str, str]: Direct live figure filenames and digests; empty without scored observations.
@@ -41,12 +42,12 @@ def render_live_study(evaluation: LiveEvaluation, output: Path) -> dict[str, str
         )
         for item in selected
     )
-    brier = time_decomposition((ForecastSeries("Committed live NN", forecasts, "online_committed"),))
+    brier = time_decomposition((ForecastSeries(f"Committed live {label}", forecasts, "online_committed"),))
     render_brier_study(brier, output / "brier")
     palette = theme()
     figure, axes = create_figure(
-        "NN decisions during live drops",
-        "What did the fixed NN predict before each live market result arrived?",
+        f"{label} decisions during live drops",
+        "What did the fixed method predict before each live market result arrived?",
         rows=min(3, len(unseen)),
     )
 
@@ -73,7 +74,7 @@ def render_live_study(evaluation: LiveEvaluation, output: Path) -> dict[str, str
         axis.legend(fontsize=8)
     artifacts = {"live-confidence.png": save_figure(figure, output / "live-confidence.png")}
     depth_figure, depth_axes = create_figure(
-        "Live NN accuracy versus depth", "How early were these unseen live outcomes predicted correctly?", rows=2
+        f"Live {label} accuracy versus depth", "How early were these unseen live outcomes predicted correctly?", rows=2
     )
     for axis, attribute in zip(depth_axes, ("accuracy", "brier_score"), strict=True):
         axis.plot([score.depth for score in scores], [getattr(score, attribute) for score in scores], marker="o", color=palette.colors[0])

@@ -77,13 +77,16 @@ def combine_datasets(directories: tuple[Path, ...], *, max_bytes: int = 256 * 10
     return tuple(unique.values())
 
 
-def split_rounds(rounds: tuple[Trajectory, ...], seed: int) -> tuple[tuple[Trajectory, ...], tuple[Trajectory, ...]]:
+def split_rounds(
+    rounds: tuple[Trajectory, ...], seed: int, *, required_training_ids: tuple[str, ...] = ()
+) -> tuple[tuple[Trajectory, ...], tuple[Trajectory, ...]]:
     """
     Assign complete rounds before deriving any training or evaluation prefixes.
 
     Args:
         rounds (tuple[Trajectory, ...]): At least four unique complete examples.
         seed (int): Explicit stable partition seed.
+        required_training_ids (tuple[str, ...]): Selected development examples that must remain in training.
 
     Returns:
         tuple[tuple[Trajectory, ...], tuple[Trajectory, ...]]: Training and held-out partitions.
@@ -98,6 +101,15 @@ def split_rounds(rounds: tuple[Trajectory, ...], seed: int) -> tuple[tuple[Traje
         or any(not item.complete for item in rounds)
     ):
         raise ValueError("A whole-round split requires four unique complete examples")
+    if len(set(required_training_ids)) != len(required_training_ids) or not set(required_training_ids) <= {
+        item.round_id for item in rounds
+    }:
+        raise ValueError("Required training identities must uniquely select existing development examples")
     ordered = sorted(rounds, key=lambda trajectory: hashlib.sha256(f"{seed}:{trajectory.round_id}".encode()).digest())
     test_count = max(1, len(rounds) // 4)
-    return tuple(ordered[test_count:]), tuple(ordered[:test_count])
+    eligible = [item for item in ordered if item.round_id not in required_training_ids]
+    if len(eligible) < test_count:
+        raise ValueError("Required training examples leave too few independent validation rounds")
+    testing = tuple(eligible[:test_count])
+    testing_ids = {item.round_id for item in testing}
+    return tuple(item for item in ordered if item.round_id not in testing_ids), testing

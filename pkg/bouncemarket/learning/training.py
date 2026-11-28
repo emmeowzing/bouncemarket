@@ -31,6 +31,7 @@ def train_model(
     seed: int = 7,
     epochs: int = 200,
     specification: FeatureSpec = DEFAULT_FEATURE_SPEC,
+    required_training_ids: tuple[str, ...] = (),
 ) -> dict[str, object]:
     """
     Split by complete round, train on CPU, and save non-executable JSON model weights.
@@ -41,6 +42,7 @@ def train_model(
         seed (int): Explicit partition and parameter seed.
         epochs (int): Fixed training epochs, selected before held-out evaluation.
         specification (FeatureSpec): Derivative feature order and causal smoothing window.
+        required_training_ids (tuple[str, ...]): Explicit development identities kept out of the validation partition.
 
     Returns:
         dict[str, object]: Model metadata, exact partition identities, input digest, and held-out evidence.
@@ -52,7 +54,7 @@ def train_model(
         raise ValueError("Training requires at least four complete measured rounds")
     if len({trajectory.round_id for trajectory in rounds}) != len(rounds):
         raise ValueError("Training round identities must be unique")
-    training, testing = split_rounds(rounds, seed)
+    training, testing = split_rounds(rounds, seed, required_training_ids=required_training_ids)
     features, labels = _rows(training, specification)
     _LOGGER.info("Training CPU model: %d rounds; holding out %d entire rounds", len(training), len(testing))
     model = train_classifier(features, labels, seed=seed, epochs=epochs, specification=specification)
@@ -72,6 +74,7 @@ def train_model(
         "training_motion_sha256": list(model.training_fingerprints),
         "motion_fingerprint_contract": model.training_fingerprint_contract,
         "test_rounds": [trajectory.round_id for trajectory in testing],
+        "required_training_rounds": list(required_training_ids),
         "weights": {name: value.tolist() for name, value in model.state_dict().items()},
         "evaluation": evaluate_model(model, testing, ids),
     }

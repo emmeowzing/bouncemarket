@@ -22,6 +22,7 @@ class BallState:
         spin (float): Angular velocity in radians/second.
         ax (float | None): Prefix-derived or frame-averaged horizontal acceleration; None when initially unobserved.
         ay (float | None): Prefix-derived or frame-averaged vertical acceleration; None when initially unobserved.
+        angle (float): Orientation in radians; positive rotation appears clockwise on the downward-y board.
     """
 
     x: float
@@ -31,6 +32,7 @@ class BallState:
     spin: float = 0.0
     ax: float | None = None
     ay: float | None = None
+    angle: float = 0.0
 
 
 @frozen

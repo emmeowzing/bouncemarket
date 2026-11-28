@@ -16,6 +16,7 @@ from bouncemarket.cli.commands import (
     modeling,
     player_key,
     prediction,
+    refresh,
     replay,
     simulation,
     studies,
@@ -57,6 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
         studies.configure,
         live.configure,
         simulation.configure,
+        refresh.configure,
     ):
         configure(commands)
     return parser

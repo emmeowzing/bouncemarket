@@ -36,6 +36,7 @@ def render_feature_study(
     seed: int = 7,
     epochs: int = 200,
     evaluation_rounds: tuple[Trajectory, ...] | None = None,
+    required_training_ids: tuple[str, ...] = (),
 ) -> dict[str, object]:
     """
     Compare derivative orders and trailing smoothing windows using the same whole-round split.
@@ -47,6 +48,7 @@ def render_feature_study(
         seed (int): Shared partition and initialization seed.
         epochs (int): Shared training budget fixed before viewing validation results.
         evaluation_rounds (tuple[Trajectory, ...] | None): Optional common external test set, disjoint from all development inputs.
+        required_training_ids (tuple[str, ...]): Selected historical development examples kept in every training partition.
 
     Returns:
         dict[str, object]: Saved model bindings, matched partitions, and held-out comparison evidence.
@@ -76,7 +78,9 @@ def render_feature_study(
     for specification in specifications:
         label = specification.kind if specification.kind == "position" else f"{specification.kind}-{specification.window}"
         path = output / f"model-{label}.json"
-        report = train_model(rounds, path, seed=seed, epochs=epochs, specification=specification)
+        report = train_model(
+            rounds, path, seed=seed, epochs=epochs, specification=specification, required_training_ids=required_training_ids
+        )
         current_partition = (report["training_rounds"], report["test_rounds"])
         if partitions is not None and current_partition != partitions:
             raise ValueError("Feature comparison partition changed unexpectedly")

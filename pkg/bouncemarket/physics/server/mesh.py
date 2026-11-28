@@ -1,0 +1,415 @@
+"""
+Refine initial-x probability mass without confusing agreeing probes with uniform cells.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import TYPE_CHECKING, Literal
+
+import numpy as np
+from attrs import define, field, frozen
+
+from bouncemarket.physics.server.enclosure import CellEnvelope, enclose_start
+from bouncemarket.physics.server.mesh_records import MeshConfig, MeshForecast, NextContactEstimate, WeightedLanding
+from bouncemarket.physics.server.prior import LaunchPrior
+from bouncemarket.physics.server.records import ServerContact, ServerParameters
+from bouncemarket.physics.server.solver import simulate_server
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
+
+    from bouncemarket.game.board import Board
+    from bouncemarket.trajectories.records import Trajectory
+
+__all__ = ["AdaptiveStartMesh"]
+
+
+@frozen
+class _Candidate:
+    """
+    Cache one fixed candidate independently of later observed outcomes.
+
+    Attributes:
+        start (float): Canonical initial x.
+        positions (NDArray[np.float64]): Read-only rounded positions used for prefix consistency.
+        outcome (Literal["left", "right"] | None): Simulated terminal side, not the observed result.
+        contacts (tuple[ServerContact, ...]): Ordered simulated corrections.
+        steps (int): Simulated physics-step count.
+    """
+
+    start: float
+    positions: NDArray[np.float64] = field(repr=False, eq=False)
+    outcome: Literal["left", "right"] | None
+    contacts: tuple[ServerContact, ...]
+    steps: int
+
+
+@frozen
+class _Cell:
+    """
+    Own a prior interval, its interior probes, and an independent enclosure.
+
+    Attributes:
+        lower (int): Inclusive generator-key boundary.
+        upper (int): Exclusive generator-key boundary.
+        depth (int): Binary depth after the initial partition.
+        probes (tuple[_Candidate, ...]): Quarter, midpoint, and three-quarter candidates.
+        envelope (CellEnvelope | None): None only when source precision maps the entire interval to one exact start.
+    """
+
+    lower: int
+    upper: int
+    depth: int
+    probes: tuple[_Candidate, ...]
+    envelope: CellEnvelope | None
+
+
+@frozen
+class _Assessment:
+    """
+    Separate impossible cells, supported uniform mass, and sampled diagnostics.
+
+    Attributes:
+        cell (_Cell): Assessed prior interval.
+        invalid (bool): True only after an enclosure or exact canonical-start contradiction.
+        side (Literal["left", "right"] | None): Uniform valid terminal side, otherwise unresolved.
+        valid_probes (tuple[_Candidate, ...]): Interior candidates matching every visible position.
+        loss (float): Smallest sampled prefix discrepancy, used only to prioritize refinement.
+        matched_frames (int): Longest exactly matching causal prefix among the cell's probes.
+        ambiguous_before_prefix (bool): Whether interval branching prevents checking all visible evidence.
+    """
+
+    cell: _Cell
+    invalid: bool
+    side: Literal["left", "right"] | None
+    valid_probes: tuple[_Candidate, ...]
+    loss: float
+    matched_frames: int
+    ambiguous_before_prefix: bool
+
+
+def _probe_keys(lower: int, upper: int) -> tuple[int, ...]:
+    """
+    Probe the interior even when both interval endpoints appear to agree.
+
+    Args:
+        lower (int): Inclusive generator-key boundary.
+        upper (int): Exclusive generator-key boundary.
+
+    Returns:
+        tuple[int, ...]: Quarter, midpoint, and three-quarter keys; every key when at most three remain.
+    """
+    count = upper - lower
+    if count <= 3:
+        return tuple(range(lower, upper))
+    return tuple(lower + count * numerator // 4 for numerator in (1, 2, 3))
+
+
+def _point_match(candidate: _Candidate, observed: NDArray[np.float64]) -> tuple[bool, float, int]:
+    """
+    Compare only visible rounded positions and preserve missing candidate horizons.
+
+    Args:
+        candidate (_Candidate): Fixed simulated path.
+        observed (NDArray[np.float64]): Contiguous prefix ending at the announced frame.
+
+    Returns:
+        tuple[bool, float, int]: Exact agreement, local first-mismatch discrepancy, and matching-prefix length.
+    """
+    count = min(len(candidate.positions), len(observed))
+    delta = candidate.positions[:count] - observed[:count]
+    mismatch = np.flatnonzero(np.any(delta != 0, axis=1))
+    matched = int(mismatch[0]) if len(mismatch) else count
+    local = delta[matched : min(count, matched + 4)]
+    loss = float(np.mean(local * local)) if len(local) else 0.0
+    if len(candidate.positions) < len(observed):
+        return False, loss + 1e6 + len(observed) - count, matched
+    return matched == len(observed), loss, matched
+
+
+def _assess(cell: _Cell, observed: NDArray[np.float64]) -> _Assessment:
+    """
+    Prune only supported contradictions and classify only wholly valid uniform cells.
+
+    Args:
+        cell (_Cell): Prior interval and fixed numerical evidence.
+        observed (NDArray[np.float64]): Visible prefix, excluding buffered future frames.
+
+    Returns:
+        _Assessment: Conservative cell status plus non-certifying probe diagnostics.
+    """
+    matches = tuple(_point_match(candidate, observed) for candidate in cell.probes)
+    valid = tuple(candidate for candidate, (matches_prefix, _, _) in zip(cell.probes, matches, strict=True) if matches_prefix)
+    matched_frames = max(count for _, _, count in matches)
+    loss = min(value for _, value, count in matches if count == matched_frames)
+    if cell.envelope is None:
+        candidate = cell.probes[0]
+        supported = len(candidate.positions) >= len(observed)
+        invalid = not matches[0][0] and (supported or candidate.outcome is not None)
+        return _Assessment(cell, invalid, candidate.outcome if matches[0][0] else None, valid, loss, matched_frames, not supported)
+
+    envelope = cell.envelope
+    all_valid = len(envelope.positions) >= len(observed)
+    invalid = envelope.landed and len(envelope.positions) < len(observed)
+    for (x, y), measured in zip(envelope.positions, observed, strict=False):
+        for coordinate, value in zip((x, y), measured, strict=True):
+            # Expanded outer bins support rejection; contracted inner bins support whole-cell acceptance.
+            outer_lower = math.nextafter(float(value) - 0.05, -math.inf)
+            outer_upper = math.nextafter(float(value) + 0.05, math.inf)
+            inner_lower = math.nextafter(float(value) - 0.05, math.inf)
+            inner_upper = math.nextafter(float(value) + 0.05, -math.inf)
+            if coordinate.upper < outer_lower or coordinate.lower > outer_upper:
+                invalid = True
+            if not coordinate.lower > inner_lower or not coordinate.upper < inner_upper:
+                all_valid = False
+    side = envelope.outcome if all_valid and envelope.landed and not invalid else None
+    before = envelope.ambiguous_step is not None and envelope.ambiguous_step <= (len(observed) - 1) * 4
+    return _Assessment(cell, invalid, side, valid, loss, matched_frames, before)
+
+
+@define
+class AdaptiveStartMesh:
+    """
+    Own one round's mass-preserving posterior refinement and deterministic caches.
+
+    No cell is discarded because its finite probes disagree with observations.
+    Such probes guide work; interval contradictions or one exact canonical start
+    are required for rejection. Likewise, sample agreement cannot certify a side.
+
+    Attributes:
+        board (Board): Fixed observed geometry for this independent round.
+        parameters (ServerParameters): Gravity and restitution fixed before this live sample.
+        config (MeshConfig): Explicit replayable computation and precision budget.
+        round_id (str | None): Bound on first use, preventing cross-round posterior reuse.
+    """
+
+    board: Board
+    parameters: ServerParameters = field(factory=ServerParameters)
+    config: MeshConfig = field(factory=MeshConfig)
+    round_id: str | None = field(default=None, init=False)
+    _cells: list[_Cell] = field(factory=list, init=False, repr=False)
+    _cache: dict[float, _Candidate] = field(factory=dict, init=False, repr=False)
+    _root_count: int = field(default=0, init=False)
+    _rejected_count: int = field(default=0, init=False)
+    _refinements: int = field(default=0, init=False)
+    _observed: NDArray[np.float64] | None = field(default=None, init=False, repr=False)
+    _forecast: MeshForecast | None = field(default=None, init=False, repr=False)
+    _prior: LaunchPrior = field(init=False, repr=False)
+
+    def __attrs_post_init__(self) -> None:
+        """
+        Bind the finite launch prior to this mesh's explicit board.
+
+        Returns:
+            None: Creates owned prior state without sampling hidden randomness.
+        """
+        self._prior = LaunchPrior(self.board.width)
+
+    def _candidate(self, start: float) -> _Candidate:
+        """
+        Simulate one canonical start once without reading any observed future.
+
+        Args:
+            start (float): Canonical source-precision launch position.
+
+        Returns:
+            _Candidate: Owned cached trajectory and sampled terminal evidence.
+        """
+        if start not in self._cache:
+            trace = simulate_server(self.board, start, self.parameters, frames=self.config.horizon)
+            positions = np.asarray([(round(state.x, 1), round(state.y, 1)) for state in trace.states], dtype=np.float64)
+            positions.setflags(write=False)
+            self._cache[start] = _Candidate(start, positions, trace.outcome, trace.contacts, trace.steps)
+        return self._cache[start]
+
+    def _cell(self, lower: int, upper: int, depth: int) -> _Cell:
+        """
+        Bind three interior probes and a separate interval enclosure.
+
+        Args:
+            lower (int): Inclusive generator-key boundary.
+            upper (int): Exclusive generator-key boundary.
+            depth (int): Binary refinement depth.
+
+        Returns:
+            _Cell: Newly owned cell, with exact-start handling at source precision.
+        """
+        probes = tuple(self._candidate(self._prior.start(key)) for key in _probe_keys(lower, upper))
+        envelope = None
+        first, last = self._prior.start(lower), self._prior.start(upper - 1)
+        if first != last:
+            envelope = enclose_start(self.board, first, last, self.parameters, frames=self.config.horizon)
+        return _Cell(lower, upper, depth, probes, envelope)
+
+    def _prune(self, observed: NDArray[np.float64]) -> list[_Assessment]:
+        """
+        Preserve all possible mass while removing only supported contradictions.
+
+        Args:
+            observed (NDArray[np.float64]): Current visible prefix.
+
+        Returns:
+            list[_Assessment]: Feasible cells in retained deterministic order.
+        """
+        remaining = []
+        for cell in self._cells:
+            assessment = _assess(cell, observed)
+            if assessment.invalid:
+                self._rejected_count += cell.upper - cell.lower
+            else:
+                remaining.append(assessment)
+        self._cells = [item.cell for item in remaining]
+        return remaining
+
+    def update(self, trajectory: Trajectory, frame: int) -> MeshForecast:
+        """
+        Refine a monotonic observed prefix under a fixed new-simulation budget.
+
+        Args:
+            trajectory (Trajectory): Caller-owned snapshot; outcomes and later buffered positions are ignored.
+            frame (int): Last contiguous visible frame, including frame zero.
+
+        Returns:
+            MeshForecast: Conservative conditional probability bounds and sampled cluster diagnostics.
+
+        Raises:
+            ValueError: If geometry, clock, round identity, or monotonic prefix ownership changes.
+        """
+        samples = tuple(sample for sample in trajectory.samples if sample.frame <= frame)
+        if (
+            trajectory.board != self.board
+            or trajectory.fps != 60.0
+            or not samples
+            or [sample.frame for sample in samples] != list(range(frame + 1))
+            or self.round_id is not None
+            and trajectory.round_id != self.round_id
+        ):
+            raise ValueError("The server mesh needs one unchanged board, round, 60 Hz clock, and contiguous launch prefix")
+        observed = np.asarray([(sample.x, sample.y) for sample in samples], dtype=np.float64)
+        if self._observed is not None:
+            if len(observed) < len(self._observed) or not np.array_equal(observed[: len(self._observed)], self._observed):
+                raise ValueError("A mesh posterior cannot be reused for an older or changed prefix")
+            if len(observed) == len(self._observed) and self._forecast is not None:
+                return self._forecast
+        before = len(self._cache)
+        self.round_id = trajectory.round_id
+        if self._root_count == 0:
+            # Count generator outputs exactly, including the source's fifteen-digit and display rounding boundaries.
+            lower, upper = self._prior.condition(samples[0].x)
+            self._root_count = upper - lower
+            cells = min(self.config.initial_cells, self._root_count)
+            edges = [lower + self._root_count * index // cells for index in range(cells + 1)]
+            self._cells = [self._cell(left, right, 0) for left, right in zip(edges, edges[1:], strict=False)]
+        assessments = self._prune(observed)
+
+        # Reserve regular widest-cell exploration so a locally attractive branch cannot consume every refinement.
+        while len(self._cells) < self.config.max_cells:
+            candidates = [
+                (index, item)
+                for index, item in enumerate(assessments)
+                if item.side is None and item.cell.depth < self.config.max_depth and item.cell.envelope is not None
+            ]
+            if not candidates:
+                break
+            if self._refinements % 4 == 3:
+                index, selected = max(candidates, key=lambda pair: pair[1].cell.upper - pair[1].cell.lower)
+            else:
+                index, selected = min(
+                    candidates,
+                    key=lambda pair: (
+                        not pair[1].ambiguous_before_prefix,
+                        not pair[1].valid_probes,
+                        len({point.outcome for point in pair[1].valid_probes if point.outcome is not None}) < 2,
+                        -pair[1].matched_frames,
+                        pair[1].loss,
+                        -(pair[1].cell.upper - pair[1].cell.lower),
+                    ),
+                )
+            cell = selected.cell
+            middle = (cell.lower + cell.upper) // 2
+            needed = {
+                self._prior.start(key) for key in _probe_keys(cell.lower, middle) + _probe_keys(middle, cell.upper)
+            } - self._cache.keys()
+            if (
+                len(self._cache) + len(needed) > self.config.max_points
+                or len(self._cache) - before + len(needed) > self.config.new_points_per_update
+            ):
+                break
+            children = [self._cell(cell.lower, middle, cell.depth + 1), self._cell(middle, cell.upper, cell.depth + 1)]
+            self._cells[index : index + 1] = children
+            self._refinements += 1
+            assessments = self._prune(observed)
+        self._observed = observed
+        self._forecast = self._summarize(assessments, frame, len(self._cache) - before)
+        return self._forecast
+
+    def _summarize(self, assessments: list[_Assessment], frame: int, new_starts: int) -> MeshForecast:
+        """
+        Normalize conservative possible mass separately from sampled landing mixtures.
+
+        Args:
+            assessments (list[_Assessment]): Remaining feasible interval evidence.
+            frame (int): Current visible cutoff.
+            new_starts (int): Actual newly simulated starts at this update.
+
+        Returns:
+            MeshForecast: Finite probability bounds and explicit unresolved support.
+        """
+        possible = sum(item.cell.upper - item.cell.lower for item in assessments)
+        known_right = sum(item.cell.upper - item.cell.lower for item in assessments if item.side == "right")
+        unknown = sum(item.cell.upper - item.cell.lower for item in assessments if item.side is None)
+        lower = known_right / possible if possible else None
+        upper = min(1.0, (known_right + unknown) / possible) if possible else None
+        landing: dict[tuple[float, Literal["left", "right"]], float] = {}
+        contacts: dict[str, list[tuple[float, float]]] = {}
+        consistent: set[float] = set()
+        for item in assessments:
+            weight = (item.cell.upper - item.cell.lower) / len(item.cell.probes)
+            for candidate in item.valid_probes:
+                consistent.add(candidate.start)
+                if candidate.outcome is None:
+                    continue
+                key = (float(candidate.positions[-1, 0]), candidate.outcome)
+                landing[key] = landing.get(key, 0.0) + weight
+                contact = next((value for value in candidate.contacts if value.step > frame * 4), None)
+                name = contact.collider if contact is not None else "floor"
+                seconds = ((contact.step if contact is not None else candidate.steps) - frame * 4) / 240
+                contacts.setdefault(name, []).append((weight, seconds))
+        total = math.fsum(landing.values())
+        distribution = tuple(WeightedLanding(x, weight / total, side) for (x, side), weight in sorted(landing.items())) if total else ()
+        next_contacts = (
+            tuple(
+                NextContactEstimate(
+                    name, math.fsum(weight for weight, _ in values) / total, min(t for _, t in values), max(t for _, t in values)
+                )
+                for name, values in sorted(contacts.items())
+            )
+            if total
+            else ()
+        )
+        sampled = math.fsum(value.weight for value in distribution if value.outcome == "right") if distribution else None
+        probability = (lower + upper) / 2 if lower is not None and upper is not None else None
+        status = "All remaining mass resolved under the fixed solver" if possible and unknown == 0 else "Unresolved interval mass retained"
+        if not possible:
+            status = "All starting support contradicts the visible prefix under the fixed solver"
+        elif not consistent:
+            status = "No sampled consistent starts; possible interval support remains unresolved"
+        return MeshForecast(
+            frame,
+            probability,
+            lower,
+            upper,
+            sampled,
+            unknown / possible if possible else 1.0,
+            self._rejected_count / self._root_count,
+            len(assessments),
+            len(self._cache),
+            len(consistent),
+            new_starts,
+            distribution,
+            next_contacts,
+            status,
+            self._root_count,
+            possible,
+        )

@@ -21,7 +21,7 @@ class OnlinePrediction:
 
     Attributes:
         round_id (str): Independent collector-generated round identity.
-        point (ProbabilityPoint): Current server frame, measured depth, and fixed NN output.
+        point (ProbabilityPoint): Current server frame, measured depth, and fixed-method output.
         received_seconds (float): Local monotonic receipt offset within this session.
     """
 

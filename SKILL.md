@@ -41,6 +41,11 @@ Alternatively select the encrypted observer with `--player-key` or `BOUNCEMARKET
 `brier-study` plots reliability, resolution, and uncertainty versus motion time from stored online forecasts or matched fixed-model replays.
 Keep one forecast per independent drop at each cutoff; explicit probability rounding changes the decomposed score.
 
+`refresh` re-fetches explicitly selected historical segments, fits CPU methods on real development rounds,
+and commits all fixed methods' left/right forecasts during one later live collection before rendering local studies.
+Use a new output directory and retain explicit abstentions, interval bounds, shared cohorts, and training-motion exclusions.
+See [the complete local refresh](docs/research.md#complete-local-refresh) for the one-shot command and artifact inventory.
+
 ## Validation
 
 Use Node from `.tool-versions` and install the development parsers with `npm --prefix scripts/documentation ci --ignore-scripts`.

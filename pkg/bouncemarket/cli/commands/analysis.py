@@ -67,7 +67,9 @@ def _fit(arguments: argparse.Namespace) -> int:
         training, testing = (load_trajectory(arguments.input),), ()
     else:
         training, testing = split_rounds(
-            combine_datasets(tuple(arguments.dataset), max_bytes=arguments.dataset_byte_budget), arguments.seed
+            combine_datasets(tuple(arguments.dataset), max_bytes=arguments.dataset_byte_budget),
+            arguments.seed,
+            required_training_ids=tuple(arguments.required_training_id or ()),
         )
     calibration = calibrate(training)
     evaluation = []
@@ -109,3 +111,4 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
             command.add_argument("--quantization", type=float, default=0.1)
         else:
             command.add_argument("--seed", type=int, default=7)
+            command.add_argument("--required-training-id", action="append", help="development round retained in physical fitting")

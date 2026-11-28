@@ -51,7 +51,7 @@ def trace_ball(
         or not 1 <= substeps <= 64
         or not math.isfinite(fps)
         or not 1 <= fps <= 1000
-        or not all(math.isfinite(value) for value in (initial.x, initial.y, initial.vx, initial.vy, initial.spin))
+        or not all(math.isfinite(value) for value in (initial.x, initial.y, initial.vx, initial.vy, initial.spin, initial.angle))
         or any(value is not None and not math.isfinite(value) for value in (initial.ax, initial.ay))
         or not math.isfinite(acceleration_noise)
         or not 0 <= acceleration_noise <= 10000
@@ -67,6 +67,7 @@ def trace_ball(
     body.position = (initial.x, initial.y)
     body.velocity = (initial.vx, initial.vy)
     body.angular_velocity = initial.spin
+    body.angle = initial.angle
     ball = pymunk.Circle(body, board.ball_r)
     ball.collision_type = 1
     ball.elasticity = 1.0
@@ -154,6 +155,7 @@ def trace_ball(
                 body.angular_velocity,
                 ax=(body.velocity.x - previous.vx) * fps,
                 ay=(body.velocity.y - previous.vy) * fps,
+                angle=body.angle,
             )
         )
         if not all(math.isfinite(value) for value in (body.position.x, body.position.y, body.velocity.x, body.velocity.y)):

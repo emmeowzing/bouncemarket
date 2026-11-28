@@ -98,6 +98,7 @@ def _feature_study(arguments: argparse.Namespace) -> int:
         seed=arguments.seed,
         epochs=arguments.epochs,
         evaluation_rounds=evaluation_rounds,
+        required_training_ids=tuple(arguments.required_training_id or ()),
     )
     print(json.dumps({"rounds": len(rounds), "comparison_written": True}))
     return 0
@@ -138,4 +139,5 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     feature_study.add_argument("--windows", type=int, nargs="+", default=[3, 9])
     feature_study.add_argument("--seed", type=int, default=7)
     feature_study.add_argument("--epochs", type=int, default=200)
+    feature_study.add_argument("--required-training-id", action="append", help="development round retained in every training split")
     feature_study.set_defaults(handler=_feature_study)

@@ -71,6 +71,7 @@ print(json.dumps(commands))
         "feature-study",
         "live-test",
         "simulate",
+        "refresh",
     }
 
 

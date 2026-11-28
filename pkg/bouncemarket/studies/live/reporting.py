@@ -57,8 +57,7 @@ def write_report(
         "settlements": {key: item.outcome for key, item in completed.items()},
         "artifacts": artifacts,
         "scope": (
-            "Online predictions committed before settlement; prefix scores share drops. "
-            "Two or three drops provide limited accuracy evidence."
+            "Online predictions committed before settlement; prefix scores share drops. Small cohorts provide limited accuracy evidence."
         ),
         "depth_measurement": "First actually received prediction at or beyond each threshold, one per independently settled unseen drop",
     }
