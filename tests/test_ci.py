@@ -5,7 +5,10 @@ Verify that tests run under a supported synthetic GitHub event fixture.
 from __future__ import annotations
 
 import json
+import shlex
 import shutil
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -48,6 +51,68 @@ def test_poetry_environment_matches_hook_paths() -> None:
     assert all(
         hook["entry"].startswith(".venv/bin/python ") for repo in hooks["repos"] for hook in repo["hooks"] if hook["language"] == "system"
     )
+
+
+def test_hook_stages_and_ci_consume_the_same_named_checks() -> None:
+    """
+    Require complete named-check coverage and read-only CI without duplicating full tests.
+
+    Returns:
+        None: Every maintained check is wired, CI checks rather than updates, and tests stay independent.
+    """
+    root = Path(__file__).resolve().parents[1]
+    config = yaml.safe_load((root / ".pre-commit-config.yaml").read_text())
+    hooks = {hook["id"]: hook for repo in config["repos"] for hook in repo["hooks"]}
+    selected = {
+        arguments[arguments.index("--check") + 1] for hook in hooks.values() if "--check" in (arguments := shlex.split(hook["entry"]))
+    }
+    assert selected == set(check._QUALITY_CHECKS)
+    assert hooks["documentation-contents"]["stages"] == ["pre-commit"]
+    assert "--write" in hooks["documentation-contents"]["entry"]
+    assert hooks["documentation-contents-check"]["stages"] == ["pre-push", "manual"]
+    assert "--write" not in hooks["documentation-contents-check"]["entry"]
+    assert hooks["tests"]["stages"] == ["pre-push"]
+    stages = {
+        stage: {name for name, hook in hooks.items() if stage in hook.get("stages", config["default_stages"])}
+        for stage in ("pre-commit", "pre-push", "manual")
+    }
+    assert stages["manual"] == stages["pre-push"] - {"tests"}
+    assert stages["pre-commit"] - {"documentation-contents"} == stages["manual"] - {"documentation-contents-check"}
+    workflow = yaml.safe_load((root / ".github/workflows/stage-quality.yml").read_text())
+    steps = workflow["jobs"]["check"]["steps"]
+    assert any(step.get("run") == "npm --prefix scripts/documentation ci --ignore-scripts" for step in steps)
+    assert any(step.get("run") == "poetry run pre-commit run --all-files --hook-stage manual" for step in steps)
+    assert any(step.get("with", {}).get("node-version-file") == ".node-version" for step in steps)
+
+
+def test_actionlint_uses_the_locked_shellcheck(tmp_path: Path) -> None:
+    """
+    Prove that workflow lint actually detects embedded shell defects.
+
+    Args:
+        tmp_path (Path): Isolated synthetic workflow source.
+
+    Returns:
+        None: Valid quoted shell passes and its unquoted form fails specifically with SC2086.
+    """
+    tools = Path(sys.executable).parent
+    workflow = tmp_path / "ci.yml"
+    step = {"env": {"INPUT": "two words"}, "run": 'echo "$INPUT"'}
+    payload = {
+        "name": "Synthetic",
+        "on": "push",
+        "jobs": {"check": {"runs-on": "ubuntu-24.04", "steps": [step]}},
+    }
+    workflow.write_text(yaml.safe_dump(payload), encoding="utf-8")
+    environment = dict(env)
+    environment["PATH"] = f"{tools}:/usr/bin:/bin"
+    valid = subprocess.run([str(tools / "actionlint"), str(workflow)], env=environment, capture_output=True, text=True, check=False)
+    assert valid.returncode == 0, valid.stdout + valid.stderr
+    step["run"] = "echo $INPUT"
+    workflow.write_text(yaml.safe_dump(payload), encoding="utf-8")
+    invalid = subprocess.run([str(tools / "actionlint"), str(workflow)], env=environment, capture_output=True, text=True, check=False)
+    assert invalid.returncode != 0
+    assert "SC2086" in invalid.stdout + invalid.stderr
 
 
 @pytest.mark.parametrize("defect", ["missing-route", "missing-fixture", "malformed-fixture"])

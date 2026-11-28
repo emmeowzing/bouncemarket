@@ -26,6 +26,9 @@ Interactive play refreshes a public update before each prompt. The server price 
 
 ## Reproduce checks
 
+Install the locked documentation tools with `npm --prefix scripts/documentation ci --ignore-scripts` using the Node version in `.node-version`.
+Follow [the hook suite](hooks.md) for installation, individual check IDs, stage behavior, and supported input boundaries.
+
 ```bash
 poetry run python scripts/check.py --suite quality
 poetry run python scripts/check.py --suite test --event pull_request

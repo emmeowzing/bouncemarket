@@ -40,6 +40,9 @@ Keep one forecast per independent drop at each cutoff; explicit probability roun
 
 ## Validation
 
+Use Node from `.node-version` and install the development parsers with `npm --prefix scripts/documentation ci --ignore-scripts`.
+The [hook suite](docs/hooks.md) exposes each quality check independently; CI uses its read-only manual stage.
+
 ```bash
 poetry run python scripts/check.py
 poetry run pre-commit run --all-files

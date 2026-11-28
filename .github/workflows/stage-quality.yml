@@ -11,7 +11,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0, Node 24
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: scripts/documentation/package-lock.json
+      - name: Install locked documentation tools
+        run: npm --prefix scripts/documentation ci --ignore-scripts
       - name: Run the same hooks as local development
-        run: poetry run pre-commit run --all-files
+        run: poetry run pre-commit run --all-files --hook-stage manual
       - name: Build immutable source distributions
         run: poetry run python scripts/check.py --suite build
