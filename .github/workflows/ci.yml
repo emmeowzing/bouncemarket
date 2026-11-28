@@ -18,9 +18,18 @@ jobs:
     uses: ./.github/workflows/stage-quality.yml
   test:
     uses: ./.github/workflows/stage-test.yml
+  containers:
+    uses: ./.github/workflows/stage-container.yml
+  container-publish:
+    needs: [quality, test, containers]
+    if: ${{ !cancelled() && vars.BOUNCEMARKET_CONTAINER_PUBLICATION == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && needs.quality.result == 'success' && needs.test.result == 'success' && needs.containers.result == 'success' }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/stage-container-publish.yml
   required:
     name: Required checks
-    needs: [quality, test]
+    needs: [quality, test, containers]
     if: ${{ always() }}
     # Public x64 standard runner: 4 vCPU, 16 GiB RAM. Only joins producer results.
     runs-on: ubuntu-24.04
@@ -30,4 +39,5 @@ jobs:
         env:
           QUALITY_RESULT: ${{ needs.quality.result }}
           TEST_RESULT: ${{ needs.test.result }}
-        run: test "$QUALITY_RESULT" = success && test "$TEST_RESULT" = success
+          CONTAINER_RESULT: ${{ needs.containers.result }}
+        run: test "$QUALITY_RESULT" = success && test "$TEST_RESULT" = success && test "$CONTAINER_RESULT" = success

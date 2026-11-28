@@ -107,7 +107,7 @@ repos:
         entry: .venv/bin/python scripts/check.py --check javascript
         language: system
         pass_filenames: false
-        files: ^scripts/documentation/.*\.mjs$
+        files: ^scripts/(documentation|containers)/.*\.mjs$
       - id: documentation-contracts
         name: Documentation parser regressions
         entry: .venv/bin/python scripts/check.py --check documentation-contracts

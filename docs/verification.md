@@ -23,9 +23,9 @@ Unchanged protocol and host-setting observations retain their 2026-11-27 evidenc
 | Public protocol           | Board/schema tests, chunked SSE filtering, endpoint inventory, time/count limits, and owned-client cleanup.                                                                                           | Local tests and bounded live reads pass.                                                                                                |
 | Player orders             | Synthetic accepted, rejected, and uncertain outcomes; exactly one POST and no retry.                                                                                                                  | No live orders executed.                                                                                                                |
 | Python quality            | Ruff, strict mypy, docstrings, exports, offline schemas, and workflow/ShellCheck; Git inventory excludes deleted paths while retaining broken-link failures.                                          | Quality checks and deletion/broken-link regressions pass on maintained Git inputs.                                                      |
-| Python runtime            | `>=3.14,<=3.15`; local and CI selection is Python 3.14.10, with matching formatter and type-checker targets.                                                                                          | All 224 tests pass on 3.14.10; 3.15.0 execution remains unverified.                                                                     |
-| Documentation tooling     | Locked Markdown structure/prose, KaTeX/MathJax, Mermaid and ESLint checks; six parser/runtime regressions; shared asdf/CI Node pin and read-only TOC stage.                                           | Hooks pass; npm audit reports zero vulnerabilities.                                                                                     |
-| Tests and coverage        | 224 tests under synthetic pull-request context on Python 3.14.10; XML covers package statements and branches.                                                                                         | 89.50% combined coverage passes the 85% gate locally; hosted run unverified at preparation.                                             |
+| Python runtime            | `>=3.14,<=3.15`; local and CI selection is Python 3.14.10, with matching formatter and type-checker targets.                                                                                          | The development-container suite passes on 3.14.10; 3.15.0 execution remains unverified.                                                 |
+| Documentation tooling     | Locked Markdown structure/prose, KaTeX/MathJax, Mermaid and ESLint checks; ten parser/runtime/retention regressions; shared asdf/CI Node pin and read-only TOC stage.                                 | Hooks pass; npm audit reports zero vulnerabilities.                                                                                     |
+| Tests and coverage        | 229 tests in the Linux development container under synthetic pull-request context; final admission guards also have focused host checks.                                                              | 89.45% combined coverage passes the 85% gate in the development container; hosted Docker execution remains unverified.                  |
 | Package adoption          | All 125 Python modules are included in wheel/sdist; six packaged assets/schemas, typed marker and Apache license; CPU study runs from a separate wheel installation target.                           | Both local builds, package-byte verification, and installed module smoke check pass; no package published.                              |
 | Review routing            | Scoped CODEOWNERS, pinned syntax/path validator, eligible owner with repository admin permission.                                                                                                     | Local validation passes; branch protection is not configured.                                                                           |
 | Vulnerability reports     | GitHub private vulnerability reporting setting.                                                                                                                                                       | Enabled and verified.                                                                                                                   |
@@ -46,7 +46,7 @@ The original campaign receipt binds 414 artifacts; the supplemental comparison r
 The all-eight-method comparison shares only one early checkpoint because the interval method later abstains.
 The seven full-coverage methods retain a separate time curve on the same ten drops. Reviewed study captures and reports are retained in Git; transient build output remains ignored.
 
-The project has no service listener, container, Helm chart, database, cloud deployment, GPU job, or downstream release consumer.
+The project has no service listener, Helm chart, database, cloud deployment, GPU job, or downstream release consumer.
 Those acceptance surfaces do not apply. Automated hosted coverage-badge publication and the optional repository intent graph
 integration are not established. Passing tests and generated figures do not certify complete repository compliance or general prediction quality.
 
@@ -75,6 +75,19 @@ source-check gates and a results PR publisher. Local route, artifact drift, dire
 The existing observer is configured in default-branch-only research and betting environment secrets; both admit only master, and the
 repository permits Actions PR creation while retaining read-only default token permissions. No research workflow or live order was run.
 Hosted collection and bot-PR publication remain unverified until the reviewed workflow reaches master and is manually dispatched.
+
+Docker production and development targets were built locally on Linux arm64 using the pinned Python base. Both targets passed the
+offline image acceptance flow: Tini as PID 1, non-root execution, CPU weights, dependency separation, synthetic simulation/training/
+evaluation/plots, host-user output mounts and cooperative SIGTERM exit 130. The development Compose profile ran 229 then-current tests
+at 89.45% combined coverage. Additional registry-activation guards passed focused host checks after that run. The documented development
+Ruff/mypy and locked dependency-refresh commands passed through the bound checkout and dedicated Linux environment volume. Production
+Compose also read the real public 90-pin board and trained from persisted synthetic records. No game orders were executed.
+
+Registry publishing and large image-transfer artifacts remain disabled until `BOUNCEMARKET_CONTAINER_PUBLICATION=true` is explicitly
+configured. Native amd64/arm64 hosted builds, GHCR upload, anonymous pulls, registry maintenance and tagged-container adoption have not
+been observed. Existing package release behavior is retained, with Docker checks added before its verified draft stage. The current
+development image route is separate from permanent release packages. Homebrew inventory parsing succeeded, while existing missing or
+outdated host prerequisites remain unresolved; no host software was installed or upgraded.
 
 The offline control and simulation defaults now use the reviewed 90-pin game layout. All 100 retained round files match that physical
 geometry. Two earlier nine-pin synthetic examples and their animations were replaced; the superseded bytes remain in Git history.

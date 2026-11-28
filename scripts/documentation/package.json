@@ -10,8 +10,8 @@
     "mermaid": "node check.mjs mermaid",
     "markdown:lint": "node check.mjs structure",
     "prose:check": "node check.mjs prose",
-    "lint": "eslint .",
-    "test": "node --test *.test.mjs"
+    "lint": "cd ../.. && scripts/documentation/node_modules/.bin/eslint --config scripts/documentation/eslint.config.mjs scripts/documentation/*.mjs scripts/containers/*.mjs",
+    "test": "node --test *.test.mjs ../containers/*.test.mjs"
   },
   "overrides": {
     "katex": "$katex"

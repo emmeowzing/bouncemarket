@@ -9,3 +9,5 @@ brew "gnupg"
 brew "gh"
 brew "cosign"
 cask "1password-cli"
+# Optional local container workflow, including Engine, Compose and Buildx.
+cask "docker-desktop"

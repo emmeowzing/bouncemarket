@@ -7,10 +7,13 @@
 /tests/ @emmeowzing
 /*.md @emmeowzing
 /*.toml @emmeowzing
+/.dockerignore @emmeowzing
 /.gitignore @emmeowzing
 /.pre-commit-config.yaml @emmeowzing
 /.python-version @emmeowzing
 /.tool-versions @emmeowzing
 /Brewfile @emmeowzing
+/Dockerfile @emmeowzing
 /LICENSE @emmeowzing
 /poetry.lock @emmeowzing
+/services/ @emmeowzing

@@ -139,9 +139,9 @@ def test_release_workflow_gates_upload_and_verifies_skipped_publisher() -> None:
     assert jobs["publish"]["needs"] == "draft"
     assert "!cancelled()" in jobs["publish"]["if"]
     assert "needs.draft.result == 'success'" in jobs["publish"]["if"]
-    for producer in ("quality", "test", "sign"):
+    for producer in ("quality", "test", "sign", "containers"):
         assert f"needs.{producer}.result == 'success'" in jobs["draft"]["if"]
-    for producer in ("quality", "test", "build"):
+    for producer in ("quality", "test", "build", "containers"):
         assert "needs" not in jobs[producer]
     assert jobs["publish"]["permissions"] == {"id-token": "write"}
     assert jobs["publish"]["environment"]["name"] == "pypi"

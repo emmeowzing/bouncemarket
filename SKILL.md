@@ -24,6 +24,11 @@ physical geometry drift before public research; synthetic test evidence remains 
 Read [the README](README.md) for inputs and [development](docs/development.md) for the observed protocol.
 Help must remain available without importing PyTorch or contacting the game.
 
+The root multi-stage Dockerfile provides production and development targets with non-root users and Tini.
+Use [container workflows](docs/containers.md) and the profiles in `services/cli-compose.yaml`.
+Keep the default-deny build context free of credentials, host environments, captures, Git history and study archives.
+Run the maintained image acceptance CLI against both built targets; never test containers with real game orders.
+
 For frame capture, physical tracing, noise/delay diagnostics, stored-round training, and optional full-round plots,
 follow [trajectory research](docs/research.md). A round starts at the first drop and finishes only after bottom contact
 and a newly published market result. Keep every reset independent, including training/test assignment and derivatives.

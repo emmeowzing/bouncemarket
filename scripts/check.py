@@ -267,6 +267,16 @@ def validate_event_routes() -> None:
             scenario = _ROOT / f"tests/fixtures/events/research/{mode}.json"
             if not scenario.is_file() or json.loads(scenario.read_text()).get("inputs", {}).get("mode") != mode:
                 raise ValueError(f"Missing or mismatched manual research event fixture: {mode}")
+    maintenance_path = _ROOT / ".github/workflows/container-maintenance.yml"
+    if maintenance_path.exists():
+        maintenance = yaml.safe_load(maintenance_path.read_text())
+        fixtures = _ROOT / "tests/fixtures/events/container-maintenance"
+        if set(maintenance["on"]) != {path.stem for path in fixtures.glob("*.json")}:
+            raise ValueError("Container-maintenance triggers differ from their replay fixtures")
+        for trigger in maintenance["on"]:
+            payload = json.loads((fixtures / (trigger + ".json")).read_bytes())
+            if payload.get("repository", {}).get("full_name") != "example/research":
+                raise ValueError("Container-maintenance fixtures must use a synthetic repository")
     for name in markdown_paths():
         path = _ROOT / name
         if path.name.casefold() == "readme.md" and _CONTENTS_MARKER not in path.read_text(encoding="utf-8"):

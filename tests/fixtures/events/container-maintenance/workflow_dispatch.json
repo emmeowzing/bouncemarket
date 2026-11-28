@@ -1,0 +1,10 @@
+{
+  "ref": "main",
+  "inputs": {},
+  "repository": {
+    "full_name": "example/research",
+    "default_branch": "main",
+    "private": false,
+    "owner": {"login": "example", "type": "User"}
+  }
+}

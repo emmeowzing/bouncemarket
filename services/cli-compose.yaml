@@ -1,0 +1,37 @@
+name: bouncemarket
+services:
+  cli:
+    profiles: [production]
+    image: ghcr.io/emmeowzing/bouncemarket-dev:edge
+    build:
+      context: ..
+      target: production
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:rw,nosuid,nodev,size=512m"]
+    stop_grace_period: 15s
+    environment:
+      - BOUNCEMARKET_PLAYER_ID
+    volumes:
+      - ..:/work
+  dev:
+    profiles: [development]
+    image: ghcr.io/emmeowzing/bouncemarket-dev:development
+    build:
+      context: ..
+      target: development
+    working_dir: /workspace
+    entrypoint: [/usr/bin/tini, -g, --]
+    command: [bouncemarket, --help]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 15s
+    environment:
+      - BOUNCEMARKET_PLAYER_ID
+      - PRE_COMMIT_HOME=/tmp/pre-commit
+    volumes:
+      - ..:/workspace
+      - development-venv:/workspace/.venv
+volumes:
+  development-venv:

@@ -1,0 +1,26 @@
+name: Development container retention
+"on":
+  schedule:
+    - cron: "37 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: container-publication
+  cancel-in-progress: false
+jobs:
+  expire:
+    if: ${{ vars.BOUNCEMARKET_CONTAINER_PUBLICATION == 'true' }}
+    # Public standard x64: 4 vCPU, 16 GiB RAM. Bounded package metadata and deletion requests, no builds.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0, Node 24
+        with:
+          script: |
+            const { default: cleanup } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/containers/cleanup.mjs`);
+            await cleanup({ github, context, core });

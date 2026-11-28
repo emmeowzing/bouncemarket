@@ -1,6 +1,6 @@
 # Bounce Market Prediction
 
-[![Combined statement and branch coverage (local): 89.50%](https://img.shields.io/badge/local%20coverage-89.50%25-2F6B2E?labelColor=241A15)](docs/verification.md)
+[![Combined statement and branch coverage (development container): 89.45%](https://img.shields.io/badge/local%20coverage-89.45%25-2F6B2E?labelColor=241A15)](docs/verification.md)
 
 My independent CLI and CPU modeling studies for the [Bounce Market points game](https://bouncemarket.minhanhday.com/).
 Inspect the board, collect public game events, choose individual orders interactively, and run reproducible CPU experiments.
@@ -16,6 +16,7 @@ setting and extra detail for slow playback. Its frame-two launch weights stay fi
 - [Quick start](#quick-start)
 - [Game workflows](#game-workflows)
 - [Offline study](#offline-study)
+- [Train and use a model](#train-and-use-a-model)
 - [Saved studies](#saved-studies)
 - [Architecture](#architecture)
 - [Inputs](#inputs)
@@ -38,6 +39,20 @@ poetry sync
 poetry run bouncemarket study
 ```
 
+With Docker Engine running, the production target exposes the same CLI:
+
+```bash
+docker pull ghcr.io/emmeowzing/bouncemarket-dev:edge
+docker run --rm ghcr.io/emmeowzing/bouncemarket-dev:edge --help
+docker run --rm --network none ghcr.io/emmeowzing/bouncemarket-dev:edge \
+  study --train-samples 32 --test-samples 32 --epochs 1
+```
+
+The `edge` image is a pre-release build of the production target. After [registry activation](docs/containers.md#registry-activation),
+CI publishes native Intel and Apple Silicon images after source and image checks pass. Development registry artifacts have a two-day
+retention policy; tagged releases are outside that package. Pulls require a successful publication and the configured package visibility.
+See [container development and image access](docs/containers.md) for builds, registry visibility, writable mounts and development tools.
+
 The command prints JSON with held-out accuracy, Brier score, seeds, package versions, and `"device": "cpu"`.
 INFO audit logs go to stderr. Add `--debug` before the subcommand for training diagnostics.
 Linux installs the explicitly selected CPU PyTorch wheel. All model parameters and tensors use CPU on every platform.
@@ -57,6 +72,11 @@ Inspect the public board without a player credential:
 poetry run bouncemarket board --base-url https://bouncemarket.minhanhday.com
 ```
 
+```bash
+docker run --rm ghcr.io/emmeowzing/bouncemarket-dev:edge \
+  board --base-url https://bouncemarket.minhanhday.com
+```
+
 For the commands below, supply your existing browser player UUID as `BOUNCEMARKET_PLAYER_ID` through your secret manager.
 In the game's browser developer console, `localStorage.getItem("playerId")` retrieves it. Treat it as a bearer credential.
 Keep it out of command arguments, shell history, Git, captures, and logs. The CLI does not load dotenv files.
@@ -65,6 +85,17 @@ Keep it out of command arguments, shell history, Git, captures, and logs. The CL
 poetry run bouncemarket watch --base-url https://bouncemarket.minhanhday.com --events 10 --seconds 30
 poetry run bouncemarket play --base-url https://bouncemarket.minhanhday.com
 poetry run bouncemarket buy --base-url https://bouncemarket.minhanhday.com left
+```
+
+Choose the native or Docker form for each operation. Pass the secret-manager environment by name; add `-it` for interactive play:
+
+```bash
+docker run --rm -e BOUNCEMARKET_PLAYER_ID ghcr.io/emmeowzing/bouncemarket-dev:edge \
+  watch --base-url https://bouncemarket.minhanhday.com --events 10 --seconds 30
+docker run --rm -it -e BOUNCEMARKET_PLAYER_ID ghcr.io/emmeowzing/bouncemarket-dev:edge \
+  play --base-url https://bouncemarket.minhanhday.com
+docker run --rm -e BOUNCEMARKET_PLAYER_ID ghcr.io/emmeowzing/bouncemarket-dev:edge \
+  buy --base-url https://bouncemarket.minhanhday.com left
 ```
 
 `watch` emits JSON Lines containing only the public game projection. Private player, leaderboard, and card events are dropped.
@@ -84,6 +115,16 @@ poetry run bouncemarket capture \
     --rounds 100 --seconds 3600 --output captures/session --resume --plots
 ```
 
+From the checkout, the production Compose profile mounts the current project at `/work` and preserves the same relative paths.
+Run as your host user for files written to the mount:
+
+```bash
+docker compose -f services/cli-compose.yaml --profile production pull cli
+docker compose -f services/cli-compose.yaml --profile production run --rm --user "$(id -u):$(id -g)" cli \
+  capture --base-url https://bouncemarket.minhanhday.com \
+  --rounds 100 --seconds 3600 --output captures/session --resume --plots
+```
+
 A round starts at the first drop and ends only after bottom contact and a newly published market result.
 Resets, missing frames, and incomplete settlement remain separate records. Partial rounds are retained and excluded from supervised learning.
 See [trajectory research](docs/research.md) for historical import, force fitting, noise and delay diagnostics,
@@ -99,6 +140,11 @@ The [endpoint inventory](docs/endpoints.md) documents all routes observed in the
 poetry run bouncemarket study --seed 7 --train-samples 1024 --test-samples 256 --epochs 100 --threads 1
 ```
 
+```bash
+docker run --rm --network none ghcr.io/emmeowzing/bouncemarket-dev:edge \
+  study --seed 7 --train-samples 1024 --test-samples 256 --epochs 100 --threads 1
+```
+
 The bounded study trains a small PyTorch classifier on independent drops using the reviewed 90-pin game board
 and the pinned server-arithmetic simulator. Its late offline features begin just below the last pin row.
 Training and held-out drops use separate seeded generators. This is a learnable pipeline control, without live-game accuracy
@@ -106,6 +152,45 @@ or betting-return claims. Reports use JSON rather than executable model serializ
 
 For manually dispatched collection, staged learning, and explicitly bounded betting in GitHub Actions,
 see [manual research CI](docs/research-ci.md). Collection, fitting, offline rendering, and a results PR have separate stages.
+
+## Train and use a model
+
+Use one form of each step. Train on complete captured drops and evaluate the saved model's unseen partition:
+
+```bash
+poetry run bouncemarket train --dataset captures/session --output captures/model.json --epochs 200
+poetry run bouncemarket evaluate --dataset captures/session --model captures/model.json
+
+docker compose -f services/cli-compose.yaml --profile production run --rm --user "$(id -u):$(id -g)" cli \
+  train --dataset captures/session --output captures/model.json --epochs 200
+docker compose -f services/cli-compose.yaml --profile production run --rm --user "$(id -u):$(id -g)" cli \
+  evaluate --dataset captures/session --model captures/model.json
+```
+
+Record fresh forecasts before settlement, without orders:
+
+```bash
+poetry run bouncemarket live-test --base-url https://bouncemarket.minhanhday.com \
+  --model captures/model.json --rounds 10 --seconds 600 --output captures/model-live
+
+docker compose -f services/cli-compose.yaml --profile production run --rm --user "$(id -u):$(id -g)" cli \
+  live-test --base-url https://bouncemarket.minhanhday.com \
+  --model captures/model.json --rounds 10 --seconds 600 --output captures/model-live
+```
+
+For intentional point-spending automation, each invocation separately authorizes at most two one-share attempts and two worst-case points:
+
+```bash
+poetry run bouncemarket auto-bet --base-url https://bouncemarket.minhanhday.com \
+  --model captures/model.json --max-orders 2 --max-points 2 --rounds 3 --seconds 180 --output captures/orders
+
+docker compose -f services/cli-compose.yaml --profile production run --rm --user "$(id -u):$(id -g)" cli \
+  auto-bet --base-url https://bouncemarket.minhanhday.com \
+  --model captures/model.json --max-orders 2 --max-points 2 --rounds 3 --seconds 180 --output captures/orders
+```
+
+Keep `BOUNCEMARKET_PLAYER_ID` in the secret-manager process environment for collection, live forecasts and orders.
+Use a new output directory for each run. The packaged portable model remains available when `--model` is omitted.
 
 ## Saved studies
 
@@ -150,17 +235,18 @@ See [package responsibilities and protocol details](docs/development.md).
 
 ## Inputs
 
-| Input                                    | Scope           | Required           | Default                        | Configuration location                                |
-| ---------------------------------------- | --------------- | ------------------ | ------------------------------ | ----------------------------------------------------- |
-| `BOUNCEMARKET_PLAYER_ID`                 | Player commands | Browser option     | None                           | Secret-manager supplied process environment           |
-| `--base-url`                             | Game commands   | Yes                | None                           | Explicit HTTPS origin argument                        |
-| `--seed`                                 | `study`         | No                 | `7`                            | Argument                                              |
-| `--train-samples`, `--test-samples`      | `study`         | No                 | `1024`, `256`                  | Arguments, each 32-100000                             |
-| `--epochs`, `--threads`                  | `study`         | No                 | `100`, `1`                     | Arguments, bounded at 1000 epochs and 64 threads      |
-| `--events`, `--seconds`                  | `watch`         | No                 | `10`, `30`                     | Arguments, bounded at 1000000 events and 3600 seconds |
-| `--debug`                                | All commands    | No                 | Disabled                       | Root argument, before the subcommand                  |
-| `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH` | Validation      | Supplied by runner | Synthetic pull request locally | `scripts/check.py` replay environment                 |
-| `MPLCONFIGDIR`                           | Plotting        | No                 | `.cache/matplotlib/`           | Standard process environment                          |
+| Input                                    | Scope           | Required           | Default                        | Configuration location                                 |
+| ---------------------------------------- | --------------- | ------------------ | ------------------------------ | ------------------------------------------------------ |
+| `BOUNCEMARKET_PLAYER_ID`                 | Player commands | Browser option     | None                           | Secret-manager supplied process environment            |
+| `--base-url`                             | Game commands   | Yes                | None                           | Explicit HTTPS origin argument                         |
+| `--seed`                                 | `study`         | No                 | `7`                            | Argument                                               |
+| `--train-samples`, `--test-samples`      | `study`         | No                 | `1024`, `256`                  | Arguments, each 32-100000                              |
+| `--epochs`, `--threads`                  | `study`         | No                 | `100`, `1`                     | Arguments, bounded at 1000 epochs and 64 threads       |
+| `--events`, `--seconds`                  | `watch`         | No                 | `10`, `30`                     | Arguments, bounded at 1000000 events and 3600 seconds  |
+| `--debug`                                | All commands    | No                 | Disabled                       | Root argument, before the subcommand                   |
+| `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH` | Validation      | Supplied by runner | Synthetic pull request locally | `scripts/check.py` replay environment                  |
+| `BOUNCEMARKET_CONTAINER_PUBLICATION`     | Image delivery  | No                 | Disabled                       | GitHub Actions repository variable, exact value `true` |
+| `MPLCONFIGDIR`                           | Plotting        | No                 | `.cache/matplotlib/`           | Standard process environment                           |
 
 The first offline study requires no environment inputs. Stream budgets can exceed their wall-clock limit by at most a socket read timeout.
 An encrypted generated observer can replace a browser credential; see [the configuration and precedence](docs/research.md#configurable-observer-identity).
@@ -274,6 +360,18 @@ All tensors use CPU. The issued choice is right at `P(right) >= 0.5`, left below
 See [the local refresh workflow](docs/research.md#complete-local-refresh) for matched live comparisons and all output locations.
 
 ## Development
+
+The development Docker target includes the locked Python and JavaScript tools. From this checkout:
+
+```bash
+docker compose -f services/cli-compose.yaml --profile development build dev
+docker compose -f services/cli-compose.yaml --profile development run --rm --user "$(id -u):$(id -g)" dev bouncemarket --help
+docker compose -f services/cli-compose.yaml --profile development run --rm --user "$(id -u):$(id -g)" dev \
+  python scripts/check.py --suite test --event pull_request
+```
+
+The checkout is editable at `/workspace`; a dedicated Linux dependency volume masks the host `.venv`.
+See [container development](docs/containers.md#development) for dependency refresh, focused checks and shell access.
 
 ```bash
 poetry run pre-commit install

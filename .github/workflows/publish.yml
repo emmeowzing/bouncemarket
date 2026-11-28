@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  containers:
+    uses: ./.github/workflows/stage-container.yml
   quality:
     uses: ./.github/workflows/stage-quality.yml
   test:
@@ -69,8 +71,8 @@ jobs:
           if-no-files-found: error
           retention-days: 2 # Tagged GitHub release attachments remain indefinitely.
   draft:
-    needs: [quality, test, sign]
-    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.quality.result == 'success' && needs.test.result == 'success' && needs.sign.result == 'success' }}
+    needs: [quality, test, sign, containers]
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.quality.result == 'success' && needs.test.result == 'success' && needs.sign.result == 'success' && needs.containers.result == 'success' }}
     # Public standard x64: 4 vCPU, 16 GiB RAM. Draft upload and downloaded-byte verification.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
