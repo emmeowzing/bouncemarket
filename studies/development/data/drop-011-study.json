@@ -4,11 +4,11 @@
   "complete": true,
   "bottom_contact_evidence": "bracketed",
   "input_sha256": "a5e5d350664e273b87cade2d8f55d0b4457d9fdd975097b85d31fe54f1a38ece",
-  "renderer_sha256": "73f808d348c9c6bef960c346dd5a97e58547f8e9ed80a8cafbce5d7d67cabb8a",
+  "renderer_sha256": "b2305cfdb8c8cfe8d3f1fc8770d9f7ae189e0b255eb301a08b091ff9055f449f",
   "renderer_inputs": {
-    "visualization/trajectories/rendering.py": "73f808d348c9c6bef960c346dd5a97e58547f8e9ed80a8cafbce5d7d67cabb8a",
-    "visualization/trajectories/charts.py": "cd801fa94294ab2ba2517c6a0b3e5d56cce9e9bbb92a35d3754745875a0c3b96",
-    "visualization/trajectories/records.py": "d0984b50f5b6c523aa437036326061b597b2e1317816188ec2ad56e477e62423",
+    "visualization/trajectories/rendering.py": "b2305cfdb8c8cfe8d3f1fc8770d9f7ae189e0b255eb301a08b091ff9055f449f",
+    "visualization/trajectories/charts.py": "34137933087104baf0b6e9db600668ec436a4341c9cfb698d1865b6ff2d9860b",
+    "visualization/trajectories/records.py": "b49629de950ee7710222f89952fcd4728f18ae02d8289fa68cfe95875c3efa65",
     "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
     "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6",
     "trajectories/records.py": "dd01444f842ce0ab2f5fe9e302a60671b9a4dff4c24a48f9dadfd484d6678e4b",
@@ -441,11 +441,39 @@
     "conclusion": "Model error, coordinate rounding, hidden state, and injected process noise are not uniquely distinguishable from one position trace"
   },
   "prediction_landed": true,
+  "spin": {
+    "measured": false,
+    "units": "radians/second",
+    "initial_radians_per_second": 0.0,
+    "maximum_absolute_radians_per_second": 8.131867370288431e-13,
+    "start_frame": 2,
+    "series": "drop-011-candidate-spin.csv"
+  },
   "artifacts": {
     "../drop-011-trajectory.png": "9e5882add0b370fc8ad78c74e51a91e1e4c4b3806a50cdf36c345544010001ee",
-    "../drop-011-velocity.png": "2cd908aa8e80e9ebd8154da5cb37fe248c1bba0968016bdd1f1b1eddd5234395",
+    "../drop-011-velocity.png": "d89afcb266bf731998e5bc15a6900bc172a6b34583a9e034084c82d9cf406028",
     "../drop-011-acceleration.png": "f876775ea80bf75922759a58455765e91cd1dcffefa57e975815ac9326d2fd45",
     "../drop-011-timing.png": "7069c703de890e7f61c1339a543f1b5ca702d185c338b7477b7c4a79815ef92b",
-    "../drop-011-residuals.png": "610f1d7e71e63f00bc005b4db900f485ad6dbf0ed072572dc82b06c2abcd4e72"
+    "../drop-011-residuals.png": "610f1d7e71e63f00bc005b4db900f485ad6dbf0ed072572dc82b06c2abcd4e72",
+    "drop-011-candidate-spin.csv": "ac07ab291bb42243df3beba99b7a1474604ced609d0dbd8cb8a18d3991081a5d"
+  },
+  "presentation_replay": {
+    "previous_report_sha256": "4c75f0fddb556dea946e1c31794aa40977da17c00f1343615b766a1e27c52922",
+    "original_input_sha256": "a5e5d350664e273b87cade2d8f55d0b4457d9fdd975097b85d31fe54f1a38ece",
+    "input_number_spelling_normalized": false,
+    "refreshed_figures": [
+      "velocity.png"
+    ],
+    "reused_figures": [
+      "trajectory.png",
+      "acceleration.png",
+      "timing.png",
+      "residuals.png"
+    ],
+    "renderer_inputs": {
+      "visualization/saved.py": "5c8818cece0adfeb1fd413a5a8c27b4b79f34724cf98bf784b50182c5cbe0bdb"
+    },
+    "retrained": false,
+    "recollected": false
   }
 }

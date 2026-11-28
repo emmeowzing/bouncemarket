@@ -437,6 +437,7 @@ poetry run bouncemarket render-studies --input studies --motion-only \
   --dataset studies/live-comparison/data/2026-11-28 \
   --dataset studies/corner-cases/data/2026-11-28 \
   --dataset studies/synthetic/data/candidate-1000 \
+  --dataset studies/synthetic-1000hz/data/legacy-input \
   --output studies
 ```
 

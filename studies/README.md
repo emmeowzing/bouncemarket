@@ -31,6 +31,13 @@ poetry run bouncemarket render-studies \
 Use an empty output destination. This performs no acquisition, model training, or orders.
 For new evidence, use the [complete refresh](../docs/research.md#complete-local-refresh), which exports named studies after scoring.
 
+The [motion-only refresh](../docs/research.md#optional-studies-and-play-by-play) updates the stored velocity/speed figures with a separate
+candidate angular-velocity panel in radians per second. All 33 per-round views retain their original calibrations; two material grids
+show peak absolute simulated spin beside fit error. Position-only observations leave measured rotation unavailable. Per-round
+`candidate-spin.csv` files retain the model values and their original launch-time alignment. Other motion views and forecast scores stay
+unchanged. The [legacy synthetic input](synthetic-1000hz/data/legacy-input/README.md) preserves its older nine-pin geometry separately
+from the current canonical-board synthetic cohort.
+
 ## Study inventory
 
 | Study                                                     | Evidence and outputs                                                                                                                            |

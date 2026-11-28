@@ -181,7 +181,22 @@
   ],
   "artifacts": {
     "../first-contact.png": "c2f5190b09f0ccec0d29a5119ed7abc104ea75ac9d7f54300f56c34ccc0831e0",
-    "../contact-sensitivity.png": "7a6600c383fbcdda5da8a84b03d1ed32aa49b1314313b7ab3f96e828dc111cc4"
+    "../contact-sensitivity.png": "3e1541350fd09a79f9a2c3402200ba2a05983dceaa55347f474a2ca40d64f038"
   },
-  "limits": "The local contact window is retrospective fitting, not independent generalization evidence. The following window is reported separately. Position-only evidence does not uniquely identify spin or friction. The force comparison changes one lateral term at a time; no extra damping is silently inserted."
+  "limits": "The local contact window is retrospective fitting, not independent generalization evidence. The following window is reported separately. Position-only evidence does not uniquely identify spin or friction. The force comparison changes one lateral term at a time; no extra damping is silently inserted.",
+  "spin": {
+    "measured": false,
+    "units": "radians/second",
+    "displayed_quantity": "maximum absolute candidate angular velocity"
+  },
+  "presentation_replay": {
+    "previous_report_sha256": "9bca9d158a9df57ee471ff7239c85c0ce8347393123dffd9c063581cdfbc1ee3",
+    "renderer_inputs": {
+      "studies/contact.py": "8a2bad55ee97c27b6091f04df4d1dd52d6b831c4ec51d5b6457b05e77fe85120",
+      "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
+      "visualization/saved.py": "5c8818cece0adfeb1fd413a5a8c27b4b79f34724cf98bf784b50182c5cbe0bdb"
+    },
+    "simulations_recomputed": false,
+    "refreshed_figure": "contact-sensitivity.png"
+  }
 }
