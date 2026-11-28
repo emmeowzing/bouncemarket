@@ -93,4 +93,8 @@ Its status/results leaves are read-only; keep source/settings pinned during a re
 `necessity-study` compares zero-weight published physics, one shared contact coefficient and a tiny shared contact correction NN.
 Keep whole-drop training, material-selection and outer-test partitions separate; use the same branch mesh and forecast budgets.
 Its calls use conditional probability bounds and hypothetical costs, with unresolved/late forecasts abstaining. See [the guide](docs/nn-necessity.md).
+`boundary-study` reuses the earlier test partition and validation-only launch illustrations without collecting or fitting.
+Keep uniform/boundary refinement and single/mass readouts distinct, unfinished point mass explicit, and zoom weights relative to the
+original prior. Compare Brier on common before-close cohorts with neutral fallback at identical runtime allowances. Its four unfitted
+controls also belong to the 157-method live matrix. See [the boundary guide](docs/boundary-sensitivity.md).
 See [contribution guidance](CONTRIBUTING.md) and [security reporting](SECURITY.md).

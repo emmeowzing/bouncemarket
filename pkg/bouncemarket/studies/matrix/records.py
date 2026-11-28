@@ -11,6 +11,7 @@ from attrs import frozen
 
 from bouncemarket.learning.features import FeatureSpec
 from bouncemarket.learning.network import NetworkSpec
+from bouncemarket.studies.live.boundary import BoundaryStrategy
 
 __all__ = [
     "MatrixSettings",
@@ -158,7 +159,7 @@ class MethodBinding:
 
     Attributes:
         key (str): Unique safe forecast-method label.
-        category (Literal["neural", "physics", "server", "neutral"]): Method family.
+        category (Literal["neural", "physics", "server", "neutral", "boundary"]): Method family.
         model (str): Study-relative artifact, or empty for an unfitted reference.
         source_sha256 (str): Exact artifact or implementation binding.
         features (FeatureSpec | None): Neural input contract, otherwise None.
@@ -166,10 +167,11 @@ class MethodBinding:
         seed (int | None): Neural initialization replicate, otherwise None.
         layer_widths (tuple[int, ...]): Full neural input/hidden/output shape; empty for other methods.
         parameter_count (int): Neural trainable scalar count, otherwise zero.
+        strategy (BoundaryStrategy | None): Frozen boundary-control settings, absent for other families.
     """
 
     key: str
-    category: Literal["neural", "physics", "server", "neutral"]
+    category: Literal["neural", "physics", "server", "neutral", "boundary"]
     model: str
     source_sha256: str
     features: FeatureSpec | None = None
@@ -177,6 +179,7 @@ class MethodBinding:
     seed: int | None = None
     layer_widths: tuple[int, ...] = ()
     parameter_count: int = 0
+    strategy: BoundaryStrategy | None = None
 
 
 @frozen

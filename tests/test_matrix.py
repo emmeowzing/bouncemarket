@@ -546,7 +546,7 @@ def test_matrix_collects_then_fits_every_variant_before_later_shared_test(
     config = PlayerConfig("https://game.example", "00000000-0000-4000-8000-000000000001")
     report = run_matrix(config, output, settings, source_revision="a" * 40)
     assert phases == ["training", "test"]
-    assert len(report.frozen.training_ids) == 4 and len(report.scores) == 13
+    assert len(report.frozen.training_ids) == 4 and len(report.scores) == 17
     assert len(report.decisions) == 3 and all(item.frame == 60 for item in report.decisions)
     assert all(score.scored_rounds == 3 for score in report.scores if score.key.startswith("nn-"))
     assert next(score for score in report.scores if score.key == "server-mesh").accuracy is None
@@ -557,7 +557,11 @@ def test_matrix_collects_then_fits_every_variant_before_later_shared_test(
     assert phases == ["training", "test"]
     with (output / "accuracy-matrix.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    assert len(rows) == 13 and sum(row["category"] == "neural" for row in rows) == 10
+    assert len(rows) == 17 and sum(row["category"] == "neural" for row in rows) == 10
+    assert sum(row["category"] == "boundary" for row in rows) == 4
+    assert all(
+        method.strategy is not None and method.parameter_count == 0 for method in report.frozen.methods if method.category == "boundary"
+    )
     assert {row["method"] for row in rows} == {method.key for method in report.frozen.methods}
     for name in ("depth-accuracy.png", "depth-brier.png"):
         assert (output / name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")

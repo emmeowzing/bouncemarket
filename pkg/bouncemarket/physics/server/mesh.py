@@ -16,6 +16,8 @@ from bouncemarket.physics.server.mesh_records import (
     MeshConfig,
     MeshForecast,
     MeshParticlePath,
+    MeshProbe,
+    MeshReadout,
     NextContactEstimate,
     WeightedLanding,
 )
@@ -455,8 +457,20 @@ class AdaptiveStartMesh:
             ]
             if not candidates:
                 break
-            if self._refinements % 4 == 3:
+            if self.config.refinement == "uniform" or self._refinements % 4 == 3:
                 index, selected = max(candidates, key=lambda pair: pair[1].cell.upper - pair[1].cell.lower)
+            elif self.config.refinement == "boundary":
+                # Opposing sampled sides identify useful refinement targets, never certified cell labels.
+                index, selected = min(
+                    candidates,
+                    key=lambda pair: (
+                        len({point.outcome for point in pair[1].valid_probes if point.outcome is not None}) < 2,
+                        not pair[1].valid_probes,
+                        -pair[1].matched_frames,
+                        pair[1].loss,
+                        -(pair[1].cell.upper - pair[1].cell.lower),
+                    ),
+                )
             else:
                 index, selected = min(
                     candidates,
@@ -492,6 +506,38 @@ class AdaptiveStartMesh:
         started_after = sum(candidate.steps > 0 for candidate in self._cache.values())
         self._forecast = self._summarize(assessments, frame, started_after - started_before)
         return self._forecast
+
+    def readout(self) -> MeshReadout:
+        """
+        Sum plausible starting mass without dropping unfinished paths or averaging trajectories.
+
+        Returns:
+            MeshReadout: Approximate finite quadrature and single-path ablation; neither certifies a whole interval.
+        """
+        if self._observed is None:
+            return MeshReadout(None, None, 1.0, 0.0, ())
+        weighted: dict[float, tuple[_Candidate, float]] = {}
+        for cell in self._cells:
+            weight = (cell.upper - cell.lower) / self._root_count / len(cell.probes)
+            for candidate in cell.probes:
+                previous = weighted.get(candidate.start)
+                weighted[candidate.start] = (candidate, weight + (previous[1] if previous is not None else 0.0))
+
+        # An uncomputed suffix remains possible. A finished short path cannot explain a longer observed prefix.
+        probes = []
+        for start, (candidate, weight) in sorted(weighted.items()):
+            matches, _, matched = _point_match(candidate, self._observed)
+            partial = not candidate.finished and matched == len(candidate.positions) and matched < len(self._observed)
+            status: Literal["matching", "partial", "rejected"] = "matching" if matches else "partial" if partial else "rejected"
+            probes.append(MeshProbe(start, weight, status, candidate.outcome, matched))
+        compatible = tuple(probe for probe in probes if probe.status != "rejected")
+        total = math.fsum(probe.prior_mass for probe in compatible)
+        unknown = math.fsum(probe.prior_mass for probe in compatible if probe.status == "partial" or probe.outcome is None)
+        right = math.fsum(probe.prior_mass for probe in compatible if probe.status == "matching" and probe.outcome == "right")
+        single = next((float(probe.outcome == "right") for probe in compatible if probe.status == "matching" and probe.outcome), None)
+        return MeshReadout(
+            single, (right + unknown / 2) / total if total else None, unknown / total if total else 1.0, total, tuple(probes)
+        )
 
     def cells(self) -> tuple[MeshCellView, ...]:
         """

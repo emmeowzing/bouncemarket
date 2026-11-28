@@ -17,6 +17,7 @@ from bouncemarket.learning.fingerprints import dataset_fingerprint, motion_finge
 from bouncemarket.learning.network import NetworkSpec
 from bouncemarket.learning.training import fit_model
 from bouncemarket.physics.calibration.fitting import calibrate
+from bouncemarket.studies.live.boundary import boundary_method, boundary_strategies
 from bouncemarket.studies.live.predictors import constant_method, neural_method, physical_method, server_method
 from bouncemarket.studies.matrix.acquisition import utc_now
 from bouncemarket.studies.matrix.records import FrozenMatrix, MatrixManifest, MethodBinding
@@ -94,7 +95,7 @@ def fit_matrix(root: Path, manifest: MatrixManifest, rounds: tuple[Trajectory, .
     frozen_path = root / "data/frozen-matrix.json"
     if frozen_path.exists():
         frozen = read_record(frozen_path, FrozenMatrix)
-        if len(frozen.methods) != total + 3:
+        if len(frozen.methods) != total + 7:
             raise ValueError("The frozen matrix is missing a required variation or reference")
         verify_frozen(root, frozen, rounds)
         return frozen
@@ -152,6 +153,9 @@ def fit_matrix(root: Path, manifest: MatrixManifest, rounds: tuple[Trajectory, .
     bindings.append(MethodBinding(physical.key, "physics", "data/physics-fit.json", physical.source_sha256))
     server, neutral = server_method(), constant_method()
     bindings.extend((MethodBinding(server.key, "server", "", server.source_sha256), MethodBinding(neutral.key, "neutral", "", "")))
+    for strategy in boundary_strategies():
+        method = boundary_method(strategy)
+        bindings.append(MethodBinding(method.key, "boundary", "", method.source_sha256, strategy=strategy))
     now = utc_now()
     frozen = FrozenMatrix(
         now,
@@ -190,6 +194,10 @@ def load_methods(root: Path, frozen: FrozenMatrix, rounds: tuple[Trajectory, ...
             method = physical_method(study_path(root, binding.model), rounds)
         elif binding.category == "server":
             method = server_method()
+        elif binding.category == "boundary":
+            if binding.strategy is None:
+                raise ValueError("A boundary matrix arm requires its explicit frozen strategy")
+            method = boundary_method(binding.strategy)
         else:
             method = constant_method()
         if method.key != binding.key or method.source_sha256 != binding.source_sha256:

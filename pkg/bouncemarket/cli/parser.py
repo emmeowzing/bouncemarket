@@ -9,6 +9,7 @@ import argparse
 from bouncemarket.cli.commands import (
     analysis,
     automation,
+    boundary,
     brier,
     capture,
     corners,
@@ -65,6 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
         studies.configure,
         matrix.configure,
         necessity.configure,
+        boundary.configure,
         live.configure,
         simulation.configure,
         refresh.configure,

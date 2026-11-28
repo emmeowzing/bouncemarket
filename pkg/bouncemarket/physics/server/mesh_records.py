@@ -8,7 +8,56 @@ from typing import Literal
 
 from attrs import frozen
 
-__all__ = ["MeshConfig", "WeightedLanding", "NextContactEstimate", "MeshForecast", "MeshCellView", "MeshParticlePath"]
+__all__ = [
+    "MeshConfig",
+    "WeightedLanding",
+    "NextContactEstimate",
+    "MeshForecast",
+    "MeshCellView",
+    "MeshParticlePath",
+    "MeshProbe",
+    "MeshReadout",
+]
+
+
+@frozen
+class MeshProbe:
+    """
+    Preserve point quadrature separately from rigorous interval support.
+
+    Attributes:
+        start_x (float): Canonical launch position.
+        prior_mass (float): Cell quadrature weight relative to the original rounded-launch prior.
+        status (Literal["matching", "partial", "rejected"]): Agreement with all, only computed, or contradicted visible frames.
+        outcome (Literal["left", "right"] | None): Simulated terminal side, absent for unfinished or exhausted paths.
+        matched_frames (int): Number of exactly matching initial visible frames.
+    """
+
+    start_x: float
+    prior_mass: float
+    status: Literal["matching", "partial", "rejected"]
+    outcome: Literal["left", "right"] | None
+    matched_frames: int
+
+
+@frozen
+class MeshReadout:
+    """
+    Compare a single supported path with a prior-weighted finite quadrature.
+
+    Attributes:
+        single_right (float | None): Side of the lowest-x fully matching landed probe; None without one.
+        mass_right (float | None): Midpoint including unfinished compatible quadrature as unknown mass.
+        unresolved_mass (float): Unknown share of compatible quadrature, not the formal interval bound.
+        compatible_prior_mass (float): Original prior weight retained by compatible point quadrature.
+        probes (tuple[MeshProbe, ...]): Every active-cell probe, including contradicted and unfinished evidence.
+    """
+
+    single_right: float | None
+    mass_right: float | None
+    unresolved_mass: float
+    compatible_prior_mass: float
+    probes: tuple[MeshProbe, ...]
 
 
 @frozen
@@ -63,6 +112,7 @@ class MeshConfig:
         max_cells (int): Maximum simultaneously retained feasible intervals.
         max_depth (int): Maximum binary subdivision depth after initial partitioning.
         horizon (int): Fixed maximum published frames per point or interval trace.
+        refinement (Literal["hybrid", "uniform", "boundary"]): Original heuristic, widest-cell control, or sampled side-boundary search.
     """
 
     initial_cells: int = 4
@@ -71,6 +121,7 @@ class MeshConfig:
     max_cells: int = 2048
     max_depth: int = 48
     horizon: int = 1800
+    refinement: Literal["hybrid", "uniform", "boundary"] = "hybrid"
 
     def __attrs_post_init__(self) -> None:
         """
@@ -89,6 +140,7 @@ class MeshConfig:
             or not self.initial_cells <= self.max_cells <= 32768
             or not 1 <= self.max_depth <= 60
             or not 1 <= self.horizon <= 10000
+            or self.refinement not in ("hybrid", "uniform", "boundary")
         ):
             raise ValueError("Use bounded positive mesh budgets with at least three initial probes per cell")
 

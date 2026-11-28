@@ -6,20 +6,28 @@ It never places orders or replaces the packaged default model.
 
 ## What the matrix varies
 
-| Method family           | Variations                                                                                                                        | Training evidence                          |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Neural                  | Position; velocity with 3/9-frame windows; acceleration with 3/9-frame windows. Each uses hidden depths 1-10 and seeds 7, 19, 43. | All 1,000 training drops for every fit.    |
-| Candidate physics       | One bounded force/contact calibration.                                                                                            | The same complete training corpus.         |
-| Published server solver | Conditional launch mesh with explicit unresolved mass and abstentions.                                                            | Fixed source and launch prior; no fitting. |
-| Neutral reference       | Constant P(right)=0.50; categorical ties select right.                                                                            | No fitting.                                |
+| Method family              | Variations                                                                                                                        | Training evidence                                      |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Neural                     | Position; velocity with 3/9-frame windows; acceleration with 3/9-frame windows. Each uses hidden depths 1-10 and seeds 7, 19, 43. | All 1,000 training drops for every fit.                |
+| Candidate physics          | One bounded force/contact calibration.                                                                                            | The same complete training corpus.                     |
+| Published server solver    | Conditional launch mesh with explicit unresolved mass and abstentions.                                                            | Fixed source and launch prior; no fitting.             |
+| Launch-boundary strategies | Uniform/boundary refinement crossed with single-path/prior-mass readouts, each with a 100-ms update allowance.                    | Fixed source and launch prior; zero fitted parameters. |
+| Neutral reference          | Constant P(right)=0.50; categorical ties select right.                                                                            | No fitting.                                            |
 
-This produces 150 neural variations plus three references. Hidden width stays at 32 throughout the depth comparison. Activation,
+This produces 150 neural variations plus seven references, for 157 methods. Hidden width stays at 32 throughout the depth comparison. Activation,
 optimizer and learning rate default to `NETWORK_SETTINGS`; the run records their resolved values before collection.
 Replicate seeds use the same test drops. They measure initialization variation and do not multiply the independent sample count.
 
 Every neuron count in a hidden-layer tuple is configurable. For example, `--hidden-layers 64 32 16` in `train` produces three hidden
 layers with unequal widths. Inputs have 2, 4 or 6 neurons according to the feature contract, and the binary head has one output logit.
 See [network shape and training options](research.md#static-network-shape-and-training-algorithm).
+
+The four boundary controls have explicit categorical settings in each frozen method binding. Both refinement strategies use the same
+240 Hz solver, launch prior, integration quanta and numerical caps. Boundary refinement prioritizes sampled opposing outcomes while
+retaining regular widest-cell exploration. The mass readout sums compatible starting-position quadrature and carries unfinished paths
+as unknown, with formal interval bounds retained separately. Each live arm owns an independent timed mesh; missing readouts abstain.
+These controls do not train on the 1,000-drop corpus. See the [offline boundary study](boundary-sensitivity.md) for the factorial,
+runtime-matched Brier comparison and validation-only initial-position zooms.
 
 ## Run from a checkout
 
