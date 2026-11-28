@@ -27,6 +27,7 @@ def _train(arguments: argparse.Namespace) -> int:
 
     from bouncemarket.learning.datasets import combine_datasets
     from bouncemarket.learning.features import FeatureSpec
+    from bouncemarket.learning.network import NETWORK_SETTINGS, NetworkSpec
     from bouncemarket.learning.training import train_model
 
     torch.set_num_threads(1)
@@ -39,6 +40,12 @@ def _train(arguments: argparse.Namespace) -> int:
         specification=specification,
         required_training_ids=tuple(arguments.required_training_id or ()),
         validation_ids=tuple(arguments.validation_id) if arguments.validation_id is not None else None,
+        network=NetworkSpec(
+            tuple(arguments.hidden_layers) if arguments.hidden_layers is not None else NETWORK_SETTINGS["hidden_layers"],
+            arguments.activation or NETWORK_SETTINGS["activation"],
+            arguments.optimizer or NETWORK_SETTINGS["optimizer"],
+            arguments.learning_rate if arguments.learning_rate is not None else NETWORK_SETTINGS["learning_rate"],
+        ),
     )
     print(json.dumps(report["evaluation"], indent=2, allow_nan=False))
     return 0
@@ -83,6 +90,10 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     train.add_argument("--epochs", type=int, default=200)
     train.add_argument("--features", choices=("position", "velocity", "acceleration"), default="velocity")
     train.add_argument("--derivative-window", type=int, default=3)
+    train.add_argument("--hidden-layers", type=int, nargs="+", help="one neuron count per hidden layer, for example 64 32 16")
+    train.add_argument("--activation", choices=("tanh", "relu", "gelu"), help="hidden activation; defaults to NETWORK_SETTINGS")
+    train.add_argument("--optimizer", choices=("adam", "sgd"), help="optimizer; defaults to NETWORK_SETTINGS")
+    train.add_argument("--learning-rate", type=float, help="optimizer step size; defaults to NETWORK_SETTINGS")
     train.add_argument("--required-training-id", action="append", help="development round to retain in training; repeat as needed")
     train.add_argument("--validation-id", action="append", help="fixed held-out identity; repeat to freeze a validation cohort")
     train.set_defaults(handler=_train)

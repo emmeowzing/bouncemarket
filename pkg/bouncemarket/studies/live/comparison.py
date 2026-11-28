@@ -8,7 +8,7 @@ import json
 import logging
 import time
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 import cattrs
 from attrs import define, field
@@ -18,13 +18,38 @@ from bouncemarket.studies.live.records import OnlinePrediction
 from bouncemarket.studies.models.records import ProbabilityPoint
 
 if TYPE_CHECKING:
-    from typing import TextIO
-
     from bouncemarket.trajectories.records import Trajectory
 
-__all__ = ["ComparisonRecorder"]
+__all__ = ["AuditStream", "ComparisonRecorder"]
 
 _LOGGER = logging.getLogger(__name__)
+
+
+class AuditStream(Protocol):
+    """
+    Describe the narrow caller-owned text sink required for committed forecast evidence.
+    """
+
+    def write(self, value: str, /) -> int:
+        """
+        Append one complete encoded audit record.
+
+        Args:
+            value (str): Caller-encoded JSON text.
+
+        Returns:
+            int: Number of text characters written.
+        """
+        ...
+
+    def flush(self) -> None:
+        """
+        Commit buffered text before receiving a later settlement.
+
+        Returns:
+            None: Leaves ownership and final close with the caller.
+        """
+        ...
 
 
 @define
@@ -34,7 +59,7 @@ class ComparisonRecorder:
 
     Attributes:
         methods (tuple[ForecastMethod, ...]): Fixed predictors loaded before collection.
-        stream (TextIO): Caller-owned exclusive audit stream, never containing credentials.
+        stream (AuditStream): Caller-owned exclusive audit stream, never containing credentials.
         stride (int): Minimum announced-frame interval between forecast batches.
         completed (dict[str, Trajectory]): Independently saved settled drops.
         predictions (dict[str, list[OnlinePrediction]]): Issued probabilities by method.
@@ -43,7 +68,7 @@ class ComparisonRecorder:
     """
 
     methods: tuple[ForecastMethod, ...]
-    stream: TextIO = field(repr=False)
+    stream: AuditStream = field(repr=False)
     stride: int = 30
     completed: dict[str, Trajectory] = field(factory=dict)
     predictions: dict[str, list[OnlinePrediction]] = field(factory=dict)
@@ -130,6 +155,9 @@ class ComparisonRecorder:
         self.completed[trajectory.round_id] = trajectory
         self.stream.write(json.dumps({"event": "settlement", "round_id": trajectory.round_id, "outcome": trajectory.outcome}) + "\n")
         self.stream.flush()
+        for method in self.methods:
+            if method.release_round is not None:
+                method.release_round(trajectory.round_id)
 
     def report(self, output: Path) -> dict[str, object]:
         """

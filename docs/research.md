@@ -468,11 +468,25 @@ NETWORK_SETTINGS: NetworkSettings = {
 }
 ```
 
-`hidden_layers` accepts one through eight widths, each 1-512, within a total 32000-parameter JSON model budget.
-For example `(64, 32)` selects two hidden layers. Activations are `tanh`, `relu`, or `gelu`; optimizers are `adam` or `sgd`.
-The learning rate must be finite, positive and at most one. Feature width still follows the separately declared position/derivative inputs.
+`hidden_layers` accepts one through ten widths, each 1-512, within a total 32000-parameter JSON model budget.
+Every tuple entry selects the neurons in that hidden layer: `(64, 32, 16)` means three hidden layers with 64, 32 and 16 neurons.
+The first and last hidden widths are configurable in the same tuple. The input layer has two position, four velocity or six acceleration
+features; the output head has one logit, converted to P(right) for the binary outcome. These endpoints follow the feature and target contracts.
+For velocity inputs, the complete example shape is therefore `(4, 64, 32, 16, 1)`.
+Activations are `tanh`, `relu`, or `gelu`; optimizers are `adam` or `sgd`. The learning rate must be finite, positive and at most one.
 Changing this map affects newly initialized models, not existing saved weights or frozen online scores.
 New version-three JSON artifacts save the full network contract. Legacy versions one/two explicitly retain their original 32-unit tanh shape.
+Saved models also expose `layer_widths` and `parameter_count`; final JSON bytes must fit the loader's one-MiB budget.
+
+Override one fit without editing the defaults:
+
+```bash
+poetry run bouncemarket train --dataset captures/session --output captures/custom-model.json \
+  --hidden-layers 64 32 16 --activation relu --optimizer adam --learning-rate 0.01
+```
+
+The [collect-first architecture matrix](model-matrix.md) compares one through ten hidden layers across all five neural input methods,
+with three initialization replicates and a common later live test cohort.
 
 The [study guide](../studies/README.md#endpoint-likelihood-and-synthetic-time) documents native-rate synthetic sampling and the
 1000-run, before-close conditional endpoint heatmap. [PyPI publishing](publishing.md) describes package metadata and release gates.

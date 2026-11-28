@@ -134,6 +134,8 @@ CPU training/test workflows, live forecasts, play-by-play replay, and full-traje
 It also covers [configurable salted observer keys](docs/research.md#configurable-observer-identity),
 [run/sample-size histograms](docs/research.md#compare-runs-and-sample-sizes),
 [NN confidence and depth accuracy](docs/research.md#nn-confidence-and-accuracy-versus-depth), and derivative feature comparisons.
+The [real-data model matrix](docs/model-matrix.md) collects 1,000 training drops before comparing depths 1-10 across the five neural
+input methods and three fixed seeds on one later 100-drop live cohort, alongside physical, server-solver and neutral references.
 The [endpoint inventory](docs/endpoints.md) documents all routes observed in the game and sharing frontends.
 
 ## Offline study

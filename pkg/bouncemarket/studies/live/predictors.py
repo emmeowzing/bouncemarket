@@ -79,6 +79,7 @@ class ForecastMethod:
         training_contract (str): Version of the retained motion-binding contract.
         source_sha256 (str): Exact saved model or calibration digest; empty for the fixed neutral baseline.
         description (str): Meaning and material uncertainty of this method's output.
+        release_round (Callable[[str], None] | None): Optional idempotent release of round-owned inference caches.
     """
 
     key: str
@@ -88,6 +89,7 @@ class ForecastMethod:
     training_contract: str
     source_sha256: str
     description: str
+    release_round: Callable[[str], None] | None = field(default=None, repr=False)
 
     def __attrs_post_init__(self) -> None:
         """
@@ -251,6 +253,18 @@ class _ServerPredictor:
 
     meshes: dict[str, AdaptiveStartMesh] = field(factory=dict)
 
+    def release(self, round_id: str) -> None:
+        """
+        Release a finished or abandoned round's owned mesh without changing other posteriors.
+
+        Args:
+            round_id (str): Collector identity whose predictions are already retained in the audit.
+
+        Returns:
+            None: Repeated release is safe and does not mutate retained forecast evidence.
+        """
+        self.meshes.pop(round_id, None)
+
     def __call__(self, trajectory: Trajectory, frame: int) -> ForecastValue:
         """
         Keep conservative conditional bounds separate from sampled landing clusters.
@@ -287,13 +301,15 @@ def server_method() -> ForecastMethod:
     source = hashlib.sha256()
     for name in ("records.py", "solver.py", "prior.py", "bounds.py", "enclosure.py", "mesh.py", "mesh_records.py"):
         source.update(files("bouncemarket").joinpath("physics/server", name).read_bytes())
+    predictor = _ServerPredictor()
     return ForecastMethod(
         "server-mesh",
-        _ServerPredictor(),
+        predictor,
         (),
         (),
         "not-fitted",
         source.hexdigest(),
         f"Bounds conditional on solver source {SOURCE_REVISION}, 240 Hz, gravity 400, restitution 0.85 and uniform 53-bit launch prior; "
         "midpoints are decisions under unresolved mass, not calibrated point probabilities",
+        release_round=predictor.release,
     )

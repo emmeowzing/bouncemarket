@@ -34,7 +34,9 @@ class NetworkSettings(TypedDict):
     learning_rate: float
 
 
-# Edit this map to select new models. Saved artifacts retain their own specification.
+# Supply one width per hidden layer, for example (64, 32, 16) for three hidden layers.
+# Inputs follow the selected feature contract (2/4/6); the binary head has one logit.
+# Saved artifacts retain their own specification when these defaults change.
 NETWORK_SETTINGS: NetworkSettings = {
     "hidden_layers": (32,),
     "activation": "tanh",
@@ -49,7 +51,7 @@ class NetworkSpec:
     Freeze the architecture and optimizer selected for one CPU model.
 
     Attributes:
-        hidden_layers (tuple[int, ...]): One through eight hidden widths, each one through 512.
+        hidden_layers (tuple[int, ...]): One through ten hidden widths, each one through 512.
         activation (Literal["tanh", "relu", "gelu"]): Hidden-layer nonlinear function.
         optimizer (Literal["adam", "sgd"]): Training update algorithm.
         learning_rate (float): Finite positive learning rate, at most one.
@@ -71,7 +73,7 @@ class NetworkSpec:
             ValueError: If any layer or algorithm is outside the supported domain.
         """
         if (
-            not 1 <= len(self.hidden_layers) <= 8
+            not 1 <= len(self.hidden_layers) <= 10
             or any(type(width) is not int or not 1 <= width <= 512 for width in self.hidden_layers)
             or self.activation not in {"tanh", "relu", "gelu"}
             or self.optimizer not in {"adam", "sgd"}
@@ -102,7 +104,7 @@ class PathClassifier(nn.Module):
 
     def __init__(self, seed: int, specification: FeatureSpec = DEFAULT_FEATURE_SPEC, network: NetworkSpec | None = None) -> None:
         """
-        Initialize a small hidden layer and binary prediction head.
+        Initialize independently configurable hidden widths and a binary prediction head.
 
         Args:
             seed (int): Seed for a private CPU parameter generator.
@@ -132,6 +134,16 @@ class PathClassifier(nn.Module):
         self.output_weight = nn.Parameter(torch.randn(widths[-2], 1, generator=generator, device="cpu") * 0.1)
         self.output_bias = nn.Parameter(torch.zeros(1, device="cpu"))
 
+    @property
+    def layer_widths(self) -> tuple[int, ...]:
+        """
+        Describe the complete feature-to-logit architecture.
+
+        Returns:
+            tuple[int, ...]: Derived input width, each configured hidden width, and the single binary output.
+        """
+        return (self.specification.dimensions, *self.network.hidden_layers, 1)
+
     def forward(self, features: torch.Tensor) -> torch.Tensor:
         """
         Calculate binary logits for CPU feature rows.
@@ -156,6 +168,7 @@ def train_classifier(
     seed: int,
     epochs: int,
     specification: FeatureSpec = DEFAULT_FEATURE_SPEC,
+    network: NetworkSpec | None = None,
 ) -> PathClassifier:
     """
     Fit a CPU classifier from explicit training rows without accessing evaluation data.
@@ -166,6 +179,7 @@ def train_classifier(
         seed (int): Explicit local parameter initialization seed.
         epochs (int): Fixed optimizer iteration count, selected before evaluation.
         specification (FeatureSpec): Feature order, tensor width, and causal derivative window.
+        network (NetworkSpec | None): Explicit architecture and optimizer; None snapshots the static defaults.
 
     Returns:
         PathClassifier: Trained CPU model owned by the caller.
@@ -187,7 +201,7 @@ def train_classifier(
         raise ValueError("Use finite feature rows of the declared width, binary labels, and bounded seed/epochs")
     x_train = torch.tensor(features, dtype=torch.float32, device="cpu")
     y_train = torch.tensor(labels, dtype=torch.float32, device="cpu")
-    model = PathClassifier(seed, specification)
+    model = PathClassifier(seed, specification, network)
     optimizer = (
         torch.optim.Adam(model.parameters(), lr=model.network.learning_rate)
         if model.network.optimizer == "adam"

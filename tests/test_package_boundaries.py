@@ -36,7 +36,9 @@ from bouncemarket.cli.parser import build_parser
 
 registry = next(action for action in build_parser()._actions if isinstance(action, argparse._SubParsersAction))
 commands = sorted(registry.choices)
-for arguments in [["--help"], *[[name, "--help"] for name in commands]]:
+help_arguments = [["--help"], *[[name, "--help"] for name in commands]]
+help_arguments.extend([["matrix-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
+for arguments in help_arguments:
     with contextlib.redirect_stdout(io.StringIO()):
         try:
             main(arguments)
@@ -69,6 +71,7 @@ print(json.dumps(commands))
         "compare",
         "model-study",
         "feature-study",
+        "matrix-study",
         "live-test",
         "simulate",
         "refresh",

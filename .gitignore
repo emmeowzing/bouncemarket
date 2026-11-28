@@ -371,6 +371,7 @@ pyrightconfig.json
 # Private runtime state and reproducible build products.
 .cache/
 .config/local/
+**/.matrix-study.lock
 !poetry.toml
 build/
 captures/

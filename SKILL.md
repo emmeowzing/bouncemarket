@@ -87,4 +87,7 @@ This is an unreleased research checkout. Builds are local artifacts; publishing 
 Signed version tags use the [PyPI pipeline](docs/publishing.md); branch pushes do not upload packages.
 New model architecture and optimizer settings live in the static `NETWORK_SETTINGS` map in `learning/network.py`.
 Preserve saved network contracts and legacy loading when changing those defaults.
+`train --hidden-layers` overrides each hidden width for one fit; feature inputs and the one-logit binary head remain contract-derived.
+`matrix-study` collects the full real training target before any fitting, freezes every method, then acquires a separate shared live test.
+Its status/results leaves are read-only; keep source/settings pinned during a resumable run. See [the matrix guide](docs/model-matrix.md).
 See [contribution guidance](CONTRIBUTING.md) and [security reporting](SECURITY.md).
