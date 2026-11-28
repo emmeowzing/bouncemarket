@@ -1,0 +1,17 @@
+name: Quality
+"on":
+  workflow_call:
+jobs:
+  check:
+    # Public x64 standard runner: 4 vCPU, 16 GiB RAM. No accelerator required.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Run the same hooks as local development
+        run: poetry run pre-commit run --all-files
+      - name: Build immutable source distributions
+        run: poetry run python scripts/check.py --suite build

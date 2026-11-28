@@ -1,0 +1,135 @@
+"""
+Verify whole-round learning, safe weights, and replayable synthetic examples.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from attrs import evolve
+from bouncemarket.modeling import dataset_rounds, evaluate_model, load_model, predict_probability, split_rounds, train_model
+from bouncemarket.physics import PhysicsParameters
+from bouncemarket.simulation import simulate_dataset
+from bouncemarket.trajectories import Sample, save_trajectory
+
+from tests.support import analytic_round
+
+
+def test_whole_round_split_and_safe_model(tmp_path: Path) -> None:
+    """
+    Keep related prefixes in one partition and round-trip finite CPU JSON weights.
+
+    Args:
+        tmp_path (Path): Isolated model and dataset directory.
+
+    Returns:
+        None: Partition disjointness, replay equality, and no executable serialization are asserted.
+    """
+    rounds = tuple(analytic_round(f"synthetic-{index}", x=30 + 20 * index, vx=0) for index in range(8))
+    training, testing = split_rounds(rounds, 7)
+    assert set(item.round_id for item in training).isdisjoint(item.round_id for item in testing)
+    assert len(training) + len(testing) == len(rounds)
+    path = tmp_path / "model.json"
+    report = train_model(rounds, path, epochs=5)
+    assert report["device"] == "cpu"
+    assert len(str(report["input_sha256"])) == 64
+    model, training_ids = load_model(path)
+    evaluation = evaluate_model(model, rounds, training_ids)
+    assert evaluation["training_overlap"] is False
+    assert evaluation["rounds"] == len(testing)
+    first = testing[0]
+    probability = predict_probability(model, first, 10)
+    changed = evolve(
+        first, samples=tuple(sample if sample.frame <= 10 else Sample(sample.frame, sample.x + 5, sample.y) for sample in first.samples)
+    )
+    assert predict_probability(model, changed, 10) == probability
+    with pytest.raises(ValueError, match="excluded"):
+        evaluate_model(model, training, training_ids)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["weights"]["hidden_weight"] = [[float("nan")]]
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="tensor"):
+        load_model(path)
+
+
+def test_dataset_excludes_partial_examples(tmp_path: Path) -> None:
+    """
+    Preserve incomplete evidence while excluding it from supervised labels.
+
+    Args:
+        tmp_path (Path): Isolated dataset directory.
+
+    Returns:
+        None: Only verified complete rounds enter fitting and evaluation.
+    """
+    complete = analytic_round()
+    partial = evolve(
+        complete, round_id="synthetic-partial", complete=False, result_added=False, outcome=None, incomplete_reason="Interrupted"
+    )
+    save_trajectory(complete, tmp_path / "round-complete.json")
+    save_trajectory(partial, tmp_path / "round-partial.json")
+    assert dataset_rounds(tmp_path) == (complete,)
+    with pytest.raises(ValueError, match="four"):
+        split_rounds((complete,), 7)
+
+
+@pytest.mark.parametrize("invalid", [True, "0.0", None])
+def test_model_rejects_coercible_non_numbers(tmp_path: Path, invalid: object) -> None:
+    """
+    Reject JSON types that NumPy could otherwise silently convert to weights.
+
+    Args:
+        tmp_path (Path): Isolated model destination.
+        invalid (object): Non-numerical JSON scalar inserted into an otherwise valid tensor.
+
+    Returns:
+        None: A shape-preserving malformed model is rejected before tensor construction.
+    """
+    rounds = tuple(analytic_round(f"synthetic-{index}", x=30 + 20 * index, vx=0) for index in range(4))
+    path = tmp_path / "model.json"
+    train_model(rounds, path, epochs=1)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["weights"]["hidden_weight"][0][0] = invalid
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="tensor"):
+        load_model(path)
+
+
+def test_synthetic_batches_preserve_existing_examples(tmp_path: Path) -> None:
+    """
+    Keep earlier trajectories identical when an independently seeded batch grows.
+
+    Args:
+        tmp_path (Path): Isolated synthetic output directories.
+
+    Returns:
+        None: Determinism, append invariance, and retained process-noise truth are asserted.
+    """
+    board = analytic_round().board
+    first = simulate_dataset(board, tmp_path / "first", rounds=2, parameters=PhysicsParameters(gravity=200), process_noise=30)
+    larger = simulate_dataset(board, tmp_path / "larger", rounds=3, parameters=PhysicsParameters(gravity=200), process_noise=30)
+    assert first == larger[:2]
+    assert all(item.complete for item in first)
+    metadata = json.loads((tmp_path / "first/simulation.json").read_text(encoding="utf-8"))
+    assert metadata["process_noise_acceleration"] == 30
+    with pytest.raises(ValueError, match="empty"):
+        simulate_dataset(board, tmp_path / "first", rounds=2)
+
+
+def test_model_rejects_insufficient_or_duplicate_rounds(tmp_path: Path) -> None:
+    """
+    Reject training sets that cannot establish an independent round holdout.
+
+    Args:
+        tmp_path (Path): Isolated model destination.
+
+    Returns:
+        None: No misleading trained artifact is produced from invalid examples.
+    """
+    example = analytic_round()
+    with pytest.raises(ValueError, match="four"):
+        train_model((example,), tmp_path / "invalid.json")
+    with pytest.raises(ValueError, match="unique"):
+        train_model((example,) * 4, tmp_path / "duplicate.json")

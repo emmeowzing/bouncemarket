@@ -1,0 +1,23 @@
+name: Locked Python setup
+description: Install the selected Python and committed Poetry environment.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0, Node 24
+      with:
+        python-version-file: .python-version
+    - name: Install Poetry
+      shell: bash
+      run: python -m pip install poetry==2.5.2
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version-file: .python-version
+        cache: poetry
+        cache-dependency-path: |
+          poetry.lock
+          pyproject.toml
+          poetry.toml
+          .github/actions/setup/action.yml
+    - name: Synchronize locked dependencies and current package
+      shell: bash
+      run: poetry sync

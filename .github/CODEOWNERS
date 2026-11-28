@@ -1,0 +1,13 @@
+# Review routing follows the verified repository owner.
+/pkg/ @emmeowzing
+/tests/ @emmeowzing
+/scripts/ @emmeowzing
+/.github/ @emmeowzing
+/docs/ @emmeowzing
+/*.md @emmeowzing
+/*.toml @emmeowzing
+/poetry.lock @emmeowzing
+/Brewfile @emmeowzing
+/.pre-commit-config.yaml @emmeowzing
+/.python-version @emmeowzing
+/.gitignore @emmeowzing

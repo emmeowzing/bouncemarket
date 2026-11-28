@@ -1,0 +1,322 @@
+# Trajectory research
+
+## Round definition
+
+A round starts when the ball first drops. It ends only after bottom contact and a newly published market result.
+The collector retains the idle-to-dropping transition, frame zero, subsequent positions, landing evidence,
+and the next settlement update. Consecutive rounds may settle on the same side.
+
+Every reset creates a separate example. Disconnects, missing frames, and resets without settlement leave an
+incomplete example. Those records are preserved and excluded from supervised fitting and evaluation.
+Velocity and acceleration are never differentiated across a reset or a missing frame.
+
+The observed public replay omits its terminal floor-contact frame. Landing evidence therefore has three explicit states:
+
+| Evidence     | Meaning                                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `observed`   | A recorded center reaches the floor after accounting for ball radius and coordinate rounding.                     |
+| `bracketed`  | The final downward step brackets contact within the next frame, and a separate market result confirms settlement. |
+| `unobserved` | Available motion cannot establish bottom contact; the example remains incomplete.                                 |
+
+The invariant is enforced in `pkg/bouncemarket/trajectories.py`; live transition ownership is in `collection.py`.
+Each record contains board geometry, frame-indexed positions, nominal frame rate, receipt observations,
+launch/result evidence, and completion status. A whole round is the unit of training/test separation.
+
+## Configurable observer identity
+
+Use an existing browser UUID through `BOUNCEMARKET_PLAYER_ID`, or generate a separate retraceable observer.
+From the repository root, with GnuPG installed and an existing encryption-capable key available:
+
+```bash
+poetry run bouncemarket player-key \
+    --base-url https://bouncemarket.minhanhday.com \
+    --username example-observer --recipient YOUR_EXISTING_GPG_FINGERPRINT \
+    --output .config/local/observer.gpg
+```
+
+`--username` is configurable. Replace the labeled recipient with your trusted public-key fingerprint.
+The default salt contains 256 bits of randomness. An existing secret-manager `BOUNCEMARKET_PLAYER_SALT` can supply at least 32 UTF-8 bytes instead.
+The UUID derives from the origin and NFKC-normalized, trimmed, case-folded username using HMAC-SHA256 and UUIDv5.
+The same inputs reproduce the same observer; changing the salt or origin creates another one.
+This does not claim or rename an existing named account.
+
+Only GnuPG-encrypted username/origin/salt JSON is persisted, with private permissions.
+Retain that file and access to its original recipient key; an ignored local file is not a remote backup.
+No UUID or salt is printed. Game commands decrypt in memory when given `--player-key .config/local/observer.gpg`.
+The selected game operator receives the derived UUID in its stream query and can associate that observer's requests.
+Public trajectory outputs remain plaintext with separately selected storage and retention.
+
+An explicitly present `BOUNCEMARKET_PLAYER_ID` takes precedence, including an empty value that fails validation.
+Otherwise `--player-key` overrides optional `BOUNCEMARKET_PLAYER_KEY`. No dotenv file is loaded.
+
+## Capture 100 drops
+
+From the repository root, after creating the observer above:
+
+```bash
+poetry run bouncemarket capture \
+    --base-url https://bouncemarket.minhanhday.com \
+    --player-key .config/local/observer.gpg \
+    --rounds 100 --seconds 3600 --output captures/session --resume --plots
+```
+
+`--resume` validates existing complete examples and counts them toward the target. Files are published atomically
+with private local permissions and exclusive creation. Earlier evidence is never overwritten.
+SIGINT/SIGTERM closes the owned connection and preserves the active partial example. Cancellation returns 130;
+an exhausted budget before the target returns a nonzero incomplete status.
+`--plots` renders newly collected complete rounds after collection so rendering cannot block reception.
+
+Alternatively, omit `--player-key` and supply the existing browser environment input.
+The target can be any positive number of drops; each invocation still has a bounded time budget.
+Collection places no orders. The operator receives the selected player UUID used for its stream.
+Only the public projection is retained: player names, balances, trades, leaderboard records, and credentials are excluded.
+The resulting public projections are plaintext; encryption and retention are not managed by this CLI.
+Use ignored `captures/` storage or another deliberately selected local destination.
+
+## Import history
+
+Replace `PUBLIC_SHARE_ID` with the identifier from a known public replay card:
+
+```bash
+poetry run bouncemarket import-replay \
+    --base-url https://bouncemarket.minhanhday.com \
+    --share-id PUBLIC_SHARE_ID --output captures/history/round-imported.json
+```
+
+The importer reads public metadata, projects motion and settlement, and discards player/trade fields.
+Historical receipt timestamps are unavailable. The frontend fetches the current board for historical playback;
+this protocol does not independently provide the board version used at the original drop.
+
+For a batch, put known public share IDs in a JSON string list:
+
+```bash
+poetry run bouncemarket import-history \
+    --base-url https://bouncemarket.minhanhday.com \
+    --manifest public-share-ids.json --output captures/history --resume
+```
+
+Repeated `--share-id` arguments are also supported. The observed frontend has no public all-drops index;
+the importer retrieves the explicitly selected cards. See the [endpoint inventory](endpoints.md).
+
+## Physical model and identification
+
+The CPU tracer uses [Pymunk rigid-body contacts](https://www.pymunk.org/en/latest/pymunk.html): a finite-radius rotating ball,
+circular pins, leaning walls, and the bucket divider. Bounded integration substeps remain distinct from the unknown server solver.
+
+| Term                       | Model and units                                              | Identification boundary                                                         |
+| -------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Gravity                    | Downward pixels/second squared                               | Fitted from collision-free polynomial windows.                                  |
+| Horizontal forcing         | Constant pixels/second squared                               | Fitted; confounded with some wind effects.                                      |
+| Linear atmospheric drag    | Inverse seconds, acting on wind-relative velocity            | Fitted jointly with gravity and quadratic drag.                                 |
+| Quadratic atmospheric drag | Inverse pixels, multiplying relative speed and velocity      | Separate identification requires enough velocity variation.                     |
+| Wind                       | Horizontal/vertical pixels per second                        | Explicit model input; not independently resolved by the current fit.            |
+| Pin elasticity             | Normal restitution                                           | Estimated from geometry-supported pre/post-contact speeds.                      |
+| Wall/divider elasticity    | Separate normal restitution                                  | Estimated when suitable contacts exist.                                         |
+| Contact friction           | Coulomb coefficient with angular momentum exchange           | Explicit input; position-only data does not uniquely resolve friction and spin. |
+| Spin / Magnus lift         | Angular velocity and spin-relative-velocity lift             | Supported by tracing; unobserved spin remains an uncertainty.                   |
+| Process noise              | Optional synthetic per-frame acceleration standard deviation | An explicit experiment input, never silently declared present on the server.    |
+
+Coefficients describe acceleration or force per unit mass. Mass, air density, and drag coefficient cannot be recovered separately
+from position data alone. Inferred contact candidates have one-frame timing uncertainty. Pin coordinates and radii come from the board.
+The fit excludes windows whose travel could conceal a sub-frame collision; design rank, conditioning, residuals,
+contact counts, and unidentified terms remain in its report.
+
+```bash
+poetry run bouncemarket fit --input captures/history/round-imported.json --output build/one-round-fit.json
+poetry run bouncemarket fit --dataset captures/session --output build/physics-fit.json
+```
+
+A single-round fit is retrospective. Dataset fitting splits complete rounds before evaluation.
+Neither establishes exact server physics merely by returning coefficients.
+
+## Forecast initial and live motion
+
+```bash
+poetry run bouncemarket predict \
+    --input captures/history/round-imported.json --frame 10 \
+    --parameters build/physics-fit.json --ensemble 16 --output build/forecast.json
+
+poetry run bouncemarket watch \
+    --base-url https://bouncemarket.minhanhday.com \
+    --parameters build/physics-fit.json --model build/model.json \
+    --events 100 --seconds 60 --prediction-stride 30
+```
+
+The first forecast needs three measured prefix frames. Later live updates use the same prefix contract.
+Only frames at or before the announced server frame enter features. Buffered future positions are excluded.
+Optional ensembles perturb initial position and derived velocity under the declared quantization assumption.
+An explicit `--process-noise` tests a hypothetical acceleration-noise alternative.
+Reports retain seeds, member counts, path quantiles, and landing probability bounds when some members do not land.
+These are conditional projections; force, material, hidden-spin, and solver uncertainty remain explicit.
+
+## Train and test stored or new rounds
+
+```bash
+poetry run bouncemarket train --dataset captures/session --output build/model.json
+poetry run bouncemarket evaluate --dataset captures/session --model build/model.json --output build/test.json
+poetry run bouncemarket evaluate --dataset captures/new-session --model build/model.json --output build/new-data-test.json
+```
+
+Whole-round assignment precedes prefix feature construction. Evaluation excludes all original training rounds.
+Safe JSON artifacts contain CPU weights, source digests, exact partition identities, fixed seeds/epochs,
+and held-out accuracy/Brier evidence. No executable pickle is loaded.
+Per-round predictions at several cutoffs provide play-by-play evaluation.
+
+Repeat `--dataset` for historical, live, or mixed inputs:
+
+```bash
+poetry run bouncemarket train \
+    --dataset captures/history --dataset captures/session \
+    --features acceleration --derivative-window 9 --output build/mixed-model.json
+```
+
+Identical motion under different filenames or source labels is deduplicated when combining datasets.
+Training-motion fingerprints prevent renamed copies from becoming test evidence. Source counts remain explicit;
+a source with very few examples may occur only in one partition.
+Version-one model files remain readable with their original four-feature contract; their older metadata lacks motion-fingerprint coverage.
+
+`--features position` uses x/y. `velocity` adds vx/vy, and `acceleration` adds ax/ay.
+Derivatives use a trailing quadratic fit over up to `--derivative-window` measured frames, never future coordinates.
+The window is configurable from three to 121 frames. Longer windows reduce some measurement noise but can smooth away real contact changes.
+Retrospective acceleration plots use full-round finite differences, separate from causal NN inputs.
+
+```bash
+poetry run bouncemarket feature-study \
+    --dataset captures/history --dataset captures/session \
+    --windows 3 9 --epochs 200 --output build/feature-study
+```
+
+The default comparison saves five models: position, and velocity/acceleration with each selected window.
+All use the same whole-round split, seed, and epoch budget. These are exploratory validation results;
+selecting a winner from them requires another independent final test set.
+
+Capture a test sample once and reuse its exact records across methods:
+
+```bash
+poetry run bouncemarket feature-study \
+    --dataset captures/development \
+    --evaluation-dataset captures/test-sample \
+    --windows 3 9 --epochs 200 --output build/matched-test-study
+```
+
+The external sample must be disjoint from all development training and validation motion.
+Every method uses the same records, labels, prefix/depth cutoffs, and round partitions, with shared input fingerprints in the receipt.
+This separates acquiring drops from comparing methods and avoids collecting a different sample for each variant.
+
+## NN confidence and accuracy versus depth
+
+```bash
+poetry run bouncemarket model-study \
+    --dataset captures/history --dataset captures/session \
+    --model build/mixed-model.json --examples 3 --every 3 --output build/nn-study
+```
+
+`confidence-*.png` plots P(right) from zero to one throughout selected drops, with the decision threshold and published result.
+Axes and companion CSV display two decimal places; JSON retains full precision.
+Training curves are labeled as resubstitution. Unseen curves exclude training IDs and known matching motion.
+Historical, live, and synthetic sources remain separate groups.
+`accuracy-depth.png` plots accuracy and Brier score at each first physical-depth crossing, with counts in the JSON report.
+Each drop contributes at most one forecast per threshold, so repeated bounces do not inflate the independent sample count.
+
+For a genuine small online test:
+
+```bash
+poetry run bouncemarket live-test \
+    --base-url https://bouncemarket.minhanhday.com \
+    --player-key .config/local/observer.gpg --model build/mixed-model.json \
+    --rounds 3 --seconds 180 --prediction-stride 15 --output build/live-test
+```
+
+`online-predictions.jsonl` flushes each forecast before a result event is recorded.
+Complete rounds and interrupted partials are retained; only settled unseen rounds receive scores.
+`live-confidence.png`, `live-accuracy-depth.png`, and `online-evaluation.json` use actual received cutoffs.
+Later offline forecasts do not replace those observations. Two or three drops exercise the workflow;
+they provide a small sample rather than a reliable general-accuracy estimate.
+
+## Compare runs and sample sizes
+
+```bash
+poetry run bouncemarket compare \
+    --dataset captures/run-a --dataset captures/run-b \
+    --label "Run A" --label "Run B" \
+    --sample-size 10 --sample-size 25 --sample-size 100 --output build/run-comparison
+```
+
+Choose any positive sample sizes available in each dataset. Omitting `--sample-size` uses all complete drops in each run.
+Sampling selects the first N complete records in stable filename order; it does not claim random or chronological sampling.
+Each size gets common-bin histograms for bounce/reflection counts, final horizontal position, absolute minimum speed,
+and absolute maximum speed. Every distribution has a vertical mean line. Numbered pages preserve additional runs.
+`distributions.json` retains all selected drop metrics, means, bins, left/right counts, and source categories.
+
+Speed is the nonnegative norm of vx/vy in pixels/second, including launch, so the minimum can be near zero.
+Acceleration extrema are retained as well. Bounces are geometry-supported inferred pin/wall/divider contacts with
+one-frame timing uncertainty. They do not claim exact server impulse counts; bottom settlement is separate.
+
+Exercise the pipeline offline with known synthetic force/noise truth:
+
+```bash
+poetry run bouncemarket simulate --rounds 8 --output build/synthetic
+poetry run bouncemarket simulate --rounds 8 --process-noise 500 --output build/synthetic-noisy
+poetry run bouncemarket train --dataset build/synthetic --output build/synthetic-model.json
+```
+
+Each synthetic round has an independent seed. Growing a batch preserves earlier examples.
+`simulation.json` retains force parameters, measurement/process noise, quantization, and content digests.
+Synthetic scores do not measure live-game accuracy.
+
+## Optional studies and play-by-play
+
+```bash
+poetry run bouncemarket analyze --dataset captures/session --output build/studies
+poetry run bouncemarket analyze --input captures/history/round-imported.json --output build/history-study
+poetry run bouncemarket replay --input captures/history/round-imported.json --model build/model.json --every 10
+```
+
+Each complete round can produce:
+
+| Artifact           | Evidence                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| `trajectory.png`   | Measured path, pin geometry, and candidate physical prediction.                                 |
+| `velocity.png`     | Full-round horizontal velocity, vertical velocity, speed, and contact markers.                  |
+| `acceleration.png` | Derived acceleration versus fitted continuous forces.                                           |
+| `timing.png`       | Relative arrival jitter and future buffering; unavailable historical timing stays missing.      |
+| `residuals.png`    | One-step flight discrepancies versus the assumed rounding scale.                                |
+| `ephemerides.csv`  | Every frame's time, position, velocity, and acceleration.                                       |
+| `study.json`       | Source/renderer/palette digests, parameters, contact identities, timing, residuals, and limits. |
+
+Velocity and acceleration are numerical estimates. Central differences near contacts average a discontinuity;
+they are not instantaneous impulse measurements. Each figure has a question subtitle below its title.
+The cached Tiger Lily Plants palette lives under `pkg/bouncemarket/assets/`, with its public source digest and documented contrast adjustments.
+Agg rendering uses CPU. Set standard `MPLCONFIGDIR` to choose a cache; otherwise `.cache/matplotlib/` is used in the working directory.
+
+Delay analysis separates receipt cadence, relative jitter, and buffered lookahead. Absolute one-way latency
+requires a synchronized server clock or independently measured time origin.
+Noise diagnostics flag discrepancies above an assumed coordinate-rounding scale. Position traces alone cannot
+uniquely distinguish injected noise, incomplete forces, uncertain contacts, hidden spin, solver differences, and measurement noise.
+
+## Inputs
+
+Existing reports are preserved. Choose a new destination for each study/model. Credentials use the process environment or an explicitly selected encrypted key.
+
+| Command           | Inputs and defaults                                                                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `capture`         | Required `--base-url`, `--output`; positive `--rounds 100`, `--seconds 3600` (1-3600), optional `--resume`, `--plots`, and player environment or `--player-key`.        |
+| `import-replay`   | Required `--base-url`, `--share-id`, `--output`; no player credential.                                                                                                  |
+| `analyze`         | Required `--input` or `--dataset`, `--output`; optional `--parameters`, `--quantization 0.1` pixels.                                                                    |
+| `fit`             | Required `--input` or `--dataset`, `--output`; `--seed 7` for round-level splitting.                                                                                    |
+| `predict`         | Required `--input`, `--frame`, `--parameters`; optional `--model`, `--output`, `--horizon 1800`, `--ensemble 0`, `--quantization 0.1`, `--process-noise 0`, `--seed 7`. |
+| `replay`          | Required `--input`; `--every 1`, optional `--model`, `--plots DIRECTORY`.                                                                                               |
+| `train`           | Required `--dataset`, new `--output`; `--seed 7`, `--epochs 200` (1-1000).                                                                                              |
+| `evaluate`        | Required `--dataset`, `--model`; optional new `--output`, otherwise JSON stdout.                                                                                        |
+| `simulate`        | Required new `--output`; optional `--board JSON`, `--rounds 8`, `--seed 7`, `--measurement-noise 0`, `--process-noise 0`, `--quantization 0.1`.                         |
+| `watch` forecasts | Optional `--parameters`, `--model`, `--prediction-stride 30` (1-3600 frames), `--horizon 1800`; stream count/time limits still apply.                                   |
+| `MPLCONFIGDIR`    | Optional standard Matplotlib process setting; no automatic dotenv loading.                                                                                              |
+
+Additional commands are `player-key`, `import-history`, `compare`, `model-study`, `feature-study`, and `live-test`, as shown above.
+Use each command's `--help` for its supported options. `analyze`, `fit`, `train`, `evaluate`, and NN studies accept repeated datasets.
+Root option `--dataset-byte-budget` defaults to 268435456 bytes across combined datasets and can be increased explicitly.
+This memory/input budget is separate from sample count; no fixed 100-drop or 1000-drop dataset limit is imposed.
+
+Trace horizons are bounded at 10000 frames, ensembles at 128 members, and individual round files at eight MiB.
+Integration rejects states beyond its supported travel/drag/lift budget.
+These workflows need a checkout and locked environment. Player actions remain explicit `buy` or interactive `play` commands.

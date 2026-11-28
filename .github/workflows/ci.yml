@@ -1,0 +1,32 @@
+name: CI
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    uses: ./.github/workflows/stage-quality.yml
+  test:
+    uses: ./.github/workflows/stage-test.yml
+  required:
+    name: Required checks
+    needs: [quality, test]
+    if: ${{ always() }}
+    # Public x64 standard runner: 4 vCPU, 16 GiB RAM. Only joins producer results.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every producer
+        env:
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: test "$QUALITY_RESULT" = success && test "$TEST_RESULT" = success
