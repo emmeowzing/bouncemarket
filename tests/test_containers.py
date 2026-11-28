@@ -91,6 +91,81 @@ def test_image_publication_requires_branch_authority_and_activation(
         publish.main()
 
 
+@pytest.mark.parametrize(
+    ("reference", "private", "repository", "default_branch", "allowed"),
+    [
+        ("refs/heads/main", False, "example/research", "main", True),
+        ("refs/heads/feature", False, "example/research", "main", False),
+        ("refs/heads/main", True, "example/research", "main", False),
+        ("refs/heads/main", False, "another/research", "main", False),
+        ("refs/heads/None", False, "example/research", None, False),
+        ("refs/heads/", False, "example/research", "", False),
+    ],
+)
+def test_image_publication_requires_public_default_branch(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    reference: str,
+    private: bool,
+    repository: str,
+    default_branch: str | None,
+    allowed: bool,
+) -> None:
+    """
+    Admit the public default branch only, keeping retention deployed before registry mutation.
+
+    Args:
+        tmp_path (Path): Isolated platform event file and unused artifact root.
+        monkeypatch (pytest.MonkeyPatch): Synthetic platform context and publication boundary.
+        reference (str): Branch requesting publication.
+        private (bool): Authoritative repository visibility from the event.
+        repository (str): Repository claimed by the event.
+        default_branch (str | None): Authoritative default branch, including invalid missing metadata.
+        allowed (bool): Whether the complete context authorizes the publication boundary.
+
+    Returns:
+        None: Unauthorized contexts fail before Docker or registry access.
+    """
+    event_path = tmp_path / "event.json"
+    event_path.write_text(json.dumps({"repository": {"full_name": repository, "private": private, "default_branch": default_branch}}))
+    monkeypatch.setattr(sys, "argv", ["publish", "--root", str(tmp_path)])
+    for name, value in {
+        "GITHUB_EVENT_NAME": "push",
+        "GITHUB_REF": reference,
+        "GITHUB_REPOSITORY": "example/research",
+        "GITHUB_SHA": "a" * 40,
+        "GITHUB_EVENT_PATH": str(event_path),
+        "BOUNCEMARKET_CONTAINER_PUBLICATION": "true",
+    }.items():
+        monkeypatch.setitem(env, name, value)
+    monkeypatch.delitem(env, "GITHUB_STEP_SUMMARY", raising=False)
+    calls: list[tuple[Path, str, str]] = []
+
+    def record_publication(root: Path, selected_repository: str, revision: str) -> dict[str, str]:
+        """
+        Record the admitted publication without invoking Docker or the registry.
+
+        Args:
+            root (Path): Selected accepted artifact directory.
+            selected_repository (str): Repository passed through the authority check.
+            revision (str): Immutable revision passed through the authority check.
+
+        Returns:
+            dict[str, str]: Empty synthetic publication result.
+        """
+        calls.append((root, selected_repository, revision))
+        return {}
+
+    monkeypatch.setattr(publish, "publish", record_publication)
+    if allowed:
+        assert publish.main() == 0
+        assert calls == [(tmp_path, "example/research", "a" * 40)]
+    else:
+        with pytest.raises(ValueError, match="public repository's default branch"):
+            publish.main()
+        assert not calls
+
+
 def test_container_workflow_preserves_independent_checks_and_writer_boundaries() -> None:
     """
     Follow actual image consumers through build, verification, publication and independent maintenance.
@@ -105,11 +180,14 @@ def test_container_workflow_preserves_independent_checks_and_writer_boundaries()
         assert "needs" not in jobs[name]
     assert set(jobs["container-publish"]["needs"]) == {"quality", "test", "containers"}
     assert "github.event_name == 'push'" in jobs["container-publish"]["if"]
-    assert "startsWith(github.ref, 'refs/heads/')" in jobs["container-publish"]["if"]
+    assert "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)" in jobs["container-publish"]["if"]
     assert "vars.BOUNCEMARKET_CONTAINER_PUBLICATION == 'true'" in jobs["container-publish"]["if"]
     assert jobs["container-publish"]["permissions"] == {"contents": "read", "packages": "write"}
     assert set(jobs["required"]["needs"]) == {"quality", "test", "containers"}
     producer = yaml.safe_load((root / ".github/workflows/stage-container.yml").read_text())
+    archive_steps = [step for step in producer["jobs"]["build"]["steps"] if "if" in step]
+    assert len(archive_steps) == 2
+    assert all("github.ref == format('refs/heads/{0}', github.event.repository.default_branch)" in step["if"] for step in archive_steps)
     matrix = producer["jobs"]["build"]["strategy"]["matrix"]["include"]
     assert {item["architecture"] for item in matrix} == {"amd64", "arm64"}
     assert producer["jobs"]["build"]["strategy"]["fail-fast"] is False

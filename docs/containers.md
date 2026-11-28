@@ -40,8 +40,9 @@ variable `BOUNCEMARKET_CONTAINER_PUBLICATION` is exactly `true`. Once the reposi
 gh variable set BOUNCEMARKET_CONTAINER_PUBLICATION --repo emmeowzing/bouncemarket --body true
 ```
 
-This enables publication on subsequent trusted branch pushes and manual branch CI runs. An existing branch run can be retried with
-**Re-run all jobs** after activation; manual dispatch becomes available after the workflow reaches the default branch. PRs cannot publish.
+Publication additionally requires the default branch. Merge the reviewed container workflows before activation so scheduled retention is
+deployed alongside publishing. GitHub runs [scheduled workflows from the default branch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+After activation, a default-branch run can be retried with **Re-run all jobs**, or manually dispatched. Feature branches and PRs cannot publish.
 To disable publication and registry maintenance, set the same variable to `false`; previously uploaded artifacts remain until separately
 removed or an enabled retention run deletes them.
 
@@ -147,7 +148,7 @@ simulation/training/evaluation/plot outputs, and observed SIGTERM cancellation. 
 `--debug` adds non-sensitive diagnostics. The probe is mounted read-only for testing and is not installed in production.
 
 CI starts native amd64 and arm64 image builds alongside source checks and tests. Each producer validates both targets and retains their
-accepted Docker config IDs and image bytes when registry publication is enabled. Only an opted-in trusted repository branch run can
+accepted Docker config IDs and image bytes when registry publication is enabled. Only an opted-in default-branch run can
 publish, after every producer succeeds. The
 publisher consumes those exact artifacts without rebuilding, verifies config IDs, pushes architecture variants and assembles manifests.
 Its token has `packages:write` only for that job. PRs receive build/test checks without registry write authority. Preview config receipts

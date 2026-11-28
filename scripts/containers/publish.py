@@ -89,6 +89,21 @@ def main() -> int:
         raise ValueError("Only trusted repository branch runs may publish development images")
     if env.get("BOUNCEMARKET_CONTAINER_PUBLICATION") != "true":
         raise ValueError("Container publication requires explicit GHCR activation for this repository")
+
+    # Publish only where the scheduled retention workflow is deployed alongside the image producers.
+    event_path = env.get("GITHUB_EVENT_PATH")
+    event = json.loads(Path(event_path).read_bytes()) if event_path else {}
+    repository = event.get("repository", {}) if isinstance(event, dict) else {}
+    default_branch = repository.get("default_branch") if isinstance(repository, dict) else None
+    if (
+        not isinstance(repository, dict)
+        or repository.get("private") is not False
+        or repository.get("full_name") != env.get("GITHUB_REPOSITORY")
+        or not isinstance(default_branch, str)
+        or not default_branch
+        or env.get("GITHUB_REF") != "refs/heads/" + default_branch
+    ):
+        raise ValueError("Only the public repository's default branch may publish development images")
     result = publish(arguments.root, env.get("GITHUB_REPOSITORY", ""), env.get("GITHUB_SHA", ""))
     if summary := env.get("GITHUB_STEP_SUMMARY"):
         with Path(summary).open("a", encoding="utf-8") as stream:
