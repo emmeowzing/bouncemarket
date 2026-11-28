@@ -26,7 +26,7 @@ Interactive play refreshes a public update before each prompt. The server price 
 
 ## Reproduce checks
 
-Install the locked documentation tools with `npm --prefix scripts/documentation ci --ignore-scripts` using the Node version in `.node-version`.
+Install the locked documentation tools with `npm --prefix scripts/documentation ci --ignore-scripts` using the Node version in `.tool-versions`.
 Follow [the hook suite](hooks.md) for installation, individual check IDs, stage behavior, and supported input boundaries.
 
 ```bash

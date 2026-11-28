@@ -1,7 +1,17 @@
 /** Exercise real parser acceptance and rejection while preserving literal examples. */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { checkDocument, createContext } from "./check.mjs";
+
+test("the plain local and CI launchers use the declared Node runtime", () => {
+  const source = readFileSync(new URL("../../.tool-versions", import.meta.url), "utf8");
+  const version = source.match(/^nodejs\s+(\S+)$/m)?.[1];
+  assert.ok(version);
+  assert.equal(process.versions.node, version);
+  const manifest = JSON.parse(readFileSync(new URL("package.json", import.meta.url), "utf8"));
+  assert.equal(manifest.engines.node, `>=${version} <${Number(version.split(".")[0]) + 1}`);
+});
 
 test("math accepts GitHub delimiters and rejects invalid expressions", async () => {
   const context = await createContext("math");

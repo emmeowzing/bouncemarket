@@ -10,5 +10,5 @@
 /Brewfile @emmeowzing
 /.pre-commit-config.yaml @emmeowzing
 /.python-version @emmeowzing
-/.node-version @emmeowzing
+/.tool-versions @emmeowzing
 /.gitignore @emmeowzing

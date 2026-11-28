@@ -82,7 +82,7 @@ def test_hook_stages_and_ci_consume_the_same_named_checks() -> None:
     steps = workflow["jobs"]["check"]["steps"]
     assert any(step.get("run") == "npm --prefix scripts/documentation ci --ignore-scripts" for step in steps)
     assert any(step.get("run") == "poetry run pre-commit run --all-files --hook-stage manual" for step in steps)
-    assert any(step.get("with", {}).get("node-version-file") == ".node-version" for step in steps)
+    assert any(step.get("with", {}).get("node-version-file") == ".tool-versions" for step in steps)
 
 
 def test_actionlint_uses_the_locked_shellcheck(tmp_path: Path) -> None:

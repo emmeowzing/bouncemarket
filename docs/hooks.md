@@ -1,7 +1,9 @@
 # Development hooks
 
 The hook suite uses this checkout's locked Python and JavaScript tools. Install Python 3.13, Poetry, and Node 26
-as recorded in `.python-version` and `.node-version`. On macOS, `brew bundle install --file=Brewfile` supplies the system prerequisites.
+as recorded in `.python-version` and `.tool-versions`. On macOS, `brew bundle install --file=Brewfile` supplies the system prerequisites.
+
+The Node pin in `.tool-versions` is shared by asdf and CI. With asdf installed, `asdf install` installs that selected runtime.
 
 Run from the repository root:
 
