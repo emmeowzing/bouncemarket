@@ -80,6 +80,8 @@ docker run --rm ghcr.io/emmeowzing/bouncemarket-dev:edge \
 For the commands below, supply your existing browser player UUID as `BOUNCEMARKET_PLAYER_ID` through your secret manager.
 In the game's browser developer console, `localStorage.getItem("playerId")` retrieves it. Treat it as a bearer credential.
 Keep it out of command arguments, shell history, Git, captures, and logs. The CLI does not load dotenv files.
+Every fork must provide its own credential or create its own [encrypted observer](docs/research.md#configurable-observer-identity).
+For GitHub Actions, follow the [per-fork observer and secret setup](docs/research-ci.md#setup); no maintainer credential is bundled.
 
 ```bash
 poetry run bouncemarket watch --base-url https://bouncemarket.minhanhday.com --events 10 --seconds 30

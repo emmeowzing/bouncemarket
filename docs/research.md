@@ -26,6 +26,7 @@ launch/result evidence, and completion status. A whole round is the unit of trai
 ## Configurable observer identity
 
 Use an existing browser UUID through `BOUNCEMARKET_PLAYER_ID`, or generate a separate retraceable observer.
+Each installation or fork must supply its own credential. No maintainer observer file, GnuPG key, salt or UUID is included in the repository.
 From the repository root, with GnuPG installed and an existing encryption-capable key available:
 
 ```bash
@@ -49,6 +50,8 @@ Public trajectory outputs remain plaintext with separately selected storage and 
 
 An explicitly present `BOUNCEMARKET_PLAYER_ID` takes precedence, including an empty value that fails validation.
 Otherwise `--player-key` overrides optional `BOUNCEMARKET_PLAYER_KEY`. No dotenv file is loaded.
+For GitHub Actions, follow the [per-fork setup](research-ci.md#setup) to project your own observer into your repository's protected
+environment secrets. Its local encrypted file and decryption key remain yours.
 
 ## Capture 100 drops
 
