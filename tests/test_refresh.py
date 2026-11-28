@@ -20,7 +20,7 @@ from bouncemarket.studies.refresh import RefreshConfig, run_refresh
 from bouncemarket.trajectories.records import Arrival, Trajectory
 from bouncemarket.trajectories.serialization import save_trajectory
 
-from tests.support import analytic_round
+from tests.support import canonical_round
 
 
 def test_refresh_freezes_real_models_before_one_shared_live_sample(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -38,7 +38,7 @@ def test_refresh_freezes_real_models_before_one_shared_live_sample(tmp_path: Pat
     development = tmp_path / "development"
     development.mkdir()
     for index in range(4):
-        trajectory = evolve(analytic_round(f"live-development-{index}", x=20 + index * 40, vx=5), source="live")
+        trajectory = evolve(canonical_round(f"live-development-{index}", start=81 + index * 40), source="live")
         save_trajectory(trajectory, development / f"round-{index}.json")
 
     def board(base_url: str, *, client: httpx.Client | None = None) -> Board:
@@ -52,7 +52,7 @@ def test_refresh_freezes_real_models_before_one_shared_live_sample(tmp_path: Pat
         Returns:
             Board: Independent analytic fixture geometry.
         """
-        return analytic_round().board
+        return canonical_round().board
 
     def history(base_url: str, share_id: str, *, client: httpx.Client | None = None) -> Trajectory:
         """
@@ -67,7 +67,7 @@ def test_refresh_freezes_real_models_before_one_shared_live_sample(tmp_path: Pat
             Trajectory: Complete historical motion distinct from development and live test data.
         """
         assert share_id == "test-segment"
-        return evolve(analytic_round("replay-test-segment", x=95, vx=5), source="historical")
+        return evolve(canonical_round("replay-test-segment", start=195), source="historical")
 
     def capture(
         config: PlayerConfig,
@@ -100,7 +100,7 @@ def test_refresh_freezes_real_models_before_one_shared_live_sample(tmp_path: Pat
             assert not any(key.startswith("live-test-") for key in model["training_rounds"])
         destination.mkdir()
         for index in range(rounds):
-            trajectory = evolve(analytic_round(f"live-test-{index}", x=80 + index * 40, vx=5), source="live")
+            trajectory = evolve(canonical_round(f"live-test-{index}", start=280 + index * 10), source="live")
             for frame in (2, 15, 30):
                 snapshot = evolve(
                     trajectory,

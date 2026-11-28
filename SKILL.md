@@ -19,6 +19,8 @@ poetry run bouncemarket study
 ```
 
 This runs a bounded synthetic CPU experiment with JSON output and stderr audit logs.
+The offline control and simulation commands use the reviewed real 90-pin layout. Preserve its packaged provenance and reject
+physical geometry drift before public research; synthetic test evidence remains separate from live observations.
 Read [the README](README.md) for inputs and [development](docs/development.md) for the observed protocol.
 Help must remain available without importing PyTorch or contacting the game.
 
@@ -41,6 +43,8 @@ Alternatively select the encrypted observer with `--player-key` or `BOUNCEMARKET
 `staged-study` scores fresh batches before fitting their labels, keeps the original validation cohort fixed and exports only improved
 validation checkpoints. `--commit-best` requires a clean checkout and signs local stage checkpoints, without pushing or placing orders.
 `auto-bet` requires explicit order and worst-case game-point limits; never invoke it as a study or validation step.
+The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
+or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.
 `brier-study` plots reliability, resolution, and uncertainty versus motion time from stored online forecasts or matched fixed-model replays.
 Keep one forecast per independent drop at each cutoff; explicit probability rounding changes the decomposed score.

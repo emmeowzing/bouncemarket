@@ -31,7 +31,7 @@ and INFO audit logs on stderr. `--debug` enables diagnostic logging. The ownersh
 | `ruff-check`                   | Python lint and import rules.                                                      |
 | `ruff-format`                  | Python formatting freshness.                                                       |
 | `mypy`                         | Whole-project strict type checking.                                                |
-| `schema-artifacts`             | Packaged JSON Schema definitions and the synthetic demonstration board.            |
+| `schema-artifacts`             | Packaged JSON Schema definitions and the reviewed real game-board snapshot.        |
 | `event-routes`                 | Synthetic fixtures for every declared CI trigger, plus portable skill metadata.    |
 | `documentation-contents`       | Regenerate every root or nested README's bounded table of contents at commit time. |
 | `documentation-contents-check` | Read-only README freshness validation at pre-push and in CI.                       |

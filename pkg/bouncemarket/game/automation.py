@@ -4,6 +4,7 @@ Bound explicitly invoked one-share automation using the packaged or caller-selec
 
 from __future__ import annotations
 
+import json
 import logging
 import math
 from typing import TYPE_CHECKING, Literal
@@ -14,6 +15,8 @@ from bouncemarket.game.client import buy_share
 from bouncemarket.learning.inference import predict_probability
 
 if TYPE_CHECKING:
+    from typing import TextIO
+
     from bouncemarket.game.models import GameState, PlayerConfig
     from bouncemarket.learning.network import PathClassifier
     from bouncemarket.trajectories.records import Trajectory
@@ -36,6 +39,7 @@ class AutomaticBuyer:
         minimum_edge (float): Required model probability minus quoted one-share cost.
         attempted (set[str]): Drop identities whose order was attempted, including unknown outcomes.
         orders (int): Attempt count reserved before each request.
+        stream (TextIO | None): Caller-owned public audit sink for attempts and outcomes, never player credentials.
     """
 
     config: PlayerConfig = field(repr=False)
@@ -45,6 +49,7 @@ class AutomaticBuyer:
     minimum_edge: float = 0.05
     attempted: set[str] = field(factory=set)
     orders: int = 0
+    stream: TextIO | None = field(default=None, repr=False)
 
     def __attrs_post_init__(self) -> None:
         """
@@ -78,7 +83,8 @@ class AutomaticBuyer:
             None: Abstains or reserves one full point before a single order request; no action is retried.
 
         Raises:
-            ValueError: If a forecast or quote is invalid, or the single order fails or has an unknown outcome.
+            ValueError: If a forecast or quote is invalid.
+            GameError: If the single order fails or has an unknown outcome; the reserved attempt remains consumed.
         """
         if (
             not state.dropping
@@ -103,5 +109,37 @@ class AutomaticBuyer:
         # A failed response may follow acceptance; reserve the attempt and full-point budget before any transport effect.
         self.attempted.add(trajectory.round_id)
         self.orders += 1
+        event: dict[str, object] = {
+            "event": "order_attempt",
+            "round_id": trajectory.round_id,
+            "frame": frame,
+            "side": side,
+            "probability_right": probability,
+            "quoted_cost": costs.left if side == "left" else costs.right,
+            "attempt": self.orders,
+            "reserved_points": self.orders,
+        }
+        self._record(event)
         _LOGGER.info("Reserved one automatic %s share attempt, %d/%d attempts used", side, self.orders, self.max_orders)
-        buy_share(self.config, side)
+        from bouncemarket.exceptions import GameError
+
+        try:
+            buy_share(self.config, side)
+        except GameError:
+            self._record(dict(event, event="order_failed_or_unknown"))
+            raise
+        self._record(dict(event, event="order_accepted"))
+
+    def _record(self, event: dict[str, object]) -> None:
+        """
+        Flush one bounded public decision event without changing caller-owned evidence.
+
+        Args:
+            event (dict[str, object]): Public quote, decision and attempt metadata only.
+
+        Returns:
+            None: Appends and flushes the event when an explicit audit stream was supplied.
+        """
+        if self.stream is not None:
+            self.stream.write(json.dumps(event, allow_nan=False) + "\n")
+            self.stream.flush()

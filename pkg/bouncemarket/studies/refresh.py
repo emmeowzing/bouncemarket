@@ -10,6 +10,7 @@ import logging
 import math
 import os
 from datetime import UTC, datetime
+from io import StringIO
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -18,9 +19,10 @@ from attrs import frozen
 
 if TYPE_CHECKING:
     from bouncemarket.game.models import PlayerConfig
+    from bouncemarket.studies.live.predictors import ForecastMethod
     from bouncemarket.trajectories.records import Trajectory
 
-__all__ = ["RefreshConfig", "run_refresh"]
+__all__ = ["RefreshConfig", "acquire_refresh", "fit_refresh", "collect_refresh", "finish_refresh", "run_refresh"]
 
 _LOGGER = logging.getLogger(__name__)
 _LABELS = ("position", "velocity-3", "velocity-9", "acceleration-3", "acceleration-9")
@@ -41,6 +43,7 @@ class RefreshConfig:
         epochs (int): Fixed CPU training budget for all feature variants.
         stride (int): Common announced-frame forecast cadence.
         development_dataset (Path | None): Optional already acquired live development collection.
+        existing_campaign (bool): Explicitly reopen an acquired campaign for a later independent stage.
     """
 
     output: Path
@@ -52,6 +55,7 @@ class RefreshConfig:
     epochs: int = 200
     stride: int = 30
     development_dataset: Path | None = None
+    existing_campaign: bool = False
 
     def __attrs_post_init__(self) -> None:
         """
@@ -78,6 +82,7 @@ class RefreshConfig:
             or not 1 <= self.stride <= 3600
             or self.output.exists()
             and any(self.output.iterdir())
+            and not self.existing_campaign
         ):
             raise ValueError("Use selected public replay IDs, bounded positive budgets, and a new refresh directory")
 
@@ -115,11 +120,13 @@ def _acquire(config: PlayerConfig, settings: RefreshConfig) -> tuple[tuple[Traje
     """
     from bouncemarket.game.board import fetch_board
     from bouncemarket.game.capture import capture_rounds
+    from bouncemarket.game.layout import require_canonical_layout
     from bouncemarket.game.replays import fetch_replay
     from bouncemarket.learning.datasets import combine_datasets, dataset_rounds
     from bouncemarket.trajectories.serialization import save_trajectory
 
     board = fetch_board(config.base_url)
+    require_canonical_layout(board)
     _save(settings.output / "board.json", board)
     history = settings.output / "history"
     history.mkdir()
@@ -208,36 +215,58 @@ def _finish_studies(rounds: tuple[Trajectory, ...], live: tuple[Trajectory, ...]
         render_brier_study(time_decomposition(series), output / "brier-replay", source_sha256=digests)
 
 
-def run_refresh(config: PlayerConfig, settings: RefreshConfig) -> dict[str, object]:
+def acquire_refresh(config: PlayerConfig, settings: RefreshConfig) -> dict[str, object]:
     """
-    Execute one local campaign from fresh public inputs through later live decisions.
+    Collect the selected history and development cohort without fitting or rendering.
 
     Args:
         config (PlayerConfig): Explicit observer configuration, kept out of persisted reports.
-        settings (RefreshConfig): Validated acquisition, partition, training and output settings.
+        settings (RefreshConfig): Bounded collection inputs and owned campaign directory.
 
     Returns:
-        dict[str, object]: Final source/artifact bindings and actual independent collection counts.
+        dict[str, object]: Acquisition start and exact selected historical identities.
     """
-    import torch
+    settings.output.mkdir(parents=True, exist_ok=True)
+    started = datetime.now(UTC).isoformat()
+    rounds, required = _acquire(config, settings)
+    report: dict[str, object] = {"started_at": started, "historical_training_rounds": list(required), "development_rounds": len(rounds)}
+    _save(settings.output / "acquisition.json", report)
+    return report
 
-    from bouncemarket.game.capture import capture_rounds
-    from bouncemarket.learning.datasets import dataset_rounds, split_rounds
-    from bouncemarket.learning.fingerprints import dataset_fingerprint
+
+def _development(settings: RefreshConfig) -> tuple[tuple[Trajectory, ...], tuple[str, ...]]:
+    """
+    Reload one frozen development/history boundary for independent CI stages.
+
+    Args:
+        settings (RefreshConfig): Owned campaign and optional original development directory.
+
+    Returns:
+        tuple[tuple[Trajectory, ...], tuple[str, ...]]: Deduplicated source rounds and explicit historical training identities.
+    """
+    from bouncemarket.learning.datasets import combine_datasets
+
+    acquisition = json.loads((settings.output / "acquisition.json").read_text())
+    rounds = combine_datasets((settings.output / "history", settings.development_dataset or settings.output / "development"))
+    return rounds, tuple(acquisition["historical_training_rounds"])
+
+
+def fit_refresh(settings: RefreshConfig) -> dict[str, object]:
+    """
+    Fit and freeze every real-data method before later evaluation capture.
+
+    Args:
+        settings (RefreshConfig): Original partition seed, training budget and acquired campaign.
+
+    Returns:
+        dict[str, object]: Explicit real-data partition identities and model bindings.
+    """
+    from bouncemarket.learning.datasets import split_rounds
     from bouncemarket.physics.calibration.diagnostics import flight_residuals
     from bouncemarket.physics.calibration.fitting import calibrate
-    from bouncemarket.studies.live.comparison import ComparisonRecorder
-    from bouncemarket.studies.live.predictors import constant_method, neural_method, physical_method, server_method
     from bouncemarket.studies.models.comparison import render_feature_study
-    from bouncemarket.visualization.provenance import source_digests
 
-    started = datetime.now(UTC).isoformat()
-    torch.set_num_threads(1)
-    settings.output.mkdir(parents=True, exist_ok=True)
-    _LOGGER.info(
-        "Starting complete local refresh: %d development and %d later live test drops", settings.development_rounds, settings.test_rounds
-    )
-    rounds, required = _acquire(config, settings)
+    rounds, required = _development(settings)
     training, validation = split_rounds(rounds, settings.seed, required_training_ids=required)
     calibration = calibrate(training)
     residuals = []
@@ -248,23 +277,58 @@ def run_refresh(config: PlayerConfig, settings: RefreshConfig) -> dict[str, obje
         )
     _save(settings.output / "physics-fit.json", {"calibration": calibration, "held_out_rounds": residuals})
     render_feature_study(rounds, settings.output / "models", seed=settings.seed, epochs=settings.epochs, required_training_ids=required)
+    methods = _methods(settings, rounds)
+    report: dict[str, object] = {
+        "frozen_before_live_collection": datetime.now(UTC).isoformat(),
+        "seed": settings.seed,
+        "epochs": settings.epochs,
+        "stride": settings.stride,
+        "methods": [{"key": method.key, "source_sha256": method.source_sha256, "description": method.description} for method in methods],
+        "training_rounds": [item.round_id for item in training],
+        "validation_rounds": [item.round_id for item in validation],
+    }
+    _save(settings.output / "forecast-methods.json", report)
+    _LOGGER.info("Froze %d methods before the later live evaluation cohort", len(methods))
+    return report
+
+
+def _methods(settings: RefreshConfig, rounds: tuple[Trajectory, ...]) -> tuple[ForecastMethod, ...]:
+    """
+    Load only previously frozen method artifacts at a stage boundary.
+
+    Args:
+        settings (RefreshConfig): Owned fitted campaign.
+        rounds (tuple[Trajectory, ...]): Exact development evidence for physical overlap exclusion.
+
+    Returns:
+        tuple[ForecastMethod, ...]: Shared neural, physical, server and neutral method bindings.
+    """
+    from bouncemarket.studies.live.predictors import constant_method, neural_method, physical_method, server_method
+
     methods = tuple(neural_method(settings.output / "models" / f"model-{label}.json", key=label) for label in _LABELS) + (
         physical_method(settings.output / "physics-fit.json", rounds),
         server_method(),
         constant_method(),
     )
-    _save(
-        settings.output / "forecast-methods.json",
-        {
-            "frozen_before_live_collection": datetime.now(UTC).isoformat(),
-            "seed": settings.seed,
-            "epochs": settings.epochs,
-            "stride": settings.stride,
-            "methods": [
-                {"key": method.key, "source_sha256": method.source_sha256, "description": method.description} for method in methods
-            ],
-        },
-    )
+    return methods
+
+
+def collect_refresh(config: PlayerConfig, settings: RefreshConfig) -> int:
+    """
+    Commit shared live forecasts without fitting or generating figures.
+
+    Args:
+        config (PlayerConfig): Explicit existing observer, held only in memory.
+        settings (RefreshConfig): Frozen method campaign and bounded evaluation target.
+
+    Returns:
+        int: Complete independently settled evaluation drops.
+    """
+    from bouncemarket.game.capture import capture_rounds
+    from bouncemarket.studies.live.comparison import ComparisonRecorder
+
+    rounds, _ = _development(settings)
+    methods = _methods(settings, rounds)
     online = settings.output / "live"
     online.mkdir()
     descriptor = os.open(online / "online-predictions.jsonl", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -280,22 +344,66 @@ def run_refresh(config: PlayerConfig, settings: RefreshConfig) -> dict[str, obje
                 on_round=recorder.settle,
             )
         finally:
-            recorder.report(online)
+            _save(online / "capture.json", {"complete_rounds": len(recorder.completed), "target": settings.test_rounds})
+    return count
+
+
+def finish_refresh(settings: RefreshConfig) -> dict[str, object]:
+    """
+    Score committed events and render the collected campaign without game access or refitting live-evaluation methods.
+
+    Args:
+        settings (RefreshConfig): Original budgets, frozen methods and collected source cohorts.
+
+    Returns:
+        dict[str, object]: Exact source/artifact bindings, real-data partitions and observed acquisition counts.
+
+    Raises:
+        ValueError: If an audit event refers to a method outside the frozen inventory.
+    """
+    from bouncemarket.learning.datasets import dataset_rounds
+    from bouncemarket.learning.fingerprints import dataset_fingerprint
+    from bouncemarket.studies.live.comparison import ComparisonRecorder
+    from bouncemarket.studies.live.records import OnlinePrediction
+    from bouncemarket.trajectories.serialization import record_converter
+    from bouncemarket.visualization.provenance import source_digests
+
+    rounds, required = _development(settings)
+    online = settings.output / "live"
+    methods = _methods(settings, rounds)
+    recorder = ComparisonRecorder(methods, StringIO(), settings.stride)
     live = dataset_rounds(online / "rounds")
+    recorder.completed = {trajectory.round_id: trajectory for trajectory in live}
+    with (online / "online-predictions.jsonl").open() as stream:
+        for line in stream:
+            event = json.loads(line)
+            if event["event"] == "settlement":
+                continue
+            key = event.get("method")
+            if key not in recorder.predictions:
+                raise ValueError("Committed forecast refers to a method outside the frozen inventory")
+            if event["event"] == "prediction":
+                recorder.predictions[key].append(record_converter().structure(event["observation"], OnlinePrediction))
+            elif event["event"] == "abstention":
+                recorder.unavailable[key] += 1
+    recorder.report(online)
     _finish_studies(rounds, live, settings)
+    acquisition = json.loads((settings.output / "acquisition.json").read_text())
+    frozen = json.loads((settings.output / "forecast-methods.json").read_text())
+    count = len(live)
     artifacts = {
         str(path.relative_to(settings.output)): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in sorted(settings.output.rglob("*"))
         if path.is_file()
     }
     report: dict[str, object] = {
-        "started_at": started,
+        "started_at": acquisition["started_at"],
         "finished_at": datetime.now(UTC).isoformat(),
         "device": "cpu",
         "historical_training_rounds": required,
         "live_development_rounds": settings.development_rounds,
-        "training_rounds": [item.round_id for item in training],
-        "validation_rounds": [item.round_id for item in validation],
+        "training_rounds": frozen["training_rounds"],
+        "validation_rounds": frozen["validation_rounds"],
         "later_live_test_rounds": count,
         "target_live_test_rounds": settings.test_rounds,
         "target_reached": count >= settings.test_rounds,
@@ -310,3 +418,23 @@ def run_refresh(config: PlayerConfig, settings: RefreshConfig) -> dict[str, obje
     _save(settings.output / "refresh.json", report)
     _LOGGER.info("Completed local refresh with %d artifacts and %d later live test drops", len(artifacts), count)
     return report
+
+
+def run_refresh(config: PlayerConfig, settings: RefreshConfig) -> dict[str, object]:
+    """
+    Execute the same explicitly staged campaign locally in dependency order.
+
+    Args:
+        config (PlayerConfig): Existing observer, kept out of reports.
+        settings (RefreshConfig): Bounded acquisition, fitting and rendering contract.
+
+    Returns:
+        dict[str, object]: Final campaign evidence after acquisition, frozen fitting and later live scoring.
+    """
+    import torch
+
+    torch.set_num_threads(1)
+    acquire_refresh(config, settings)
+    fit_refresh(settings)
+    collect_refresh(config, settings)
+    return finish_refresh(settings)

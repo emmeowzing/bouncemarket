@@ -174,6 +174,7 @@ def run_staged_study(
     seed: int = 7,
     commit_best: bool = False,
     max_bytes: int = 256 * 1024 * 1024,
+    render: bool = True,
 ) -> dict[str, object]:
     """
     Capture bounded fresh stages, score before fitting, and select checkpoints against one frozen validation cohort.
@@ -191,6 +192,7 @@ def run_staged_study(
         seed (int): Replayable parameter initialization and stable training order.
         commit_best (bool): Require a clean existing checkout and sign each completed stage's local checkpoint.
         max_bytes (int): Aggregate byte budget for the original stored dataset inputs.
+        render (bool): Render stage figures locally; False defers presentation to a separate CI consumer.
 
     Returns:
         dict[str, object]: Actual sample coverage, stage/model bindings and prequential results, including a partial final stage.
@@ -316,8 +318,9 @@ def run_staged_study(
         _write_progress(output, report)
         from bouncemarket.studies.live.staged_rendering import record_staged_plots, render_staged_study
 
-        render_staged_study(tuple(scores), tuple(stages), output)
-        record_staged_plots(output, hashlib.sha256((output / "data/progress.json").read_bytes()).hexdigest())
+        if render:
+            render_staged_study(tuple(scores), tuple(stages), output)
+            record_staged_plots(output, hashlib.sha256((output / "data/progress.json").read_bytes()).hexdigest())
         _LOGGER.info(
             "Completed stage %d: %d/%d fresh drops; candidate selected=%s; validation Brier %.6f", stage, len(live), target, improved, best
         )

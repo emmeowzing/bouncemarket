@@ -24,17 +24,12 @@ def _simulate(arguments: argparse.Namespace) -> int:
     Raises:
         ValueError: If a mesh animation is requested for the unsupported candidate engine.
     """
-    from importlib.resources import files
-
     from bouncemarket.game.board import parse_board
+    from bouncemarket.game.layout import canonical_board, require_canonical_layout
     from bouncemarket.physics.simulation import simulate_dataset
 
-    board_data = (
-        arguments.board.read_text(encoding="utf-8")
-        if arguments.board is not None
-        else files("bouncemarket").joinpath("assets/demo-board.json").read_text(encoding="utf-8")
-    )
-    board = parse_board(json.loads(board_data))
+    board = parse_board(json.loads(arguments.board.read_text(encoding="utf-8"))) if arguments.board is not None else canonical_board()
+    require_canonical_layout(board)
     if arguments.engine == "server":
         from bouncemarket.physics.server.simulation import simulate_server_dataset
 

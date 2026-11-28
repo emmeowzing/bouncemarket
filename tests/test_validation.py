@@ -86,7 +86,7 @@ def test_schema_guard_rejects_invalid_contract_or_example(tmp_path: Path, defect
     schemas.mkdir(parents=True)
     assets.mkdir(parents=True)
     board = schemas / "board.json"
-    example = assets / "demo-board.json"
+    example = assets / "game-board.json"
     board.write_text('{"type":"object","required":["x"]}', encoding="utf-8")
     example.write_text('{"x":1}', encoding="utf-8")
     assert check.schema_findings(tmp_path) == []
@@ -118,7 +118,7 @@ def test_schema_references_do_not_fetch_network_resources(tmp_path: Path, monkey
     schemas.mkdir(parents=True)
     assets.mkdir(parents=True)
     (schemas / "board.json").write_text('{"$ref":"https://example.com/unavailable-schema"}', encoding="utf-8")
-    (assets / "demo-board.json").write_text("{}", encoding="utf-8")
+    (assets / "game-board.json").write_text("{}", encoding="utf-8")
     attempts: list[object] = []
 
     def forbid(request: object) -> None:

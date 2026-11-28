@@ -48,12 +48,15 @@ def _mesh(arguments: argparse.Namespace) -> int:
     Returns:
         int: Zero after both GIFs and their interpretation receipt are written.
     """
+    from bouncemarket.game.layout import require_canonical_layout
     from bouncemarket.physics.server.records import ServerParameters
     from bouncemarket.trajectories.serialization import load_trajectory
     from bouncemarket.visualization.mesh import render_mesh_animations
 
+    trajectory = load_trajectory(arguments.input)
+    require_canonical_layout(trajectory.board)
     report = render_mesh_animations(
-        load_trajectory(arguments.input),
+        trajectory,
         arguments.output,
         parameters=ServerParameters(arguments.gravity, arguments.restitution),
         every=arguments.every,

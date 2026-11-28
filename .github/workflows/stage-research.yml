@@ -1,0 +1,68 @@
+name: Research producer
+"on":
+  workflow_call:
+    inputs:
+      source_revision:
+        required: true
+        type: string
+      phase:
+        required: true
+        type: string
+      input_artifact:
+        default: ""
+        type: string
+      output_artifact:
+        required: true
+        type: string
+      environment:
+        default: research
+        type: string
+    secrets:
+      BOUNCEMARKET_PLAYER_ID:
+        required: false
+    outputs:
+      artifact:
+        value: ${{ jobs.compute.outputs.artifact || jobs.collection.outputs.artifact }}
+jobs:
+  compute:
+    if: ${{ inputs.phase != 'acquire' && inputs.phase != 'collect' }}
+    # Public standard x64: 4 vCPU, 16 GiB RAM. CPU fitting/rendering and locked scientific dependencies.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      artifact: ${{ inputs.output_artifact }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
+        with:
+          ref: ${{ inputs.source_revision }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/research-phase
+        env:
+          BOUNCEMARKET_BASE_URL: ${{ vars.BOUNCEMARKET_BASE_URL }}
+        with:
+          phase: ${{ inputs.phase }}
+          input-artifact: ${{ inputs.input_artifact }}
+          output-artifact: ${{ inputs.output_artifact }}
+  collection:
+    if: ${{ inputs.phase == 'acquire' || inputs.phase == 'collect' }}
+    # Public standard x64: 4 vCPU, 16 GiB RAM. One bounded observer stream; CPU fitting stays within prequential stages.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: ${{ inputs.environment }}
+    outputs:
+      artifact: ${{ inputs.output_artifact }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.source_revision }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/research-phase
+        env:
+          BOUNCEMARKET_BASE_URL: ${{ vars.BOUNCEMARKET_BASE_URL }}
+          BOUNCEMARKET_PLAYER_ID: ${{ secrets.BOUNCEMARKET_PLAYER_ID }}
+        with:
+          phase: ${{ inputs.phase }}
+          input-artifact: ${{ inputs.input_artifact }}
+          output-artifact: ${{ inputs.output_artifact }}

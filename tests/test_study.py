@@ -13,7 +13,8 @@ from hypothesis import strategies as st
 
 
 @given(seed=st.integers(min_value=0, max_value=2**32 - 2), samples=st.integers(min_value=1, max_value=100))
-@settings(max_examples=20)
+# Real pin-collision solves have bounded work but exceed Hypothesis's default 200 ms; this checks replay laws, not speed.
+@settings(max_examples=20, deadline=None)
 def test_synthetic_replay(seed: int, samples: int) -> None:
     """
     Preserve deterministic shapes and binary labels across generated inputs.
@@ -50,7 +51,7 @@ def test_study_replays_without_global_rng_mutation() -> None:
     second = run_study(config)
     assert first == second
     assert first.device == "cpu"
-    assert first.source == "synthetic-reflecting-paths-v1"
+    assert first.source == "canonical-board-late-prefix-v2"
     assert first.accuracy > 0.85
     assert first.brier_score < first.baseline_brier_score
     assert torch.equal(before, torch.random.get_rng_state())

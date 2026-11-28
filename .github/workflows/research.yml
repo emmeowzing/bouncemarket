@@ -1,0 +1,135 @@
+name: Manual research
+run-name: Manual ${{ inputs.mode }} study by ${{ github.actor }}
+"on":
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Full refresh, fixed live forecasts, staged learning, or explicitly bounded betting
+        type: choice
+        options: [refresh, live, train, bet]
+        default: refresh
+        required: true
+      rounds:
+        description: Later complete live drops, or fresh staged-training drops
+        type: number
+        default: 10
+        required: true
+      development_rounds:
+        description: Refresh-only development cohort
+        type: number
+        default: 20
+      seconds:
+        description: Per-collection connection budget, at most 3600 seconds
+        type: number
+        default: 1200
+      epochs:
+        description: Fixed CPU fitting budget
+        type: number
+        default: 200
+      max_orders:
+        description: REQUIRED for bet; maximum one-share attempts for this dispatch; leave blank for other modes
+        type: string
+        default: ""
+      max_points:
+        description: REQUIRED for bet; worst-case game points reserving one whole point per attempt
+        type: string
+        default: ""
+      minimum_edge:
+        description: Bet-only minimum model probability minus actual quoted one-share cost
+        type: number
+        default: 0.05
+      history_reference:
+        description: Refresh-only retained public historical selection
+        type: string
+        default: studies/historical/data/2026-11-28/round-replay-FYv-qiLU.json
+permissions:
+  contents: read
+concurrency:
+  group: manual-game-observer
+  cancel-in-progress: false # Serialize the existing observer and preserve every dispatch's budget and evidence.
+jobs:
+  quality:
+    uses: ./.github/workflows/stage-quality.yml
+  test:
+    uses: ./.github/workflows/stage-test.yml
+  resolve:
+    uses: ./.github/workflows/stage-research.yml
+    with:
+      source_revision: ${{ github.sha }}
+      phase: resolve
+      output_artifact: research-resolved-${{ github.run_id }}-${{ github.run_attempt }}
+  acquire:
+    needs: resolve
+    if: ${{ inputs.mode == 'refresh' }}
+    uses: ./.github/workflows/stage-research.yml
+    with:
+      source_revision: ${{ github.sha }}
+      phase: acquire
+      input_artifact: ${{ needs.resolve.outputs.artifact }}
+      output_artifact: research-acquired-${{ github.run_id }}-${{ github.run_attempt }}
+    secrets:
+      BOUNCEMARKET_PLAYER_ID: ${{ secrets.BOUNCEMARKET_PLAYER_ID }}
+  fit:
+    needs: acquire
+    if: ${{ inputs.mode == 'refresh' }}
+    uses: ./.github/workflows/stage-research.yml
+    with:
+      source_revision: ${{ github.sha }}
+      phase: fit
+      input_artifact: ${{ needs.acquire.outputs.artifact }}
+      output_artifact: research-fitted-${{ github.run_id }}-${{ github.run_attempt }}
+  collect:
+    needs: [resolve, fit]
+    if: ${{ !cancelled() && inputs.mode != 'bet' && needs.resolve.result == 'success' && ((inputs.mode == 'refresh' && needs.fit.result == 'success') || (inputs.mode != 'refresh' && needs.fit.result == 'skipped')) }}
+    uses: ./.github/workflows/stage-research.yml
+    with:
+      source_revision: ${{ github.sha }}
+      phase: collect
+      input_artifact: ${{ needs.fit.outputs.artifact || needs.resolve.outputs.artifact }}
+      output_artifact: research-collected-${{ github.run_id }}-${{ github.run_attempt }}
+    secrets:
+      BOUNCEMARKET_PLAYER_ID: ${{ secrets.BOUNCEMARKET_PLAYER_ID }}
+  bet:
+    needs: [resolve, quality, test]
+    if: ${{ inputs.mode == 'bet' }} # Orders wait for source checks; non-spending collectors remain independent.
+    uses: ./.github/workflows/stage-research.yml
+    with:
+      source_revision: ${{ github.sha }}
+      phase: collect
+      environment: betting
+      input_artifact: ${{ needs.resolve.outputs.artifact }}
+      output_artifact: research-collected-${{ github.run_id }}-${{ github.run_attempt }}
+    secrets:
+      BOUNCEMARKET_PLAYER_ID: ${{ secrets.BOUNCEMARKET_PLAYER_ID }}
+  render:
+    needs: [collect, bet]
+    if: ${{ !cancelled() && ((inputs.mode == 'bet' && needs.bet.result == 'success' && needs.collect.result == 'skipped') || (inputs.mode != 'bet' && needs.collect.result == 'success' && needs.bet.result == 'skipped')) }}
+    uses: ./.github/workflows/stage-research.yml
+    with:
+      source_revision: ${{ github.sha }}
+      phase: render
+      input_artifact: ${{ needs.collect.outputs.artifact || needs.bet.outputs.artifact }}
+      output_artifact: research-rendered-${{ github.run_id }}-${{ github.run_attempt }}
+  publish:
+    needs: [quality, test, render]
+    if: ${{ !cancelled() && needs.quality.result == 'success' && needs.test.result == 'success' && needs.render.result == 'success' }}
+    uses: ./.github/workflows/stage-research-publish.yml
+    permissions:
+      contents: write
+      pull-requests: write
+    with:
+      input_artifact: ${{ needs.render.outputs.artifact }}
+  required:
+    name: Required research checks
+    needs: [quality, test, resolve, acquire, fit, collect, bet, render, publish]
+    if: ${{ always() }}
+    # Public standard x64: 4 vCPU, 16 GiB RAM. A bounded result join, no scientific work or credentials.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Reject failed, cancelled or unexpectedly skipped producers
+        env:
+          ACCEPTED: ${{ needs.quality.result == 'success' && needs.test.result == 'success' && needs.resolve.result == 'success' && needs.render.result == 'success' && needs.publish.result == 'success' && ((inputs.mode == 'refresh' && needs.acquire.result == 'success' && needs.fit.result == 'success' && needs.collect.result == 'success' && needs.bet.result == 'skipped') || (inputs.mode == 'bet' && needs.acquire.result == 'skipped' && needs.fit.result == 'skipped' && needs.collect.result == 'skipped' && needs.bet.result == 'success') || ((inputs.mode == 'live' || inputs.mode == 'train') && needs.acquire.result == 'skipped' && needs.fit.result == 'skipped' && needs.collect.result == 'success' && needs.bet.result == 'skipped')) }}
+        run: |
+          printf 'INFO Checking required research producer results\n' >&2
+          test "$ACCEPTED" = true

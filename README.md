@@ -1,6 +1,6 @@
 # Bounce Market Prediction
 
-[![Combined statement and branch coverage (local): 88.04%](https://img.shields.io/badge/local%20coverage-88.04%25-2F6B2E?labelColor=241A15)](docs/verification.md)
+[![Combined statement and branch coverage (local): 89.50%](https://img.shields.io/badge/local%20coverage-89.50%25-2F6B2E?labelColor=241A15)](docs/verification.md)
 
 My independent CLI and CPU modeling studies for the [Bounce Market points game](https://bouncemarket.minhanhday.com/).
 Inspect the board, collect public game events, choose individual orders interactively, and run reproducible CPU experiments.
@@ -99,10 +99,13 @@ The [endpoint inventory](docs/endpoints.md) documents all routes observed in the
 poetry run bouncemarket study --seed 7 --train-samples 1024 --test-samples 256 --epochs 100 --threads 1
 ```
 
-The bounded study trains a small PyTorch classifier on independent synthetic trajectories with reflecting side walls.
-Training and held-out trajectories use separate seeded generators. This checks the research pipeline;
-its toy trajectories do not reproduce the game's server-side pin collisions or establish live-game prediction accuracy.
-Reports use JSON rather than executable model serialization.
+The bounded study trains a small PyTorch classifier on independent drops using the reviewed 90-pin game board
+and the pinned server-arithmetic simulator. Its late offline features begin just below the last pin row.
+Training and held-out drops use separate seeded generators. This is a learnable pipeline control, without live-game accuracy
+or betting-return claims. Reports use JSON rather than executable model serialization.
+
+For manually dispatched collection, staged learning, and explicitly bounded betting in GitHub Actions,
+see [manual research CI](docs/research-ci.md). Collection, fitting, offline rendering, and a results PR have separate stages.
 
 ## Saved studies
 

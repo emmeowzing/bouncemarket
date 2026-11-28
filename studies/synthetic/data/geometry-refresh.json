@@ -1,0 +1,48 @@
+{
+  "observed_date": "2026-11-28",
+  "source_boundary": "91b94abb6eb2da0768dbba23352e8aee91a84f69",
+  "reason": "Replace nine-pin demonstration inputs with the reviewed ordered 90-pin game geometry; replace the reflecting-path control with a physical late-prefix control.",
+  "board_receipt": "../../../pkg/bouncemarket/assets/board-provenance.json",
+  "files": {
+    "data/control.json": {
+      "previous_sha256": "74bd96684b94d202b1297e5d74d403072218913e3cf5346bd5dde0bcc6c04e0e",
+      "sha256": "65e6f33dc36d53183c3427a01585b8f5cc6e5ef965b87646af1ca068402d3164"
+    },
+    "data/candidate-1000/simulation.json": {
+      "previous_sha256": "9cb5968c389fcc75adec4d87505115ca122651583f39a1a96edb5d5569869e16",
+      "sha256": "ef74fae0959d0317c478399240843930957f49a434762e3fbe53658338a32bf7"
+    },
+    "data/native-240/simulation.json": {
+      "previous_sha256": "ce0bcf7de545cddd2643183da13f2572098551da71832922525756b61fb0d4a8",
+      "sha256": "15d428410461c2c1cf252300bd6367f13c022802ec7b7301be47eeeaee388290"
+    },
+    "data/native-240/round-synthetic-server-7-000000.json": {
+      "previous_sha256": "cd52c974ff5647e4dce0176359e367f16b44b6fb1b793aaeab0f1a74d800f649",
+      "sha256": "95245a15509075089dfe417f1dcf09d84506e10f61599b4165cd018a14a26823"
+    },
+    "data/simulation-001-mesh-inputs.json": {
+      "previous_sha256": "2fb4675dc890ca7f795c733730d37730605acd424037b1773f30d4e962f6afac",
+      "sha256": "451c4fb936dc35c0de8f55e22ff63632e0517a432652e01f7221d3669fd80c1c"
+    },
+    "data/simulation-001-mesh.json": {
+      "previous_sha256": "f6691f95ea8f5dc201f0afb2886d6055cfe896fdf605ef62e3933590720a54e1",
+      "sha256": "aa5a8c9d1b21e098457178c6c130ce43dafb61abcceb4f4be78e455ffb6dfd4c"
+    },
+    "simulation-001-adaptive-mesh.gif": {
+      "previous_sha256": "518e7c8d089024894d9694c27c8b5624f8dc0acdd8e3d79055a003e4d4bb9631",
+      "sha256": "edad9a79ebbaaac0d1bb77bf8c99f2c3188ad7b63cbd3c4dc49b7f3982e0e6d8"
+    },
+    "simulation-001-board-probability.gif": {
+      "previous_sha256": "f01a01b4f4f6959b05cd45cf134aa0dd375c1932305e41b2cc373e3d1f00364e",
+      "sha256": "80739ac49071d12db2805885086c0de52682881a8076680720b173f254c652ff"
+    }
+  },
+  "retained_history": "Prior synthetic measurements and demonstration assets remain in Git history at source_boundary.",
+  "validation": "Every retained round uses the reviewed physical layout. Synthetic late-prefix scores do not establish live-game prediction or trading performance.",
+  "renamed_round": {
+    "previous_path": "data/candidate-1000/round-synthetic-406f5408cedd-000000.json",
+    "previous_sha256": "89c4ee9b84edb97f0b9cc234f256ebc0ec0f182e07021cf0a2b22245e03d1cbf",
+    "path": "data/candidate-1000/round-synthetic-26cf85ed0b14-000000.json",
+    "sha256": "b480f9407791fe2b813074e504866d2ff98418a1ea35b8f997ce3ea579b05bfe"
+  }
+}

@@ -66,27 +66,38 @@ class StudyResult:
 
 def synthetic_paths(samples: int, seed: int) -> tuple[NDArray[np.float32], NDArray[np.float32]]:
     """
-    Generate distinct straight trajectories with reflecting side walls.
+    Generate independent canonical-board drops and sample their first post-last-row states.
 
     Args:
         samples (int): Positive trajectory count.
         seed (int): Seed consumed only by this function's local NumPy generator.
 
     Returns:
-        tuple[NDArray[np.float32], NDArray[np.float32]]: Features x, y, vx, vy and right-side binary outcomes.
+        tuple[NDArray[np.float32], NDArray[np.float32]]: Normalized physical states and settled labels; a late offline control.
 
     Raises:
-        ValueError: If the count is nonpositive or the seed is invalid.
+        ValueError: If the count or seed is invalid, or a simulated drop remains unresolved within the fixed horizon.
     """
     if samples <= 0:
         raise ValueError("samples must be positive")
-    random = np.random.default_rng(seed)
-    features = random.uniform([0.0, 0.0, -0.35, 0.4], [1.0, 0.8, 0.35, 1.0], size=(samples, 4)).astype(np.float32)
+    from bouncemarket.game.layout import canonical_board
+    from bouncemarket.physics.server.prior import LaunchPrior
+    from bouncemarket.physics.server.solver import simulate_server
 
-    # Fold the unbounded landing coordinate into [0, 1] to model wall reflections.
-    remaining = (1.0 - features[:, 1]) / features[:, 3]
-    landing = 1.0 - np.abs((features[:, 0] + features[:, 2] * remaining) % 2.0 - 1.0)
-    labels = (landing >= 0.5).astype(np.float32)
+    board = canonical_board()
+    prior = LaunchPrior(board.width)
+    features = np.empty((samples, 4), dtype=np.float32)
+    labels = np.empty(samples, dtype=np.float32)
+
+    # Physical drops retain the real pins; the deliberately late prefix is a learnable pipeline control, not live evidence.
+    for index in range(samples):
+        random = np.random.default_rng(np.random.SeedSequence([seed, index]))
+        trace = simulate_server(board, prior.start(int(random.integers(0, 2**53))))
+        if not trace.landed:
+            raise ValueError("Canonical synthetic control did not resolve within the fixed solver horizon")
+        state = next((state for state in trace.states if state.y > board.last_row_y), trace.states[-1])
+        features[index] = (state.x / board.width, state.y / board.height, state.vx / board.width, state.vy / board.height)
+        labels[index] = float(trace.outcome == "right")
     return features, labels
 
 
@@ -111,4 +122,4 @@ def run_study(config: StudyConfig) -> StudyResult:
         accuracy = ((probability >= 0.5) == (y_test >= 0.5)).float().mean().item()
         brier = ((probability - y_test) ** 2).mean().item()
     _LOGGER.info("Completed CPU study: accuracy=%.4f brier=%.4f", accuracy, brier)
-    return StudyResult("synthetic-reflecting-paths-v1", "cpu", str(torch.__version__), np.__version__, config, accuracy, brier)
+    return StudyResult("canonical-board-late-prefix-v2", "cpu", str(torch.__version__), np.__version__, config, accuracy, brier)

@@ -169,7 +169,7 @@ def schema_findings(root: Path) -> list[Finding]:
     if "board.json" not in definitions:
         raise ValueError("Missing packaged board schema")
     board_schema = definitions["board.json"]
-    example = root / "pkg/bouncemarket/assets/demo-board.json"
+    example = root / "pkg/bouncemarket/assets/game-board.json"
     try:
         validator_for(board_schema)(board_schema, registry=Registry()).validate(json.loads(example.read_text(encoding="utf-8")))
     except ValidationError:
@@ -260,6 +260,13 @@ def validate_event_routes() -> None:
             raise ValueError(f"Malformed synthetic event fixture: {event}")
         if payload["repository"].get("full_name") != "example/research":
             raise ValueError(f"Event fixture must use a synthetic repository: {event}")
+    research_path = _ROOT / ".github/workflows/research.yml"
+    if research_path.exists():
+        research = yaml.safe_load(research_path.read_text())
+        for mode in research["on"]["workflow_dispatch"]["inputs"]["mode"]["options"]:
+            scenario = _ROOT / f"tests/fixtures/events/research/{mode}.json"
+            if not scenario.is_file() or json.loads(scenario.read_text()).get("inputs", {}).get("mode") != mode:
+                raise ValueError(f"Missing or mismatched manual research event fixture: {mode}")
     for name in markdown_paths():
         path = _ROOT / name
         if path.name.casefold() == "readme.md" and _CONTENTS_MARKER not in path.read_text(encoding="utf-8"):
