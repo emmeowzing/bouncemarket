@@ -184,7 +184,9 @@ def render_market(output: Path) -> dict[str, object]:
     evaluation = score_predictions(selected, completed, training_ids=ids, training_fingerprints=model.training_fingerprints)
     figures = output / ".rendering"
     figures.mkdir()
-    artifacts = render_live_study(evaluation, figures, label="Frozen headless model")
+    artifacts = render_live_study(
+        evaluation, figures, label="Frozen headless model", model=model, training_contract=model.training_fingerprint_contract
+    )
     report = write_report(evaluation, selected, completed, data, training_contract=model.training_fingerprint_contract, artifacts=artifacts)
     for index, trajectory in enumerate(rounds, start=1):
         require_canonical_layout(trajectory.board)

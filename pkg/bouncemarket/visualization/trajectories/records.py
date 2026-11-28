@@ -56,6 +56,7 @@ class TrajectoryPlotData:
         palette (dict[str, str]): Owned packaged palette roles.
         quantization (float): Explicit measurement rounding assumption in pixels.
         prediction_start_frame (int): Original round frame anchoring the candidate trace's initial state.
+        rounding_radius (NDArray[np.float64] | None): Prepared measured-motion rounding radii; None lets a chart derive them.
     """
 
     trajectory: Trajectory
@@ -67,3 +68,4 @@ class TrajectoryPlotData:
     palette: dict[str, str]
     quantization: float
     prediction_start_frame: int = 2
+    rounding_radius: NDArray[np.float64] | None = None

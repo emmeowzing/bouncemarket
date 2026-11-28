@@ -22,6 +22,7 @@ from bouncemarket.physics.engine import trace_ball
 from bouncemarket.physics.observations import prefix_state
 from bouncemarket.trajectories.kinematics import ephemerides
 from bouncemarket.trajectories.records import Trajectory, bottom_contact
+from bouncemarket.trajectories.uncertainty import motion_rounding_radius
 from bouncemarket.visualization.provenance import source_digests
 from bouncemarket.visualization.style import create_figure, save_figure, theme
 from bouncemarket.visualization.trajectories.charts import (
@@ -32,6 +33,7 @@ from bouncemarket.visualization.trajectories.charts import (
     velocity_chart,
 )
 from bouncemarket.visualization.trajectories.records import SpinEvidence, TrajectoryPlotData
+from bouncemarket.visualization.uncertainty import draw_rounding_band
 
 __all__ = ["render_study", "render_position_plot"]
 
@@ -50,12 +52,21 @@ def render_position_plot(trajectory: Trajectory, path: Path) -> str:
         str: Exact image digest after exclusive publication.
     """
     motion = ephemerides(trajectory)
+    radius = motion_rounding_radius(trajectory)
     figure, axes = create_figure(
         "Ball position throughout one drop", "How do horizontal and vertical positions evolve within this round?", rows=2
     )
     for axis, component, label in zip(axes, (1, 2), ("x (pixels)", "y (pixels, downward)"), strict=True):
         axis.plot(motion[:, 0], motion[:, component], color=theme().colors[component - 1])
+        draw_rounding_band(
+            axis,
+            tuple(motion[:, 0]),
+            tuple(motion[:, component]),
+            tuple(radius[:, component]),
+            color=theme().colors[component - 1],
+        )
         axis.set(xlabel="Time since launch (seconds)", ylabel=label)
+        axis.legend(fontsize=8)
     _LOGGER.info("Rendering measured position from %d retained round frames", len(motion))
     return save_figure(figure, path)
 
@@ -115,7 +126,17 @@ def render_study(
 
     timing = timing_summary(trajectory)
     expected_sigma = quantization / math.sqrt(2)
-    data = TrajectoryPlotData(trajectory, model, motion, impacts, residuals, prediction, palette, quantization)
+    data = TrajectoryPlotData(
+        trajectory,
+        model,
+        motion,
+        impacts,
+        residuals,
+        prediction,
+        palette,
+        quantization,
+        rounding_radius=motion_rounding_radius(trajectory, quantization=quantization),
+    )
 
     # Charts read the same prepared evidence; the renderer owns final bytes and receipts.
     for name, draw in (
@@ -162,6 +183,8 @@ def render_study(
             "visualization/provenance.py",
             "trajectories/records.py",
             "trajectories/kinematics.py",
+            "trajectories/uncertainty.py",
+            "visualization/uncertainty.py",
             "game/board.py",
             "physics/engine.py",
             "physics/parameters.py",
@@ -198,6 +221,12 @@ def render_study(
             ),
         },
         "prediction_landed": prediction.landed,
+        "measurement_uncertainty": {
+            "coordinate_rounding_step_pixels": quantization,
+            "method": "Independent coordinate boxes propagated through the exact sparse first/second finite-difference stencils.",
+            "scope": "Measurement sensitivity, not statistical confidence or an enclosure of model, hidden-force or timing error.",
+            "statistical_motion_error": "Unavailable: no independent calibrated continuous-motion ground truth is retained.",
+        },
         "spin": cattrs.unstructure(spin),
         "artifacts": artifacts,
     }

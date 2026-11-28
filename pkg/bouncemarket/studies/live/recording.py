@@ -117,7 +117,7 @@ class LiveRecorder:
             training_ids=self.training_ids,
             training_fingerprints=self.model.training_fingerprints,
         )
-        artifacts = render_live_study(evaluation, output)
+        artifacts = render_live_study(evaluation, output, model=self.model, training_contract=self.model.training_fingerprint_contract)
         return write_report(
             evaluation,
             predictions,

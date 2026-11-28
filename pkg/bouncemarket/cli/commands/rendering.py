@@ -63,6 +63,7 @@ def _render(arguments: argparse.Namespace) -> int:
 
     from bouncemarket.studies.live.staged_rendering import render_staged_report
     from bouncemarket.visualization.saved import render_motion_studies, render_saved_studies
+    from bouncemarket.visualization.uncertainty_replay import render_uncertainty_studies
 
     torch.set_num_threads(1)
     cache = Path.cwd() / ".cache"
@@ -72,13 +73,23 @@ def _render(arguments: argparse.Namespace) -> int:
         if arguments.staged_report is not None:
             if arguments.output == Path("studies"):
                 raise ValueError("Staged replay requires an explicit named study directory through --output")
-            if arguments.dataset or arguments.brier_report or arguments.motion_only:
+            if arguments.dataset or arguments.brier_report or arguments.motion_only or arguments.uncertainty_only:
                 raise ValueError("A staged replay uses its retained forecasts directly; do not combine it with model datasets")
             report = render_staged_report(arguments.staged_report, rendered)
         else:
             if not arguments.dataset:
                 raise ValueError("A saved campaign replay requires its original datasets")
-            if arguments.motion_only:
+            if arguments.uncertainty_only:
+                if arguments.brier_report:
+                    raise ValueError("Organized uncertainty replay discovers receipt-owned reports; do not combine extra Brier reports")
+                report = render_uncertainty_studies(
+                    arguments.input,
+                    tuple(arguments.dataset),
+                    rendered,
+                    max_bytes=arguments.dataset_byte_budget,
+                    corner_model=arguments.corner_model,
+                )
+            elif arguments.motion_only:
                 if arguments.brier_report:
                     raise ValueError("Motion-only rendering uses stored motion and calibrations; do not combine Brier reports")
                 report = render_motion_studies(arguments.input, tuple(arguments.dataset), rendered, max_bytes=arguments.dataset_byte_budget)
@@ -117,9 +128,18 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     command.add_argument("--dataset", type=Path, action="append")
     command.add_argument("--brier-report", type=Path, action="append")
     command.add_argument(
+        "--corner-model", type=Path, help="original fixed model required by organized uncertainty replay of corner reports"
+    )
+    mode = command.add_mutually_exclusive_group()
+    mode.add_argument(
         "--motion-only",
         action="store_true",
         help="refresh only saved per-round motion and candidate-spin views with their original calibrations",
+    )
+    mode.add_argument(
+        "--uncertainty-only",
+        action="store_true",
+        help="refresh organized saved model, corner, live, Brier, distribution and motion figures with separately labeled uncertainty",
     )
     command.add_argument("--output", type=Path, default=Path("studies"))
     command.set_defaults(handler=_render)

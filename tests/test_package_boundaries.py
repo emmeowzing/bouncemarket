@@ -75,6 +75,7 @@ print(json.dumps(commands))
         "feature-study",
         "matrix-study",
         "necessity-study",
+        "minimal-study",
         "boundary-study",
         "live-test",
         "simulate",

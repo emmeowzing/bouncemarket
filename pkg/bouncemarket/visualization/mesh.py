@@ -19,11 +19,20 @@ from bouncemarket.learning.fingerprints import motion_fingerprint
 from bouncemarket.physics.server.mesh import AdaptiveStartMesh
 from bouncemarket.physics.server.mesh_records import MeshCellView, MeshConfig, MeshForecast, MeshParticlePath
 from bouncemarket.physics.server.records import SOURCE_REVISION, ServerParameters
+from bouncemarket.visualization.board import draw_board as _board
 from bouncemarket.visualization.gif import TimedGifWriter
+from bouncemarket.visualization.mesh_dashboard import (
+    draw_decision,
+    draw_landing_distribution,
+    draw_mesh_cells,
+    draw_motion_vectors,
+    draw_probability_history,
+    motion_frames,
+)
+from bouncemarket.visualization.provenance import source_digests
 from bouncemarket.visualization.style import create_figure, theme
 
 if TYPE_CHECKING:
-    from matplotlib.axes import Axes
     from numpy.typing import NDArray
 
     from bouncemarket.game.board import Board
@@ -230,27 +239,6 @@ def spatial_cells(
     return tuple(result)
 
 
-def _board(axis: Axes, board: Board) -> None:
-    """
-    Draw static geometry with a consistent downward coordinate system.
-
-    Args:
-        axis (Axes): Caller-owned white plotting axes.
-        board (Board): Observed or explicitly simulated geometry.
-
-    Returns:
-        None: Adds pins, leaning walls and divider without changing physical inputs.
-    """
-    palette = theme()
-    axis.set_facecolor("white")
-    if board.pins:
-        axis.scatter([pin[0] for pin in board.pins], [pin[1] for pin in board.pins], color=palette.foreground, s=8, alpha=0.4, zorder=4)
-    axis.plot([0, board.wall_slant], [0, board.height], color=palette.foreground, linewidth=1)
-    axis.plot([board.width, board.width - board.wall_slant], [0, board.height], color=palette.foreground, linewidth=1)
-    axis.plot([board.width / 2] * 2, [board.last_row_y, board.height], color=palette.foreground, linewidth=1)
-    axis.set(xlim=(0, board.width), ylim=(board.height, 0), xlabel="x (pixels)", ylabel="y (pixels)", aspect="equal")
-
-
 def _positions(paths: tuple[MeshParticlePath, ...], frame: int, board: Board) -> tuple[tuple[float, float], ...]:
     """
     Advance frozen paths without admitting new observations to their launch-conditioned weights.
@@ -425,8 +413,25 @@ def render_mesh_animations(
     # The two animations answer different questions: posterior refinement uses successive prefixes;
     # spatial rollout keeps its frame-two sampled weights fixed and never learns from later truth.
     _LOGGER.info("Rendering %d white-background mesh frames from %d frozen sampled paths", len(selected), len(paths))
+    motion = motion_frames(trajectory, tuple(selected))
+    all_forecasts = tuple(value[0] for value in measurements)
+    renderer_inputs = source_digests(
+        (
+            "visualization/mesh.py",
+            "visualization/mesh_dashboard.py",
+            "visualization/board.py",
+            "visualization/gif.py",
+            "visualization/style.py",
+            "physics/observations.py",
+            "trajectories/kinematics.py",
+        )
+    )
     figure, axes = create_figure(
-        "Adaptive launch mesh", "How do later observations refine possible launch intervals and outcome bounds?", rows=2
+        "Adaptive launch and live forecast dashboard",
+        "How do observed motion, simulated outcomes and a conservative directional call evolve together?",
+        rows=3,
+        columns=2,
+        footer_lines=2,
     )
     from matplotlib.cm import ScalarMappable
     from matplotlib.colors import LinearSegmentedColormap
@@ -434,6 +439,16 @@ def render_mesh_animations(
 
     palette = theme()
     figure.text(0.97, 0.015, f"Playback {speed:g}x", ha="right", fontsize=8, color=palette.foreground)
+    figure.text(
+        0.5,
+        0.025,
+        "Vectors use only three observed positions; green boxes show 0.1 px rounding sensitivity.\n"
+        "Model bounds are conditional; statistical live calibration and actual quote costs are unavailable.",
+        ha="center",
+        fontsize=8,
+        color=palette.foreground,
+    )
+    decision_rows = []
     writer = TimedGifWriter(durations)
     with writer.saving(figure, str(targets[0]), dpi=85):
         for index, (forecast, cells) in enumerate(measurements):
@@ -441,38 +456,21 @@ def render_mesh_animations(
                 axis.clear()
                 axis.set_facecolor("white")
                 axis.grid(color=palette.grid, alpha=0.45)
-            for cell in cells:
-                color = palette.colors[0] if cell.side == "left" else palette.colors[2] if cell.side == "right" else "#D9D9D9"
-                axes[0].bar(
-                    (cell.lower_x + cell.upper_x) / 2,
-                    cell.depth + 1,
-                    width=max(cell.upper_x - cell.lower_x, math.ulp(cell.lower_x)),
-                    color=color,
-                    edgecolor=palette.foreground,
-                    linewidth=0.35,
-                )
-            launch_x = trajectory.samples[0].x
-            axes[0].set(
-                xlim=(launch_x - 0.051, launch_x + 0.051),
-                xlabel="Canonical launch x (pixels)",
-                ylabel="Subdivision depth + 1",
-                title=f"t={forecast.frame / 60:.2f}s; possible cells={len(cells)}",
-            )
-            previous = [value[0] for value in measurements[: index + 1]]
-            times = [value.frame / 60 for value in previous]
-            lower = [value.probability_right_lower if value.probability_right_lower is not None else math.nan for value in previous]
-            upper = [value.probability_right_upper if value.probability_right_upper is not None else math.nan for value in previous]
-            axes[1].fill_between(times, lower, upper, color=palette.colors[2], alpha=0.25, label="Conditional P(right) bounds")
-            axes[1].plot(times, [value.unresolved_mass for value in previous], color=palette.colors[0], label="Unresolved mass")
-            axes[1].set(
-                xlim=(0, max(1, selected[-1] / 60)), ylim=(-0.03, 1.03), xlabel="Observed time (seconds)", ylabel="Mass / probability"
-            )
-            axes[1].legend(fontsize=8)
+            draw_mesh_cells(axes[0], forecast, cells, trajectory.samples[0].x)
+            draw_probability_history(axes[1], all_forecasts[: index + 1], final_seconds=selected[-1] / 60)
+            draw_landing_distribution(axes[2], forecast, paths, trajectory.board.width)
+            decision_rows.append(draw_decision(axes[3], trajectory, forecast, motion[index]))
+            draw_motion_vectors(axes[4], motion, index, component="velocity")
+            draw_motion_vectors(axes[5], motion, index, component="acceleration")
             writer.grab_frame(facecolor="white")
     figure.clear()
 
     figure, axes = create_figure(
-        "Launch-conditioned board probability", "Where do sampled future states concentrate as simulated time advances?", columns=2
+        "Ball motion, simulated outcomes and current decisions",
+        "How do spatial probability, outcome likelihood and ball-centered motion vectors evolve throughout the drop?",
+        rows=3,
+        columns=3,
+        footer_lines=3,
     )
     from matplotlib.colors import LogNorm
 
@@ -490,18 +488,22 @@ def render_mesh_animations(
         "board_probability", [palette.colors[2], "#2F6B2E", palette.colors[1], palette.colors[0], "#7D2100"]
     ).with_extremes(bad="white")
     # Reserve the full colorbar label inside the raster, including at the GIF's lower DPI.
-    figure.subplots_adjust(right=0.86)
+    figure.subplots_adjust(hspace=0.9)
+    top_row = [axis.get_position() for axis in axes[:3]]
+    bar_bottom = min(box.y0 for box in top_row) - 0.065
+    colorbar_axis = figure.add_axes((0.43, bar_bottom, 0.5, 0.009))
     figure.colorbar(
         ScalarMappable(norm=normalizer, cmap=cmap),
-        ax=axes,
+        cax=colorbar_axis,
+        orientation="horizontal",
         label="Sampled density (log scale; 1 / pixel squared)",
-        fraction=0.025,
-        pad=0.03,
     )
     figure.text(
         0.5,
         0.025,
-        "Hollow marker: observed reference. Sampled rollout conditions only through frame two.",
+        "Top-row sampled rollout conditions only through frame two; the hollow observed ball is a reference.\n"
+        "Outcome/decision row uses successive observed prefixes. Vectors are causal estimates with 0.1 px rounding boxes.\n"
+        "Betting status follows a retrospective modeled rule; statistical live calibration and actual quote costs are unavailable.",
         ha="center",
         fontsize=8,
         color=palette.foreground,
@@ -510,12 +512,15 @@ def render_mesh_animations(
     writer = TimedGifWriter(durations)
     cell_counts = []
     with writer.saving(figure, str(targets[1]), dpi=85):
-        for frame, field in zip(selected, fields, strict=True):
+        for index, (frame, field) in enumerate(zip(selected, fields, strict=True)):
             for axis in axes:
                 axis.clear()
+                axis.set_facecolor("white")
+                axis.grid(color=palette.grid, alpha=0.45)
+            for axis in axes[:3]:
                 _board(axis, trajectory.board)
             positions = _positions(paths, frame, trajectory.board)
-            for axis in axes:
+            for axis in axes[1:3]:
                 axis.imshow(
                     np.where(field > 0, np.maximum(field, density_floor), np.nan),
                     extent=(0, trajectory.board.width, trajectory.board.height, 0),
@@ -535,7 +540,7 @@ def render_mesh_animations(
             for spatial in board_cells:
                 if spatial.mass <= 0:
                     continue
-                axes[0].add_patch(
+                axes[1].add_patch(
                     Rectangle(
                         (spatial.x, spatial.y),
                         spatial.width,
@@ -547,10 +552,20 @@ def render_mesh_animations(
                     )
                 )
             actual = trajectory.samples[frame]
-            for axis in axes:
+            for axis in axes[:3]:
                 axis.scatter([actual.x], [actual.y], facecolors="none", edgecolors=palette.foreground, s=45, linewidth=1.3, zorder=5)
-            axes[0].set_title(f"Active spatial mesh; t={frame / 60:.2f}s", fontsize=10)
-            axes[1].set_title(f"Smoothed probability field; paths={len(paths)}", fontsize=10)
+            observed = trajectory.samples[: frame + 1]
+            axes[0].plot([item.x for item in observed], [item.y for item in observed], color=palette.colors[0], linewidth=1)
+            axes[0].set_title(f"Observed prefix; t={frame / 60:.2f}s", fontsize=9)
+            axes[1].set_title("Active sampled spatial mesh", fontsize=9)
+            axes[2].set_title(f"Smoothed density; paths={len(paths)}", fontsize=9)
+            forecast, cells = measurements[index]
+            draw_landing_distribution(axes[3], forecast, paths, trajectory.board.width)
+            draw_probability_history(axes[4], all_forecasts[: index + 1], final_seconds=selected[-1] / 60)
+            draw_decision(axes[5], trajectory, forecast, motion[index])
+            draw_motion_vectors(axes[6], motion, index, component="velocity")
+            draw_motion_vectors(axes[7], motion, index, component="acceleration")
+            draw_mesh_cells(axes[8], forecast, cells, trajectory.samples[0].x)
             writer.grab_frame(facecolor="white")
     figure.clear()
     report: dict[str, object] = {
@@ -584,6 +599,36 @@ def render_mesh_animations(
         "sampled_weight_sum": math.fsum(weights),
         "spatial_cell_counts": cell_counts,
         "adaptive_measurements": [cattrs.unstructure(value) for value in measurements],
+        "motion_frames": cattrs.unstructure(motion),
+        "displayed_decisions": decision_rows,
+        "dashboard": {
+            "board_panels": [
+                "observed-prefix",
+                "spatial-mesh",
+                "probability-field",
+                "simulated-outcomes",
+                "probability-bounds",
+                "decision-state",
+                "velocity-vectors",
+                "acceleration-vectors",
+                "launch-mesh",
+            ],
+            "adaptive_panels": [
+                "launch-mesh",
+                "probability-bounds",
+                "simulated-outcomes",
+                "decision-state",
+                "velocity-vectors",
+                "acceleration-vectors",
+            ],
+            "motion": "Causal three-position backward estimates; ball-centered component trails use physical units and downward y. "
+            "Full-round axis limits stabilize display only; future samples do not enter a displayed vector or forecast.",
+            "rounding_step_pixels": 0.1,
+            "statistical_live_calibration": "unavailable",
+            "close_rule": "Retrospective first recorded y above last pin row minus twelve 60 Hz frames, "
+            "labeled modeled rather than actual quote admission.",
+        },
+        "renderer_inputs": renderer_inputs,
         "background": "white",
         "interpretation": (
             "Adaptive bounds retain unresolved mass. Spatial colors show approximate matching-probe quadrature, "
@@ -593,6 +638,8 @@ def render_mesh_animations(
         "artifacts": {f"../{path.name}": hashlib.sha256(path.read_bytes()).hexdigest() for path in targets[:2]},
         "sampled_particle_paths": cattrs.unstructure(paths),
     }
+    if source_digests(tuple(renderer_inputs)) != renderer_inputs:
+        raise ValueError("Animation renderer source changed during publication; preserve partial outputs and rerun from a fixed revision")
     with targets[2].open("x", encoding="utf-8") as stream:
         json.dump(report, stream, indent=2, allow_nan=False)
         stream.write("\n")

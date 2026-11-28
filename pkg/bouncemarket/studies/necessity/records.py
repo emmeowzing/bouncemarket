@@ -48,6 +48,8 @@ class NecessitySettings:
         minimum_test_drops (int): Minimum matched primary-cutoff drops before reporting evidence of a neural gain.
         bootstrap_samples (int): Fixed independent-drop bootstrap replicates for paired intervals.
         mesh (MeshConfig): Identical source-compatible adaptive-mesh work and horizon limits.
+        contact_hidden_units (int): One through four shared ReLU units; four preserves the original seventeen-parameter fit.
+        allow_material_split (bool): Whether inner validation may admit separate pin/wall networks.
     """
 
     times: tuple[float, ...] = (1.0, 2.0, 3.0, 4.0)
@@ -65,6 +67,8 @@ class NecessitySettings:
     minimum_test_drops: int = 20
     bootstrap_samples: int = 1000
     mesh: MeshConfig = field(factory=lambda: MeshConfig(initial_cells=1, max_points=256, max_cells=48, horizon=1800))
+    contact_hidden_units: int = 4
+    allow_material_split: bool = True
 
     def __attrs_post_init__(self) -> None:
         """
@@ -100,6 +104,9 @@ class NecessitySettings:
             or not 2 <= self.minimum_material_rounds <= 100
             or not 4 <= self.minimum_test_drops <= 1000
             or not 100 <= self.bootstrap_samples <= 10000
+            or type(self.contact_hidden_units) is not int
+            or not 1 <= self.contact_hidden_units <= 4
+            or type(self.allow_material_split) is not bool
         ):
             raise ValueError("Use bounded predeclared times, compute, decision and independent-drop evidence settings")
 
@@ -117,6 +124,8 @@ class ContactExample:
         incoming (float): Estimated positive incoming normal speed in pixels/second.
         tangent (float): Estimated signed incoming tangent speed in pixels/second.
         restitution (float): Estimated outgoing/incoming normal-speed ratio admitted in zero through one.
+        speed_rounding_radius (float | None): Fixed-normal pre/post speed sensitivity to coordinate rounding;
+            None for legacy evidence.
     """
 
     round_id: str
@@ -126,6 +135,7 @@ class ContactExample:
     incoming: float
     tangent: float
     restitution: float
+    speed_rounding_radius: float | None = None
 
 
 @frozen
@@ -138,12 +148,16 @@ class ContactLoss:
         round_id (str): Independent validation or test drop.
         contacts (int): Admitted local contacts within that drop.
         normal_velocity_mse (float): Mean squared outgoing-normal speed discrepancy in pixels squared per second squared.
+        rounding_lower (float | None): Conditional fixed-contact measurement-box lower MSE, or None without the rounding assumption.
+        rounding_upper (float | None): Corresponding upper MSE; geometry/contact-time ambiguity is separate.
     """
 
     method: str
     round_id: str
     contacts: int
     normal_velocity_mse: float
+    rounding_lower: float | None = None
+    rounding_upper: float | None = None
 
 
 @frozen
@@ -155,7 +169,7 @@ class MethodDefinition:
         key (str): Stable method key.
         label (str): Human-readable ablation label.
         correction (ContactCorrection | None): Shared contact law; None is the unchanged published physics.
-        learned_parameters (int): Actual fitted scalar count, zero, one, seventeen or thirty-four.
+        learned_parameters (int): Actual fitted scalar count, independent of pin count, trajectory count and rollout length.
         available (bool): Whether training evidence admitted this method.
         reason (str): Evidence and scope of the selected correction or its unavailability.
     """

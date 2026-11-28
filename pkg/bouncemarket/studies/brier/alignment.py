@@ -87,6 +87,7 @@ def time_decomposition(
                     decompose_brier(selected, probability_decimals=probability_decimals),
                     tuple(item.frame for item in selected),
                     max(cutoff - item.seconds for item in selected),
+                    selected,
                 )
             )
         encoded = json.dumps(cattrs.unstructure(method.forecasts), sort_keys=True, allow_nan=False).encode()

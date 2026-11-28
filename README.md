@@ -8,8 +8,11 @@ This repository is not affiliated with the game operator.
 
 ![Launch-conditioned spatial probability evolving across the board](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/historical/board-probability.gif)
 
-Sampled probability flows across the board at 0.75x physical speed. The white-background animation uses a 10x numerical-resolution
-setting and extra detail for slow playback. Its frame-two launch weights stay fixed; later observed motion does not condition this rollout.
+The nine-panel animation combines observed motion, launch-conditioned spatial maps, simulated outcomes, current-prefix likelihood,
+decision state and launch-mesh refinement at 0.75x physical speed with 10x numerical resolution. Ball-centered velocity and acceleration
+vectors retain past parametric trails, tracked values and coordinate-rounding sensitivity. Spatial maps retain their frame-two launch
+weights; the separate current-prefix panels condition on later observations. Calls show conditional bounds and modeled close timing;
+actual quotes and calibrated live probabilities are unavailable.
 
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->
 

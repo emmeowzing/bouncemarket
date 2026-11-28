@@ -138,7 +138,7 @@ def _distributions(report: dict[str, object], output: Path, rounds: dict[str, Tr
         None: Draws the saved distributions without recalculating inferred contacts.
     """
     from bouncemarket.studies.distributions.metrics import RoundSummary
-    from bouncemarket.studies.distributions.rendering import compare_runs
+    from bouncemarket.studies.distributions.rendering import compare_runs, render_distribution_metrics
 
     measured: dict[str, tuple[RoundSummary, ...]] = {}
     sizes = []
@@ -156,8 +156,12 @@ def _distributions(report: dict[str, object], output: Path, rounds: dict[str, Tr
             if label not in measured or len(rows) > len(measured[label]):
                 measured[label] = rows
     prepared = tuple(measured.items())
-    runs = tuple((label, tuple(rounds[row.round_id] for row in rows)) for label, rows in prepared)
-    compare_runs(runs, output, sample_sizes=tuple(sizes), bins=bins, prepared_metrics=prepared)
+    if all(row.round_id in rounds for _, rows in prepared for row in rows):
+        runs = tuple((label, tuple(rounds[row.round_id] for row in rows)) for label, rows in prepared)
+        compare_runs(runs, output, sample_sizes=tuple(sizes), bins=bins, prepared_metrics=prepared)
+    else:
+        # The saved per-drop measurements are sufficient for mean uncertainty; absent raw records never become invented motion.
+        render_distribution_metrics(prepared, output, sample_sizes=tuple(sizes), bins=bins)
 
 
 def _online(report: dict[str, object], output: Path, rounds: dict[str, Trajectory], label: str) -> None:
@@ -189,7 +193,9 @@ def _online(report: dict[str, object], output: Path, rounds: dict[str, Trajector
         None if report["brier_score"] is None else cattrs.structure(report["brier_score"], float),
     )
     report = dict(report)
-    report["artifacts"] = render_live_study(evaluation, output, label=label)
+    report["artifacts"] = render_live_study(
+        evaluation, output, label=label, training_contract=str(report.get("training_motion_binding", "unavailable"))
+    )
     _write(output / "online-evaluation.json", report)
 
 
@@ -458,7 +464,9 @@ def _contact_spin_replay(path: Path, old: dict[str, object], root: Path, output:
     return artifacts
 
 
-def render_motion_studies(source: Path, datasets: tuple[Path, ...], output: Path, *, max_bytes: int = 256 * 1024**2) -> dict[str, object]:
+def render_motion_studies(
+    source: Path, datasets: tuple[Path, ...], output: Path, *, max_bytes: int = 256 * 1024**2, all_figures: bool = False
+) -> dict[str, object]:
     """
     Refresh receipt-owned per-round motion views with their original saved calibrations.
 
@@ -467,6 +475,7 @@ def render_motion_studies(source: Path, datasets: tuple[Path, ...], output: Path
         datasets (tuple[Path, ...]): Explicit retained raw cohorts providing every selected round identity.
         output (Path): New staging root preserving each original study-relative destination.
         max_bytes (int): Aggregate retained-dataset byte budget.
+        all_figures (bool): Refresh every retained motion figure and existing position view with rounding sensitivity.
 
     Returns:
         dict[str, object]: Refreshed motion/contact report counts and exact artifact digests, without acquisition or fitting.
@@ -482,6 +491,7 @@ def render_motion_studies(source: Path, datasets: tuple[Path, ...], output: Path
     from bouncemarket.trajectories.serialization import record_converter
     from bouncemarket.visualization.provenance import source_digests
     from bouncemarket.visualization.trajectories import render_study
+    from bouncemarket.visualization.trajectories.rendering import render_position_plot
 
     rounds = {item.round_id: item for item in combine_datasets(datasets, max_bytes=max_bytes)}
     wire_bindings: dict[str, set[str]] = {}
@@ -547,12 +557,13 @@ def render_motion_studies(source: Path, datasets: tuple[Path, ...], output: Path
         # Replay fixed candidate parameters only; all score reports, source rounds and fitted weights remain separate.
         with tempfile.TemporaryDirectory(prefix="motion-replay-", dir=output.parent) as temporary:
             generated = Path(temporary) / "study"
+            figures = tuple(verified) if all_figures else ("velocity.png",)
             fresh = render_study(
                 trajectory,
                 generated,
                 calibration=calibration,
                 quantization=cattrs.structure(_object(old["noise"])["assumed_quantization_pixels"], float),
-                figures=("velocity.png",),
+                figures=figures,
             )
             relative_report = path.resolve().relative_to(root)
             fresh_artifacts = _object(fresh["artifacts"])
@@ -580,14 +591,17 @@ def render_motion_studies(source: Path, datasets: tuple[Path, ...], output: Path
                 "previous_report_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                 "original_input_sha256": old["input_sha256"],
                 "input_number_spelling_normalized": normalized_digest != old["input_sha256"],
-                "refreshed_figures": ["velocity.png"],
-                "reused_figures": [name for name in verified if name != "velocity.png"],
+                "refreshed_figures": list(figures),
+                "reused_figures": [name for name in verified if name not in figures],
                 "renderer_inputs": source_digests(("visualization/saved.py",)),
                 "retrained": False,
                 "recollected": False,
             }
             _write(output / relative_report, fresh)
             artifacts[str(relative_report)] = hashlib.sha256((output / relative_report).read_bytes()).hexdigest()
+            position = owned["trajectory.png"].with_name(prefix + "position.png")
+            if all_figures and (root / position).is_file():
+                artifacts[str(position)] = render_position_plot(trajectory, output / position)
         count += 1
         _LOGGER.info("Refreshed motion and candidate-spin view %d from its saved calibration", count)
     if not count and not contacts:

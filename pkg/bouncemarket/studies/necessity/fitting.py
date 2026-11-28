@@ -13,6 +13,7 @@ import torch
 from torch import nn
 
 from bouncemarket.physics.calibration.impacts import infer_impacts
+from bouncemarket.physics.server.bounds import Bounds
 from bouncemarket.physics.server.contact import ContactCorrection, ContactWeights
 from bouncemarket.physics.server.records import ServerParameters
 from bouncemarket.studies.necessity.records import ContactExample, ContactLoss, FitEvidence, MethodDefinition, NecessitySettings
@@ -34,19 +35,25 @@ class _ContactNetwork(nn.Module):
     Train one small passive local-speed residual, with zero initial output.
     """
 
-    def __init__(self, seed: int) -> None:
+    def __init__(self, seed: int, units: int = 4) -> None:
         """
-        Initialize seventeen CPU float64 parameters without changing process-wide randomness.
+        Initialize a bounded tiny CPU float64 network without changing process-wide randomness.
 
         Args:
             seed (int): Explicit private parameter-generator seed.
+            units (int): One through four hidden neurons; four preserves the original seventeen-parameter network.
+
+        Raises:
+            ValueError: If the requested shared width is outside the supported range.
 
         """
         super().__init__()
+        if type(units) is not int or not 1 <= units <= 4:
+            raise ValueError("Use one through four shared contact hidden neurons")
         generator = torch.Generator(device="cpu").manual_seed(seed)
-        self.hidden = nn.Parameter(torch.randn((4, 2), generator=generator, dtype=torch.float64, device="cpu") * 0.2)
-        self.bias = nn.Parameter(torch.full((4,), 0.1, dtype=torch.float64, device="cpu"))
-        self.output = nn.Parameter(torch.zeros(4, dtype=torch.float64, device="cpu"))
+        self.hidden = nn.Parameter(torch.randn((units, 2), generator=generator, dtype=torch.float64, device="cpu") * 0.2)
+        self.bias = nn.Parameter(torch.full((units,), 0.1, dtype=torch.float64, device="cpu"))
+        self.output = nn.Parameter(torch.zeros(units, dtype=torch.float64, device="cpu"))
         self.output_bias = nn.Parameter(torch.zeros((), dtype=torch.float64, device="cpu"))
 
     def forward(self, inputs: torch.Tensor) -> torch.Tensor:
@@ -68,26 +75,32 @@ class _ContactNetwork(nn.Module):
         Project the trained model into portable arithmetic-only weights.
 
         Returns:
-            ContactWeights: Seventeen finite scalars without executable tensor serialization.
+            ContactWeights: Actual shared-width finite scalars without executable tensor serialization.
         """
         return ContactWeights(
-            tuple((float(self.hidden[index, 0].item()), float(self.hidden[index, 1].item())) for index in range(4)),
-            tuple(float(self.bias[index].item()) for index in range(4)),
-            tuple(float(self.output[index].item()) for index in range(4)),
+            tuple((float(self.hidden[index, 0].item()), float(self.hidden[index, 1].item())) for index in range(len(self.bias))),
+            tuple(float(self.bias[index].item()) for index in range(len(self.bias))),
+            tuple(float(self.output[index].item()) for index in range(len(self.bias))),
             float(self.output_bias.item()),
         )
 
 
-def contact_examples(rounds: tuple[Trajectory, ...]) -> tuple[ContactExample, ...]:
+def contact_examples(rounds: tuple[Trajectory, ...], *, quantization: float = 0.1) -> tuple[ContactExample, ...]:
     """
     Admit isolated geometry-supported finite-frame contacts without treating them as independent test drops.
 
     Args:
         rounds (tuple[Trajectory, ...]): Already assigned complete source drops with 60 Hz rounded positions.
+        quantization (float): Full coordinate-rounding step in pixels for conditional fixed-contact sensitivity.
 
     Returns:
         tuple[ContactExample, ...]: Local speed/ratio observations; ambiguous overlaps and unsupported ratios are excluded.
+
+    Raises:
+        ValueError: If the coordinate-rounding assumption is invalid.
     """
+    if not math.isfinite(quantization) or not 0 < quantization <= 10:
+        raise ValueError("Use a finite positive coordinate-rounding step up to ten pixels")
     examples = []
     for trajectory in rounds:
         impacts = infer_impacts(trajectory)
@@ -109,7 +122,16 @@ def contact_examples(rounds: tuple[Trajectory, ...]) -> tuple[ContactExample, ..
                 continue
             material: Literal["pin", "wall"] = "pin" if impact.collider.startswith("pin:") else "wall"
             examples.append(
-                ContactExample(trajectory.round_id, impact.frame, material, impact.collider, normal, tangent, impact.restitution)
+                ContactExample(
+                    trajectory.round_id,
+                    impact.frame,
+                    material,
+                    impact.collider,
+                    normal,
+                    tangent,
+                    impact.restitution,
+                    quantization * trajectory.fps / 2 * (abs(impact.normal_x) + abs(impact.normal_y)),
+                )
             )
     _LOGGER.info("Admitted %d isolated finite-frame contact observations from %d independent drops", len(examples), len(rounds))
     return tuple(examples)
@@ -141,7 +163,7 @@ def _neural(examples: tuple[ContactExample, ...], settings: NecessitySettings, *
         split (bool): Whether an explicitly evaluated pin/wall candidate is being fitted.
 
     Returns:
-        ContactCorrection: One shared seventeen-weight network or two coarse material networks.
+        ContactCorrection: One bounded shared-width network or two coarse material networks.
 
     Raises:
         ValueError: If optimization produces a nonfinite residual loss.
@@ -154,7 +176,7 @@ def _neural(examples: tuple[ContactExample, ...], settings: NecessitySettings, *
         target = torch.tensor([item.restitution for item in group], dtype=torch.float64, device="cpu")
         normal = torch.tensor([item.incoming / 200 for item in group], dtype=torch.float64, device="cpu")
         row_weight = torch.tensor([1 / counts[item.round_id] for item in group], dtype=torch.float64, device="cpu")
-        network = _ContactNetwork((settings.seed + index) % 2**32)
+        network = _ContactNetwork((settings.seed + index) % 2**32, settings.contact_hidden_units)
         optimizer = torch.optim.Adam(network.parameters(), lr=0.01, weight_decay=0.0001)
         for _ in range(settings.epochs):
             optimizer.zero_grad()
@@ -185,6 +207,7 @@ def contact_losses(examples: tuple[ContactExample, ...], methods: tuple[MethodDe
         for round_id in sorted({item.round_id for item in examples}):
             group = tuple(item for item in examples if item.round_id == round_id)
             errors = []
+            rounding = []
             for item in group:
                 restitution = (
                     method.correction.coefficient(item.incoming, item.tangent, item.material, _BASE_RESTITUTION)
@@ -192,12 +215,41 @@ def contact_losses(examples: tuple[ContactExample, ...], methods: tuple[MethodDe
                     else _BASE_RESTITUTION
                 )
                 errors.append(((restitution - item.restitution) * item.incoming) ** 2)
-            losses.append(ContactLoss(method.key, round_id, len(group), math.fsum(errors) / len(errors)))
+                if item.speed_rounding_radius is not None:
+                    radius = item.speed_rounding_radius
+                    incoming = Bounds(max(0.0, item.incoming - radius), item.incoming + radius)
+                    tangent = Bounds(item.tangent - radius, item.tangent + radius)
+                    coefficient = (
+                        method.correction.enclosure(incoming, tangent, item.material, _BASE_RESTITUTION)
+                        if method.correction is not None
+                        else Bounds.point(_BASE_RESTITUTION)
+                    )
+                    target = Bounds(item.restitution * item.incoming - radius, item.restitution * item.incoming + radius)
+                    residual = coefficient * incoming - target
+                    lower = 0.0 if residual.lower <= 0 <= residual.upper else min(residual.lower**2, residual.upper**2)
+                    upper = max(residual.lower**2, residual.upper**2)
+                    rounding.append((max(0.0, math.nextafter(lower, -math.inf)), math.nextafter(upper, math.inf)))
+            complete_bounds = len(rounding) == len(group)
+            losses.append(
+                ContactLoss(
+                    method.key,
+                    round_id,
+                    len(group),
+                    math.fsum(errors) / len(errors),
+                    math.fsum(item[0] for item in rounding) / len(group) if complete_bounds else None,
+                    math.fsum(item[1] for item in rounding) / len(group) if complete_bounds else None,
+                )
+            )
     return tuple(losses)
 
 
 def fit_controls(
-    training: tuple[Trajectory, ...], validation: tuple[Trajectory, ...], settings: NecessitySettings, *, timestamp: Callable[[], str]
+    training: tuple[Trajectory, ...],
+    validation: tuple[Trajectory, ...],
+    settings: NecessitySettings,
+    *,
+    timestamp: Callable[[], str],
+    quantization: float = 0.1,
 ) -> FitEvidence:
     """
     Freeze three physics ablations and admit separate materials only through inner validation.
@@ -207,6 +259,7 @@ def fit_controls(
         validation (tuple[Trajectory, ...]): Whole inner-validation drops, excluded from candidate fitting.
         settings (NecessitySettings): Predeclared network, evidence and resampling choices.
         timestamp (Callable[[], str]): Explicit orchestration clock, read only after all final fits are complete.
+        quantization (float): Full position-rounding step for retained fixed-contact sensitivity evidence.
 
     Returns:
         FitEvidence: Frozen final controls fitted on development only, with selection candidates and observations retained.
@@ -214,7 +267,7 @@ def fit_controls(
     published = MethodDefinition(
         "published-physics", "Published physics: 0 weights", None, 0, True, "Pinned published step, gravity 400 and restitution 0.85"
     )
-    train, valid = contact_examples(training), contact_examples(validation)
+    train, valid = contact_examples(training, quantization=quantization), contact_examples(validation, quantization=quantization)
     if len(train) < settings.minimum_contacts:
         reason = f"Only {len(train)} admitted training contacts; {settings.minimum_contacts} were required before fitting"
         unavailable = tuple(
@@ -230,19 +283,29 @@ def fit_controls(
     candidates = [
         published,
         MethodDefinition("calibrated-contact", "One shared restitution correction", scalar, 1, True, "Training-only scalar control"),
-        MethodDefinition("contact-nn", "Shared contact NN", shared, 17, True, "Training-only shared material candidate"),
+        MethodDefinition(
+            "contact-nn", "Shared contact NN", shared, shared.parameter_count, True, "Training-only shared material candidate"
+        ),
     ]
-    supported = all(
+    supported = settings.allow_material_split and all(
         sum(item.material == material for item in train) >= settings.minimum_material_contacts
         and len({item.round_id for item in valid if item.material == material}) >= settings.minimum_material_rounds
         for material in ("pin", "wall")
     )
-    selection = "One shared network retained; independent pin/wall validation support is insufficient"
+    selection = (
+        "One shared network retained; independent pin/wall validation support is insufficient"
+        if settings.allow_material_split
+        else "One shared network predeclared; material splitting is disabled for this comparison"
+    )
     interval = None
     split_selected = False
     if supported:
         split = _neural(train, settings, split=True)
-        candidates.append(MethodDefinition("split-candidate", "Pin/wall candidate", split, 34, True, "Training-only material candidate"))
+        candidates.append(
+            MethodDefinition(
+                "split-candidate", "Pin/wall candidate", split, split.parameter_count, True, "Training-only material candidate"
+            )
+        )
         validation_losses = contact_losses(valid, tuple(candidates))
         shared_losses = {item.round_id: item.normal_velocity_mse for item in validation_losses if item.method == "contact-nn"}
         differences = tuple(

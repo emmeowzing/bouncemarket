@@ -8,7 +8,19 @@ import math
 
 from attrs import frozen
 
-__all__ = ["ScoredForecast", "ForecastSeries", "BrierComponents", "BrierPoint", "BrierCurve", "BrierStudy", "BrierReport"]
+from bouncemarket.studies.uncertainty import SamplingInterval
+
+__all__ = [
+    "ScoredForecast",
+    "ForecastSeries",
+    "BrierComponents",
+    "BrierPoint",
+    "BrierCurve",
+    "BrierStudy",
+    "BrierPointIntervals",
+    "BrierCurveIntervals",
+    "BrierReport",
+]
 
 
 @frozen
@@ -109,12 +121,14 @@ class BrierPoint:
         components (BrierComponents): Exact terms for the common drop cohort.
         selected_frames (tuple[int, ...]): Actual forecast frames in the study's round order.
         maximum_age_seconds (float): Largest elapsed gap from a selected forecast to this cutoff.
+        forecasts (tuple[ScoredForecast, ...]): Actual one-per-drop selected predictions; empty for legacy reports without this evidence.
     """
 
     seconds: float
     components: BrierComponents
     selected_frames: tuple[int, ...]
     maximum_age_seconds: float
+    forecasts: tuple[ScoredForecast, ...] = ()
 
 
 @frozen
@@ -156,6 +170,40 @@ class BrierStudy:
 
 
 @frozen
+class BrierPointIntervals:
+    """
+    Retain separately computed sampling intervals for the empirical decomposition terms at one cutoff.
+
+    Attributes:
+        seconds (float): Shared observed motion-time cutoff.
+        reliability (SamplingInterval): Independent-drop 95 percent bootstrap interval for empirical reliability.
+        resolution (SamplingInterval): Corresponding resolution interval.
+        uncertainty (SamplingInterval): Corresponding outcome-mix interval.
+        brier_score (SamplingInterval): Corresponding decomposed Brier interval.
+    """
+
+    seconds: float
+    reliability: SamplingInterval
+    resolution: SamplingInterval
+    uncertainty: SamplingInterval
+    brier_score: SamplingInterval
+
+
+@frozen
+class BrierCurveIntervals:
+    """
+    Bind a method label to pointwise independent-drop sampling evidence.
+
+    Attributes:
+        label (str): Original fixed-method label.
+        points (tuple[BrierPointIntervals, ...]): Frame-aligned sampling intervals, with missing evidence explicit.
+    """
+
+    label: str
+    points: tuple[BrierPointIntervals, ...]
+
+
+@frozen
 class BrierReport:
     """
     Bind the named measurements to their mathematical and artifact provenance.
@@ -170,6 +218,7 @@ class BrierReport:
         source_sha256 (tuple[str, ...]): Input report/model bytes or canonical dataset fingerprints.
         renderer_inputs (dict[str, str]): Named source/helper/palette digests.
         artifacts (dict[str, str]): Generated image names and their byte digests.
+        sampling_intervals (tuple[BrierCurveIntervals, ...]): Pointwise independent-drop bootstrap evidence, absent in legacy reports.
     """
 
     study: BrierStudy
@@ -181,3 +230,4 @@ class BrierReport:
     source_sha256: tuple[str, ...]
     renderer_inputs: dict[str, str]
     artifacts: dict[str, str]
+    sampling_intervals: tuple[BrierCurveIntervals, ...] = ()

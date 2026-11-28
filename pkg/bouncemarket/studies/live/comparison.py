@@ -193,7 +193,7 @@ class ComparisonRecorder:
                 self.completed,
                 destination,
                 training_contract=method.training_contract,
-                artifacts=render_live_study(evaluation, destination, label=method.key),
+                artifacts=render_live_study(evaluation, destination, label=method.key, training_contract=method.training_contract),
             )
             summaries.append(
                 {

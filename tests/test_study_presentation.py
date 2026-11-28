@@ -4,6 +4,7 @@ Check probability-field mass, configurable mesh execution, GIF timing and nonove
 
 from __future__ import annotations
 
+import json
 from io import BytesIO
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from bouncemarket.studies.brier.alignment import time_decomposition
 from bouncemarket.studies.brier.records import ForecastSeries, ScoredForecast
 from bouncemarket.studies.brier.rendering import render_brier_study
 from bouncemarket.studies.likelihood import render_likelihood_study
+from bouncemarket.studies.likelihood_rendering import replay_likelihood_study
 from bouncemarket.trajectories.records import Trajectory
 from bouncemarket.visualization.gif import TimedGifWriter
 from bouncemarket.visualization.mesh import probability_field, render_mesh_animations, spatial_cells
@@ -154,12 +156,13 @@ def test_mesh_style_replay_does_not_recompute_physics(tmp_path: Path, monkeypatc
         render_mesh_animations(evolve(trajectory, round_id="synthetic-other"), tmp_path / "wrong", replay=source)
 
 
-def test_endpoint_likelihood_counts_runs_and_keeps_raw_support(tmp_path: Path) -> None:
+def test_endpoint_likelihood_counts_runs_and_keeps_raw_support(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """
     Keep slow dwell and repeated frames from masquerading as independent endpoint evidence.
 
     Args:
         tmp_path (Path): Isolated bounded synthetic likelihood evidence.
+        monkeypatch (pytest.MonkeyPatch): Trap accidental physical solver execution during retained-report replay.
 
     Returns:
         None: Per-cell independent support, endpoint histograms and retained per-run visits agree.
@@ -175,6 +178,15 @@ def test_endpoint_likelihood_counts_runs_and_keeps_raw_support(tmp_path: Path) -
     assert isinstance(records, list)
     assert all(len(item["visited_cells"]) == len(set(item["visited_cells"])) for item in records)
     assert (tmp_path / "likelihood/visit-likelihood.png").exists()
+    monkeypatch.setattr("bouncemarket.studies.likelihood.simulate_server", None)
+    replay = replay_likelihood_study(tmp_path / "likelihood/data/likelihood.json", tmp_path / "replay", bootstrap_samples=100)
+    assert replay["run_records"] == report["run_records"]
+    assert replay["visiting_runs"] == report["visiting_runs"]
+    assert (tmp_path / "replay/endpoint-summary.png").exists()
+    invalid = tmp_path / "invalid.json"
+    invalid.write_text(json.dumps({"runs": 12}))
+    with pytest.raises(ValueError, match="Invalid retained"):
+        replay_likelihood_study(invalid, tmp_path / "invalid-output")
     with pytest.raises(ValueError, match="empty"):
         render_likelihood_study(board, tmp_path / "likelihood", runs=12)
 

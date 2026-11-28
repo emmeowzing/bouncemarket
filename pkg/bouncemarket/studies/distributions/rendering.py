@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 import cattrs
 import numpy as np
 
+from bouncemarket.studies.uncertainty import mean_interval
 from bouncemarket.visualization.provenance import source_digests
 from bouncemarket.visualization.style import create_figure, save_figure, theme
 
@@ -22,7 +23,7 @@ if TYPE_CHECKING:
     from bouncemarket.trajectories.records import Trajectory
 from bouncemarket.studies.distributions.metrics import summarize_round
 
-__all__ = ["compare_runs"]
+__all__ = ["compare_runs", "render_distribution_metrics"]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -90,11 +91,50 @@ def compare_runs(
         for (label, rounds), (measured_label, measured) in zip(runs, summaries, strict=True)
     ):
         raise ValueError("Prepared measurements must match every selected run and round identity")
+    return render_distribution_metrics(summaries, output, sample_sizes=sample_sizes, bins=bins)
+
+
+def render_distribution_metrics(
+    summaries: tuple[tuple[str, tuple[RoundSummary, ...]], ...], output: Path, *, sample_sizes: tuple[int, ...] = (), bins: int = 20
+) -> dict[str, object]:
+    """
+    Render retained independent-drop measurements without requiring unavailable raw trajectories or inferring new contacts.
+
+    Args:
+        summaries (tuple[tuple[str, tuple[RoundSummary, ...]], ...]): Source-bound per-drop rows in their original run order.
+        output (Path): New owned comparison directory.
+        sample_sizes (tuple[int, ...]): Original prefix sizes; empty retains each complete stored run.
+        bins (int): Original continuous histogram bin count, two through 100.
+
+    Returns:
+        dict[str, object]: Original rows, means and counts with separately computed sampling intervals and plot digests.
+
+    Raises:
+        ValueError: If run ownership, finite measurements, sizes, bins or output state are invalid.
+    """
+    if (
+        not summaries
+        or not 2 <= bins <= 100
+        or len({label for label, _ in summaries}) != len(summaries)
+        or any(
+            not label.strip() or len(label) > 60 or not rows or len({row.round_id for row in rows}) != len(rows)
+            for label, rows in summaries
+        )
+        or any(
+            not np.isfinite((row.bounces, row.landing_fraction, row.minimum_speed, row.maximum_speed)).all()
+            for _, rows in summaries
+            for row in rows
+        )
+        or any(type(size) is not int or size < 1 or any(size > len(rows) for _, rows in summaries) for size in sample_sizes)
+        or output.exists()
+        and any(output.iterdir())
+    ):
+        raise ValueError("Use unique retained drop measurements, available prefix sizes, bounded bins and a new output directory")
     selections: tuple[int | None, ...] = tuple(dict.fromkeys(sample_sizes)) if sample_sizes else (None,)
     palette = theme()
     artifacts: dict[str, str] = {}
     comparisons: list[dict[str, object]] = []
-    _LOGGER.info("Comparing %d datasets across %d sample-size selections", len(runs), len(selections))
+    _LOGGER.info("Comparing %d retained measurement runs across %d sample-size selections", len(summaries), len(selections))
     for selection in selections:
         chosen = tuple((label, values[:selection]) for label, values in summaries)
         # Keep all runs through numbered pages, sharing bins even when there are many labels.
@@ -129,11 +169,18 @@ def compare_runs(
                     [value.maximum_speed for value in values],
                 )
                 means = [float(np.mean(column)) for column in columns]
-                for axis, column, boundaries, mean in zip(axes, columns, edges, means, strict=True):
+                mean_intervals = tuple(
+                    mean_interval(tuple(column), seed=7 + index * 4 + component) for component, column in enumerate(columns)
+                )
+                for axis, column, boundaries, mean, interval in zip(axes, columns, edges, means, mean_intervals, strict=True):
                     axis.hist(
                         column, bins=boundaries.tolist(), histtype="step", linewidth=2, color=color, label=f"{label} (n={len(values)})"
                     )
                     axis.axvline(mean, color=color, linestyle=("--", ":", "-.")[index], label=f"{label} mean {mean:.2f}")
+                    if interval.lower is not None and interval.upper is not None:
+                        axis.axvspan(
+                            interval.lower, interval.upper, color=color, alpha=0.13, label=f"{label} mean 95% drop-bootstrap interval"
+                        )
                 reports.append(
                     {
                         "label": label,
@@ -142,6 +189,13 @@ def compare_runs(
                             source: sum(value.source == source for value in values) for source in ("live", "historical", "synthetic")
                         },
                         "means": dict(zip(("bounces", "landing_fraction", "minimum_speed", "maximum_speed"), means, strict=True)),
+                        "mean_intervals": dict(
+                            zip(
+                                ("bounces", "landing_fraction", "minimum_speed", "maximum_speed"),
+                                cattrs.unstructure(mean_intervals),
+                                strict=True,
+                            )
+                        ),
                         "outcome_counts": {side: sum(value.outcome == side for value in values) for side in ("left", "right")},
                         "rounds": cattrs.unstructure(values),
                     }
@@ -163,6 +217,7 @@ def compare_runs(
         (
             "studies/distributions/rendering.py",
             "studies/distributions/metrics.py",
+            "studies/uncertainty.py",
             "visualization/style.py",
             "visualization/provenance.py",
         )
@@ -171,6 +226,9 @@ def compare_runs(
         "sampling": "first N complete drops in each explicitly selected dataset's stable filename order",
         "bounce_measurement": "geometry-supported contact candidates, one-frame timing uncertainty; floor settlement is separate",
         "velocity_measurement": "speed is the nonnegative Euclidean norm of full-round finite-difference velocity, including launch",
+        "uncertainty": "Shaded vertical spans are pointwise 95% independent-drop percentile-bootstrap intervals for each mean, "
+        "with 1000 explicit seeded replicates. Histogram counts themselves remain the exact retained counts. "
+        "These sampling intervals do not bound contact-inference, measurement-rounding or physical-model error.",
         "palette_sha256": palette.sha256,
         "renderer_sha256": renderer_inputs["studies/distributions/rendering.py"],
         "renderer_inputs": renderer_inputs,

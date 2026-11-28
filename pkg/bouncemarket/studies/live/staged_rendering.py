@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from bouncemarket.studies.uncertainty import bounded_score_interval
 from bouncemarket.visualization.provenance import source_digests
 from bouncemarket.visualization.style import create_figure, save_figure, theme
 
@@ -142,6 +143,20 @@ def progress_curves(scores: tuple[dict[str, object], ...]) -> dict[str, list[flo
             "baseline_brier",
             "adaptive_brier",
             "brier_gain",
+            "baseline_accuracy_lower",
+            "baseline_accuracy_upper",
+            "adaptive_accuracy_lower",
+            "adaptive_accuracy_upper",
+            "baseline_brier_lower",
+            "baseline_brier_upper",
+            "adaptive_brier_lower",
+            "adaptive_brier_upper",
+            "accuracy_gain_pp_lower",
+            "accuracy_gain_pp_upper",
+            "brier_gain_lower",
+            "brier_gain_upper",
+            "rolling_accuracy_lower",
+            "rolling_accuracy_upper",
         )
     }
     correct: dict[str, list[float]] = {"baseline": [], "adaptive": []}
@@ -171,10 +186,27 @@ def progress_curves(scores: tuple[dict[str, object], ...]) -> dict[str, list[flo
             losses[method].append((probability - float(outcome == "right")) ** 2)
             result[method + "_accuracy"].append(float(np.mean(correct[method])))
             result[method + "_brier"].append(float(np.mean(losses[method])))
+            for metric, values in (("accuracy", correct[method]), ("brier", losses[method])):
+                interval = bounded_score_interval(tuple(values))
+                if interval.lower is not None and interval.upper is not None:
+                    result[method + "_" + metric + "_lower"].append(interval.lower)
+                    result[method + "_" + metric + "_upper"].append(interval.upper)
         result["drop"].append(float(number))
         result["rolling_accuracy"].append(float(np.mean(correct["adaptive"][-10:])))
         result["accuracy_gain_pp"].append(100 * (result["adaptive_accuracy"][-1] - result["baseline_accuracy"][-1]))
         result["brier_gain"].append(result["baseline_brier"][-1] - result["adaptive_brier"][-1])
+        rolling = bounded_score_interval(tuple(correct["adaptive"][-10:]), look_index=len(correct["adaptive"]))
+        if rolling.lower is not None and rolling.upper is not None:
+            result["rolling_accuracy_lower"].append(rolling.lower)
+            result["rolling_accuracy_upper"].append(rolling.upper)
+        for name, paired_values, scale in (
+            ("accuracy_gain_pp", tuple(right - left for left, right in zip(correct["baseline"], correct["adaptive"], strict=True)), 100),
+            ("brier_gain", tuple(left - right for left, right in zip(losses["baseline"], losses["adaptive"], strict=True)), 1),
+        ):
+            interval = bounded_score_interval(paired_values, lower=-1, upper=1)
+            if interval.lower is not None and interval.upper is not None:
+                result[name + "_lower"].append(scale * interval.lower)
+                result[name + "_upper"].append(scale * interval.upper)
     return result
 
 
@@ -204,18 +236,29 @@ def render_staged_study(scores: tuple[dict[str, object], ...], stages: tuple[dic
             f"Staged live learning: {family}",
             "How did previously selected weights perform on fresh drops before learning their outcomes?",
             rows=2,
-            footer_lines=2,
+            footer_lines=3,
         )
         axis, relative = axes
         for index, method in enumerate(("baseline", "adaptive")):
+            axis.fill_between(
+                curves["drop"],
+                curves[method + "_" + family + "_lower"],
+                curves[method + "_" + family + "_upper"],
+                color=palette.colors[index],
+                alpha=0.14,
+            )
             axis.plot(curves["drop"], curves[method + "_" + family], color=palette.colors[index], label=method.title())
         if family == "accuracy":
+            axis.fill_between(
+                curves["drop"], curves["rolling_accuracy_lower"], curves["rolling_accuracy_upper"], color=palette.colors[2], alpha=0.08
+            )
             axis.plot(
                 curves["drop"], curves["rolling_accuracy"], color=palette.colors[2], linestyle=":", label="Adaptive last 10 eligible drops"
             )
         axis.set(xlabel="Fresh completed drop number", ylabel="Cumulative " + family)
         axis.legend(fontsize=8)
         relative.plot(curves["drop"], curves[suffix], color=palette.colors[2], marker=".")
+        relative.fill_between(curves["drop"], curves[suffix + "_lower"], curves[suffix + "_upper"], color=palette.colors[2], alpha=0.18)
         relative.axhline(0, color=palette.foreground, linestyle=":")
         relative.set(xlabel="Fresh completed drop number", ylabel=label)
         for plot in axes:
@@ -225,6 +268,7 @@ def render_staged_study(scores: tuple[dict[str, object], ...], stages: tuple[dic
             0.1,
             0.04,
             f"Paired eligible drops: {len(curves['drop'])}/{len(scores)}. Stage boundaries separate scoring from later fitting.\n"
+            "Shading: 95% anytime bounded-score intervals per curve, allowing adaptive forecasts; not joint across methods.\n"
             "Positive relative values favor adaptive weights. Repeated validation selection is separate from this online evidence.",
             fontsize=9,
             color=palette.foreground,

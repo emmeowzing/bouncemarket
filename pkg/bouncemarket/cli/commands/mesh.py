@@ -22,18 +22,24 @@ def _likelihood(arguments: argparse.Namespace) -> int:
         int: Zero after figures and per-run endpoint/visit evidence are retained.
     """
     from bouncemarket.studies.likelihood import render_likelihood_study
-    from bouncemarket.trajectories.serialization import load_trajectory
 
-    report = render_likelihood_study(
-        load_trajectory(arguments.input).board,
-        arguments.output,
-        runs=arguments.runs,
-        seed=arguments.seed,
-        sample_hz=arguments.sample_hz,
-        columns=arguments.columns,
-        rows=arguments.rows,
-        minimum_visits=arguments.minimum_visits,
-    )
+    if arguments.report is not None:
+        from bouncemarket.studies.likelihood_rendering import replay_likelihood_study
+
+        report = replay_likelihood_study(arguments.report, arguments.output, bootstrap_samples=arguments.bootstrap_samples)
+    else:
+        from bouncemarket.trajectories.serialization import load_trajectory
+
+        report = render_likelihood_study(
+            load_trajectory(arguments.input).board,
+            arguments.output,
+            runs=arguments.runs,
+            seed=arguments.seed,
+            sample_hz=arguments.sample_hz,
+            columns=arguments.columns,
+            rows=arguments.rows,
+            minimum_visits=arguments.minimum_visits,
+        )
     print(json.dumps({"runs": report["runs"], "unresolved_runs": report["unresolved_runs"], "output": str(arguments.output)}))
     return 0
 
@@ -105,7 +111,12 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     likelihood = commands.add_parser(
         "likelihood-study", help="plot independent-run pre-close visit and endpoint likelihoods over the board"
     )
-    likelihood.add_argument("--input", type=Path, required=True, help="stored round supplying board geometry only")
+    likelihood_source = likelihood.add_mutually_exclusive_group(required=True)
+    likelihood_source.add_argument("--input", type=Path, help="stored round supplying board geometry for new simulations")
+    likelihood_source.add_argument("--report", type=Path, help="retained likelihood.json; render without simulation")
+    likelihood.add_argument(
+        "--bootstrap-samples", type=int, default=1000, help="independent-run bootstrap replicates for saved-report rendering"
+    )
     likelihood.add_argument("--output", type=Path, default=Path("studies/endpoint-likelihood"))
     likelihood.add_argument("--runs", type=int, default=1000)
     likelihood.add_argument("--seed", type=int, default=7)

@@ -174,6 +174,8 @@ def test_stored_online_report_and_rendered_receipt(tmp_path: Path) -> None:
         "studies/brier/decomposition.py",
         "studies/brier/alignment.py",
         "studies/brier/rendering.py",
+        "studies/brier/uncertainty.py",
+        "studies/uncertainty.py",
         "visualization/style.py",
         "visualization/provenance.py",
         "palette",

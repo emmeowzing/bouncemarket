@@ -183,12 +183,13 @@ def test_shared_network_learns_local_speed_residuals_without_pin_connections(mon
     training = tuple(analytic_round(f"train-{index}", x=30 + index) for index in range(6))
     validation = tuple(analytic_round(f"validate-{index}", x=50 + index) for index in range(3))
 
-    def examples(rounds: tuple[Trajectory, ...]) -> tuple[ContactExample, ...]:
+    def examples(rounds: tuple[Trajectory, ...], *, quantization: float = 0.1) -> tuple[ContactExample, ...]:
         """
         Project a known local-speed restitution law independently of any collider number.
 
         Args:
             rounds (tuple[Trajectory, ...]): Explicit development identities only.
+            quantization (float): Accepted production uncertainty input; these exact synthetic targets have no rounding error.
 
         Returns:
             tuple[ContactExample, ...]: Exact synthetic training targets, distinct from inferred real contact ratios.
@@ -228,12 +229,13 @@ def test_material_split_requires_independent_validation_gain(monkeypatch: pytest
     training = tuple(analytic_round(f"train-{index}", x=30 + index) for index in range(6))
     validation = tuple(analytic_round(f"validate-{index}", x=50 + index) for index in range(4))
 
-    def examples(rounds: tuple[Trajectory, ...]) -> tuple[ContactExample, ...]:
+    def examples(rounds: tuple[Trajectory, ...], *, quantization: float = 0.1) -> tuple[ContactExample, ...]:
         """
         Supply well-supported synthetic coarse materials without a pin-index model input.
 
         Args:
             rounds (tuple[Trajectory, ...]): Source identities already assigned to a development partition.
+            quantization (float): Accepted production uncertainty input; these exact synthetic targets have no rounding error.
 
         Returns:
             tuple[ContactExample, ...]: Local observations with either shared or differing coarse material truth.

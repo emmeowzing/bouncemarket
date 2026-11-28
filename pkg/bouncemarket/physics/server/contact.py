@@ -32,12 +32,12 @@ def _clip(value: Bounds, lower: float, upper: float) -> Bounds:
 @frozen
 class ContactWeights:
     """
-    Freeze one two-input, four-ReLU, one-output contact network.
+    Freeze one two-input, one-to-four-ReLU, one-output contact network.
 
     Attributes:
-        hidden (tuple[tuple[float, float], ...]): Four weights for each local speed input, stored by hidden neuron.
-        bias (tuple[float, ...]): Four hidden biases.
-        output (tuple[float, ...]): Four output weights.
+        hidden (tuple[tuple[float, float], ...]): Two local-speed weights per hidden neuron, with one through four neurons.
+        bias (tuple[float, ...]): Matching hidden biases.
+        output (tuple[float, ...]): Matching output weights.
         output_bias (float): Single residual-output bias.
     """
 
@@ -48,7 +48,7 @@ class ContactWeights:
 
     def __attrs_post_init__(self) -> None:
         """
-        Admit only the fixed seventeen-parameter finite architecture.
+        Admit a bounded five-through-seventeen-parameter finite architecture.
 
         Returns:
             None: Validates portable weights without importing a tensor runtime.
@@ -58,13 +58,13 @@ class ContactWeights:
         """
         values = (*[value for row in self.hidden for value in row], *self.bias, *self.output, self.output_bias)
         if (
-            len(self.hidden) != 4
+            not 1 <= len(self.hidden) <= 4
             or any(len(row) != 2 for row in self.hidden)
-            or len(self.bias) != 4
-            or len(self.output) != 4
+            or len(self.bias) != len(self.hidden)
+            or len(self.output) != len(self.hidden)
             or any(not math.isfinite(value) or abs(value) > 100 for value in values)
         ):
-            raise ValueError("Contact weights require a finite bounded 2-4-1 network")
+            raise ValueError("Contact weights require a finite bounded 2-(1 through 4)-1 network")
 
 
 @frozen
@@ -121,9 +121,9 @@ class ContactCorrection:
         Count fitted scalars without multiplying them by pins, paths or timesteps.
 
         Returns:
-            int: One for the scalar control, seventeen for shared, or thirty-four for split materials.
+            int: One for the scalar control or the actual shared/material-network scalar count, independent of pin count.
         """
-        return 1 if self.kind == "constant" else 17 * len(self.weights)
+        return 1 if self.kind == "constant" else sum(4 * len(item.hidden) + 1 for item in self.weights)
 
     @property
     def identity(self) -> bool:

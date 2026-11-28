@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from attrs import frozen
 
-__all__ = ["ProbabilityPoint", "DepthScore"]
+__all__ = ["ProbabilityPoint", "DepthScore", "DepthPrediction"]
 
 
 @frozen
@@ -43,3 +43,21 @@ class DepthScore:
     rounds: int
     accuracy: float | None
     brier_score: float | None
+
+
+@frozen
+class DepthPrediction:
+    """
+    Retain one independent drop's forecast at a predeclared depth crossing.
+
+    Attributes:
+        round_id (str): Independent source drop.
+        depth (float): Selected first-crossing depth threshold.
+        probability_right (float): Unchanged fixed-model probability at that crossing.
+        outcome_right (bool): Later independently published outcome.
+    """
+
+    round_id: str
+    depth: float
+    probability_right: float
+    outcome_right: bool

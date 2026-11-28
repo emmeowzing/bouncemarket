@@ -13,7 +13,8 @@ from pathlib import Path
 import cattrs
 
 from bouncemarket.studies.brier.decomposition import _REFERENCE
-from bouncemarket.studies.brier.records import BrierReport, BrierStudy
+from bouncemarket.studies.brier.records import BrierCurveIntervals, BrierReport, BrierStudy
+from bouncemarket.studies.brier.uncertainty import component_intervals
 from bouncemarket.visualization.provenance import source_digests
 from bouncemarket.visualization.style import create_figure, save_figure, theme
 
@@ -47,15 +48,30 @@ def render_brier_study(study: BrierStudy, output: Path, *, source_sha256: tuple[
         "How do reliability, resolution, and outcome uncertainty evolve with observed round time?",
         rows=3,
         legend_rows=math.ceil(len(study.curves) / min(3, max(1, len(study.curves)))),
-        footer_lines=3,
+        footer_lines=4,
     )
     components = (
         ("reliability", "Reliability (lower is better)"),
         ("resolution", "Resolution (subtracted from BS)"),
         ("uncertainty", "Uncertainty (outcome mix)"),
     )
+    intervals = tuple(
+        BrierCurveIntervals(
+            curve.label, tuple(component_intervals(point, probability_decimals=study.probability_decimals) for point in curve.points)
+        )
+        for curve in study.curves
+    )
     for axis, (attribute, label) in zip(axes, components, strict=True):
         for index, curve in enumerate(study.curves):
+            bounds = [getattr(point, attribute) for point in intervals[index].points]
+            axis.fill_between(
+                [point.seconds for point in curve.points],
+                [item.lower if item.lower is not None else math.nan for item in bounds],
+                [item.upper if item.upper is not None else math.nan for item in bounds],
+                color=palette.colors[index % len(palette.colors)],
+                alpha=0.13,
+                step="post",
+            )
             axis.plot(
                 [point.seconds for point in curve.points],
                 [getattr(point.components, attribute) for point in curve.points],
@@ -85,7 +101,8 @@ def render_brier_study(study: BrierStudy, output: Path, *, source_sha256: tuple[
         0.22 / figure.get_figheight(),
         f"BS = reliability - resolution + uncertainty; {rounding}\n"
         f"n = {len(study.round_ids)} independent drops at every cutoff; empirical terms, uncorrected for small-sample bias\n"
-        f"{provenance}",
+        f"{provenance}\n"
+        "95% drop-bootstrap shading where individual forecasts are retained; legacy sampling bounds otherwise unavailable.",
         color=palette.foreground,
         ha="center",
         fontsize=9,
@@ -122,6 +139,8 @@ def render_brier_study(study: BrierStudy, output: Path, *, source_sha256: tuple[
             "studies/brier/decomposition.py",
             "studies/brier/alignment.py",
             "studies/brier/rendering.py",
+            "studies/brier/uncertainty.py",
+            "studies/uncertainty.py",
             "visualization/style.py",
             "visualization/provenance.py",
         )
@@ -134,11 +153,14 @@ def render_brier_study(study: BrierStudy, output: Path, *, source_sha256: tuple[
         "Latest forecast at or before each motion-time cutoff; one per shared drop, fixed cohort and common interval. "
         "No future interpolation.",
         "Outcome uncertainty stays constant for a fixed cohort. Singleton probability groups can make resolution equal uncertainty; "
-        "this does not establish predictive skill.",
+        "this does not establish predictive skill. Shading is a pointwise 95% joint independent-drop bootstrap interval. "
+        "Legacy reports without per-drop forecasts retain unavailable sampling bounds; "
+        "bootstrap intervals do not remove small-sample bias.",
         _REFERENCE,
         source_sha256,
         renderer_inputs,
         {"brier-time.png": artifact},
+        intervals,
     )
     destination = output / "brier-study.json"
     with destination.open("x", encoding="utf-8") as stream:

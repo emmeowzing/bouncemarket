@@ -69,6 +69,12 @@ See [the study guide](studies/README.md). Maintain white backgrounds and a separ
 Label angular velocity in radians per second as candidate simulation; position-only captures leave measured spin unavailable.
 Preserve launch-time alignment, the explicit initial-spin assumption, source bindings and the published solver's absence of spin state.
 `render-studies --staged-report PATH --output STUDY` replays all staged score prefixes and writes source/palette/artifact receipts.
+`render-studies --uncertainty-only` refreshes organized saved NN, live, corner, distribution, Brier and motion figures, checking
+original point measurements and owned artifact bindings. Keep coordinate-rounding sensitivity distinct from held-out sampling
+and calibration intervals; empty or unbound evidence stays unavailable. See [uncertainty](docs/uncertainty.md).
+`minimal-study` runs separate five-parameter standalone-classification and contact-correction tracks from the retained necessity
+partitions, with seven/nine-parameter feature controls. Freeze weights before outer-test evaluation and label reuse exploratory.
+See [minimal neural networks](docs/minimal-nn.md); no live collection or default replacement is implied.
 Retain every reviewed study input and report in Git. Packages exclude `studies/`; the signed release attaches a separate complete archive.
 
 ## Validation

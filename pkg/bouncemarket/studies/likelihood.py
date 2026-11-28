@@ -11,13 +11,14 @@ from typing import TYPE_CHECKING
 
 import cattrs
 import numpy as np
+from attrs import fields
 
 from bouncemarket.physics.server.prior import LaunchPrior
 from bouncemarket.physics.server.records import SOURCE_REVISION, ServerParameters
 from bouncemarket.physics.server.solver import simulate_server
-from bouncemarket.visualization.mesh import _board
+from bouncemarket.studies.likelihood_rendering import EndpointEvidence, render_endpoint_evidence
+from bouncemarket.trajectories.serialization import record_converter
 from bouncemarket.visualization.provenance import source_digests
-from bouncemarket.visualization.style import create_figure, save_figure, theme
 
 if TYPE_CHECKING:
     from bouncemarket.game.board import Board
@@ -60,8 +61,6 @@ def render_likelihood_study(
     Raises:
         ValueError: If budgets, support threshold or output ownership are invalid.
     """
-    from matplotlib.colors import LinearSegmentedColormap, LogNorm
-
     if (
         not 2 <= runs <= 10000
         or not 0 <= seed < 2**32
@@ -78,7 +77,6 @@ def render_likelihood_study(
     visits = np.zeros((rows, columns), dtype=np.int64)
     right = np.zeros_like(visits)
     endpoints = np.zeros((rows, columns, 40), dtype=np.int64)
-    endpoint_sum = np.zeros((rows, columns), dtype=np.float64)
     prior = LaunchPrior(board.width)
     records = []
     unresolved = 0
@@ -97,7 +95,6 @@ def render_likelihood_study(
             for row, column in cells:
                 visits[row, column] += 1
                 right[row, column] += int(trace.outcome == "right")
-                endpoint_sum[row, column] += trace.floor_x
                 endpoints[row, column, endpoint_bin] += 1
         else:
             unresolved += 1
@@ -116,70 +113,6 @@ def render_likelihood_study(
         if (index + 1) % 100 == 0:
             _LOGGER.info("Completed %d of %d independent endpoint simulations", index + 1, runs)
 
-    # Keep sparse support separate from probability. Unvisited cells are evidence gaps, not impossible states.
-    probability = np.divide(right, visits, out=np.zeros_like(endpoint_sum), where=visits > 0)
-    mean_endpoint = np.divide(endpoint_sum, visits, out=np.zeros_like(endpoint_sum), where=visits > 0)
-    palette = theme()
-    density_map = LinearSegmentedColormap.from_list(
-        "visit_density", [palette.colors[2], palette.colors[1], palette.colors[0], "#7D2100"]
-    ).with_extremes(bad="white")
-    side_map = LinearSegmentedColormap.from_list("endpoint_side", ["#2F6B2E", "#E8DBAC", palette.colors[0]]).with_extremes(bad="white")
-    artifacts = {}
-    fields = (
-        (
-            "visit-likelihood.png",
-            "Independent-run visit likelihood",
-            "Which observable pre-close positions are common, rare or unvisited?",
-            np.where(visits > 0, visits / runs, np.nan),
-            density_map,
-            LogNorm(vmin=1 / runs, vmax=1),
-            "Fraction of all launched runs visiting cell, log scale",
-        ),
-        (
-            "right-endpoint-likelihood.png",
-            "Endpoint likelihood at the call position",
-            "How often did a right endpoint follow a pre-close visit to this cell?",
-            np.where(visits >= minimum_visits, probability, np.nan),
-            side_map,
-            None,
-            "P(right endpoint | cell visit)",
-        ),
-        (
-            "mean-endpoint.png",
-            "Mean endpoint from each call position",
-            "Where did independent runs land after visiting this cell before close?",
-            np.where(visits >= minimum_visits, mean_endpoint, np.nan),
-            side_map,
-            None,
-            "Mean terminal center x (pixels)",
-        ),
-    )
-    for filename, title, question, values, colors, normalizer, label in fields:
-        figure, (axis,) = create_figure(title, question, footer_lines=2)
-        figure.subplots_adjust(right=0.77)
-        _board(axis, board)
-        image = axis.imshow(
-            values,
-            extent=(0, board.width, board.height, 0),
-            cmap=colors,
-            norm=normalizer,
-            vmin=None if normalizer is not None else 0,
-            vmax=None if normalizer is not None else (1 if filename.startswith("right") else board.width),
-            interpolation="nearest",
-            zorder=0,
-        )
-        figure.colorbar(image, ax=axis, label=label, fraction=0.04, pad=0.08)
-        figure.text(
-            0.5,
-            0.2 / figure.get_figheight(),
-            f"{runs} independent launches; {sample_hz} Hz synthetic states; each run counts once per cell.\n"
-            f"Conditional colors require {minimum_visits} visits. White gaps are unobserved or below support, not proof of impossibility.",
-            ha="center",
-            va="bottom",
-            fontsize=8,
-            color=palette.foreground,
-        )
-        artifacts["../" + filename] = save_figure(figure, output / filename)
     report: dict[str, object] = {
         "runs": runs,
         "unresolved_runs": unresolved,
@@ -197,12 +130,22 @@ def render_likelihood_study(
         "endpoint_histogram": endpoints.tolist(),
         "endpoint_bin_edges": np.linspace(0, board.width, 41).tolist(),
         "run_records": records,
-        "artifacts": artifacts,
-        "source_sha256": source_digests(("studies/likelihood.py", "physics/server/solver.py", "visualization/style.py")),
+        "source_sha256": source_digests(
+            (
+                "studies/likelihood.py",
+                "studies/likelihood_rendering.py",
+                "studies/uncertainty.py",
+                "physics/server/solver.py",
+                "visualization/mesh.py",
+                "visualization/style.py",
+            )
+        ),
         "scope": "Independent synthetic launch prior; complete known endpoints; positions strictly before modeled betting close. "
         "Counts do not use live outcomes, repeated frames as independent trials, or final outcome to admit a call position. "
         "Conditional probabilities describe runs visiting a cell. Live calibration, time, velocity and quote cost remain separate inputs.",
     }
+    evidence = record_converter().structure({item.name: report[item.name] for item in fields(EndpointEvidence)}, EndpointEvidence)
+    report.update(render_endpoint_evidence(evidence, output))
     with (output / "data/likelihood.json").open("x", encoding="utf-8") as stream:
         json.dump(report, stream, allow_nan=False)
         stream.write("\n")

@@ -18,8 +18,10 @@ from bouncemarket.visualization.style import create_figure, save_figure, theme
 if TYPE_CHECKING:
     from bouncemarket.learning.network import PathClassifier
     from bouncemarket.trajectories.records import Trajectory
-from bouncemarket.studies.models.metrics import depth_scores, probability_trace
+from bouncemarket.studies.models.metrics import depth_predictions, depth_scores, probability_trace
 from bouncemarket.studies.models.reports import _save_report
+from bouncemarket.studies.models.uncertainty import calibration_reference, depth_bounds, trace_uncertainty
+from bouncemarket.visualization.uncertainty import draw_probability_bands
 
 __all__ = ["render_model_study"]
 
@@ -66,6 +68,8 @@ def render_model_study(
     artifacts: dict[str, str] = {}
     measurements: dict[str, object] = {}
     traces: list[dict[str, object]] = []
+    reference = calibration_reference(model, training_ids, rounds)
+    intervals: dict[str, object] = {}
     _LOGGER.info("Rendering NN evidence for %d rounds in %d explicitly labeled groups", len(rounds), len(groups))
     depth_figure, axes = create_figure(
         "NN accuracy versus physical depth", "How early does the fixed model predict each outcome correctly?", rows=2
@@ -75,6 +79,8 @@ def render_model_study(
     for group_index, (label, members) in enumerate(sorted(groups.items())):
         values = tuple(members)
         scores = depth_scores(model, values)
+        bounds = depth_bounds(depth_predictions(model, values))
+        intervals[label] = cattrs.unstructure(bounds)
         measurements[label] = {
             "metrics": evaluate_model(model, values, training_ids, include_training=True),
             "by_depth": cattrs.unstructure(scores),
@@ -82,6 +88,15 @@ def render_model_study(
         color = palette.colors[group_index % len(palette.colors)]
         linestyle = ("-", "--", ":", "-.")[group_index % 4]
         for axis, attribute in zip(axes, ("accuracy", "brier_score"), strict=True):
+            selected_bounds = [getattr(item, attribute) for item in bounds]
+            axis.fill_between(
+                [item.depth for item in bounds],
+                [item.lower if item.lower is not None else float("nan") for item in selected_bounds],
+                [item.upper if item.upper is not None else float("nan") for item in selected_bounds],
+                color=color,
+                alpha=0.14,
+                label=f"{label}: pointwise 95% interval",
+            )
             axis.plot(
                 [score.depth for score in scores],
                 [getattr(score, attribute) for score in scores],
@@ -92,10 +107,12 @@ def render_model_study(
             )
         for trajectory in values[:examples]:
             points = probability_trace(model, trajectory, every=every)
+            uncertainty = trace_uncertainty(model, trajectory, points, reference)
             figure, trace_axes = create_figure(
                 "NN decision throughout one drop", "How does the right-side probability evolve before the result is known?", rows=2
             )
-            times = [point.seconds for point in points]
+            times = tuple(point.seconds for point in points)
+            draw_probability_bands(trace_axes[0], times, uncertainty.rounding, uncertainty.calibration)
             trace_axes[0].plot(times, [point.probability_right for point in points], color=color, label=f"P(right), {label}")
             trace_axes[0].axhline(0.5, color=palette.foreground, linestyle=":", label="Decision threshold")
             trace_axes[0].axhline(
@@ -123,6 +140,7 @@ def render_model_study(
                     "group": label,
                     "outcome": trajectory.outcome,
                     "points": cattrs.unstructure(points),
+                    "uncertainty": cattrs.unstructure(uncertainty),
                     "plot": name,
                     "display_csv": csv_name,
                 }
@@ -137,6 +155,10 @@ def render_model_study(
             "studies/models/metrics.py",
             "studies/models/records.py",
             "studies/models/reports.py",
+            "studies/models/uncertainty.py",
+            "studies/uncertainty.py",
+            "learning/uncertainty.py",
+            "visualization/uncertainty.py",
             "visualization/style.py",
             "visualization/provenance.py",
         )
@@ -144,11 +166,16 @@ def render_model_study(
     report: dict[str, object] = {
         "features": cattrs.unstructure(model.specification),
         "groups": measurements,
+        "depth_intervals": intervals,
         "traces": traces,
         "probability_display": "two decimal places; JSON retains full precision; P(right) is not a calibration guarantee",
         "depth_measurement": "one prediction per independent drop at its first measured crossing of each depth threshold",
         "training_scope": "training curves are resubstitution evidence; unseen curves exclude IDs and known identical training motion",
         "training_motion_binding": model.training_fingerprint_contract,
+        "uncertainty_scope": "Green bands: conditional 0.1-pixel input-rounding sensitivity. Gray bands: retrospective 95% exact "
+        "held-out outcome-frequency intervals in fixed depth/probability bins, excluding the plotted and training drops. "
+        "Accuracy uses exact binomial intervals; Brier uses 1000 seeded independent-drop bootstrap replicates. "
+        "Intervals are pointwise, not simultaneous or a per-drop probability guarantee; training curves remain resubstitution.",
         "palette_sha256": palette.sha256,
         "renderer_sha256": renderer_inputs["studies/models/rendering.py"],
         "renderer_inputs": renderer_inputs,

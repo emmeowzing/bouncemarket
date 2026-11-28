@@ -4,6 +4,7 @@ Study symmetric lower-corner reversals and price-aware decision revisions from p
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from pathlib import Path
@@ -16,7 +17,12 @@ from bouncemarket.learning.artifacts import load_model
 from bouncemarket.learning.fingerprints import motion_fingerprint
 from bouncemarket.studies.live.market import MarketQuote
 from bouncemarket.studies.models.metrics import probability_trace
+from bouncemarket.studies.models.records import ProbabilityPoint
+from bouncemarket.studies.models.uncertainty import calibration_reference, trace_uncertainty
+from bouncemarket.studies.uncertainty import binomial_interval
+from bouncemarket.visualization.provenance import source_digests
 from bouncemarket.visualization.style import create_figure, save_figure, theme
+from bouncemarket.visualization.uncertainty import draw_probability_bands
 
 if TYPE_CHECKING:
     from bouncemarket.trajectories.records import Trajectory
@@ -154,6 +160,7 @@ def render_corner_study(
     (output / "data").mkdir(exist_ok=True)
     visits = corner_visits(rounds, side_fraction=side_fraction, depth_fraction=depth_fraction)
     model, training_ids = load_model(model_path)
+    reference = calibration_reference(model, training_ids, rounds)
     quotes = _quotes(quotes_path)
     mapping = {item.round_id: item for item in rounds}
     artifacts = {}
@@ -169,8 +176,24 @@ def render_corner_study(
             "opposite_outcome_rounds": reverse,
             "empirical_reversal_fraction": reverse / len(selected) if selected else None,
         }
-        axis.bar(["Same side", "Opposite side"], [len(selected) - reverse, reverse], color=[theme().colors[2], theme().colors[0]])
-        axis.set(title=f"Approached lower {side}; n={len(selected)}", ylabel="Independent drops")
+        intervals = tuple(binomial_interval(value, len(selected)) for value in (len(selected) - reverse, reverse))
+        counts[side]["reversal_interval"] = cattrs.unstructure(intervals[1])
+        if selected:
+            outcome_fractions = [(len(selected) - reverse) / len(selected), reverse / len(selected)]
+            axis.bar(["Same side", "Opposite side"], outcome_fractions, color=[theme().colors[2], theme().colors[0]])
+            for location, fraction, interval in zip((0, 1), outcome_fractions, intervals, strict=True):
+                if interval.lower is not None and interval.upper is not None:
+                    axis.errorbar(
+                        location,
+                        fraction,
+                        yerr=[[fraction - interval.lower], [interval.upper - fraction]],
+                        color=theme().foreground,
+                        capsize=4,
+                        fmt="none",
+                    )
+        else:
+            axis.text(0.5, 0.5, "No visits; interval unavailable", ha="center", transform=axis.transAxes)
+        axis.set(title=f"Approached lower {side}; n={len(selected)}", ylabel="Fraction; exact binomial 95% interval", ylim=(0, 1))
     artifacts["corner-outcomes.png"] = save_figure(figure, output / "corner-outcomes.png")
     # Keep threshold sensitivity visible instead of treating a broad lower-side region as an extreme corner.
     side_thresholds, depth_thresholds = (0.65, 0.75, 0.85), (0.65, 0.8, 0.9)
@@ -188,7 +211,21 @@ def render_corner_study(
                 ]
                 reversals = sum(item.reversed for item in selected_visits)
                 fractions[-1].append(reversals / len(selected_visits) if selected_visits else 0)
-                axis.text(column, row, f"{reversals}/{len(selected_visits)}", ha="center", va="center", color=theme().foreground)
+                interval = binomial_interval(reversals, len(selected_visits))
+                interval_text = (
+                    f"95% [{interval.lower:.2f}, {interval.upper:.2f}]"
+                    if interval.lower is not None and interval.upper is not None
+                    else "Interval unavailable"
+                )
+                axis.text(
+                    column,
+                    row,
+                    f"{reversals}/{len(selected_visits)}\n{interval_text}",
+                    ha="center",
+                    va="center",
+                    fontsize=8,
+                    color=theme().foreground,
+                )
                 sensitivity.append(
                     {
                         "side": side,
@@ -196,6 +233,7 @@ def render_corner_study(
                         "depth_fraction": depth,
                         "visited_rounds": len(selected_visits),
                         "opposite_outcome_rounds": reversals,
+                        "reversal_interval": cattrs.unstructure(interval),
                     }
                 )
         axis.imshow(fractions, origin="lower", vmin=0, vmax=1, cmap="YlOrRd", alpha=0.55, aspect="auto")
@@ -209,6 +247,7 @@ def render_corner_study(
     for index, visit in enumerate((item for item in visits if item.reversed), start=1):
         trajectory = mapping[visit.round_id]
         points = probability_trace(model, trajectory, every=3)
+        uncertainty = trace_uncertainty(model, trajectory, points, reference)
         figure, axes = create_figure(
             "A lower-side visit that reversed", "What could the model know before this drop settled on the other side?", rows=3
         )
@@ -217,8 +256,9 @@ def render_corner_study(
         axes[0].scatter([contact.x], [contact.y], color=theme().colors[2], label="First corner-region entry")
         axes[0].set(xlim=(0, trajectory.board.width), ylim=(trajectory.board.height, 0), xlabel="x (pixels)", ylabel="y (pixels)")
         axes[0].legend(fontsize=8)
-        times = [point.seconds for point in points]
+        times = tuple(point.seconds for point in points)
         opposite = [point.probability_right if visit.outcome == "right" else 1 - point.probability_right for point in points]
+        draw_probability_bands(axes[1], times, uncertainty.rounding, uncertainty.calibration, flip=visit.outcome == "left")
         axes[1].plot(times, opposite, color=theme().colors[0], label=f"P({visit.outcome}), causal fixed NN")
         axes[1].axvline(visit.first_frame / trajectory.fps, color=theme().colors[2], linestyle=":", label="First lower-side entry")
         axes[1].set(ylim=(0, 1), xlabel="Time since launch (seconds)", ylabel="Opposite-side probability")
@@ -228,6 +268,14 @@ def render_corner_study(
             [probability - hypothetical_cost for probability in opposite],
             color=theme().colors[0],
             label=f"Hypothetical predicted net value, cost={hypothetical_cost:.2f}",
+        )
+        draw_probability_bands(
+            axes[2],
+            times,
+            uncertainty.rounding,
+            uncertainty.calibration,
+            flip=visit.outcome == "left",
+            costs=(hypothetical_cost,) * len(times),
         )
         axes[2].axhline(0, color=theme().foreground, linestyle=":")
         axes[2].set(xlabel="Time since launch (seconds)", ylabel="Predicted points per share")
@@ -240,10 +288,12 @@ def render_corner_study(
                 "visit": cattrs.unstructure(visit),
                 "model_scope": "training resubstitution" if trained else "unseen retrospective replay",
                 "forecast_points": cattrs.unstructure(points),
+                "uncertainty": cattrs.unstructure(uncertainty),
                 "plot": f"../{name}",
             }
         )
     changes = []
+    quote_uncertainty: dict[str, object] = {}
     for key in dict.fromkeys(quote.round_id for quote in quotes):
         round_quotes = [quote for quote in quotes if quote.round_id == key]
         open_quotes = [
@@ -284,6 +334,45 @@ def render_corner_study(
                     values,
                     label=f"Live drop {list(dict.fromkeys(q.round_id for q in quotes)).index(key) + 1}",
                 )
+                quote_trajectory = mapping.get(key)
+                evidence = None
+                if quote_trajectory is not None and all(2 <= quote.frame < len(quote_trajectory.samples) for quote in actual):
+                    points = tuple(
+                        ProbabilityPoint(
+                            quote.frame,
+                            quote.seconds,
+                            quote_trajectory.samples[quote.frame].y / (quote_trajectory.board.height - quote_trajectory.board.ball_r),
+                            quote.probability_right,
+                        )
+                        for quote in actual
+                    )
+                    candidate = trace_uncertainty(model, quote_trajectory, points, reference)
+                    if all(
+                        abs(bound.probability_right - quote.probability_right) <= 1e-7
+                        for bound, quote in zip(candidate.rounding, actual, strict=True)
+                    ):
+                        evidence = candidate
+                        costs = tuple(
+                            cost
+                            for quote in actual
+                            for cost in (quote.left_cost if side == "left" else quote.right_cost,)
+                            if cost is not None
+                        )
+                        draw_probability_bands(
+                            axis,
+                            tuple(quote.seconds for quote in actual),
+                            evidence.rounding,
+                            evidence.calibration,
+                            flip=side == "left",
+                            costs=costs,
+                        )
+                quote_uncertainty[f"{key}/{side}"] = (
+                    {"status": "retrospective replay reproduces committed probabilities", "evidence": cattrs.unstructure(evidence)}
+                    if evidence is not None
+                    else {"status": "unavailable: complete prefix or matching fixed-model probability absent"}
+                )
+                if evidence is None:
+                    axis.plot([], [], color=theme().foreground, linestyle=":", label="Bounds unavailable for unmatched/partial evidence")
                 axis.axhline(0, color=theme().foreground, linestyle=":")
                 axis.set(xlabel="Time since launch (seconds)", ylabel=f"P({side}) minus actual cost")
                 axis.legend(fontsize=8)
@@ -298,6 +387,32 @@ def render_corner_study(
         "complete_live_quote_rounds": sum(key in mapping for key in dict.fromkeys(quote.round_id for quote in quotes)),
         "live_quote_decisions": changes,
         "hypothetical_cost": hypothetical_cost,
+        "model_sha256": hashlib.sha256(model_path.read_bytes()).hexdigest(),
+        "round_sha256": {
+            item.round_id: hashlib.sha256(json.dumps(cattrs.unstructure(item), sort_keys=True, allow_nan=False).encode()).hexdigest()
+            for item in rounds
+        },
+        "quote_sha256": hashlib.sha256(quotes_path.read_bytes()).hexdigest() if quotes_path is not None else None,
+        "quote_uncertainty": quote_uncertainty,
+        "renderer_inputs": source_digests(
+            (
+                "studies/corners.py",
+                "studies/models/uncertainty.py",
+                "learning/uncertainty.py",
+                "studies/uncertainty.py",
+                "visualization/uncertainty.py",
+                "visualization/style.py",
+            )
+        ),
+        "uncertainty": {
+            "quantization_pixels": 0.1,
+            "rounding": "Conditional fixed-NN input box; each recorded coordinate varies by +/- 0.05 pixels.",
+            "calibration": "Retrospective exact binomial 95% intervals for held-out right-outcome frequency in fixed tenth-depth "
+            "and tenth-probability strata. One first observation per independent drop/depth band; training and plotted drops excluded. "
+            "Not a per-drop probability guarantee, parameter confidence interval or an originally issued trading bound.",
+            "missing": "Unobserved calibration strata are hatched rather than assigned zero uncertainty.",
+            "calibration_rounds": len({item.round_id for item in reference}),
+        },
         "artifacts": {f"../{key}": value for key, value in artifacts.items()},
         "decision_rule": "Assuming a winning share pays one point, predicted net value is P(side) minus executable one-share cost. "
         "A point estimate is not a calibrated lower bound. Closed markets, missing costs and nonpositive values abstain.",

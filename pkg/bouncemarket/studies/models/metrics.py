@@ -13,12 +13,12 @@ from bouncemarket.learning.inference import predict_probability
 if TYPE_CHECKING:
     from bouncemarket.learning.network import PathClassifier
     from bouncemarket.trajectories.records import Trajectory
-from bouncemarket.studies.models.records import DepthScore, ProbabilityPoint
+from bouncemarket.studies.models.records import DepthPrediction, DepthScore, ProbabilityPoint
 
-__all__ = ["probability_trace", "depth_scores"]
+__all__ = ["DEPTH_THRESHOLDS", "probability_trace", "depth_predictions", "depth_scores"]
 
 
-_DEPTHS = tuple(index / 10 for index in range(1, 10))
+DEPTH_THRESHOLDS = tuple(index / 10 for index in range(1, 10))
 
 
 def probability_trace(model: PathClassifier, trajectory: Trajectory, *, every: int = 1) -> tuple[ProbabilityPoint, ...]:
@@ -51,6 +51,31 @@ def probability_trace(model: PathClassifier, trajectory: Trajectory, *, every: i
     )
 
 
+def depth_predictions(model: PathClassifier, rounds: tuple[Trajectory, ...]) -> tuple[DepthPrediction, ...]:
+    """
+    Retain the first observed crossing forecast for every complete drop and predeclared depth.
+
+    Args:
+        model (PathClassifier): Fixed CPU classifier, preserved without fitting.
+        rounds (tuple[Trajectory, ...]): Explicit evaluation cohort.
+
+    Returns:
+        tuple[DepthPrediction, ...]: One forecast per independent drop and depth, with missing crossings omitted.
+    """
+    result = []
+    for depth in DEPTH_THRESHOLDS:
+        for trajectory in rounds:
+            floor = trajectory.board.height - trajectory.board.ball_r
+            sample = next((sample for sample in trajectory.samples[2:] if sample.y >= depth * floor), None)
+            if sample is not None and trajectory.complete and trajectory.outcome is not None:
+                result.append(
+                    DepthPrediction(
+                        trajectory.round_id, depth, predict_probability(model, trajectory, sample.frame), trajectory.outcome == "right"
+                    )
+                )
+    return tuple(result)
+
+
 def depth_scores(model: PathClassifier, rounds: tuple[Trajectory, ...]) -> tuple[DepthScore, ...]:
     """
     Compare outcome accuracy at matched physical depths without pooling repeated bounces as independent drops.
@@ -63,17 +88,11 @@ def depth_scores(model: PathClassifier, rounds: tuple[Trajectory, ...]) -> tuple
         tuple[DepthScore, ...]: Threshold scores with the actual independent-drop count beside each result.
     """
     results = []
-    for depth in _DEPTHS:
-        probabilities = []
-        outcomes = []
-        for trajectory in rounds:
-            floor = trajectory.board.height - trajectory.board.ball_r
-            sample = next((sample for sample in trajectory.samples[2:] if sample.y >= depth * floor), None)
-            if sample is not None and trajectory.complete and trajectory.outcome is not None:
-                probabilities.append(predict_probability(model, trajectory, sample.frame))
-                outcomes.append(float(trajectory.outcome == "right"))
-        probability = np.asarray(probabilities)
-        truth = np.asarray(outcomes)
+    predictions = depth_predictions(model, rounds)
+    for depth in DEPTH_THRESHOLDS:
+        selected = tuple(item for item in predictions if item.depth == depth)
+        probability = np.asarray([item.probability_right for item in selected])
+        truth = np.asarray([float(item.outcome_right) for item in selected])
         results.append(
             DepthScore(
                 depth,
