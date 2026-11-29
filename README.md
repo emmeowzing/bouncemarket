@@ -35,7 +35,7 @@ actual quotes and calibrated live probabilities are unavailable.
 
 ## Quick start
 
-From this checkout, with Python 3.14 through 3.15.0 and Poetry installed:
+From this checkout, with Python 3.14 or 3.15 and Poetry installed:
 
 ```bash
 poetry sync

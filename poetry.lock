@@ -2295,7 +2295,7 @@ description = "Python package for creating and manipulating graphs and networks"
 optional = false
 python-versions = "!=3.14.1,>=3.12"
 groups = ["main"]
-markers = "python_full_version == \"3.15.0\""
+markers = "python_version == \"3.15\""
 files = [
     {file = "networkx-3.7-py3-none-any.whl", hash = "sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0"},
     {file = "networkx-3.7.tar.gz", hash = "sha256:fd77a511bd90f39f3d016351345b52cf5319b813bdca01de3f755d3cca62e96a"},
@@ -2536,7 +2536,7 @@ description = "CUDA profiling tools runtime libs."
 optional = false
 python-versions = ">=3"
 groups = ["main"]
-markers = "sys_platform == \"linux\" and platform_machine == \"x86_64\" and platform_system == \"Linux\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
+markers = "sys_platform == \"linux\" and platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_cupti-13.2.86-py3-none-manylinux_2_25_aarch64.whl", hash = "sha256:d9a5c133f73fcb9013f3ada0da6fb54d4117618d81f3f5a0419417ea6ee829d4"},
     {file = "nvidia_cuda_cupti-13.2.86-py3-none-manylinux_2_25_x86_64.whl", hash = "sha256:8fa29f15dd8336181f961764d9d95236fc6b931dd0c8fcf8cd70aab0c310b586"},
@@ -2579,7 +2579,7 @@ description = "CUDA Runtime native Libraries"
 optional = false
 python-versions = ">=3"
 groups = ["main"]
-markers = "sys_platform == \"linux\" and platform_machine == \"x86_64\" and platform_system == \"Linux\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
+markers = "sys_platform == \"linux\" and platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:37844957894bfdecf90243568d21a2cb251b66106915b71459a23c8e6ef2da69"},
     {file = "nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:3498247680dfddce31bad102af7e3e26fc795342a3cac64722bb0fa95e7f60f0"},
@@ -2610,7 +2610,7 @@ description = "CUFFT native runtime libraries"
 optional = false
 python-versions = ">=3"
 groups = ["main"]
-markers = "sys_platform == \"linux\" and platform_machine == \"x86_64\" and platform_system == \"Linux\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
+markers = "sys_platform == \"linux\" and platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cufft-12.2.0.57-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:1ed438568ae1088ba2c25789d10205d4104b8b140b7bd942e39a787947a0fb74"},
     {file = "nvidia_cufft-12.2.0.57-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:34da27fadf3979b0b042c43823f0530be8408b86df31ee0108e1ca0b621d4ef6"},
@@ -2640,7 +2640,7 @@ description = "CUDA solver native runtime libraries"
 optional = false
 python-versions = ">=3"
 groups = ["main"]
-markers = "sys_platform == \"linux\" and platform_machine == \"x86_64\" and platform_system == \"Linux\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
+markers = "sys_platform == \"linux\" and platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:8be097fca28de6be0990ab216ee9b804dd51077e1d1d83acf6c9850650bdc64d"},
     {file = "nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:fab5778f6769947389a1a6abc07e635576825a08c0ffc68c3ae7f1392c794b42"},
@@ -2659,7 +2659,7 @@ description = "CUSPARSE native runtime libraries"
 optional = false
 python-versions = ">=3"
 groups = ["main"]
-markers = "sys_platform == \"linux\" and platform_machine == \"x86_64\" and platform_system == \"Linux\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
+markers = "sys_platform == \"linux\" and platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:597eff2cd83e3ab1d1e3a0dce9c9c879d77cf64ec2659bfdb5af6a5d02e7aaa9"},
     {file = "nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:25907c75e4db1581685f06f61cc6cdecc04611765516a52373e0a18ebd69fa00"},
@@ -2703,7 +2703,7 @@ description = "Nvidia JIT LTO Library"
 optional = false
 python-versions = ">=3"
 groups = ["main"]
-markers = "sys_platform == \"linux\" and platform_machine == \"x86_64\" and platform_system == \"Linux\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
+markers = "sys_platform == \"linux\" and platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_nvjitlink-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:280d7cb9649704145f074b8dbde500de04ce02d0872e066e20a83c17bcaa93eb"},
     {file = "nvidia_nvjitlink-13.5.37-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:893f6f9a55b2720ed94913b5ba3332e972da8c78dfa2863d0244403dbd528ffc"},
@@ -2734,7 +2734,7 @@ description = "NVIDIA Tools Extension"
 optional = false
 python-versions = ">=3"
 groups = ["main"]
-markers = "sys_platform == \"linux\" and platform_machine == \"x86_64\" and platform_system == \"Linux\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
+markers = "sys_platform == \"linux\" and platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_nvtx-13.2.86-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:968ce72baee2a01791c7d3254000eac81f24677b0b91c62d21b449a1f309c245"},
     {file = "nvidia_nvtx-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:1c6ae1be92fba569dd271f7b9b3056f99f5642726dc6c53d1b93ae4110c398fb"},
@@ -4127,5 +4127,5 @@ cuda = ["nvidia-cublas", "nvidia-cuda-nvrtc", "torch"]
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.14,<=3.15"
-content-hash = "269879cd986cf23471af0e7b044a0c16f6db7f5c4aee22c03b2667451ffb4344"
+python-versions = ">=3.14,<3.16"
+content-hash = "74bab7e3ec6f9d3df95fe7c8bca19b2dbee37e12968c57a1b6cd0c0821d7ce80"

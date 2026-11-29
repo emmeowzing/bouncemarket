@@ -1,0 +1,132 @@
+{
+  "measurement": {
+    "base": "5650cc8f0d80f0282ec73166bbaab134fd4a90ee",
+    "merge_base": "5650cc8f0d80f0282ec73166bbaab134fd4a90ee",
+    "head": "8d85716532337b6fb50972ea27ab5d82222eebe4",
+    "classifier": "Pygments 2.21.0",
+    "deltas": [
+      {
+        "before": "README.md",
+        "after": "README.md",
+        "added": 1,
+        "deleted": 1
+      },
+      {
+        "before": "docs/verification.md",
+        "after": "docs/verification.md",
+        "added": 1,
+        "deleted": 1
+      },
+      {
+        "before": "poetry.lock",
+        "after": "poetry.lock",
+        "added": 10,
+        "deleted": 10
+      },
+      {
+        "before": "pyproject.toml",
+        "after": "pyproject.toml",
+        "added": 3,
+        "deleted": 2
+      },
+      {
+        "before": "tests/test_package_boundaries.py",
+        "after": "tests/test_package_boundaries.py",
+        "added": 35,
+        "deleted": 0
+      }
+    ],
+    "shares": [
+      {
+        "language": "Python",
+        "added": 35,
+        "deleted": 0
+      },
+      {
+        "language": "TOML",
+        "added": 13,
+        "deleted": 12
+      },
+      {
+        "language": "Markdown",
+        "added": 2,
+        "deleted": 2
+      }
+    ],
+    "excluded_root": ".github/review-evidence/"
+  },
+  "rows": [
+    {
+      "delta": {
+        "before": "tests/test_package_boundaries.py",
+        "after": "tests/test_package_boundaries.py",
+        "added": 35,
+        "deleted": 0
+      },
+      "description": "+35 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "poetry.lock",
+        "after": "poetry.lock",
+        "added": 10,
+        "deleted": 10
+      },
+      "description": "+10 added / -10 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pyproject.toml",
+        "after": "pyproject.toml",
+        "added": 3,
+        "deleted": 2
+      },
+      "description": "+3 added / -2 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "README.md",
+        "after": "README.md",
+        "added": 1,
+        "deleted": 1
+      },
+      "description": "+1 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "docs/verification.md",
+        "after": "docs/verification.md",
+        "added": 1,
+        "deleted": 1
+      },
+      "description": "+1 added / -1 removed",
+      "kind": "diff"
+    }
+  ],
+  "pages": [
+    {
+      "file": "files-001.png",
+      "paths": [
+        "tests/test_package_boundaries.py",
+        "poetry.lock",
+        "pyproject.toml",
+        "README.md",
+        "docs/verification.md"
+      ],
+      "sha256": "82602279efbc5c70ee87b7b5a29e4ae6bbb16f41ad6609bf4da24557f9c741b5"
+    }
+  ],
+  "projection": {
+    "version": "file-pages/1",
+    "max_rows": 10
+  },
+  "palette_sha256": "37e71aaa01e304d30b79aee20d08b1c9f02af99856fbadaac4382eeb02ad67c3",
+  "matplotlib": "3.11.2",
+  "description_inputs": {},
+  "intent_checked_at": null,
+  "model_calls": 0
+}
