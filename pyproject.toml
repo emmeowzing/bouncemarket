@@ -18,8 +18,7 @@ dependencies = [
     "pillow==13.0.0",
     "scipy==1.18.1",
     "pymunk==7.4.0",
-    "torch==2.15.0+cpu; sys_platform == 'linux' and (extra != 'cuda' or platform_machine != 'x86_64')",
-    "torch==2.15.0; sys_platform != 'linux'",
+    "torch==2.15.0",
 ]
 keywords = ["bounce-market", "trajectory", "physics", "probability", "pytorch", "cpu"]
 classifiers = [
@@ -55,11 +54,13 @@ include = [
 
 [tool.poetry.dependencies]
 torch = [
-    { source = "pytorch-cpu", markers = "sys_platform == 'linux' and (extra != 'cuda' or platform_machine != 'x86_64')" },
-    { source = "pytorch-cuda", markers = "sys_platform == 'linux' and platform_machine == 'x86_64' and extra == 'cuda'" },
+    { version = "2.15.0+cpu", source = "pytorch-cpu", markers = "sys_platform == 'linux' and (extra != 'cuda' or platform_machine != 'x86_64')" },
+    { version = "2.15.0+cu132", source = "pytorch-cuda", markers = "sys_platform == 'linux' and platform_machine == 'x86_64' and extra == 'cuda'" },
+    { version = "2.15.0", markers = "sys_platform != 'linux'" },
 ]
 
 [tool.poetry.group.dev.dependencies]
+packaging = "26.4"
 hypothesis = "6.170.22"
 mypy = "2.4.1"
 pre-commit = "4.7.0"

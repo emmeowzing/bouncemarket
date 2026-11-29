@@ -107,7 +107,9 @@ on 2026-11-28. A 10-minute job is about $0.52; the stage's 15-minute limit is ab
 Larger runners require an organization on GitHub Team or Enterprise Cloud and are billable for public repositories.
 An existing approved Nvidia runner can also supply the label. No runner, organization plan or service is provisioned here.
 
-After approving a runner and its charges, authenticate `gh` and dispatch the selected source branch from this checkout:
+GitHub [requires the workflow on the default branch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+before manual dispatch is available. This new workflow must first complete review onto that branch.
+After that registration and approval of a runner and its charges, authenticate `gh` and dispatch the selected source branch from this checkout:
 
 ```bash
 gh workflow run gpu.yml --ref feat/cpu-trajectory-research \

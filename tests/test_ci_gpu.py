@@ -16,6 +16,21 @@ from bouncemarket import env
 from packaging.markers import Marker, default_environment
 
 from scripts import check
+from scripts.package_smoke import verify_runtime_dependencies
+
+
+def test_artifact_smoke_rejects_the_observed_missing_default_torch_dependency() -> None:
+    """
+    Catch the actual wheel-metadata omission that an exclusive-extra lockfile alone did not reveal.
+
+    Returns:
+        None: CUDA-only and platform-only requirements fail, while the generic mandatory runtime supports both wheel variants.
+    """
+    optional = 'torch==2.15.0+cu132; sys_platform == "linux" and extra == "cuda"'
+    for requirements in ([], [optional], [optional, 'torch==2.15.0; sys_platform != "linux"']):
+        with pytest.raises(ValueError, match="unconditional"):
+            verify_runtime_dependencies(requirements)
+    verify_runtime_dependencies(["torch==2.15.0", optional])
 
 
 @pytest.mark.parametrize(

@@ -54,4 +54,4 @@ p95 does not bound every future call. Faster inference does not remove unresolve
 Use the [neural runtime guide](../../docs/neural-runtime.md) for the complete command, device/precision contracts and hardware acceptance tests.
 Select a new report destination to preserve previous observations.
 The manual Nvidia workflow and locked CUDA extra are prepared, but T4 execution and T4 latency remain unverified until
-an approved compatible GPU runner is selected and its cost-approved dispatch succeeds.
+the workflow reaches the default branch, an approved compatible GPU runner is selected and its cost-approved dispatch succeeds.
