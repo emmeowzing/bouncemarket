@@ -152,6 +152,13 @@ _ENTRIES = (
         225,
     ),
     StudyEntry(
+        "opportunity-edge",
+        "Map prices, uncertainty and betting opportunity",
+        "Where is the basic NN's quoted edge supported by independent calibration evidence?",
+        "4. Evaluate forecasts before decisions",
+        226,
+    ),
+    StudyEntry(
         "nn-necessity",
         "Test whether learned contacts help",
         "Does a shared contact correction improve decisions over simple physics?",

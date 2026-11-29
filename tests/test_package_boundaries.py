@@ -75,6 +75,7 @@ help_arguments = [["--help"], *[[name, "--help"] for name in commands]]
 help_arguments.extend([["matrix-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
 help_arguments.extend([["necessity-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
 help_arguments.extend([["boundary-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
+help_arguments.extend([["opportunity-study", leaf, "--help"] for leaf in ("run", "status", "results", "priorities", "render")])
 help_arguments.extend([
     ["hybrid-study", leaf, "--help"]
     for leaf in ("run", "status", "results", "render", "architectures", "finish", "refine", "refinement-results")
@@ -118,6 +119,7 @@ print(json.dumps(commands))
         "minimal-study",
         "hybrid-study",
         "boundary-study",
+        "opportunity-study",
         "live-test",
         "simulate",
         "refresh",

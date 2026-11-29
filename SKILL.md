@@ -82,6 +82,10 @@ or a schedule. Only an explicit bet dispatch admits orders, with two required li
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.
 `brier-study` plots reliability, resolution, and uncertainty versus motion time from stored online forecasts or matched fixed-model replays.
 Keep one forecast per independent drop at each cutoff; explicit probability rounding changes the decomposed score.
+The opportunity-study command evaluates the unchanged basic NN against public executable quotes with separate calibration,
+selection and later whole-drop cohorts. It exports price, edge and support maps, advisory calibration-only priorities and
+one-share paper exposure comparisons. Use [the opportunity guide](docs/opportunity-study.md); cohort-frequency intervals are
+not per-frame bounds and paper returns are not fills or account profit. Run requires clean committed source; queries do not collect.
 
 `refresh` re-fetches explicitly selected historical segments, fits CPU methods on real development rounds,
 and commits all fixed methods' left/right forecasts during one later live collection before rendering local studies.
