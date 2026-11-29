@@ -71,7 +71,7 @@ Authenticate `gh` as an eligible repository administrator, unlock the existing 1
 The setup command creates no vault and never rotates an existing signing identity:
 
 ```bash
-poetry run python scripts/setup_release.py --repo emmeowzing/bouncemarket --vault YOUR_EXISTING_VAULT
+poetry run python scripts/setup_release.py --repo lavenvale/bouncemarket --vault YOUR_EXISTING_VAULT
 ```
 
 `--vault` is the name of an existing accessible recovery vault. `--gpg-recipient` can select an existing recipient;
@@ -95,7 +95,7 @@ For a downloaded release, compare `sha256sum cosign.pub` on Linux or `shasum -a 
 The repository variable can be read by an authenticated maintainer with:
 
 ```bash
-gh variable get COSIGN_PUBLIC_KEY_SHA256 --repo emmeowzing/bouncemarket
+gh variable get COSIGN_PUBLIC_KEY_SHA256 --repo lavenvale/bouncemarket
 cosign verify-blob --key cosign.pub --bundle SHA256SUMS.sigstore.json SHA256SUMS
 shasum -a 256 --check SHA256SUMS
 ```

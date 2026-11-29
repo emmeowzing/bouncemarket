@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 import torch
 from torch import nn
 
+from bouncemarket.learning.devices import contact_dtype, selected_device
 from bouncemarket.physics.server.contact import ContactCorrection, ContactWeights, DenseContactLayer
 from bouncemarket.studies.hybrid.architectures import contact_parameter_count, matched_contact_architecture
 from bouncemarket.studies.hybrid.records import HybridMethod, HybridSettings
@@ -196,17 +197,20 @@ def _fit_network(windows: tuple[ContactWindow, ...], hidden: tuple[int, ...], se
     if not admitted:
         raise ValueError("Hybrid training requires native position-supported contact windows")
     alternatives = max(len(item.hypotheses) for item in admitted)
+    device = selected_device()
+    dtype = contact_dtype(device)
+    _LOGGER.info("Fitting native contact correction on %s with %s; physics remains float64 CPU", device.type, dtype)
     branches = [tuple(item.hypotheses[min(index, len(item.hypotheses) - 1)] for index in range(alternatives)) for item in admitted]
     inputs = torch.tensor(
-        [[(item.incoming / 200, abs(item.tangent) / 200) for item in group] for group in branches], dtype=torch.float64, device="cpu"
+        [[(item.incoming / 200, abs(item.tangent) / 200) for item in group] for group in branches], dtype=dtype, device=device
     )
-    intercept = torch.tensor([[item.intercept for item in group] for group in branches], dtype=torch.float64, device="cpu")
-    slope = torch.tensor([[item.slope for item in group] for group in branches], dtype=torch.float64, device="cpu")
-    target = torch.tensor([item.target for item in admitted], dtype=torch.float64, device="cpu")[:, None, :]
-    radius = torch.tensor([item.quantization / 2 for item in admitted], dtype=torch.float64, device="cpu")[:, None, None]
+    intercept = torch.tensor([[item.intercept for item in group] for group in branches], dtype=dtype, device=device)
+    slope = torch.tensor([[item.slope for item in group] for group in branches], dtype=dtype, device=device)
+    target = torch.tensor([item.target for item in admitted], dtype=dtype, device=device)[:, None, :]
+    radius = torch.tensor([item.quantization / 2 for item in admitted], dtype=dtype, device=device)[:, None, None]
     counts = Counter(item.round_id for item in admitted)
-    weight = torch.tensor([1 / counts[item.round_id] for item in admitted], dtype=torch.float64, device="cpu")
-    network = _ContactNetwork(hidden, seed)
+    weight = torch.tensor([1 / counts[item.round_id] for item in admitted], dtype=dtype, device=device)
+    network = _ContactNetwork(hidden, seed).to(device=device, dtype=dtype)
     optimizer = torch.optim.Adam(network.parameters(), lr=0.01, weight_decay=0.0001)
 
     # Minimize each window's native measurement error over separate hypotheses; the model never learns their geometry IDs.

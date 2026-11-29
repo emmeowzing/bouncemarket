@@ -6,7 +6,7 @@ My independent CLI and CPU modeling studies for the [Bounce Market points game](
 Inspect the board, collect public game events, choose individual orders interactively, and run reproducible CPU experiments.
 This repository is not affiliated with the game operator.
 
-![Launch-conditioned spatial probability evolving across the board](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/historical/board-probability.gif)
+![Launch-conditioned spatial probability evolving across the board](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/historical/board-probability.gif)
 
 The nine-panel animation combines observed motion, launch-conditioned spatial maps, simulated outcomes, current-prefix likelihood,
 decision state and launch-mesh refinement at 0.75x physical speed with 10x numerical resolution. Ball-centered velocity and acceleration
@@ -231,26 +231,26 @@ The selection-only winner was a seven-layer hybrid. On 17 eligible outer drops, 
 forecasts. The direct classifier remains the default. The selected hybrid is available through an explicit `--model` artifact
 for bounded evaluation; this exploratory result does not qualify it for promotion.
 
-![Contact-network depth comparison at fixed width and exactly matched capacity](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/hybrid-contact/depth-comparison.png)
+![Contact-network depth comparison at fixed width and exactly matched capacity](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/depth-comparison.png)
 
 The following are the first three sorted test drops declared before illustration replay. They retain unsuccessful forecasts,
 support gaps and the observed result; they were selected independently of whether the model was correct.
 
-![First predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/hybrid-contact/held-out-example-01.png)
+![First predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/held-out-example-01.png)
 
-![Second predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/hybrid-contact/held-out-example-02.png)
+![Second predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/held-out-example-02.png)
 
-![Third predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/hybrid-contact/held-out-example-03.png)
+![Third predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/held-out-example-03.png)
 
 One correctly classified [held-out live drop](studies/live-comparison/data/drop-001-study.json) illustrates how position becomes velocity
 and then a candidate trajectory. Both the candidate simulation and the
 [observed result](studies/live-comparison/data/2026-11-28/round-6e43ca46e80d49aeb312107cc548311c-000001.json) finish on the right:
 
-![Observed and modeled trajectory of a correctly classified held-out live drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-001-trajectory.png)
+![Observed and modeled trajectory of a correctly classified held-out live drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/live-comparison/drop-001-trajectory.png)
 
-![Linear velocity, speed and candidate spin of the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-001-velocity.png)
+![Linear velocity, speed and candidate spin of the same drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/live-comparison/drop-001-velocity.png)
 
-![Horizontal and vertical position over time for the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-001-position.png)
+![Horizontal and vertical position over time for the same drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/live-comparison/drop-001-position.png)
 
 The fitted candidate can diverge sharply after a slightly different contact. The separate published-step model and the neural forecasts
 retain their own scores and assumptions. These figures describe saved evidence, not a guarantee of profitable decisions.
@@ -262,7 +262,7 @@ terminal position, with a separate sampling-uncertainty row. Only visits before 
 The [endpoint study](studies/README.md#endpoint-likelihood-and-synthetic-time) retains the original support counts and landing
 distributions. These maps group visits by position alone and describe the fixed synthetic solver and launch prior.
 
-![Aligned visit frequency, right-outcome likelihood and mean endpoint with separate sampling uncertainty](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/endpoint-likelihood/endpoint-summary.png)
+![Aligned visit frequency, right-outcome likelihood and mean endpoint with separate sampling uncertainty](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/endpoint-likelihood/endpoint-summary.png)
 
 ## Architecture
 
@@ -283,18 +283,22 @@ See [package responsibilities and protocol details](docs/development.md).
 
 ## Inputs
 
-| Input                                    | Scope           | Required           | Default                        | Configuration location                                 |
-| ---------------------------------------- | --------------- | ------------------ | ------------------------------ | ------------------------------------------------------ |
-| `BOUNCEMARKET_PLAYER_ID`                 | Player commands | Browser option     | None                           | Secret-manager supplied process environment            |
-| `--base-url`                             | Game commands   | Yes                | None                           | Explicit HTTPS origin argument                         |
-| `--seed`                                 | `study`         | No                 | `7`                            | Argument                                               |
-| `--train-samples`, `--test-samples`      | `study`         | No                 | `1024`, `256`                  | Arguments, each 32-100000                              |
-| `--epochs`, `--threads`                  | `study`         | No                 | `100`, `1`                     | Arguments, bounded at 1000 epochs and 64 threads       |
-| `--events`, `--seconds`                  | `watch`         | No                 | `10`, `30`                     | Arguments, bounded at 1000000 events and 3600 seconds  |
-| `--debug`                                | All commands    | No                 | Disabled                       | Root argument, before the subcommand                   |
-| `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH` | Validation      | Supplied by runner | Synthetic pull request locally | `scripts/check.py` replay environment                  |
-| `BOUNCEMARKET_CONTAINER_PUBLICATION`     | Image delivery  | No                 | Disabled                       | GitHub Actions repository variable, exact value `true` |
-| `MPLCONFIGDIR`                           | Plotting        | No                 | `.cache/matplotlib/`           | Standard process environment                           |
+Neural inference and fitting support explicit CPU, Metal and CUDA selection. See
+[GPU execution and completed-work benchmarks](docs/neural-runtime.md) for setup, precision and opt-in CI.
+
+| Input                                    | Scope            | Required           | Default                        | Configuration location                                 |
+| ---------------------------------------- | ---------------- | ------------------ | ------------------------------ | ------------------------------------------------------ |
+| `BOUNCEMARKET_PLAYER_ID`                 | Player commands  | Browser option     | None                           | Secret-manager supplied process environment            |
+| `BOUNCEMARKET_DEVICE`                    | Neural execution | No                 | `cpu`                          | Process environment; root `--device` overrides it      |
+| `--base-url`                             | Game commands    | Yes                | None                           | Explicit HTTPS origin argument                         |
+| `--seed`                                 | `study`          | No                 | `7`                            | Argument                                               |
+| `--train-samples`, `--test-samples`      | `study`          | No                 | `1024`, `256`                  | Arguments, each 32-100000                              |
+| `--epochs`, `--threads`                  | `study`          | No                 | `100`, `1`                     | Arguments, bounded at 1000 epochs and 64 threads       |
+| `--events`, `--seconds`                  | `watch`          | No                 | `10`, `30`                     | Arguments, bounded at 1000000 events and 3600 seconds  |
+| `--debug`                                | All commands     | No                 | Disabled                       | Root argument, before the subcommand                   |
+| `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH` | Validation       | Supplied by runner | Synthetic pull request locally | `scripts/check.py` replay environment                  |
+| `BOUNCEMARKET_CONTAINER_PUBLICATION`     | Image delivery   | No                 | Disabled                       | GitHub Actions repository variable, exact value `true` |
+| `MPLCONFIGDIR`                           | Plotting         | No                 | `.cache/matplotlib/`           | Standard process environment                           |
 
 The first offline study requires no environment inputs. Stream budgets can exceed their wall-clock limit by at most a socket read timeout.
 An encrypted generated observer can replace a browser credential; see [the configuration and precedence](docs/research.md#configurable-observer-identity).

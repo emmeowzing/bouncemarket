@@ -172,6 +172,13 @@ _ENTRIES = (
         230,
     ),
     StudyEntry(
+        "neural-runtime",
+        "Measure neural inference on CPU and GPU",
+        "How long does completed neural inference take separately from physical branch search?",
+        "4. Evaluate forecasts before decisions",
+        225,
+    ),
+    StudyEntry(
         "nn-necessity",
         "Test whether learned contacts help",
         "Does a shared contact correction improve decisions over simple physics?",

@@ -13,6 +13,7 @@ from attrs import field, frozen, validators
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
+from bouncemarket.learning.devices import selected_device
 from bouncemarket.learning.network import train_classifier
 
 __all__ = ["StudyConfig", "StudyResult", "synthetic_paths", "run_study"]
@@ -103,7 +104,7 @@ def synthetic_paths(samples: int, seed: int) -> tuple[NDArray[np.float32], NDArr
 
 def run_study(config: StudyConfig) -> StudyResult:
     """
-    Train and evaluate on disjoint generated trajectories using CPU tensors.
+    Train and evaluate on disjoint generated trajectories using the selected tensor backend.
 
     Args:
         config (StudyConfig): Immutable bounded workload and replay inputs.
@@ -111,15 +112,18 @@ def run_study(config: StudyConfig) -> StudyResult:
     Returns:
         StudyResult: Held-out metrics, generator identity, and installed runtime versions.
     """
-    _LOGGER.info("Starting CPU study: train=%d test=%d epochs=%d", config.train_samples, config.test_samples, config.epochs)
+    device = selected_device()
+    _LOGGER.info(
+        "Starting %s study: train=%d test=%d epochs=%d", device.type.upper(), config.train_samples, config.test_samples, config.epochs
+    )
     train_features, train_labels = synthetic_paths(config.train_samples, config.seed)
     test_features, test_labels = synthetic_paths(config.test_samples, config.seed + 1)
-    x_test = torch.tensor(test_features, device="cpu")
-    y_test = torch.tensor(test_labels, device="cpu")
-    model = train_classifier(train_features, train_labels, seed=config.seed, epochs=config.epochs)
+    x_test = torch.tensor(test_features, device=device)
+    y_test = torch.tensor(test_labels, device=device)
+    model = train_classifier(train_features, train_labels, seed=config.seed, epochs=config.epochs, device=device.type)
     with torch.inference_mode():
         probability = torch.sigmoid(model.forward(x_test))
         accuracy = ((probability >= 0.5) == (y_test >= 0.5)).float().mean().item()
         brier = ((probability - y_test) ** 2).mean().item()
-    _LOGGER.info("Completed CPU study: accuracy=%.4f brier=%.4f", accuracy, brier)
-    return StudyResult("canonical-board-late-prefix-v2", "cpu", str(torch.__version__), np.__version__, config, accuracy, brier)
+    _LOGGER.info("Completed %s study: accuracy=%.4f brier=%.4f", device.type.upper(), accuracy, brier)
+    return StudyResult("canonical-board-late-prefix-v2", device.type, str(torch.__version__), np.__version__, config, accuracy, brier)

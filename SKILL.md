@@ -93,8 +93,13 @@ poetry run python scripts/check.py
 poetry run pre-commit run --all-files
 ```
 
-Preserve CPU-only tensor placement, independent held-out trajectories, strict types, bounded streams,
+Preserve explicit neural device placement, independent held-out trajectories, strict types, bounded streams,
 sanitized diagnostics, explicit client ownership, and machine-readable stdout.
+CPU remains the default; root `--device` or `BOUNCEMARKET_DEVICE` selects Metal/CUDA for classifiers and contact fitting.
+Require physical devices without Metal CPU fallback, and preserve the CUDA toolkit's matching native library pins.
+Native physical rollouts and certified interval bounds remain CPU arithmetic. Use `benchmark-neural` to time completed
+resident/transfer/prefix calls and `scripts/check.py --suite gpu` for explicitly required hardware acceptance.
+Follow [GPU execution](docs/neural-runtime.md), including float32 Metal fitting and manual, cost-approved Nvidia CI.
 Change a protocol schema and its positive and negative synthetic fixtures together.
 Review packaged schemas and exclude tests and runtime captures from distributions.
 

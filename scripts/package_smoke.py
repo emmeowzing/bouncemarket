@@ -11,6 +11,26 @@ import logging
 import sys
 from pathlib import Path
 
+from packaging.requirements import Requirement
+
+
+def verify_runtime_dependencies(requirements: list[str]) -> None:
+    """
+    Require portable PyTorch independently of optional CUDA or platform markers.
+
+    Args:
+        requirements (list[str]): Actual installed distribution Requires-Dist metadata.
+
+    Returns:
+        None: Accepts an unconditional PyTorch dependency compatible with CPU and CUDA local-version wheels.
+
+    Raises:
+        ValueError: If metadata is malformed or PyTorch is available only through conditional requirements.
+    """
+    parsed = tuple(Requirement(value) for value in requirements)
+    if not any(item.name.lower() == "torch" and item.marker is None for item in parsed):
+        raise ValueError("Portable distribution metadata must retain an unconditional PyTorch dependency")
+
 
 def main() -> int:
     """
@@ -35,16 +55,17 @@ def main() -> int:
         raise ValueError("Package smoke check resolved outside its isolated install target")
     if importlib.metadata.version("bouncemarket-research") != arguments.version:
         raise ValueError("Installed package version differs from the selected artifact")
+    verify_runtime_dependencies(importlib.metadata.requires("bouncemarket-research") or [])
     logging.info("Verified installed package ownership and version; starting bounded CPU smoke study")
     from bouncemarket.learning.artifacts import load_model
 
-    model, training_ids = load_model()
+    model, training_ids = load_model(device="cpu")
     if not training_ids or any(parameter.device.type != "cpu" for parameter in model.parameters()):
         raise ValueError("Installed portable default model lacks its training provenance or CPU ownership")
     logging.info("Verified the installed portable default model and its CPU weights")
     from bouncemarket.cli.app import main as application
 
-    return application(["study", "--train-samples", "32", "--test-samples", "32", "--epochs", "1", "--threads", "1"])
+    return application(["--device", "cpu", "study", "--train-samples", "32", "--test-samples", "32", "--epochs", "1", "--threads", "1"])
 
 
 if __name__ == "__main__":

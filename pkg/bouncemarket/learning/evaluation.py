@@ -27,7 +27,7 @@ def evaluate_model(
     Evaluate only complete examples that were not used to train this model.
 
     Args:
-        model (PathClassifier): Trained CPU prefix classifier.
+        model (PathClassifier): Trained prefix classifier on its selected backend.
         rounds (tuple[Trajectory, ...]): Candidate historical or newly collected examples.
         training_ids (tuple[str, ...]): Exact round identities used for fitting.
         include_training (bool): Explicitly score the supplied partition for a labeled resubstitution study.
@@ -51,7 +51,7 @@ def evaluate_model(
         raise ValueError("Evaluation requires complete rounds excluded from training")
     features, labels = _rows(held_out, model.specification)
     with torch.inference_mode():
-        probability = torch.sigmoid(model.forward(torch.tensor(features, device="cpu"))).numpy()
+        probability = torch.sigmoid(model.forward(torch.tensor(features, device=model.output_bias.device))).cpu().numpy()
     predictions = []
     for trajectory in held_out:
         predictions.append(

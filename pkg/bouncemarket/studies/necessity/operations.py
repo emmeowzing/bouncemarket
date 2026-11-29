@@ -16,6 +16,7 @@ import torch
 
 from bouncemarket.game.layout import require_canonical_layout
 from bouncemarket.learning.datasets import split_rounds
+from bouncemarket.learning.devices import execution_metadata
 from bouncemarket.learning.fingerprints import dataset_fingerprint, motion_fingerprint
 from bouncemarket.studies.necessity.fitting import contact_examples, contact_losses, fit_controls
 from bouncemarket.studies.necessity.records import CallObservation, NecessityReport, NecessitySettings, SourceBinding, StudySpecification
@@ -67,6 +68,7 @@ def runtime_digests() -> dict[str, str]:
             "trajectories/records.py",
             "trajectories/serialization.py",
             "learning/datasets.py",
+            "learning/devices.py",
             "learning/fingerprints.py",
             "game/board.py",
             "game/layout.py",
@@ -153,7 +155,7 @@ def run_study(
             "python": platform.python_version(),
             "torch": version("torch"),
             "numpy": version("numpy"),
-            "device": "cpu",
+            **execution_metadata(),
             "torch_threads": str(torch.get_num_threads()),
         },
         dataset_fingerprint(rounds),

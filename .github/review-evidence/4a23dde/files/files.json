@@ -1,0 +1,931 @@
+{
+  "measurement": {
+    "base": "136678f5a36ffb62c1163c6c30744d8c9a855629",
+    "merge_base": "136678f5a36ffb62c1163c6c30744d8c9a855629",
+    "head": "4a23dde26dd0b3be3b7aa45d0401e5686474044b",
+    "classifier": "Pygments 2.21.0",
+    "deltas": [
+      {
+        "before": ".github/actions/setup/action.yml",
+        "after": ".github/actions/setup/action.yml",
+        "added": 15,
+        "deleted": 1
+      },
+      {
+        "before": ".github/workflows/gpu.yml",
+        "after": ".github/workflows/gpu.yml",
+        "added": 26,
+        "deleted": 0
+      },
+      {
+        "before": ".github/workflows/stage-gpu.yml",
+        "after": ".github/workflows/stage-gpu.yml",
+        "added": 47,
+        "deleted": 0
+      },
+      {
+        "before": "README.md",
+        "after": "README.md",
+        "added": 25,
+        "deleted": 21
+      },
+      {
+        "before": "SKILL.md",
+        "after": "SKILL.md",
+        "added": 6,
+        "deleted": 1
+      },
+      {
+        "before": "docs/api-sdk.md",
+        "after": "docs/api-sdk.md",
+        "added": 17,
+        "deleted": 17
+      },
+      {
+        "before": "docs/containers.md",
+        "after": "docs/containers.md",
+        "added": 1,
+        "deleted": 1
+      },
+      {
+        "before": "docs/development.md",
+        "after": "docs/development.md",
+        "added": 4,
+        "deleted": 1
+      },
+      {
+        "before": "docs/hooks.md",
+        "after": "docs/hooks.md",
+        "added": 2,
+        "deleted": 1
+      },
+      {
+        "before": "docs/neural-runtime.md",
+        "after": "docs/neural-runtime.md",
+        "added": 137,
+        "deleted": 0
+      },
+      {
+        "before": "docs/publishing.md",
+        "after": "docs/publishing.md",
+        "added": 2,
+        "deleted": 2
+      },
+      {
+        "before": "docs/tracking-study.md",
+        "after": "docs/tracking-study.md",
+        "added": 8,
+        "deleted": 8
+      },
+      {
+        "before": "pkg/bouncemarket/__init__.py",
+        "after": "pkg/bouncemarket/__init__.py",
+        "added": 1,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/cli/app.py",
+        "after": "pkg/bouncemarket/cli/app.py",
+        "added": 9,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/cli/commands/benchmark.py",
+        "after": "pkg/bouncemarket/cli/commands/benchmark.py",
+        "added": 73,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/cli/commands/modeling.py",
+        "after": "pkg/bouncemarket/cli/commands/modeling.py",
+        "added": 3,
+        "deleted": 3
+      },
+      {
+        "before": "pkg/bouncemarket/cli/parser.py",
+        "after": "pkg/bouncemarket/cli/parser.py",
+        "added": 6,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/learning/__init__.py",
+        "after": "pkg/bouncemarket/learning/__init__.py",
+        "added": 1,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/learning/artifacts.py",
+        "after": "pkg/bouncemarket/learning/artifacts.py",
+        "added": 8,
+        "deleted": 5
+      },
+      {
+        "before": "pkg/bouncemarket/learning/benchmark.py",
+        "after": "pkg/bouncemarket/learning/benchmark.py",
+        "added": 270,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/learning/contact.py",
+        "after": "pkg/bouncemarket/learning/contact.py",
+        "added": 99,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/learning/devices.py",
+        "after": "pkg/bouncemarket/learning/devices.py",
+        "added": 105,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/learning/evaluation.py",
+        "after": "pkg/bouncemarket/learning/evaluation.py",
+        "added": 2,
+        "deleted": 2
+      },
+      {
+        "before": "pkg/bouncemarket/learning/inference.py",
+        "after": "pkg/bouncemarket/learning/inference.py",
+        "added": 5,
+        "deleted": 3
+      },
+      {
+        "before": "pkg/bouncemarket/learning/network.py",
+        "after": "pkg/bouncemarket/learning/network.py",
+        "added": 13,
+        "deleted": 8
+      },
+      {
+        "before": "pkg/bouncemarket/learning/training.py",
+        "after": "pkg/bouncemarket/learning/training.py",
+        "added": 7,
+        "deleted": 5
+      },
+      {
+        "before": "pkg/bouncemarket/studies/hybrid/fitting.py",
+        "after": "pkg/bouncemarket/studies/hybrid/fitting.py",
+        "added": 11,
+        "deleted": 7
+      },
+      {
+        "before": "pkg/bouncemarket/studies/hybrid/operations.py",
+        "after": "pkg/bouncemarket/studies/hybrid/operations.py",
+        "added": 3,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/studies/minimal/operations.py",
+        "after": "pkg/bouncemarket/studies/minimal/operations.py",
+        "added": 3,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/studies/necessity/fitting.py",
+        "after": "pkg/bouncemarket/studies/necessity/fitting.py",
+        "added": 9,
+        "deleted": 5
+      },
+      {
+        "before": "pkg/bouncemarket/studies/necessity/operations.py",
+        "after": "pkg/bouncemarket/studies/necessity/operations.py",
+        "added": 3,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/studies/necessity/rendering.py",
+        "after": "pkg/bouncemarket/studies/necessity/rendering.py",
+        "added": 5,
+        "deleted": 4
+      },
+      {
+        "before": "pkg/bouncemarket/studies/refresh.py",
+        "after": "pkg/bouncemarket/studies/refresh.py",
+        "added": 2,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/studies/synthetic.py",
+        "after": "pkg/bouncemarket/studies/synthetic.py",
+        "added": 11,
+        "deleted": 7
+      },
+      {
+        "before": "pkg/bouncemarket/visualization/catalog.py",
+        "after": "pkg/bouncemarket/visualization/catalog.py",
+        "added": 7,
+        "deleted": 0
+      },
+      {
+        "before": "poetry.lock",
+        "after": "poetry.lock",
+        "added": 97,
+        "deleted": 22
+      },
+      {
+        "before": "pyproject.toml",
+        "after": "pyproject.toml",
+        "added": 33,
+        "deleted": 16
+      },
+      {
+        "before": "scripts/check.py",
+        "after": "scripts/check.py",
+        "added": 21,
+        "deleted": 1
+      },
+      {
+        "before": "scripts/package_smoke.py",
+        "after": "scripts/package_smoke.py",
+        "added": 23,
+        "deleted": 2
+      },
+      {
+        "before": "studies/README.md",
+        "after": "studies/README.md",
+        "added": 6,
+        "deleted": 5
+      },
+      {
+        "before": "studies/neural-runtime/README.md",
+        "after": "studies/neural-runtime/README.md",
+        "added": 57,
+        "deleted": 0
+      },
+      {
+        "before": "studies/neural-runtime/data/mac-metal.json",
+        "after": "studies/neural-runtime/data/mac-metal.json",
+        "added": 512,
+        "deleted": 0
+      },
+      {
+        "before": "studies/nn-necessity/data/necessity-artifacts.json",
+        "after": "studies/nn-necessity/data/necessity-artifacts.json",
+        "added": 3,
+        "deleted": 3
+      },
+      {
+        "before": "studies/nn-necessity/uncertainty-budget.png",
+        "after": "studies/nn-necessity/uncertainty-budget.png",
+        "added": null,
+        "deleted": null
+      },
+      {
+        "before": "studies/synthetic-1000hz/data/legacy-input/README.md",
+        "after": "studies/synthetic-1000hz/data/legacy-input/README.md",
+        "added": 1,
+        "deleted": 1
+      },
+      {
+        "before": "tests/fixtures/events/gpu/approved.json",
+        "after": "tests/fixtures/events/gpu/approved.json",
+        "added": 5,
+        "deleted": 0
+      },
+      {
+        "before": "tests/fixtures/events/gpu/withheld.json",
+        "after": "tests/fixtures/events/gpu/withheld.json",
+        "added": 5,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_accelerators.py",
+        "after": "tests/test_accelerators.py",
+        "added": 289,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_ci_gpu.py",
+        "after": "tests/test_ci_gpu.py",
+        "added": 167,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_package_boundaries.py",
+        "after": "tests/test_package_boundaries.py",
+        "added": 1,
+        "deleted": 0
+      }
+    ],
+    "shares": [
+      {
+        "language": "Python",
+        "added": 1157,
+        "deleted": 58
+      },
+      {
+        "language": "JSON",
+        "added": 525,
+        "deleted": 3
+      },
+      {
+        "language": "Markdown",
+        "added": 266,
+        "deleted": 58
+      },
+      {
+        "language": "TOML",
+        "added": 130,
+        "deleted": 38
+      },
+      {
+        "language": "YAML",
+        "added": 88,
+        "deleted": 1
+      }
+    ],
+    "excluded_root": ".github/review-evidence/"
+  },
+  "rows": [
+    {
+      "delta": {
+        "before": "studies/neural-runtime/data/mac-metal.json",
+        "after": "studies/neural-runtime/data/mac-metal.json",
+        "added": 512,
+        "deleted": 0
+      },
+      "description": "+512 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "tests/test_accelerators.py",
+        "after": "tests/test_accelerators.py",
+        "added": 289,
+        "deleted": 0
+      },
+      "description": "+289 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/learning/benchmark.py",
+        "after": "pkg/bouncemarket/learning/benchmark.py",
+        "added": 270,
+        "deleted": 0
+      },
+      "description": "+270 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "tests/test_ci_gpu.py",
+        "after": "tests/test_ci_gpu.py",
+        "added": 167,
+        "deleted": 0
+      },
+      "description": "+167 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "docs/neural-runtime.md",
+        "after": "docs/neural-runtime.md",
+        "added": 137,
+        "deleted": 0
+      },
+      "description": "+137 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "poetry.lock",
+        "after": "poetry.lock",
+        "added": 97,
+        "deleted": 22
+      },
+      "description": "+97 added / -22 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/learning/devices.py",
+        "after": "pkg/bouncemarket/learning/devices.py",
+        "added": 105,
+        "deleted": 0
+      },
+      "description": "+105 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/learning/contact.py",
+        "after": "pkg/bouncemarket/learning/contact.py",
+        "added": 99,
+        "deleted": 0
+      },
+      "description": "+99 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/cli/commands/benchmark.py",
+        "after": "pkg/bouncemarket/cli/commands/benchmark.py",
+        "added": 73,
+        "deleted": 0
+      },
+      "description": "+73 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "studies/neural-runtime/README.md",
+        "after": "studies/neural-runtime/README.md",
+        "added": 57,
+        "deleted": 0
+      },
+      "description": "+57 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pyproject.toml",
+        "after": "pyproject.toml",
+        "added": 33,
+        "deleted": 16
+      },
+      "description": "+33 added / -16 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": ".github/workflows/stage-gpu.yml",
+        "after": ".github/workflows/stage-gpu.yml",
+        "added": 47,
+        "deleted": 0
+      },
+      "description": "+47 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "README.md",
+        "after": "README.md",
+        "added": 25,
+        "deleted": 21
+      },
+      "description": "+25 added / -21 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "docs/api-sdk.md",
+        "after": "docs/api-sdk.md",
+        "added": 17,
+        "deleted": 17
+      },
+      "description": "+17 added / -17 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": ".github/workflows/gpu.yml",
+        "after": ".github/workflows/gpu.yml",
+        "added": 26,
+        "deleted": 0
+      },
+      "description": "+26 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "scripts/package_smoke.py",
+        "after": "scripts/package_smoke.py",
+        "added": 23,
+        "deleted": 2
+      },
+      "description": "+23 added / -2 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "scripts/check.py",
+        "after": "scripts/check.py",
+        "added": 21,
+        "deleted": 1
+      },
+      "description": "+21 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/learning/network.py",
+        "after": "pkg/bouncemarket/learning/network.py",
+        "added": 13,
+        "deleted": 8
+      },
+      "description": "+13 added / -8 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/studies/hybrid/fitting.py",
+        "after": "pkg/bouncemarket/studies/hybrid/fitting.py",
+        "added": 11,
+        "deleted": 7
+      },
+      "description": "+11 added / -7 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/studies/synthetic.py",
+        "after": "pkg/bouncemarket/studies/synthetic.py",
+        "added": 11,
+        "deleted": 7
+      },
+      "description": "+11 added / -7 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": ".github/actions/setup/action.yml",
+        "after": ".github/actions/setup/action.yml",
+        "added": 15,
+        "deleted": 1
+      },
+      "description": "+15 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "docs/tracking-study.md",
+        "after": "docs/tracking-study.md",
+        "added": 8,
+        "deleted": 8
+      },
+      "description": "+8 added / -8 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/studies/necessity/fitting.py",
+        "after": "pkg/bouncemarket/studies/necessity/fitting.py",
+        "added": 9,
+        "deleted": 5
+      },
+      "description": "+9 added / -5 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/learning/artifacts.py",
+        "after": "pkg/bouncemarket/learning/artifacts.py",
+        "added": 8,
+        "deleted": 5
+      },
+      "description": "+8 added / -5 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/learning/training.py",
+        "after": "pkg/bouncemarket/learning/training.py",
+        "added": 7,
+        "deleted": 5
+      },
+      "description": "+7 added / -5 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "studies/README.md",
+        "after": "studies/README.md",
+        "added": 6,
+        "deleted": 5
+      },
+      "description": "+6 added / -5 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/cli/app.py",
+        "after": "pkg/bouncemarket/cli/app.py",
+        "added": 9,
+        "deleted": 0
+      },
+      "description": "+9 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/studies/necessity/rendering.py",
+        "after": "pkg/bouncemarket/studies/necessity/rendering.py",
+        "added": 5,
+        "deleted": 4
+      },
+      "description": "+5 added / -4 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/learning/inference.py",
+        "after": "pkg/bouncemarket/learning/inference.py",
+        "added": 5,
+        "deleted": 3
+      },
+      "description": "+5 added / -3 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "SKILL.md",
+        "after": "SKILL.md",
+        "added": 6,
+        "deleted": 1
+      },
+      "description": "+6 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/cli/parser.py",
+        "after": "pkg/bouncemarket/cli/parser.py",
+        "added": 6,
+        "deleted": 1
+      },
+      "description": "+6 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/visualization/catalog.py",
+        "after": "pkg/bouncemarket/visualization/catalog.py",
+        "added": 7,
+        "deleted": 0
+      },
+      "description": "+7 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/cli/commands/modeling.py",
+        "after": "pkg/bouncemarket/cli/commands/modeling.py",
+        "added": 3,
+        "deleted": 3
+      },
+      "description": "+3 added / -3 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "studies/nn-necessity/data/necessity-artifacts.json",
+        "after": "studies/nn-necessity/data/necessity-artifacts.json",
+        "added": 3,
+        "deleted": 3
+      },
+      "description": "+3 added / -3 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "docs/development.md",
+        "after": "docs/development.md",
+        "added": 4,
+        "deleted": 1
+      },
+      "description": "+4 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "tests/fixtures/events/gpu/approved.json",
+        "after": "tests/fixtures/events/gpu/approved.json",
+        "added": 5,
+        "deleted": 0
+      },
+      "description": "+5 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "tests/fixtures/events/gpu/withheld.json",
+        "after": "tests/fixtures/events/gpu/withheld.json",
+        "added": 5,
+        "deleted": 0
+      },
+      "description": "+5 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "docs/publishing.md",
+        "after": "docs/publishing.md",
+        "added": 2,
+        "deleted": 2
+      },
+      "description": "+2 added / -2 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/learning/evaluation.py",
+        "after": "pkg/bouncemarket/learning/evaluation.py",
+        "added": 2,
+        "deleted": 2
+      },
+      "description": "+2 added / -2 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/studies/hybrid/operations.py",
+        "after": "pkg/bouncemarket/studies/hybrid/operations.py",
+        "added": 3,
+        "deleted": 1
+      },
+      "description": "+3 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/studies/necessity/operations.py",
+        "after": "pkg/bouncemarket/studies/necessity/operations.py",
+        "added": 3,
+        "deleted": 1
+      },
+      "description": "+3 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "docs/hooks.md",
+        "after": "docs/hooks.md",
+        "added": 2,
+        "deleted": 1
+      },
+      "description": "+2 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/studies/minimal/operations.py",
+        "after": "pkg/bouncemarket/studies/minimal/operations.py",
+        "added": 3,
+        "deleted": 0
+      },
+      "description": "+3 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/studies/refresh.py",
+        "after": "pkg/bouncemarket/studies/refresh.py",
+        "added": 2,
+        "deleted": 1
+      },
+      "description": "+2 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "docs/containers.md",
+        "after": "docs/containers.md",
+        "added": 1,
+        "deleted": 1
+      },
+      "description": "+1 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/__init__.py",
+        "after": "pkg/bouncemarket/__init__.py",
+        "added": 1,
+        "deleted": 1
+      },
+      "description": "+1 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "pkg/bouncemarket/learning/__init__.py",
+        "after": "pkg/bouncemarket/learning/__init__.py",
+        "added": 1,
+        "deleted": 1
+      },
+      "description": "+1 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "studies/synthetic-1000hz/data/legacy-input/README.md",
+        "after": "studies/synthetic-1000hz/data/legacy-input/README.md",
+        "added": 1,
+        "deleted": 1
+      },
+      "description": "+1 added / -1 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "tests/test_package_boundaries.py",
+        "after": "tests/test_package_boundaries.py",
+        "added": 1,
+        "deleted": 0
+      },
+      "description": "+1 added / -0 removed",
+      "kind": "diff"
+    },
+    {
+      "delta": {
+        "before": "studies/nn-necessity/uncertainty-budget.png",
+        "after": "studies/nn-necessity/uncertainty-budget.png",
+        "added": null,
+        "deleted": null
+      },
+      "description": "Binary change; text-line count unavailable",
+      "kind": "diff"
+    }
+  ],
+  "pages": [
+    {
+      "file": "files-001.png",
+      "paths": [
+        "studies/neural-runtime/data/mac-metal.json",
+        "tests/test_accelerators.py",
+        "pkg/bouncemarket/learning/benchmark.py",
+        "tests/test_ci_gpu.py",
+        "docs/neural-runtime.md",
+        "poetry.lock",
+        "pkg/bouncemarket/learning/devices.py",
+        "pkg/bouncemarket/learning/contact.py",
+        "pkg/bouncemarket/cli/commands/benchmark.py",
+        "studies/neural-runtime/README.md"
+      ],
+      "sha256": "5c2a39e04bc314cc647d9eaba83798040d3bc0ac77d8c47396a62e9b1d1e6a94"
+    },
+    {
+      "file": "files-002.png",
+      "paths": [
+        "pyproject.toml",
+        ".github/workflows/stage-gpu.yml",
+        "README.md",
+        "docs/api-sdk.md",
+        ".github/workflows/gpu.yml",
+        "scripts/package_smoke.py",
+        "scripts/check.py",
+        "pkg/bouncemarket/learning/network.py",
+        "pkg/bouncemarket/studies/hybrid/fitting.py",
+        "pkg/bouncemarket/studies/synthetic.py"
+      ],
+      "sha256": "f99d08895889bdef6dc27508f328806eb97f1641161283f6afecd3200217bc01"
+    },
+    {
+      "file": "files-003.png",
+      "paths": [
+        ".github/actions/setup/action.yml",
+        "docs/tracking-study.md",
+        "pkg/bouncemarket/studies/necessity/fitting.py",
+        "pkg/bouncemarket/learning/artifacts.py",
+        "pkg/bouncemarket/learning/training.py",
+        "studies/README.md",
+        "pkg/bouncemarket/cli/app.py",
+        "pkg/bouncemarket/studies/necessity/rendering.py",
+        "pkg/bouncemarket/learning/inference.py",
+        "SKILL.md"
+      ],
+      "sha256": "a74a9120afc0b5225961e1caf694e37af47ed7b6e7cb43631defc2498dfcf80d"
+    },
+    {
+      "file": "files-004.png",
+      "paths": [
+        "pkg/bouncemarket/cli/parser.py",
+        "pkg/bouncemarket/visualization/catalog.py",
+        "pkg/bouncemarket/cli/commands/modeling.py",
+        "studies/nn-necessity/data/necessity-artifacts.json",
+        "docs/development.md",
+        "tests/fixtures/events/gpu/approved.json",
+        "tests/fixtures/events/gpu/withheld.json",
+        "docs/publishing.md",
+        "pkg/bouncemarket/learning/evaluation.py",
+        "pkg/bouncemarket/studies/hybrid/operations.py"
+      ],
+      "sha256": "ddca74fa7f8f982e6e20a75ff58f13ea8c048b32dfe64640b4a2c6ecbc00f1af"
+    },
+    {
+      "file": "files-005.png",
+      "paths": [
+        "pkg/bouncemarket/studies/necessity/operations.py",
+        "docs/hooks.md",
+        "pkg/bouncemarket/studies/minimal/operations.py",
+        "pkg/bouncemarket/studies/refresh.py",
+        "docs/containers.md",
+        "pkg/bouncemarket/__init__.py",
+        "pkg/bouncemarket/learning/__init__.py",
+        "studies/synthetic-1000hz/data/legacy-input/README.md",
+        "tests/test_package_boundaries.py",
+        "studies/nn-necessity/uncertainty-budget.png"
+      ],
+      "sha256": "a05c3fc08e157f91df9161d03c9a88c57ce4143fcccfa3cb4f7eac026ad390f7"
+    }
+  ],
+  "projection": {
+    "version": "file-pages/1",
+    "max_rows": 10
+  },
+  "palette_sha256": "37e71aaa01e304d30b79aee20d08b1c9f02af99856fbadaac4382eeb02ad67c3",
+  "matplotlib": "3.11.2",
+  "description_inputs": {},
+  "intent_checked_at": null,
+  "model_calls": 0
+}

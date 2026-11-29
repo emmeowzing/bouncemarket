@@ -1,5 +1,5 @@
 """
-Configure CPU model training and overlap-aware evaluation.
+Configure device-selected model training and overlap-aware evaluation.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ __all__ = ["configure"]
 
 def _train(arguments: argparse.Namespace) -> int:
     """
-    Train a CPU classifier using whole-round training and test partitions.
+    Train a classifier on the selected backend using whole-round training and test partitions.
 
     Args:
         arguments (argparse.Namespace): Dataset, output artifact, seed, and fixed training budget.
@@ -83,7 +83,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     Returns:
         None: Adds parser declarations and their selected handlers.
     """
-    train = commands.add_parser("train", help="train a CPU classifier with whole-round holdout")
+    train = commands.add_parser("train", help="train a classifier on the selected backend with whole-round holdout")
     train.add_argument("--dataset", type=Path, action="append", required=True)
     train.add_argument("--output", type=Path, required=True)
     train.add_argument("--seed", type=int, default=7)

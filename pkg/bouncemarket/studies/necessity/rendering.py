@@ -297,10 +297,10 @@ def render_report(report: NecessityReport, output: Path) -> dict[str, str]:
     artifacts["paired-gains.png"] = save_figure(figure, output / "paired-gains.png")
 
     figure, axes = create_figure(
-        "Where uncertainty and computation remain",
-        "Is the decision limited by unresolved launch mass, missing forecasts or compute time?",
+        "Whole physics forecast: uncertainty and runtime",
+        "Do adaptive branches and contact corrections produce a usable forecast within the deadline?",
         rows=3,
-        footer_lines=1,
+        footer_lines=2,
     )
     for index, method in enumerate(report.fit.methods):
         metrics = tuple(item for item in report.metrics if item.method == method.key)
@@ -327,12 +327,13 @@ def render_report(report: NecessityReport, output: Path) -> dict[str, str]:
     axes[0].set(ylabel="Mean unresolved possible mass", ylim=(-0.03, 1.03))
     axes[0].legend(fontsize=8)
     axes[1].set(ylabel="On-time forecast / eligible drop", ylim=(-0.03, 1.03))
-    axes[2].set(ylabel="Forecast-call p95 (ms)", xlabel="Motion time (seconds)")
+    axes[2].set(ylabel="Whole physics forecast p95 (ms)", xlabel="Motion time (seconds)")
     axes[2].axhline(settings.forecast_seconds * 1000, color=palette.foreground, linestyle="--", label="Target compute budget")
     axes[2].legend(fontsize=8)
     figure.text(
         0.5,
         0.025,
+        "Timing includes adaptive branches, native rollouts and interval bounds; it does not isolate neural inference.\n"
         "A cooperative quantum can exceed the target; measured late calls abstain under the declared allowance.",
         ha="center",
         fontsize=8,

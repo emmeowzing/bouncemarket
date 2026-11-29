@@ -17,6 +17,7 @@ from attrs import evolve
 
 from bouncemarket.game.layout import require_canonical_layout
 from bouncemarket.learning.artifacts import load_model
+from bouncemarket.learning.devices import execution_metadata
 from bouncemarket.learning.features import FeatureSpec
 from bouncemarket.learning.fingerprints import motion_fingerprint
 from bouncemarket.learning.network import NetworkSpec
@@ -59,6 +60,7 @@ def runtime_digests() -> dict[str, str]:
             "studies/necessity/statistics.py",
             "studies/uncertainty.py",
             "learning/network.py",
+            "learning/devices.py",
             "learning/training.py",
             "learning/examples.py",
             "learning/features.py",
@@ -252,6 +254,7 @@ def run_minimal_study(
         "python": platform.python_version(),
         **{name: version(name) for name in ("numpy", "scipy", "torch")},
         "torch_threads": str(torch.get_num_threads()),
+        **execution_metadata(),
     }
     report = MinimalReport(
         settings,

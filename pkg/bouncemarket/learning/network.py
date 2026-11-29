@@ -13,6 +13,7 @@ import torch
 from attrs import frozen
 from torch import nn
 
+from bouncemarket.learning.devices import resolve_device, selected_device
 from bouncemarket.learning.features import DEFAULT_FEATURE_SPEC, FeatureSpec
 
 if TYPE_CHECKING:
@@ -48,7 +49,7 @@ NETWORK_SETTINGS: NetworkSettings = {
 @frozen
 class NetworkSpec:
     """
-    Freeze the architecture and optimizer selected for one CPU model.
+    Freeze the architecture and optimizer selected for one portable model.
 
     Attributes:
         hidden_layers (tuple[int, ...]): One through ten hidden widths, each one through 512.
@@ -146,10 +147,10 @@ class PathClassifier(nn.Module):
 
     def forward(self, features: torch.Tensor) -> torch.Tensor:
         """
-        Calculate binary logits for CPU feature rows.
+        Calculate binary logits for feature rows on the model's device.
 
         Args:
-            features (torch.Tensor): A float32 CPU tensor with the configured feature width.
+            features (torch.Tensor): A float32 tensor on the model's device with the configured feature width.
 
         Returns:
             torch.Tensor: A one-dimensional logit for each trajectory.
@@ -169,9 +170,10 @@ def train_classifier(
     epochs: int,
     specification: FeatureSpec = DEFAULT_FEATURE_SPEC,
     network: NetworkSpec | None = None,
+    device: str | None = None,
 ) -> PathClassifier:
     """
-    Fit a CPU classifier from explicit training rows without accessing evaluation data.
+    Fit a classifier on the selected backend without accessing evaluation data.
 
     Args:
         features (NDArray[np.float32]): Finite rows of normalized prefix features.
@@ -180,9 +182,10 @@ def train_classifier(
         epochs (int): Fixed optimizer iteration count, selected before evaluation.
         specification (FeatureSpec): Feature order, tensor width, and causal derivative window.
         network (NetworkSpec | None): Explicit architecture and optimizer; None snapshots the static defaults.
+        device (str | None): Explicit backend, or None for the central process selection.
 
     Returns:
-        PathClassifier: Trained CPU model owned by the caller.
+        PathClassifier: Trained model on the selected backend, owned by the caller.
 
     Raises:
         ValueError: If shapes, labels, values, or workload bounds are invalid.
@@ -199,9 +202,11 @@ def train_classifier(
         or not 0 <= seed <= 2**32 - 2
     ):
         raise ValueError("Use finite feature rows of the declared width, binary labels, and bounded seed/epochs")
-    x_train = torch.tensor(features, dtype=torch.float32, device="cpu")
-    y_train = torch.tensor(labels, dtype=torch.float32, device="cpu")
-    model = PathClassifier(seed, specification, network)
+    execution = resolve_device(device) if device is not None else selected_device()
+    x_train = torch.tensor(features, dtype=torch.float32, device=execution)
+    y_train = torch.tensor(labels, dtype=torch.float32, device=execution)
+    model = PathClassifier(seed, specification, network).to(execution)
+    _LOGGER.info("Fitting classifier on %s with float32 tensors", execution.type)
     optimizer = (
         torch.optim.Adam(model.parameters(), lr=model.network.learning_rate)
         if model.network.optimizer == "adam"

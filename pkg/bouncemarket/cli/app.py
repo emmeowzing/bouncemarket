@@ -12,6 +12,7 @@ import httpx
 from rich.console import Console
 from rich.logging import RichHandler
 
+from bouncemarket import env
 from bouncemarket.cli.parser import build_parser
 
 __all__ = ["main"]
@@ -40,6 +41,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.getLogger("httpcore").setLevel(logging.WARNING)
     logging.info("Starting %s command", arguments.command)
     handler: Callable[[argparse.Namespace], int] = arguments.handler
+    prior_device = env.get("BOUNCEMARKET_DEVICE")
+    if arguments.device is not None:
+        env["BOUNCEMARKET_DEVICE"] = arguments.device
     try:
         from bouncemarket.cli.lifecycle import cancellation_scope
 
@@ -61,5 +65,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValueError as error:
         logging.error("%s", error)
         return 2
+    finally:
+        if prior_device is None:
+            env.pop("BOUNCEMARKET_DEVICE", None)
+        else:
+            env["BOUNCEMARKET_DEVICE"] = prior_device
     logging.info("Completed %s command", arguments.command)
     return status

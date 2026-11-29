@@ -1,5 +1,5 @@
 """
-Inspect public board geometry and run CPU-only offline modeling studies.
+Inspect public board geometry and run offline physics with device-selected neural modeling.
 """
 
 from __future__ import annotations

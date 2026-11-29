@@ -1,5 +1,5 @@
 """
-Train and retain CPU classifiers with whole-round held-out evidence.
+Train device-selected classifiers and retain portable whole-round held-out evidence.
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ def train_model(
     network: NetworkSpec | None = None,
 ) -> dict[str, object]:
     """
-    Split by complete round, train on CPU, and save non-executable JSON model weights.
+    Split by complete round, train on the selected backend, and save non-executable JSON model weights.
 
     Args:
         rounds (tuple[Trajectory, ...]): At least four unique complete examples.
@@ -149,7 +149,7 @@ def _fit_partition(
         ValueError: If the fitted weights exceed the portable model's one-MiB byte budget.
     """
     features, labels = _rows(training, specification)
-    _LOGGER.info("Training CPU model: %d rounds; holding out %d entire rounds", len(training), len(testing))
+    _LOGGER.info("Training classifier: %d rounds; holding out %d entire rounds", len(training), len(testing))
     model = train_classifier(features, labels, seed=seed, epochs=epochs, specification=specification, network=network)
     ids = tuple(trajectory.round_id for trajectory in training)
     model.training_fingerprints = tuple(motion_fingerprint(trajectory) for trajectory in training)
@@ -157,6 +157,8 @@ def _fit_partition(
     report: dict[str, object] = {
         "version": 3,
         "device": "cpu",
+        "training_device": model.output_bias.device.type,
+        "training_dtype": str(model.output_bias.dtype),
         "seed": seed,
         "epochs": epochs,
         "feature_contract": "causal-prefix-polynomial-v2",
@@ -172,7 +174,7 @@ def _fit_partition(
         "test_rounds": [trajectory.round_id for trajectory in testing],
         "required_training_rounds": list(required_training_ids),
         "fixed_validation_partition": fixed_validation,
-        "weights": {name: value.tolist() for name, value in model.state_dict().items()},
+        "weights": {name: value.detach().cpu().tolist() for name, value in model.state_dict().items()},
         "evaluation": evaluate_model(model, testing, ids) if testing else None,
         "evaluation_scope": "whole-round validation" if testing else "not evaluated; separate future test cohort required",
     }
@@ -182,5 +184,5 @@ def _fit_partition(
     if len(data) > 1024 * 1024:
         raise ValueError("Trained model exceeds the one-MiB portable JSON budget")
     publish_bytes(data, output)
-    _LOGGER.info("Saved CPU model with whole-round held-out evidence")
+    _LOGGER.info("Saved portable model with whole-round held-out evidence")
     return report

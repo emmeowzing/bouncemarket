@@ -37,7 +37,7 @@ Builds and tests work without a registry. Image publication, archive transfers a
 variable `BOUNCEMARKET_CONTAINER_PUBLICATION` is exactly `true`. Once the repository owner approves GHCR for this project:
 
 ```bash
-gh variable set BOUNCEMARKET_CONTAINER_PUBLICATION --repo emmeowzing/bouncemarket --body true
+gh variable set BOUNCEMARKET_CONTAINER_PUBLICATION --repo lavenvale/bouncemarket --body true
 ```
 
 Publication additionally requires the default branch. Merge the reviewed container workflows before activation so scheduled retention is
