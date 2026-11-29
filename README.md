@@ -207,7 +207,8 @@ Use a new output directory for each run. The packaged portable model remains ava
 ## Saved studies
 
 Local results live under `studies/<study-name>/`, with plots directly inside each study and raw inputs and reports under `data/`.
-Acquisition dates appear inside `data/<date>/`. The [study guide](studies/README.md) lists the experiments, saved findings,
+Acquisition dates appear inside `data/<date>/`. The [study guide](studies/README.md#learning-path) orders clear study names from basic motion
+through physics, outcome prediction, forecast evaluation and advanced hypothesis refinement. It includes saved findings,
 mesh controls, and commands for regenerating presentation from existing measurements.
 Every study's retained measurements are included in Git and in the separate signed release study archive;
 installable Python packages exclude that research-data archive.

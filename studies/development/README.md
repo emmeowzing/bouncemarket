@@ -1,4 +1,8 @@
-# Development
+# Explore a collection of real drops
+
+[Study guide](../README.md) / 1. Start with motion
+
+What changes from one independent drop to the next?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

@@ -75,7 +75,13 @@ and calibration intervals; empty or unbound evidence stays unavailable. See [unc
 `minimal-study` runs separate five-parameter standalone-classification and contact-correction tracks from the retained necessity
 partitions, with seven/nine-parameter feature controls. Freeze weights before outer-test evaluation and label reuse exploratory.
 See [minimal neural networks](docs/minimal-nn.md); no live collection or default replacement is implied.
+`hybrid-study` reuses the retained whole-drop partitions for native contact reconstruction, fixed-width/exact-capacity depth sweeps,
+selection-only pre-close Brier and reserved calibration. Its portable artifact works with existing live `--model` inputs and bounded
+automation. Keep finite rolling-history state support separate from continuous launch enclosures and sampling/calibration intervals.
+Use [the hybrid guide](docs/hybrid-contact.md); fresh confirmation is reserved and no default promotion follows from local MSE.
 Retain every reviewed study input and report in Git. Packages exclude `studies/`; the signed release attaches a separate complete archive.
+`index-studies` maintains the reviewed plain-language learning path from basic motion through advanced physical hypotheses.
+Keep evidence directories stable and update the catalog when adding a study; preserve manual findings and unclassified outputs.
 
 ## Validation
 

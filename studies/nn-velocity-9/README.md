@@ -1,4 +1,8 @@
-# Nn Velocity 9
+# Use a longer velocity history
+
+[Study guide](../README.md) / 3. Learn to predict outcomes
+
+Does extending the velocity window help?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

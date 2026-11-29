@@ -1,4 +1,8 @@
-# Synthetic
+# Follow a simulated drop
+
+[Study guide](../README.md) / 1. Start with motion
+
+What can we check when the generating physics is known?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

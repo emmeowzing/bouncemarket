@@ -7,6 +7,11 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from bouncemarket.game.models import GameState
+    from bouncemarket.trajectories.records import Trajectory
 
 __all__ = ["configure"]
 
@@ -26,18 +31,62 @@ def _run(arguments: argparse.Namespace) -> int:
     from bouncemarket.cli.configuration import player_config
     from bouncemarket.game.automation import AutomaticBuyer
     from bouncemarket.game.capture import capture_rounds
-    from bouncemarket.learning.artifacts import load_model
+    from bouncemarket.studies.live.market import MarketRecorder
+    from bouncemarket.studies.live.predictors import neural_method
 
     torch.set_num_threads(1)
-    model, _ = load_model(arguments.model)
-    buyer = AutomaticBuyer(player_config(arguments), model, arguments.max_orders, arguments.max_points, arguments.minimum_edge)
-    complete = capture_rounds(
-        buyer.config,
-        arguments.output,
-        rounds=arguments.rounds,
-        seconds=arguments.seconds,
-        on_market=buyer.observe,
-    )
+    method = neural_method(arguments.model, key="selected")
+    buyer = AutomaticBuyer(player_config(arguments), method, arguments.max_orders, arguments.max_points, arguments.minimum_edge)
+    arguments.output.mkdir(parents=True, exist_ok=True)
+    with (arguments.output / "automation-events.jsonl").open("x", encoding="utf-8") as stream:
+        buyer.stream = stream
+        recorder = MarketRecorder(method, stream)
+        seen: set[str] = set()
+
+        def observe(trajectory: Trajectory, frame: int, state: GameState) -> None:
+            """
+            Commit the shared forecast before evaluating an explicitly budgeted order from that same issued value.
+
+            Args:
+                trajectory (Trajectory): Current public prefix.
+                frame (int): Announced causal cutoff.
+                state (GameState): Same update's executable quote and admission state.
+
+            Returns:
+                None: Records a forecast, then delegates at most one bounded order attempt per drop.
+            """
+            seen.add(trajectory.round_id)
+            recorder.observe(trajectory, frame, state)
+            buyer.observe(trajectory, frame, state)
+
+        def settle(trajectory: Trajectory) -> None:
+            """
+            Commit independent settlement and release only the finished round's inference cache.
+
+            Args:
+                trajectory (Trajectory): Collector-validated complete round.
+
+            Returns:
+                None: Retains settlement evidence and retires bounded round-owned inference state.
+            """
+            recorder.settle(trajectory)
+            if method.release_round is not None:
+                method.release_round(trajectory.round_id)
+            seen.discard(trajectory.round_id)
+
+        try:
+            complete = capture_rounds(
+                buyer.config,
+                arguments.output,
+                rounds=arguments.rounds,
+                seconds=arguments.seconds,
+                on_market=observe,
+                on_round=settle,
+            )
+        finally:
+            if method.release_round is not None:
+                for round_id in seen:
+                    method.release_round(round_id)
     print(json.dumps({"complete_rounds": complete, "order_attempts": buyer.orders, "worst_case_points_reserved": buyer.orders}))
     return 0
 
@@ -55,7 +104,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     command = commands.add_parser("auto-bet", help="explicitly authorize bounded one-share game-point orders using the selected CPU model")
     command.add_argument("--base-url", required=True)
     command.add_argument("--player-key", type=Path)
-    command.add_argument("--model", type=Path, help="portable JSON weights; defaults to the packaged selected model")
+    command.add_argument("--model", type=Path, help="portable neural or hybrid JSON model; defaults to the packaged selected model")
     command.add_argument("--max-orders", type=int, required=True)
     command.add_argument("--max-points", type=float, required=True, help="worst-case budget reserving one full point per attempt")
     command.add_argument("--minimum-edge", type=float, default=0.05)

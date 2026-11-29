@@ -1,4 +1,8 @@
-# Run Summary
+# Research run records
+
+[Study guide](../README.md) / Reference records
+
+Which source inputs and artifacts belong to the saved run?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

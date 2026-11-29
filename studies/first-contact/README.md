@@ -1,4 +1,8 @@
-# First Contact
+# Study the first bounce
+
+[Study guide](../README.md) / 2. Understand the physics
+
+What can a short collision window tell us?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

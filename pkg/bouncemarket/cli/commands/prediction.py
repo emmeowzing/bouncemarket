@@ -47,12 +47,15 @@ def _predict(arguments: argparse.Namespace) -> int:
         "prediction": cattrs.unstructure(trace),
     }
     if arguments.model is not None:
-        from bouncemarket.learning.artifacts import load_model
-        from bouncemarket.learning.inference import predict_probability
+        from bouncemarket.studies.live.predictors import neural_method
 
-        model, training_ids = load_model(arguments.model)
-        report["probability_right"] = predict_probability(model, trajectory, arguments.frame)
-        report["classifier_training_contains_this_round"] = trajectory.round_id in training_ids
+        method = neural_method(arguments.model, key="selected")
+        value = method.predict(trajectory, arguments.frame)
+        report["probability_right"] = value.probability_right
+        report["forecast_unavailable_reason"] = value.unavailable_reason
+        report["classifier_training_contains_this_round"] = trajectory.round_id in method.training_ids
+        if value.hypotheses is not None:
+            report["native_hypotheses"] = cattrs.unstructure(value.hypotheses)
     if arguments.ensemble:
         from bouncemarket.physics.ensemble import forecast_ensemble
 

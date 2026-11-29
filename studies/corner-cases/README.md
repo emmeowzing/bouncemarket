@@ -1,4 +1,8 @@
-# Corner Cases
+# Inspect lower-corner visits
+
+[Study guide](../README.md) / 2. Understand the physics
+
+What was observed when a ball entered a lower corner?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

@@ -1,4 +1,8 @@
-# Synthetic 1000Hz
+# Look between recorded frames
+
+[Study guide](../README.md) / 1. Start with motion
+
+How does finer sampling expose motion hidden by a 60 Hz feed?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

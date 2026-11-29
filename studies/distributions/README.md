@@ -1,4 +1,8 @@
-# Distributions
+# Bounce, speed and landing patterns
+
+[Study guide](../README.md) / 1. Start with motion
+
+Which motion and landing patterns recur across drops?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

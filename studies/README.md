@@ -1,19 +1,90 @@
-# Local studies
+# Study guide
 
-Saved CPU experiments connect observed ball motion, candidate physics, neural probabilities, and decisions made before settlement.
-Plots sit directly inside each named study. Inputs and numerical results live in that study's `data/`, with acquisition dates only
-under `data/<date>/`. Most outputs stay local; the root README publishes a selected GIF and four example plots.
+Start with measured motion, then explore physical models, outcome probabilities and increasingly advanced forecast comparisons.
+The learning path below orders studies by the ideas they introduce. Each study has a plain-language title and a concrete question.
+Figures stay beside their study guide; retained inputs, weights and numerical results are in `data/`.
 
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->
 
+- [Learning path](#learning-path)
+  - [1. Start with motion](#1-start-with-motion)
+  - [2. Understand the physics](#2-understand-the-physics)
+  - [3. Learn to predict outcomes](#3-learn-to-predict-outcomes)
+  - [4. Evaluate forecasts before decisions](#4-evaluate-forecasts-before-decisions)
+  - [5. Refine physical hypotheses](#5-refine-physical-hypotheses)
+  - [Reference records](#reference-records)
 - [Regenerate from saved evidence](#regenerate-from-saved-evidence)
-- [Study inventory](#study-inventory)
+- [Study scope and results](#study-scope-and-results)
 - [Mesh animation controls](#mesh-animation-controls)
 - [Observed findings](#observed-findings)
 - [Endpoint likelihood and synthetic time](#endpoint-likelihood-and-synthetic-time)
 - [Logarithmic GIF contrast and replay](#logarithmic-gif-contrast-and-replay)
 
 <!-- mdformat-toc end -->
+
+## Learning path
+
+Read each group from top to bottom, or follow the question that interests you. Simulated controls and real observations remain
+clearly identified in their individual guides. Folder paths stay stable so existing figure links, commands and source receipts work.
+
+<!-- study-catalog start -->
+
+### 1. Start with motion
+
+| Study                                                         | Question                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------------- |
+| [Follow one real ball drop](historical/README.md)             | What does one complete measured path look like?               |
+| [Explore a collection of real drops](development/README.md)   | What changes from one independent drop to the next?           |
+| [Bounce, speed and landing patterns](distributions/README.md) | Which motion and landing patterns recur across drops?         |
+| [Follow a simulated drop](synthetic/README.md)                | What can we check when the generating physics is known?       |
+| [Look between recorded frames](synthetic-1000hz/README.md)    | How does finer sampling expose motion hidden by a 60 Hz feed? |
+
+### 2. Understand the physics
+
+| Study                                                                   | Question                                                           |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [Fit gravity and contact physics](physics/README.md)                    | How well do simple physical assumptions reproduce measured motion? |
+| [Check for drift before the first bounce](launch-constrained/README.md) | Is sideways launch drift observed or introduced by fitting?        |
+| [Study the first bounce](first-contact/README.md)                       | What can a short collision window tell us?                         |
+| [Replay one collision](first-contact-restarted/README.md)               | Does restarting just before contact improve a local fit?           |
+| [Inspect lower-corner visits](corner-cases/README.md)                   | What was observed when a ball entered a lower corner?              |
+| [Define a corner carefully](corner-thresholds/README.md)                | How do location thresholds change reversal counts and decisions?   |
+
+### 3. Learn to predict outcomes
+
+| Study                                                               | Question                                                                 |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [Map position to landing likelihood](endpoint-likelihood/README.md) | How often does a simulated visit to a board region precede each landing? |
+| [Predict from position alone](nn-position/README.md)                | How much outcome information is present in the current position?         |
+| [Add recent velocity](nn-velocity-3/README.md)                      | Does a short motion history help the position model?                     |
+| [Use a longer velocity history](nn-velocity-9/README.md)            | Does extending the velocity window help?                                 |
+| [Add recent acceleration](nn-acceleration-3/README.md)              | Does a short acceleration estimate add useful information?               |
+| [Use a longer acceleration history](nn-acceleration-9/README.md)    | Does a longer acceleration window change outcome forecasts?              |
+| [Compare motion inputs fairly](features/README.md)                  | Which causal inputs help when whole-drop partitions are held fixed?      |
+| [Try the smallest neural models](minimal-nn/README.md)              | What can a few parameters do in classification and contact correction?   |
+
+### 4. Evaluate forecasts before decisions
+
+| Study                                                               | Question                                                                     |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [Separate calibration from useful signal](brier-replay/README.md)   | Where does probability forecast error come from?                             |
+| [Compare frozen models on fresh drops](live-comparison/README.md)   | How do fixed methods perform on the same later live observations?            |
+| [Score first, then learn between batches](staged-live-50/README.md) | Does updating between independent live batches improve the frozen incumbent? |
+
+### 5. Refine physical hypotheses
+
+| Study                                                             | Question                                                                      |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [Explore tiny launch differences](boundary-sensitivity/README.md) | How much can nearby initial states change outcomes and finite-time forecasts? |
+| [Test whether learned contacts help](nn-necessity/README.md)      | Does a shared contact correction improve decisions over simple physics?       |
+
+### Reference records
+
+| Study                                         | Question                                                   |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| [Research run records](run-summary/README.md) | Which source inputs and artifacts belong to the saved run? |
+
+<!-- study-catalog end -->
 
 ## Regenerate from saved evidence
 
@@ -38,25 +109,7 @@ show peak absolute simulated spin beside fit error. Position-only observations l
 unchanged. The [legacy synthetic input](synthetic-1000hz/data/legacy-input/README.md) preserves its older nine-pin geometry separately
 from the current canonical-board synthetic cohort.
 
-## Study inventory
-
-| Study                                                     | Evidence and outputs                                                                                                                                |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `historical/`                                             | The same selected 762-frame public replay, trajectory and derivative plots, adaptive launch refinement and spatial probability GIFs.                |
-| `development/`                                            | Twenty complete new live training/validation drops, partial records, per-drop motion plots and measured ephemerides.                                |
-| `live-comparison/`                                        | Ten later independent drops scored by eight fixed methods; confidence, depth accuracy, exact/rounded Brier components and motion plots.             |
-| `nn-*`                                                    | Fixed position, velocity and acceleration models, causal prefix probabilities, and separately labeled training/held-out groups.                     |
-| `features/`                                               | Identical whole-round partitions and CPU JSON weights for the five feature variants.                                                                |
-| [`nn-necessity/`](nn-necessity/README.md)                 | Eighty retained real drops split 45/15/20; zero-weight physics, one contact coefficient and a small shared contact NN under equal budgets.          |
-| [`minimal-nn/`](minimal-nn/README.md)                     | Separate five-parameter standalone classification and five-parameter shared contact correction, with feature controls and both uncertainty sources. |
-| [`boundary-sensitivity/`](boundary-sensitivity/README.md) | Uniform/boundary refinement crossed with single/mass readouts on 20 reused test drops; validation-only launch zooms and finite-time separation.     |
-| `physics/`                                                | Original frozen calibration, launch evidence, corrected zero-lateral-force fit and held-out free-flight residuals.                                  |
-| `first-contact-restarted/`                                | Drop four's force comparison and restitution/friction sensitivity, restarted six frames before the detected contact.                                |
-| `corner-thresholds/`                                      | Mirrored lower-left/right visits, narrower/deeper threshold counts, causal model revisions and actual quote costs.                                  |
-| `corner-cases/`                                           | Ten additional complete drops plus partial records and committed public quotes; no orders.                                                          |
-| [`staged-live-50/`](staged-live-50/README.md)             | Fifty fresh drops in ten signed stages, every CPU candidate, committed observed-open forecasts, cumulative/relative accuracy and Brier.             |
-| `brier-replay/`, `distributions/`                         | Fixed-method replay decompositions and bounce, landing and speed histograms across sample sizes.                                                    |
-| `synthetic/`                                              | Clearly labeled pipeline controls, including source-matched simulated motion and mesh animations.                                                   |
+## Study scope and results
 
 The staged campaign scored 45/50 correct with Brier 0.0805883 on one last observed-open forecast per drop.
 Its 26 right and 24 left outcomes were scored before entering any subsequent training stage.

@@ -13,6 +13,7 @@ from attrs import define, field
 
 from bouncemarket.game.client import buy_share
 from bouncemarket.learning.inference import predict_probability
+from bouncemarket.studies.live.predictors import ForecastMethod
 
 if TYPE_CHECKING:
     from typing import TextIO
@@ -33,7 +34,7 @@ class AutomaticBuyer:
 
     Attributes:
         config (PlayerConfig): Existing player's explicit origin and credential, excluded from representations.
-        model (PathClassifier): Fixed CPU weights selected before the session.
+        model (PathClassifier | ForecastMethod): Fixed CPU weights or a shared native-hypothesis predictor selected before the session.
         max_orders (int): Maximum one-share attempts across all drops.
         max_points (float): Worst-case reservation budget, one full game point per attempt.
         minimum_edge (float): Required model probability minus quoted one-share cost.
@@ -43,7 +44,7 @@ class AutomaticBuyer:
     """
 
     config: PlayerConfig = field(repr=False)
-    model: PathClassifier = field(repr=False)
+    model: PathClassifier | ForecastMethod = field(repr=False)
     max_orders: int
     max_points: float
     minimum_edge: float = 0.05
@@ -98,10 +99,22 @@ class AutomaticBuyer:
         costs = state.costs
         if any(not math.isfinite(cost) or not 0 <= cost <= 1 for cost in (costs.left, costs.right)):
             raise ValueError("Automatic orders require finite one-share costs between zero and one game point")
-        probability = predict_probability(self.model, trajectory, frame)
+        lower = upper = None
+        if isinstance(self.model, ForecastMethod):
+            value = self.model.predict(trajectory, frame)
+            probability = value.probability_right
+            if probability is None:
+                self._record(
+                    {"event": "order_abstention", "round_id": trajectory.round_id, "frame": frame, "reason": value.unavailable_reason}
+                )
+                return
+            lower, upper = value.lower, value.upper
+        else:
+            probability = predict_probability(self.model, trajectory, frame)
         if not math.isfinite(probability) or not 0 <= probability <= 1:
             raise ValueError("Automatic orders require a finite probability between zero and one")
-        left, right = 1 - probability - costs.left, probability - costs.right
+        left = 1 - (upper if upper is not None else probability) - costs.left
+        right = (lower if lower is not None else probability) - costs.right
         if max(left, right) < self.minimum_edge:
             return
         side: Literal["left", "right"] = "left" if left > right else "right"
@@ -115,6 +128,8 @@ class AutomaticBuyer:
             "frame": frame,
             "side": side,
             "probability_right": probability,
+            "conditional_lower_right": lower,
+            "conditional_upper_right": upper,
             "quoted_cost": costs.left if side == "left" else costs.right,
             "attempt": self.orders,
             "reserved_points": self.orders,

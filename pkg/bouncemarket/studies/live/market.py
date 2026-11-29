@@ -11,6 +11,7 @@ import cattrs
 from attrs import define, field, frozen
 
 from bouncemarket.learning.inference import predict_probability
+from bouncemarket.studies.live.predictors import ForecastMethod
 
 if TYPE_CHECKING:
     from typing import TextIO
@@ -60,11 +61,11 @@ class MarketRecorder:
     Own quote commitment without submitting or retrying player orders.
 
     Attributes:
-        model (PathClassifier): CPU weights fixed before this sample.
+        model (PathClassifier | ForecastMethod): CPU weights or one shared memoized native predictor fixed before this sample.
         stream (TextIO): Caller-owned exclusive audit stream.
     """
 
-    model: PathClassifier
+    model: PathClassifier | ForecastMethod
     stream: TextIO = field(repr=False)
 
     def observe(self, trajectory: Trajectory, frame: int, state: GameState) -> None:
@@ -79,12 +80,34 @@ class MarketRecorder:
         Returns:
             None: Flushes a quote and conditional decision before any later settlement event.
         """
-        probability = predict_probability(self.model, trajectory, frame)
+        if isinstance(self.model, ForecastMethod):
+            value = self.model.predict(trajectory, frame)
+            probability = value.probability_right
+        else:
+            value = None
+            probability = predict_probability(self.model, trajectory, frame)
+        if probability is None:
+            self.stream.write(
+                json.dumps(
+                    {
+                        "event": "quote_abstention",
+                        "round_id": trajectory.round_id,
+                        "frame": frame,
+                        "reason": value.unavailable_reason if value is not None else "Unavailable forecast",
+                    },
+                    allow_nan=False,
+                )
+                + "\n"
+            )
+            self.stream.flush()
+            return
         left_cost = state.costs.left if state.costs is not None else None
         right_cost = state.costs.right if state.costs is not None else None
         pick = None
         if state.betting_open and left_cost is not None and right_cost is not None:
-            left_value, right_value = 1 - probability - left_cost, probability - right_cost
+            lower = value.lower if value is not None and value.lower is not None else probability
+            upper = value.upper if value is not None and value.upper is not None else probability
+            left_value, right_value = 1 - upper - left_cost, lower - right_cost
             if max(left_value, right_value) > 0:
                 pick = "left" if left_value > right_value else "right"
         quote = MarketQuote(
@@ -100,7 +123,12 @@ class MarketRecorder:
             state.betting_open,
             pick,
         )
-        self.stream.write(json.dumps({"event": "quote_forecast", "quote": cattrs.unstructure(quote)}, allow_nan=False) + "\n")
+        event: dict[str, object] = {"event": "quote_forecast", "quote": cattrs.unstructure(quote)}
+        if value is not None and value.hypotheses is not None:
+            event["native_hypotheses"] = cattrs.unstructure(value.hypotheses)
+            event["operational_lower_right"] = value.lower
+            event["operational_upper_right"] = value.upper
+        self.stream.write(json.dumps(event, allow_nan=False) + "\n")
         self.stream.flush()
 
     def settle(self, trajectory: Trajectory) -> None:

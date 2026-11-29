@@ -1,4 +1,6 @@
-# Launch-boundary resolution and finite-time sensitivity
+# Explore tiny launch differences
+
+[Study guide](../README.md) / 5. Refine physical hypotheses
 
 A zero-weight strategy factorial using the published hybrid solver, retained real drops and equal per-update runtime allowances.
 

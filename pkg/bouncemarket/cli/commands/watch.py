@@ -14,8 +14,8 @@ from uuid import uuid4
 
 if TYPE_CHECKING:
     from bouncemarket.game.tracking import RoundTracker
-    from bouncemarket.learning.network import PathClassifier
     from bouncemarket.physics.calibration.records import Calibration
+    from bouncemarket.studies.live.predictors import ForecastMethod
 from bouncemarket.cli.configuration import player_config
 
 __all__ = ["configure"]
@@ -43,7 +43,7 @@ def _watch(arguments: argparse.Namespace) -> int:
     config = player_config(arguments)
     tracker: RoundTracker | None = None
     physical: Calibration | None = None
-    classifier: PathClassifier | None = None
+    classifier: ForecastMethod | None = None
     started = time.monotonic()
     last_prediction = -arguments.prediction_stride
     if arguments.parameters is not None or arguments.model is not None:
@@ -56,9 +56,9 @@ def _watch(arguments: argparse.Namespace) -> int:
 
         physical = load_calibration(arguments.parameters)
     if arguments.model is not None:
-        from bouncemarket.learning.artifacts import load_model
+        from bouncemarket.studies.live.predictors import neural_method
 
-        classifier, _ = load_model(arguments.model)
+        classifier = neural_method(arguments.model, key="selected")
     with closing(watch_game(config, events=arguments.events, seconds=arguments.seconds)) as stream:
         for state in stream:
             report: dict[str, object] = cattrs.unstructure(state)
@@ -66,6 +66,8 @@ def _watch(arguments: argparse.Namespace) -> int:
                 completed = tracker.push(state, time.monotonic() - started)
                 if completed is not None:
                     last_prediction = -arguments.prediction_stride
+                    if classifier is not None and classifier.release_round is not None:
+                        classifier.release_round(completed.round_id)
                 snapshot = tracker.snapshot()
                 if (
                     snapshot is not None
@@ -88,9 +90,11 @@ def _watch(arguments: argparse.Namespace) -> int:
                         )
                         forecast["unidentified"] = list(physical.unidentified)
                     if classifier is not None:
-                        from bouncemarket.learning.inference import predict_probability
-
-                        forecast["probability_right"] = predict_probability(classifier, snapshot, state.frame)
+                        value = classifier.predict(snapshot, state.frame)
+                        forecast["probability_right"] = value.probability_right
+                        forecast["unavailable_reason"] = value.unavailable_reason
+                        if value.hypotheses is not None:
+                            forecast["native_hypotheses"] = cattrs.unstructure(value.hypotheses)
                     report["forecast"] = forecast
                     last_prediction = state.frame
             print(json.dumps(report, allow_nan=False), flush=True)

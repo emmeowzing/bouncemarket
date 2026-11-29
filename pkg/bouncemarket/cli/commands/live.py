@@ -32,6 +32,7 @@ def _live_test(arguments: argparse.Namespace) -> int:
     from bouncemarket.game.capture import capture_rounds
     from bouncemarket.learning.artifacts import load_model
     from bouncemarket.learning.datasets import combine_datasets
+    from bouncemarket.studies.hybrid.predictor import is_hybrid_artifact
     from bouncemarket.studies.live.comparison import ComparisonRecorder
     from bouncemarket.studies.live.predictors import constant_method, neural_method, physical_method, server_method
     from bouncemarket.studies.live.recording import LiveRecorder
@@ -47,7 +48,14 @@ def _live_test(arguments: argparse.Namespace) -> int:
         raise ValueError("Use a new live-study directory, a positive round target, and finite bounded time/cadence")
     torch.set_num_threads(1)
     config = player_config(arguments)
-    comparison = bool(arguments.comparison_model or arguments.parameters or arguments.server_model or arguments.neutral_baseline)
+    comparison = bool(
+        arguments.comparison_model
+        or arguments.parameters
+        or arguments.server_model
+        or arguments.neutral_baseline
+        or arguments.model is not None
+        and is_hybrid_artifact(arguments.model)
+    )
     methods = []
     if comparison:
         for path in (arguments.model, *(arguments.comparison_model or ())):
@@ -80,6 +88,7 @@ def _live_test(arguments: argparse.Namespace) -> int:
                 seconds=arguments.seconds,
                 on_prefix=recorder.observe,
                 on_round=recorder.settle,
+                on_market=recorder.market_state if isinstance(recorder, ComparisonRecorder) else None,
             )
         finally:
             recorder.report(arguments.output)
@@ -97,10 +106,10 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     Returns:
         None: Adds parser declarations and their selected handlers.
     """
-    live = commands.add_parser("live-test", help="commit NN forecasts before settlement for a small number of live drops")
+    live = commands.add_parser("live-test", help="commit fixed neural or hybrid forecasts before independent live settlement")
     live.add_argument("--base-url", required=True)
     live.add_argument("--player-key", type=Path)
-    live.add_argument("--model", type=Path, help="portable JSON model; defaults to the packaged selected weights")
+    live.add_argument("--model", type=Path, help="portable neural or hybrid JSON model; defaults to the packaged selected weights")
     live.add_argument("--comparison-model", type=Path, action="append", help="additional fixed NN model on the same live drops")
     live.add_argument("--parameters", type=Path, help="physical calibration fitted before this live sample")
     live.add_argument("--calibration-dataset", type=Path, action="append", help="original physical fitting records for overlap exclusion")

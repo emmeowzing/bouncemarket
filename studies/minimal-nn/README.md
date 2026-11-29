@@ -1,4 +1,6 @@
-# Minimal neural networks in two separate roles
+# Try the smallest neural models
+
+[Study guide](../README.md) / 3. Learn to predict outcomes
 
 A five-parameter standalone position classifier and a separate five-parameter shared contact correction, with small feature controls.
 

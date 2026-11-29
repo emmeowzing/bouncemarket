@@ -18,6 +18,7 @@ from bouncemarket.studies.live.records import OnlinePrediction
 from bouncemarket.studies.models.records import ProbabilityPoint
 
 if TYPE_CHECKING:
+    from bouncemarket.game.models import GameState
     from bouncemarket.trajectories.records import Trajectory
 
 __all__ = ["AuditStream", "ComparisonRecorder"]
@@ -124,6 +125,10 @@ class ComparisonRecorder:
             }
             if value.mesh is not None:
                 event["server_mesh"] = cattrs.unstructure(value.mesh)
+            if value.hypotheses is not None:
+                event["native_hypotheses"] = cattrs.unstructure(value.hypotheses)
+                event["operational_lower_right"] = value.lower
+                event["operational_upper_right"] = value.upper
             if probability is None:
                 self.unavailable[method.key] += 1
             else:
@@ -158,6 +163,29 @@ class ComparisonRecorder:
         for method in self.methods:
             if method.release_round is not None:
                 method.release_round(trajectory.round_id)
+
+    def market_state(self, trajectory: Trajectory, frame: int, state: GameState) -> None:
+        """
+        Retain the actual public admission state and executable quotes alongside the same causal forecast clock.
+
+        Args:
+            trajectory (Trajectory): Current measured public prefix.
+            frame (int): Same update's announced server cutoff.
+            state (GameState): Actual public market-open flag, prices and optional one-share costs.
+
+        Returns:
+            None: Flushes public quote evidence without computing another forecast or submitting an order.
+        """
+        event = {
+            "event": "market_state",
+            "round_id": trajectory.round_id,
+            "frame": frame,
+            "betting_open": state.betting_open,
+            "prices": cattrs.unstructure(state.prices),
+            "costs": cattrs.unstructure(state.costs) if state.costs is not None else None,
+        }
+        self.stream.write(json.dumps(event, allow_nan=False) + "\n")
+        self.stream.flush()
 
     def report(self, output: Path) -> dict[str, object]:
         """

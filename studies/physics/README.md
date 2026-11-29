@@ -1,4 +1,8 @@
-# Physics
+# Fit gravity and contact physics
+
+[Study guide](../README.md) / 2. Understand the physics
+
+How well do simple physical assumptions reproduce measured motion?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

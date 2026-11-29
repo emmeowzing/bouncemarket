@@ -11,6 +11,7 @@ import re
 import shutil
 from pathlib import Path
 
+from bouncemarket.visualization.catalog import study_entry, update_catalog_index
 from bouncemarket.visualization.saved import _read, _write
 
 __all__ = ["copy_study_inputs", "organize_studies", "refresh_study_indexes"]
@@ -46,7 +47,9 @@ def refresh_study_indexes(root: Path, *, preserve_manual: bool = False) -> int:
                 raise ValueError(f"Preserve the manually authored study index: {study.name}")
         figures = sorted(path.name for path in study.iterdir() if path.suffix in {".png", ".gif"} and path.is_file())
         content = (
-            f"# {study.name.replace('-', ' ').title()}\n\n{introduction}\n\n{marker}\n\n"
+            f"# {study_entry(study.name).title}\n\n"
+            f"[Study guide](../README.md) / {study_entry(study.name).category}\n\n"
+            f"{study_entry(study.name).question}\n\n{introduction}\n\n{marker}\n\n"
             "<!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->\n\n"
             "- [Figures](#figures)\n- [Retained data](#retained-data)\n\n<!-- mdformat-toc end -->\n\n## Figures\n\n"
         )
@@ -55,6 +58,7 @@ def refresh_study_indexes(root: Path, *, preserve_manual: bool = False) -> int:
         readme.write_text(content, encoding="utf-8")
         count += 1
     logging.info("Refreshed %d owned study indexes without recalculation", count)
+    update_catalog_index(root)
     return count
 
 

@@ -1,4 +1,8 @@
-# Staged Live 50
+# Score first, then learn between batches
+
+[Study guide](../README.md) / 4. Evaluate forecasts before decisions
+
+Does updating between independent live batches improve the frozen incumbent?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

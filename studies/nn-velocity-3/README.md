@@ -1,4 +1,8 @@
-# Nn Velocity 3
+# Add recent velocity
+
+[Study guide](../README.md) / 3. Learn to predict outcomes
+
+Does a short motion history help the position model?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

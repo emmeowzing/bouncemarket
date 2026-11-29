@@ -1,4 +1,8 @@
-# Corner Thresholds
+# Define a corner carefully
+
+[Study guide](../README.md) / 2. Understand the physics
+
+How do location thresholds change reversal counts and decisions?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

@@ -1,4 +1,8 @@
-# Nn Position
+# Predict from position alone
+
+[Study guide](../README.md) / 3. Learn to predict outcomes
+
+How much outcome information is present in the current position?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

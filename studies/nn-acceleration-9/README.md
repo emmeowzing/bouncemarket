@@ -1,4 +1,8 @@
-# Nn Acceleration 9
+# Use a longer acceleration history
+
+[Study guide](../README.md) / 3. Learn to predict outcomes
+
+Does a longer acceleration window change outcome forecasts?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

@@ -1,4 +1,6 @@
-# Is a neural network needed for this decision?
+# Test whether learned contacts help
+
+[Study guide](../README.md) / 5. Refine physical hypotheses
 
 A physics-first ablation of published zero-weight dynamics, one shared contact coefficient, and a tiny shared contact NN.
 

@@ -1,4 +1,8 @@
-# Nn Acceleration 3
+# Add recent acceleration
+
+[Study guide](../README.md) / 3. Learn to predict outcomes
+
+Does a short acceleration estimate add useful information?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

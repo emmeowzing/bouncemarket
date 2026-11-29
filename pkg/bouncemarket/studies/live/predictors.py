@@ -24,6 +24,7 @@ from bouncemarket.physics.observations import prefix_state
 if TYPE_CHECKING:
     from bouncemarket.learning.network import PathClassifier
     from bouncemarket.physics.parameters import PhysicsParameters
+    from bouncemarket.physics.server.hypotheses import HypothesisForecast
     from bouncemarket.physics.server.mesh import AdaptiveStartMesh
     from bouncemarket.physics.server.mesh_records import MeshForecast
     from bouncemarket.trajectories.records import Trajectory
@@ -40,11 +41,17 @@ class ForecastValue:
         probability_right (float | None): Finite issued probability, or None for an explicit abstention.
         unavailable_reason (str): Bounded explanation required only for an abstention.
         mesh (MeshForecast | None): Conditional server bounds and unresolved mass, when applicable.
+        hypotheses (HypothesisForecast | None): Finite native state-support diagnostics, distinct from rigorous launch intervals.
+        lower (float | None): Operational conditional lower right share when supplied by the selected method.
+        upper (float | None): Matching operational upper share; neither is a held-out calibration interval.
     """
 
     probability_right: float | None
     unavailable_reason: str = ""
     mesh: MeshForecast | None = None
+    hypotheses: HypothesisForecast | None = None
+    lower: float | None = None
+    upper: float | None = None
 
     def __attrs_post_init__(self) -> None:
         """
@@ -62,6 +69,16 @@ class ForecastValue:
             and (type(probability) not in (int, float) or not math.isfinite(probability) or not 0 <= probability <= 1)
             or (probability is None) != bool(self.unavailable_reason)
             or len(self.unavailable_reason) > 160
+            or (self.lower is None) != (self.upper is None)
+            or self.lower is not None
+            and self.upper is not None
+            and (
+                not math.isfinite(self.lower)
+                or not math.isfinite(self.upper)
+                or not 0 <= self.lower <= self.upper <= 1
+                or probability is not None
+                and not self.lower <= probability <= self.upper
+            )
         ):
             raise ValueError("Use a finite zero-to-one probability or an explicit bounded abstention")
 
@@ -165,15 +182,20 @@ class _PhysicalPredictor:
 
 def neural_method(path: Path | None, *, key: str) -> ForecastMethod:
     """
-    Load a safe fixed CPU model and preserve its exact training exclusions.
+    Load a safe fixed CPU model or native-contact artifact and preserve its exact development exclusions.
 
     Args:
-        path (Path | None): Previously saved JSON model; None selects the packaged portable default.
+        path (Path | None): Previously saved neural or hybrid JSON model; None selects the packaged portable default.
         key (str): Safe unique method label.
 
     Returns:
-        ForecastMethod: Causal neural forecast binding with its source digest.
+        ForecastMethod: Causal fixed forecast binding with its source digest and round-owned lifecycle.
     """
+    if path is not None:
+        from bouncemarket.studies.hybrid.predictor import hybrid_method, is_hybrid_artifact
+
+        if is_hybrid_artifact(path):
+            return hybrid_method(path, key=key)
     model, training_ids = load_model(path)
     return ForecastMethod(
         key,

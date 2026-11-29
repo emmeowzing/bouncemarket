@@ -1,4 +1,8 @@
-# Live Comparison
+# Compare frozen models on fresh drops
+
+[Study guide](../README.md) / 4. Evaluate forecasts before decisions
+
+How do fixed methods perform on the same later live observations?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

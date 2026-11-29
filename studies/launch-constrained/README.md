@@ -1,4 +1,8 @@
-# Launch Constrained
+# Check for drift before the first bounce
+
+[Study guide](../README.md) / 2. Understand the physics
+
+Is sideways launch drift observed or introduced by fitting?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

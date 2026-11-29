@@ -122,6 +122,7 @@ class ServerRollout:
         frames (int): Maximum retained frames, between one and ten thousand.
         sample_hz (int): Retained state rate, 60, 120 or native 240 Hz; integration remains exactly 240 Hz.
         correction (ContactCorrection | None): Optional shared restitution residual; None retains zero learned weights.
+        initial_state (ServerState | None): Explicit observed-state continuation; None retains the canonical resting launch.
         states (list[ServerState]): Cursor-owned samples, excluding the terminal crossing.
         contacts (list[ServerContact]): Cursor-owned contact audit in source order.
         close_frame (int | None): First modeled close time at the retained sample cadence.
@@ -133,6 +134,7 @@ class ServerRollout:
     frames: int = field(default=10000, on_setattr=setters.frozen)
     sample_hz: int = field(default=60, on_setattr=setters.frozen)
     correction: ContactCorrection | None = field(default=None, on_setattr=setters.frozen)
+    initial_state: ServerState | None = field(default=None, kw_only=True, on_setattr=setters.frozen)
     states: list[ServerState] = field(factory=list, init=False)
     contacts: list[ServerContact] = field(factory=list, init=False)
     close_frame: int | None = field(default=None, init=False)
@@ -160,11 +162,59 @@ class ServerRollout:
             or self.sample_hz not in {60, 120, 240}
         ):
             raise ValueError("Use a finite in-board launch and one-to-ten-thousand frames")
-        self._state = _State(canonical_start(self.start_x))
+        if self.initial_state is None:
+            self._state = _State(canonical_start(self.start_x))
+        else:
+            state = self.initial_state
+            if (
+                not all(math.isfinite(value) for value in (state.x, state.y, state.vx, state.vy))
+                or state.x != self.start_x
+                or not -self.board.ball_r <= state.y <= self.board.height
+                or max(abs(state.vx), abs(state.vy)) > 10000
+            ):
+                raise ValueError("A continuation requires finite bounded position/velocity and its matching initial x")
+            self._state = _State(state.x, state.y, state.vx, state.vy)
         self._length = math.sqrt(self.board.wall_slant**2 + self.board.height**2)
         for index, (_, y) in enumerate(self.board.pins):
             self._groups[y] = (*self._groups.get(y, ()), index)
         self._rows = tuple(sorted(self._groups))
+
+    @classmethod
+    def from_state(
+        cls,
+        board: Board,
+        state: ServerState,
+        parameters: ServerParameters = _DEFAULT_PARAMETERS,
+        *,
+        frames: int = 10000,
+        sample_hz: int = 60,
+        correction: ContactCorrection | None = None,
+    ) -> ServerRollout:
+        """
+        Continue an explicit physical state with the same native arithmetic, contact order and bounded integration ownership.
+
+        Args:
+            board (Board): Fixed observed geometry and source pin order.
+            state (ServerState): Caller-owned exact candidate state; its existing precision is retained.
+            parameters (ServerParameters): Explicit gravity and reference restitution.
+            frames (int): Local continuation horizon, one through ten thousand retained frames.
+            sample_hz (int): Retained state rate, 60, 120 or 240 Hz.
+            correction (ContactCorrection | None): Optional passive contact law, fixed before continuation.
+
+        Returns:
+            ServerRollout: New independently owned cursor with native steps and contact times relative to this state.
+        """
+        return cls(board, state.x, parameters, frames, sample_hz, correction, initial_state=state)
+
+    @property
+    def native_steps(self) -> int:
+        """
+        Read consumed integration work without copying retained states or contacts.
+
+        Returns:
+            int: Number of native 240 Hz steps completed by this cursor.
+        """
+        return self._step
 
     @property
     def finished(self) -> bool:
@@ -261,7 +311,7 @@ class ServerRollout:
         landed = self._state.y >= self.board.height - self.board.ball_r
         outcome: Literal["left", "right"] | None = None if not landed else "left" if self._state.x < self.board.width / 2 else "right"
         return ServerTrace(
-            canonical_start(self.start_x),
+            canonical_start(self.start_x) if self.initial_state is None else self.start_x,
             tuple(self.states),
             tuple(self.contacts),
             landed,

@@ -1,4 +1,8 @@
-# Brier Replay
+# Separate calibration from useful signal
+
+[Study guide](../README.md) / 4. Evaluate forecasts before decisions
+
+Where does probability forecast error come from?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

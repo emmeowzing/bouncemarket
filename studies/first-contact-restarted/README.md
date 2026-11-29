@@ -1,4 +1,8 @@
-# First Contact Restarted
+# Replay one collision
+
+[Study guide](../README.md) / 2. Understand the physics
+
+Does restarting just before contact improve a local fit?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 

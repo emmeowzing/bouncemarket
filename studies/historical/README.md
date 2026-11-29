@@ -1,4 +1,8 @@
-# Historical
+# Follow one real ball drop
+
+[Study guide](../README.md) / 1. Start with motion
+
+What does one complete measured path look like?
 
 Plots are directly in this study; retained inputs and results are in `data/`.
 
