@@ -1,0 +1,40 @@
+{
+  "start": {
+    "min_win_probability": 0.0,
+    "min_edge": 0.05,
+    "max_share_price": 1.0,
+    "bet_interval": 0.0,
+    "min_bet_points": 0.0
+  },
+  "tuner": {
+    "objective": {
+      "initial_points": 10.0,
+      "drawdown_weight": 0.1,
+      "downside_weight": 1.0,
+      "cost_reserve": 0.02,
+      "completion_delay": 0.05,
+      "maximum_drawdown": 0.2
+    },
+    "search": {
+      "window": 40,
+      "warmup": 12,
+      "validation": 4,
+      "every": 4,
+      "probes": 32,
+      "epochs": 80,
+      "gradient_steps": 32,
+      "trust_radius": 0.2,
+      "seed": 7
+    }
+  },
+  "seeds": [
+    7,
+    17,
+    29
+  ],
+  "shares_per_round": 1,
+  "max_shares": 512,
+  "max_points": 512.0,
+  "minimum_confirmation": 20,
+  "bootstrap_samples": 2000
+}

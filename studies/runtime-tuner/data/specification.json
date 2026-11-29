@@ -1,0 +1,63 @@
+{
+  "format": "tuner-specification-v1",
+  "source_revision": "041424f69553cda25b5d717e8071a1236f70e8b5",
+  "frozen_utc": "2026-11-29T22:28:57.201368+00:00",
+  "settings": {
+    "start": {
+      "min_win_probability": 0.0,
+      "min_edge": 0.05,
+      "max_share_price": 1.0,
+      "bet_interval": 0.0,
+      "min_bet_points": 0.0
+    },
+    "tuner": {
+      "objective": {
+        "initial_points": 10.0,
+        "drawdown_weight": 0.1,
+        "downside_weight": 1.0,
+        "cost_reserve": 0.02,
+        "completion_delay": 0.05,
+        "maximum_drawdown": 0.2
+      },
+      "search": {
+        "window": 40,
+        "warmup": 12,
+        "validation": 4,
+        "every": 4,
+        "probes": 32,
+        "epochs": 80,
+        "gradient_steps": 32,
+        "trust_radius": 0.2,
+        "seed": 7
+      }
+    },
+    "seeds": [
+      7,
+      17,
+      29
+    ],
+    "shares_per_round": 1,
+    "max_shares": 512,
+    "max_points": 512.0,
+    "minimum_confirmation": 20,
+    "bootstrap_samples": 2000
+  },
+  "input_sha256": "de0c34722a0be0d0aed79be2097157cd73c41c33cab6b097daea2d3d38a5ac60",
+  "runtime_sha256": {
+    "learning/tuning/records.py": "a090925a5d7d6e7c59fdfb46a5045b6b3f0d18a91b9887fdda82f7cbff7c3a0c",
+    "learning/tuning/neural.py": "684a6294db0a43e3e940caee2dc5b52aa9e6b9f9444feb809dc4e60680991254",
+    "learning/tuning/portfolio.py": "f9d884fa7d375bdf76d19a16626c964f6c8181e123f5a3645e2c4a51802e1dc4",
+    "game/purchase.py": "d3c205989ef6eca8e82f872877f4da69ccf0c0735496a5242b0cb1228147d7c0",
+    "studies/tuner/data.py": "844084f66bee6f7c99af6b173fdc3733a49708f1e329add0dd35dd38b18ccf03",
+    "studies/tuner/records.py": "77ffe586c7a24f328b8aacf1915b5c078f4dced165f2a11ff989bde7ba6f8b4b",
+    "studies/tuner/operations.py": "88bddd5505cc017d7972cec7db466d1a71a0fbee536960ebb170941e1a4a35fa",
+    "studies/necessity/statistics.py": "edc5d8e82a9ba841820f6ad2603b4326a6c8396da417910e7d22a26d48b944c7",
+    "learning/tuning/runtime.py": "0aa51771714b3dfe4fda6df9779608da409a09df8448743cd3bf2204285ea424",
+    "game/automation.py": "871c402366e16e6ffec70b6769e26a321b986b747a85c29ea54eaed64faa713f",
+    "studies/live/market.py": "661724bf1a45204a9bd9db16cefaf0a417bf60aa52938ca099841c5168fadc58",
+    "cli/commands/automation.py": "8d34efdb1661b42197c863bf4025a99ef40116be07e8d3540336b6187feb6c9e"
+  },
+  "primary": "Later campaign, first declared seed, neural versus fixed controls; no favorable seed selection",
+  "algorithm": "Score a drop before fitting; train the loss surrogate on an earlier prefix; gate on a separate historical suffix",
+  "scope": "Reused real quote tapes; hypothetical stressed costs and completion delay, without fills or market impact"
+}

@@ -10,12 +10,12 @@ and cash, retaining every sequential control vector, historical validation gate 
 Let W0 be allocated starting shadow capital, Wt settled capital after independent drop t, rt its fractional capital
 return, and Dmax the largest settled peak-to-trough fractional drawdown. Economic loss is:
 
-$$
-L(\\theta) =
--\\frac{1}{N}\\sum\_{t=1}^{N}\\log\\left(\\frac{W_t}{W\_{t-1}}\\right)
-+\\lambda_D D\_{\\max}^{2}
-+\\lambda_L\\frac{1}{N}\\sum\_{t=1}^{N}\\min(r_t,0)^2.
-$$
+```math
+L(\theta) =
+-\frac{1}{N}\sum_{t=1}^{N}\log\left(\frac{W_t}{W_{t-1}}\right)
++\lambda_D D_{\max}^{2}
++\lambda_L\frac{1}{N}\sum_{t=1}^{N}\min(r_t,0)^2.
+```
 
 Lower is better. All assigned drops count, including abstentions. Cash has zero loss. Reaching zero capital makes
 log growth unavailable and rejects the candidate; the surrogate uses a finite training label of 100 for that case.

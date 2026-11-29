@@ -242,7 +242,9 @@ entry only seven later drops had timely open quotes, and its two hypothetical sh
 The optional [runtime policy tuner](docs/runtime-tuner.md) initializes a secondary NN from the command's five purchase
 filters and updates them between drops. Its cost function rewards shadow-bankroll growth and penalizes drawdown and
 downside returns. Hard share/point limits stay fixed. The [separate study](studies/runtime-tuner/README.md) compares this NN
-with fixed controls, non-neural search and cash on the same causal quote tapes.
+with fixed controls, non-neural search and cash on the same causal quote tapes. On 27 later replay drops, the NN lost
+0.25 stressed quoted points versus 0.50 for fixed controls, with 20.8% maximum settled drawdown. It failed qualification;
+the eight figures and retained decisions document this negative result.
 
 The [physics and contact-network depth study](studies/hybrid-contact/README.md) reuses those 80 real drops with 1-10 hidden layers,
 three seeds, separate fixed-width and exactly matched-capacity tracks, reserved calibration and causal history refinement.

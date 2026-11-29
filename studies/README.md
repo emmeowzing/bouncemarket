@@ -60,13 +60,14 @@ shared board and frozen-method records live with the live comparison.
 
 ### 4. Evaluate forecasts before decisions
 
-| Study                                                                         | Question                                                                              |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [Separate calibration from useful signal](brier-replay/README.md)             | Where does probability forecast error come from?                                      |
-| [Compare frozen models on fresh drops](live-comparison/README.md)             | How do fixed methods perform on the same later live observations?                     |
-| [Score first, then learn between batches](staged-live-50/README.md)           | Does updating between independent live batches improve the frozen incumbent?          |
-| [Measure neural inference on CPU and GPU](neural-runtime/README.md)           | How long does completed neural inference take separately from physical branch search? |
-| [Map prices, uncertainty and betting opportunity](opportunity-edge/README.md) | Where is the basic NN's quoted edge supported by independent calibration evidence?    |
+| Study                                                                          | Question                                                                                 |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| [Separate calibration from useful signal](brier-replay/README.md)              | Where does probability forecast error come from?                                         |
+| [Compare frozen models on fresh drops](live-comparison/README.md)              | How do fixed methods perform on the same later live observations?                        |
+| [Score first, then learn between batches](staged-live-50/README.md)            | Does updating between independent live batches improve the frozen incumbent?             |
+| [Measure neural inference on CPU and GPU](neural-runtime/README.md)            | How long does completed neural inference take separately from physical branch search?    |
+| [Map prices, uncertainty and betting opportunity](opportunity-edge/README.md)  | Where is the basic NN's quoted edge supported by independent calibration evidence?       |
+| [Tune purchase controls from runtime starting points](runtime-tuner/README.md) | Does a secondary NN improve whole-bankroll growth after drawdown and downside penalties? |
 
 ### 5. Refine physical hypotheses
 
