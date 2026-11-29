@@ -12,7 +12,17 @@ from attrs import field, frozen
 from bouncemarket.physics.server.contact import ContactCorrection
 from bouncemarket.physics.server.hypotheses import HypothesisSettings
 
-__all__ = ["HybridSettings", "HybridMethod", "HybridObservation", "HybridMetric", "HybridReport"]
+__all__ = [
+    "ILLUSTRATION_TIMES",
+    "HybridSettings",
+    "HybridMethod",
+    "HybridObservation",
+    "HybridMetric",
+    "HybridContinuation",
+    "HybridReport",
+]
+
+ILLUSTRATION_TIMES = tuple(index / 10 for index in range(5, 101))
 
 
 @frozen
@@ -26,7 +36,7 @@ class HybridSettings:
         matched_parameters (int): Exact common scalar count in the separate matched-capacity track.
         seeds (tuple[int, ...]): CPU initialization replicates; these do not add independent outcome observations.
         epochs (int): Common full-batch Adam iterations.
-        times (tuple[float, ...]): Causal motion-time comparison cutoffs.
+        times (tuple[float, ...]): Up to 120 causal comparison/illustration cutoffs; the main comparison defaults to four.
         primary_seconds (float): Predeclared architecture-selection and paired-test cutoff.
         forecast_seconds (float): Equal maximum full forecast-call allowance for all methods.
         calibration_drops (int): Last sorted original validation drops reserved exclusively for probability calibration.
@@ -73,7 +83,7 @@ class HybridSettings:
             or any(type(value) is not int or not 0 <= value < 2**32 for value in self.seeds)
             or type(self.epochs) is not int
             or not 1 <= self.epochs <= 10000
-            or not 1 <= len(self.times) <= 20
+            or not 1 <= len(self.times) <= 120
             or tuple(sorted(set(self.times))) != self.times
             or any(not math.isfinite(value) or not 0.05 <= value <= 120 for value in self.times)
             or self.primary_seconds not in self.times
@@ -260,6 +270,26 @@ class HybridMetric:
 
 
 @frozen
+class HybridContinuation:
+    """
+    Bind a bounded saved-data completion to its actual source and unchanged original forecast records.
+
+    Attributes:
+        created_utc (str): Actual continuation start time.
+        source_revision (str): Committed continuation implementation revision.
+        runtime_sha256 (dict[str, str]): Exact continuation, inference and presentation source identities.
+        input_sha256 (dict[str, str]): Exact saved evidence bytes validated before any new work.
+        phases (tuple[str, ...]): Newly executed phases; main fitting and forecasts remain explicitly excluded.
+    """
+
+    created_utc: str
+    source_revision: str
+    runtime_sha256: dict[str, str]
+    input_sha256: dict[str, str]
+    phases: tuple[str, ...]
+
+
+@frozen
 class HybridReport:
     """
     Retain the complete frozen depth comparison and its explicit exploratory/default-selection limits.
@@ -283,6 +313,7 @@ class HybridReport:
         measurement_summary (dict[str, float | int]): Counts and native reconstruction diagnostics by partition.
         default_promoted (bool): True only with a separately authorized, qualified fresh-confirmation result.
         conclusion (str): Actual selected-method evidence and concrete remaining default gate.
+        continuations (tuple[HybridContinuation, ...]): Explicit later completion phases and original saved-evidence bindings.
     """
 
     settings: HybridSettings
@@ -303,3 +334,4 @@ class HybridReport:
     measurement_summary: dict[str, float | int]
     default_promoted: bool
     conclusion: str
+    continuations: tuple[HybridContinuation, ...] = ()

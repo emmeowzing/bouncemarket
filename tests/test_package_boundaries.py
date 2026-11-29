@@ -40,7 +40,7 @@ help_arguments = [["--help"], *[[name, "--help"] for name in commands]]
 help_arguments.extend([["matrix-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
 help_arguments.extend([["necessity-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
 help_arguments.extend([["boundary-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
-help_arguments.extend([["hybrid-study", leaf, "--help"] for leaf in ("run", "status", "results", "render", "architectures")])
+help_arguments.extend([["hybrid-study", leaf, "--help"] for leaf in ("run", "status", "results", "render", "architectures", "finish")])
 for arguments in help_arguments:
     with contextlib.redirect_stdout(io.StringIO()):
         try:

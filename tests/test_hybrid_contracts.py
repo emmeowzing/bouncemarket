@@ -17,9 +17,10 @@ from bouncemarket.game import automation
 from bouncemarket.game.automation import AutomaticBuyer
 from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
 from bouncemarket.physics.server.hypotheses import HypothesisSettings
+from bouncemarket.studies.hybrid.completion import validate_saved_forecasts
 from bouncemarket.studies.hybrid.operations import runtime_digests
 from bouncemarket.studies.hybrid.predictor import HybridArtifact, HybridPredictor, read_hybrid_artifact
-from bouncemarket.studies.hybrid.records import HybridMethod, HybridObservation, HybridSettings
+from bouncemarket.studies.hybrid.records import ILLUSTRATION_TIMES, HybridMethod, HybridObservation, HybridSettings
 from bouncemarket.studies.hybrid.replay import replay_hybrids
 from bouncemarket.studies.hybrid.scoring import calibrated_observations, calibration_scale, score_hybrid
 from bouncemarket.studies.live.market import MarketRecorder
@@ -40,6 +41,80 @@ def test_runtime_binding_includes_the_non_python_default_control() -> None:
     expected = hashlib.sha256(files("bouncemarket").joinpath("assets/default-model.json").read_bytes()).hexdigest()
     assert bindings["assets/default-model.json"] == expected
     assert "physics/calibration/contact_windows.py" in bindings
+
+
+def test_dense_predeclared_illustrations_fit_the_bounded_cutoff_domain() -> None:
+    """
+    Admit every requested dense example cutoff while preserving a finite work-domain limit.
+
+    Returns:
+        None: The actual 96-cutoff illustration settings construct successfully and oversized cutoff arrays fail explicitly.
+    """
+    settings = HybridSettings(times=ILLUSTRATION_TIMES)
+    assert len(settings.times) == 96 and settings.primary_seconds in settings.times
+    with pytest.raises(ValueError, match="bounded"):
+        HybridSettings(times=tuple(index / 10 for index in range(1, 122)))
+
+
+def test_saved_completion_requires_exact_unique_main_forecast_coverage() -> None:
+    """
+    Reject incomplete or altered saved experiments before later completion phases can be written.
+
+    Returns:
+        None: Original coverage and calibration copies are enforced without invoking fitting or numerical replay.
+    """
+    settings = HybridSettings(depths=(1,), seeds=(7,), epochs=1, times=(1.0,), primary_seconds=1.0)
+    methods = tuple(
+        HybridMethod(key, "control", (), None, None, 0, "synthetic") for key in ("published-physics", "direct-default", "neutral-half")
+    )
+    partitions: dict[str, tuple[str, ...]] = {
+        "training": ("train",),
+        "selection": ("select",),
+        "calibration": ("calibrate",),
+        "test": ("test",),
+    }
+    phase_methods = {
+        "selection": ("published-physics", "neutral-half"),
+        "calibration": ("published-physics",),
+        "test": ("published-physics", "direct-default", "neutral-half", "selected-calibrated"),
+        **{phase: ("published-physics",) for phase in ("history-6", "history-120", "budget-25ms", "budget-200ms")},
+    }
+    observations = tuple(
+        HybridObservation(
+            phase,
+            method,
+            partitions[phase][0] if phase in partitions else "test",
+            1.0,
+            True,
+            0.5,
+            None,
+            None,
+            1.0,
+            0.01,
+            True,
+            0,
+            None,
+            False,
+            "Synthetic saved forecast",
+        )
+        for phase, names in phase_methods.items()
+        for method in names
+    )
+    outcomes = {identity: False for identities in partitions.values() for identity in identities}
+    opened = {(identity, 1.0): True for identity in outcomes}
+    validate_saved_forecasts(
+        observations, methods, partitions, settings, selected="published-physics", scale=0, outcomes=outcomes, modeled_open=opened
+    )
+    for invalid in (observations[:-1], (*observations, observations[0])):
+        with pytest.raises(ValueError, match="incomplete, duplicated"):
+            validate_saved_forecasts(
+                invalid, methods, partitions, settings, selected="published-physics", scale=0, outcomes=outcomes, modeled_open=opened
+            )
+    changed = tuple(evolve(item, probability_right=0.6) if item.method == "selected-calibrated" else item for item in observations)
+    with pytest.raises(ValueError, match="exact transformations"):
+        validate_saved_forecasts(
+            changed, methods, partitions, settings, selected="published-physics", scale=0, outcomes=outcomes, modeled_open=opened
+        )
 
 
 def test_live_consumers_share_one_native_forecast_and_retire_round_state(tmp_path: Path) -> None:

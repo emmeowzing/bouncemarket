@@ -162,6 +162,52 @@ def _render(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def _finish(arguments: argparse.Namespace) -> int:
+    """
+    Complete validated saved main forecasts with dense illustrations and diagnostics, preserving the original experiment.
+
+    Args:
+        arguments (argparse.Namespace): Existing incomplete study, original partition report and exclusive completion label.
+
+    Returns:
+        int: Zero after the complete report and saved-data figures are retained without refitting or repeating main forecasts.
+    """
+    import subprocess
+    import time
+    from datetime import UTC, datetime
+
+    import torch
+
+    from bouncemarket.studies.hybrid.completion import finish_hybrid_study
+    from bouncemarket.studies.hybrid.rendering import render_hybrid_report
+
+    torch.set_num_threads(1)
+    revision = subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    report = finish_hybrid_study(
+        arguments.source_report,
+        arguments.output,
+        source_revision=revision,
+        timestamp=lambda: datetime.now(UTC).isoformat(),
+        clock=time.perf_counter,
+        attempt=arguments.attempt,
+        max_bytes=arguments.dataset_byte_budget,
+    )
+    artifacts = render_hybrid_report(report, arguments.output, evidence=arguments.output)
+    print(
+        json.dumps(
+            {
+                "conclusion": report.conclusion,
+                "figures": len(artifacts),
+                "refitted": False,
+                "main_forecasts_repeated": False,
+                "default_promoted": False,
+            },
+            allow_nan=False,
+        )
+    )
+    return 0
+
+
 def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     """
     Mount standalone lazy run, query, exact-capacity lookup and presentation operations under one study owner.
@@ -199,3 +245,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     render = leaves.add_parser("render", help="render saved scores and measured examples without numerical replay")
     render.add_argument("--destination", type=Path, required=True)
     render.set_defaults(handler=_render)
+    finish = leaves.add_parser("finish", help="complete validated saved main forecasts without refitting or repeating them")
+    finish.add_argument("--source-report", type=Path, required=True)
+    finish.add_argument("--attempt", default="001", help="new exclusive completion label; preserves earlier partial attempts")
+    finish.set_defaults(handler=_finish)

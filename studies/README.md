@@ -73,10 +73,11 @@ clearly identified in their individual guides. Folder paths stay stable so exist
 
 ### 5. Refine physical hypotheses
 
-| Study                                                             | Question                                                                      |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [Explore tiny launch differences](boundary-sensitivity/README.md) | How much can nearby initial states change outcomes and finite-time forecasts? |
-| [Test whether learned contacts help](nn-necessity/README.md)      | Does a shared contact correction improve decisions over simple physics?       |
+| Study                                                                     | Question                                                                          |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [Explore tiny launch differences](boundary-sensitivity/README.md)         | How much can nearby initial states change outcomes and finite-time forecasts?     |
+| [Test whether learned contacts help](nn-necessity/README.md)              | Does a shared contact correction improve decisions over simple physics?           |
+| [Combine physics, history and learned contacts](hybrid-contact/README.md) | Do native contact reconstruction and deeper networks improve pre-close forecasts? |
 
 ### Reference records
 

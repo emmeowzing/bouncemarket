@@ -89,6 +89,7 @@ def _live_test(arguments: argparse.Namespace) -> int:
                 on_prefix=recorder.observe,
                 on_round=recorder.settle,
                 on_market=recorder.market_state if isinstance(recorder, ComparisonRecorder) else None,
+                on_retire=recorder.retire if isinstance(recorder, ComparisonRecorder) else None,
             )
         finally:
             recorder.report(arguments.output)

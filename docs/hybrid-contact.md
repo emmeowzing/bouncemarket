@@ -99,6 +99,9 @@ the buyer uses the conditional lower probability for the chosen side, abstains o
 transport and never retries an attempted drop. `automation-events.jsonl` retains quotes, support diagnostics and order outcomes.
 Creating a hybrid artifact does not execute this command or change the packaged default.
 
+Inference state retires when a round completes, is abandoned or capture exits, including failed partial-record preservation.
+Retirement releases caches and does not turn an incomplete drop into a settled outcome.
+
 ## Inspect and replay saved evidence
 
 ```bash
@@ -110,6 +113,18 @@ poetry run bouncemarket hybrid-study --output studies/hybrid-contact render --de
 Status/results are read-only. Rendering uses saved forecasts, weights and measured paths, with no inference, fitting or acquisition.
 The report retains capacity/depth comparisons, native reconstruction diagnostics, paired independent-drop Brier intervals, reliability,
 latency, availability, history/runtime sensitivities and all predeclared example revisions.
+
+If frozen methods, selection and every main/sensitivity forecast are already retained, finish remaining illustrations and diagnostics with:
+
+```bash
+poetry run bouncemarket hybrid-study --output studies/hybrid-contact finish \
+    --source-report studies/nn-necessity/data/necessity-report.json
+```
+
+This validates the complete forecast grid, original partitions, calibration copies, raw-source hashes and unchanged numerical kernels.
+It preserves the original forecast stream and records new phases in a separate exclusive attempt, with original and continuation source
+identities. `--attempt 002` selects a new label after an interrupted completion. Earlier fitting or main-replay interruptions require a
+new empty run. The dense illustrative domain contains 96 cutoffs; the main comparison retains its four predeclared cutoffs.
 
 The packaged default remains pending a successful fresh independent comparison. Local contact MSE, reused outcomes and a larger
 network alone do not qualify it for promotion. Retrospective source-rule close timing and hypothetical finite-support decisions do

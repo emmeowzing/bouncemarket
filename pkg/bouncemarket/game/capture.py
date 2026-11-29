@@ -33,6 +33,7 @@ def capture_rounds(
     on_prefix: Callable[[Trajectory, int], None] | None = None,
     on_round: Callable[[Trajectory], None] | None = None,
     on_market: Callable[[Trajectory, int, GameState], None] | None = None,
+    on_retire: Callable[[str], None] | None = None,
 ) -> int:
     """
     Retain complete launch-to-settlement examples and preserve an interrupted final path.
@@ -45,12 +46,14 @@ def capture_rounds(
         on_prefix (Callable[[Trajectory, int], None] | None): Optional observer of a snapshot and its current server cutoff.
         on_round (Callable[[Trajectory], None] | None): Optional observer called after each complete round is saved.
         on_market (Callable[[Trajectory, int, GameState], None] | None): Optional same-prefix observer of public prices and betting status.
+        on_retire (Callable[[str], None] | None): Optional idempotent inference-cache release when a round ends or capture exits,
+            including abandoned/interrupted rounds. Retirement does not establish settlement or successful disk publication.
 
     Returns:
         int: Number of complete examples saved by this invocation.
 
     Raises:
-        ValueError: If the requested round target is outside its supported bounds.
+        ValueError: If the requested round target is outside its supported bounds or interrupted publication differs from pending evidence.
     """
     if rounds < 1 or not math.isfinite(seconds) or not 1 <= seconds <= 3600:
         raise ValueError("Capture a positive number of complete rounds within a finite 1-3600 second budget")
@@ -58,12 +61,32 @@ def capture_rounds(
     tracker = RoundTracker(fetch_board(config.base_url), uuid4().hex)
     started = time.monotonic()
     completed_ids: set[str] = set()
+    observed_ids: set[str] = set()
     pending: Trajectory | None = None
+
+    def retire(round_id: str) -> None:
+        """
+        Release one round's caller-owned inference before a new drop can consume its bounded cache allowance.
+
+        Args:
+            round_id (str): Closed or capture-owned active round identity.
+
+        Returns:
+            None: Calls the optional idempotent cache release and removes local callback ownership.
+        """
+        if on_retire is not None:
+            on_retire(round_id)
+        observed_ids.discard(round_id)
+
     _LOGGER.info("Starting capture of %d complete rounds", rounds)
     try:
         with closing(watch_game(config, events=100000, seconds=seconds)) as stream:
             for state in stream:
                 pending = tracker.push(state, time.monotonic() - started)
+
+                # A new drop can arrive before an abandoned predecessor is published; release its inference before observing the new one.
+                if pending is not None:
+                    retire(pending.round_id)
                 if (
                     (on_prefix is not None or on_market is not None)
                     and state.dropping
@@ -72,6 +95,7 @@ def capture_rounds(
                 ):
                     snapshot = tracker.snapshot()
                     if snapshot is not None:
+                        observed_ids.add(snapshot.round_id)
                         if on_market is not None:
                             on_market(snapshot, state.frame, state)
                         if on_prefix is not None:
@@ -88,18 +112,25 @@ def capture_rounds(
                 if len(completed_ids) >= rounds:
                     break
     finally:
-        # Reconcile a signal between settlement and publication without losing or double-counting an example.
-        if pending is not None:
-            destination = output / f"round-{pending.round_id}.json"
-            if destination.exists():
-                if load_trajectory(destination) != pending:
-                    raise ValueError("Interrupted round publication differs from the pending example")
-            else:
-                save_trajectory(pending, destination)
-            if pending.complete:
-                completed_ids.add(pending.round_id)
-        partial = tracker.interrupted()
-        if partial is not None:
-            save_trajectory(partial, output / f"round-{partial.round_id}.json")
-        _LOGGER.info("Capture stopped with %d/%d complete rounds", len(completed_ids), rounds)
+        try:
+            # Reconcile a signal between settlement and publication without losing or double-counting an example.
+            if pending is not None:
+                observed_ids.add(pending.round_id)
+                destination = output / f"round-{pending.round_id}.json"
+                if destination.exists():
+                    if load_trajectory(destination) != pending:
+                        raise ValueError("Interrupted round publication differs from the pending example")
+                else:
+                    save_trajectory(pending, destination)
+                if pending.complete:
+                    completed_ids.add(pending.round_id)
+            partial = tracker.interrupted()
+            if partial is not None:
+                observed_ids.add(partial.round_id)
+                save_trajectory(partial, output / f"round-{partial.round_id}.json")
+        finally:
+            # Cache ownership ends even when preserving a partial record fails; retirement itself never fabricates settlement.
+            for round_id in tuple(observed_ids):
+                retire(round_id)
+            _LOGGER.info("Capture stopped with %d/%d complete rounds", len(completed_ids), rounds)
     return len(completed_ids)

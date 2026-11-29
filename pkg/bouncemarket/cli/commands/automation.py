@@ -59,6 +59,20 @@ def _run(arguments: argparse.Namespace) -> int:
             recorder.observe(trajectory, frame, state)
             buyer.observe(trajectory, frame, state)
 
+        def retire(round_id: str) -> None:
+            """
+            Release complete or abandoned inference state independently of settlement and disk publication.
+
+            Args:
+                round_id (str): Round whose observation lifecycle ended.
+
+            Returns:
+                None: Idempotently frees only the named round's cache and local ownership.
+            """
+            if method.release_round is not None:
+                method.release_round(round_id)
+            seen.discard(round_id)
+
         def settle(trajectory: Trajectory) -> None:
             """
             Commit independent settlement and release only the finished round's inference cache.
@@ -70,9 +84,7 @@ def _run(arguments: argparse.Namespace) -> int:
                 None: Retains settlement evidence and retires bounded round-owned inference state.
             """
             recorder.settle(trajectory)
-            if method.release_round is not None:
-                method.release_round(trajectory.round_id)
-            seen.discard(trajectory.round_id)
+            retire(trajectory.round_id)
 
         try:
             complete = capture_rounds(
@@ -82,6 +94,7 @@ def _run(arguments: argparse.Namespace) -> int:
                 seconds=arguments.seconds,
                 on_market=observe,
                 on_round=settle,
+                on_retire=retire,
             )
         finally:
             if method.release_round is not None:

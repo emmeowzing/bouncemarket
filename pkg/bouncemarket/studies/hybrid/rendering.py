@@ -4,6 +4,7 @@ Render saved hybrid depth, reconstruction, calibration and causal revision evide
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import math
 from pathlib import Path
@@ -14,6 +15,7 @@ import numpy as np
 from bouncemarket.studies.necessity.storage import write_record
 from bouncemarket.studies.uncertainty import binomial_interval, mean_interval
 from bouncemarket.trajectories.serialization import load_trajectory
+from bouncemarket.visualization.provenance import source_digests
 from bouncemarket.visualization.style import create_figure, save_figure, theme
 
 if TYPE_CHECKING:
@@ -484,6 +486,9 @@ def render_hybrid_report(report: HybridReport, output: Path, *, evidence: Path) 
             "artifacts": artifacts,
             "source_revision": report.source_revision,
             "runtime_sha256": report.runtime_sha256,
+            "continuations": report.continuations,
+            "report_sha256": hashlib.sha256((evidence / "data/hybrid-report.json").read_bytes()).hexdigest(),
+            "rendering_sha256": source_digests(("studies/hybrid/rendering.py", "visualization/style.py", "studies/uncertainty.py")),
             "palette_sha256": palette.sha256,
             "retrained": False,
             "forecasts_recomputed": False,

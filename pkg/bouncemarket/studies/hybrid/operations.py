@@ -24,7 +24,7 @@ from bouncemarket.physics.calibration.contact_windows import ContactWindow, meas
 from bouncemarket.storage import publish_bytes
 from bouncemarket.studies.hybrid.fitting import fit_hybrid_methods, native_position_loss
 from bouncemarket.studies.hybrid.predictor import HybridArtifact
-from bouncemarket.studies.hybrid.records import HybridMethod, HybridReport
+from bouncemarket.studies.hybrid.records import ILLUSTRATION_TIMES, HybridMethod, HybridReport
 from bouncemarket.studies.hybrid.replay import replay_hybrids
 from bouncemarket.studies.hybrid.scoring import calibrated_observations, calibration_scale, paired_gains, score_hybrid
 from bouncemarket.studies.hybrid.storage import retained_partitions
@@ -353,7 +353,7 @@ def run_hybrid_study(
         for allowance in (0.025, 0.2):
             observations.extend(replay(f"budget-{round(allowance * 1000)}ms", (chosen,), evolve(settings, forecast_seconds=allowance)))
         illustrated = partitions["test"][:3]
-        trace_settings = evolve(settings, times=tuple(index / 10 for index in range(5, 101)), primary_seconds=settings.primary_seconds)
+        trace_settings = evolve(settings, times=ILLUSTRATION_TIMES, primary_seconds=settings.primary_seconds)
         observations.extend(
             replay_hybrids(
                 illustrated,

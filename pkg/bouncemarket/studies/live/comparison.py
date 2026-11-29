@@ -160,9 +160,21 @@ class ComparisonRecorder:
         self.completed[trajectory.round_id] = trajectory
         self.stream.write(json.dumps({"event": "settlement", "round_id": trajectory.round_id, "outcome": trajectory.outcome}) + "\n")
         self.stream.flush()
+        self.retire(trajectory.round_id)
+
+    def retire(self, round_id: str) -> None:
+        """
+        Release ended, abandoned or interrupted inference state without fabricating a settlement.
+
+        Args:
+            round_id (str): Round whose observation lifecycle has ended.
+
+        Returns:
+            None: Idempotently releases method-owned caches while preserving every committed forecast and result.
+        """
         for method in self.methods:
             if method.release_round is not None:
-                method.release_round(trajectory.round_id)
+                method.release_round(round_id)
 
     def market_state(self, trajectory: Trajectory, frame: int, state: GameState) -> None:
         """
