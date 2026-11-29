@@ -224,6 +224,24 @@ control's 0.3012. The separate contact NN's local normal-speed MSE was 4,397 ver
 The [uncertainty guide](docs/uncertainty.md) distinguishes coordinate-rounding sensitivity, held-out calibration frequencies
 and independent-drop sampling intervals across the figures.
 
+The [physics and contact-network depth study](studies/hybrid-contact/README.md) reuses those 80 real drops with 1-10 hidden layers,
+three seeds, separate fixed-width and exactly matched-capacity tracks, reserved calibration and causal history refinement.
+The selection-only winner was a seven-layer hybrid. On 17 eligible outer drops, its three-second Brier was **0.5294** versus
+**0.1991** for the existing direct classifier and **0.2500** for neutral probability, including neutral fallback for unavailable
+forecasts. The direct classifier remains the default. The selected hybrid is available through an explicit `--model` artifact
+for bounded evaluation; this exploratory result does not qualify it for promotion.
+
+![Contact-network depth comparison at fixed width and exactly matched capacity](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/hybrid-contact/depth-comparison.png)
+
+The following are the first three sorted test drops declared before illustration replay. They retain unsuccessful forecasts,
+support gaps and the observed result; they were selected independently of whether the model was correct.
+
+![First predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/hybrid-contact/held-out-example-01.png)
+
+![Second predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/hybrid-contact/held-out-example-02.png)
+
+![Third predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/hybrid-contact/held-out-example-03.png)
+
 One correctly classified [held-out live drop](studies/live-comparison/data/drop-001-study.json) illustrates how position becomes velocity
 and then a candidate trajectory. Both the candidate simulation and the
 [observed result](studies/live-comparison/data/2026-11-28/round-6e43ca46e80d49aeb312107cc548311c-000001.json) finish on the right:

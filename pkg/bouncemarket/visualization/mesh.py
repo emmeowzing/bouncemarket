@@ -16,6 +16,7 @@ import numpy as np
 from attrs import evolve, frozen
 
 from bouncemarket.learning.fingerprints import motion_fingerprint
+from bouncemarket.physics.server.endpoints import EndpointForecast, current_state_endpoints, sample_launch_paths
 from bouncemarket.physics.server.mesh import AdaptiveStartMesh
 from bouncemarket.physics.server.mesh_records import MeshCellView, MeshConfig, MeshForecast, MeshParticlePath
 from bouncemarket.physics.server.records import SOURCE_REVISION, ServerParameters
@@ -23,10 +24,13 @@ from bouncemarket.visualization.board import draw_board as _board
 from bouncemarket.visualization.gif import TimedGifWriter
 from bouncemarket.visualization.mesh_dashboard import (
     draw_decision,
+    draw_endpoint_comparison,
+    draw_endpoint_distribution,
     draw_landing_distribution,
     draw_mesh_cells,
     draw_motion_vectors,
     draw_probability_history,
+    draw_sample_support,
     motion_frames,
 )
 from bouncemarket.visualization.provenance import source_digests
@@ -62,6 +66,8 @@ class _AnimationInputs:
         durations (tuple[int, ...]): Encoded ten-millisecond frame durations.
         paths (tuple[MeshParticlePath, ...]): Frozen launch-conditioned spatial quadrature.
         measurements (tuple[tuple[MeshForecast, tuple[MeshCellView, ...]], ...]): Successive causal mesh snapshots.
+        endpoints (tuple[EndpointForecast, ...]): Independent current-state endpoint simulations at the same causal cutoffs.
+        launch_samples (int): Explicit finer frozen launch-grid count; zero identifies legacy adaptive launch samples.
     """
 
     round_id: str
@@ -76,6 +82,8 @@ class _AnimationInputs:
     durations: tuple[int, ...]
     paths: tuple[MeshParticlePath, ...]
     measurements: tuple[tuple[MeshForecast, tuple[MeshCellView, ...]], ...]
+    endpoints: tuple[EndpointForecast, ...] = ()
+    launch_samples: int = 0
 
 
 def _replay_inputs(path: Path, trajectory: Trajectory) -> _AnimationInputs:
@@ -112,7 +120,14 @@ def _replay_inputs(path: Path, trajectory: Trajectory) -> _AnimationInputs:
         or len(saved.measurements) != len(saved.selected)
         or any(value < 10 or value % 10 for value in saved.durations)
         or any(item[0].frame != frame for item, frame in zip(saved.measurements, saved.selected, strict=True))
-        or len(saved.paths) > saved.config.max_points
+        or len(saved.paths) > max(saved.config.max_points, saved.launch_samples)
+        or saved.launch_samples != 0
+        and not 16 <= saved.launch_samples <= 4096
+        or saved.endpoints
+        and (
+            len(saved.endpoints) != len(saved.selected)
+            or any(item.frame != frame for item, frame in zip(saved.endpoints, saved.selected, strict=True))
+        )
         or any(not math.isfinite(item.weight) or item.weight < 0 or not item.positions for item in saved.paths)
         or saved.paths
         and not math.isclose(math.fsum(item.weight for item in saved.paths), 1, abs_tol=1e-10)
@@ -278,6 +293,8 @@ def render_mesh_animations(
     name: str = "mesh",
     density_decades: float = 5.0,
     replay: Path | None = None,
+    launch_samples: int | None = None,
+    endpoint_samples: int = 16,
 ) -> dict[str, object]:
     """
     Save flat GIFs for observed-prefix refinement and a separate sampled forward distribution.
@@ -296,6 +313,8 @@ def render_mesh_animations(
         name (str): Safe filename prefix distinguishing independent examples.
         density_decades (float): Logarithmic density range below the global peak, one through twelve decades.
         replay (Path | None): Optional frozen numerical inputs; preserves original sampling and timing without recomputation.
+        launch_samples (int | None): Finer independent launch quadrature, 16-4096; None derives at most 2048 from numerical resolution.
+        endpoint_samples (int): Four through 64 independent current-state endpoint simulations at every displayed cutoff.
 
     Returns:
         dict[str, object]: Frame selections, conditional assumptions, sampled mass, cell evidence and GIF digests.
@@ -335,6 +354,10 @@ def render_mesh_animations(
         or not 0 < bandwidth <= 50
         or not math.isfinite(density_decades)
         or not 1 <= density_decades <= 12
+        or launch_samples is not None
+        and (type(launch_samples) is not int or not 16 <= launch_samples <= 4096)
+        or type(endpoint_samples) is not int
+        or not 4 <= endpoint_samples <= 64
         or name != ""
         and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}", name)
     ):
@@ -368,14 +391,25 @@ def render_mesh_animations(
         max_cells=min(32768, math.ceil(256 * effective_resolution)),
     )
     if replay is None:
-        launch = AdaptiveStartMesh(trajectory.board, parameters, config)
-        launch.update(trajectory, 2)
-        paths = launch.particle_paths()
+        launch_count = launch_samples if launch_samples is not None else min(2048, config.max_points)
+        _LOGGER.info(
+            "Simulating %d finer initial launch strata and %d current-state endpoint samples per cutoff", launch_count, endpoint_samples
+        )
+        paths = sample_launch_paths(trajectory, parameters, samples=launch_count, horizon=config.horizon)
         mesh = AdaptiveStartMesh(trajectory.board, parameters, config)
         computed = []
-        for frame in selected:
-            forecast = mesh.update(trajectory, frame)
+        frame_bound = math.ceil(max_frames * detail)
+        spent = 0
+        for index, frame in enumerate(selected):
+            # Reserve the bounded point cache across configured display cutoffs instead of spending it before informative motion arrives.
+            target = max(3 * config.initial_cells, config.max_points * min(index + 1, frame_bound) // frame_bound)
+            allowance = min(config.new_points_per_update, max(0, target - spent))
+            forecast = mesh.update(trajectory, frame, new_points_limit=allowance)
             computed.append((forecast, mesh.cells()))
+            spent = forecast.simulated_starts
+        endpoint_forecasts = tuple(
+            current_state_endpoints(trajectory, frame, parameters, samples=endpoint_samples, horizon=config.horizon) for frame in selected
+        )
         inputs = _AnimationInputs(
             trajectory.round_id,
             motion_fingerprint(trajectory),
@@ -389,6 +423,8 @@ def render_mesh_animations(
             durations,
             paths,
             tuple(computed),
+            endpoint_forecasts,
+            launch_count,
         )
     else:
         inputs = _replay_inputs(replay, trajectory)
@@ -404,11 +440,14 @@ def render_mesh_animations(
         effective_resolution = resolution * detail
         _LOGGER.info("Replaying frozen mesh inputs without simulation or refinement")
     measurements = inputs.measurements
+    endpoints = inputs.endpoints
     duration_ms = durations[0]
     weights = tuple(path.weight for path in paths)
-    with inputs_path.open("x", encoding="utf-8") as stream:
-        json.dump(cattrs.unstructure(inputs), stream, allow_nan=False)
-        stream.write("\n")
+    encoded = (json.dumps(cattrs.unstructure(inputs), allow_nan=False) + "\n").encode("utf-8")
+    if len(encoded) > 64 * 1024**2:
+        raise ValueError("Saved mesh inputs exceed the replayable 64-MiB bound; reduce the launch grid or horizon")
+    with inputs_path.open("xb") as stream:
+        stream.write(encoded)
 
     # The two animations answer different questions: posterior refinement uses successive prefixes;
     # spatial rollout keeps its frame-two sampled weights fixed and never learns from later truth.
@@ -424,12 +463,13 @@ def render_mesh_animations(
             "visualization/style.py",
             "physics/observations.py",
             "trajectories/kinematics.py",
+            "physics/server/endpoints.py",
         )
     )
     figure, axes = create_figure(
         "Adaptive launch and live forecast dashboard",
         "How do observed motion, simulated outcomes and a conservative directional call evolve together?",
-        rows=3,
+        rows=5,
         columns=2,
         footer_lines=2,
     )
@@ -459,16 +499,31 @@ def render_mesh_animations(
             draw_mesh_cells(axes[0], forecast, cells, trajectory.samples[0].x)
             draw_probability_history(axes[1], all_forecasts[: index + 1], final_seconds=selected[-1] / 60)
             draw_landing_distribution(axes[2], forecast, paths, trajectory.board.width)
-            decision_rows.append(draw_decision(axes[3], trajectory, forecast, motion[index]))
-            draw_motion_vectors(axes[4], motion, index, component="velocity")
-            draw_motion_vectors(axes[5], motion, index, component="acceleration")
+            draw_sample_support(axes[3], forecast, config.max_points)
+            endpoint = endpoints[index] if endpoints else None
+            draw_endpoint_distribution(axes[4], endpoint, trajectory.board.width, active=not forecast.landing_distribution)
+            draw_endpoint_comparison(axes[5], all_forecasts[: index + 1], endpoints[: index + 1], final_seconds=selected[-1] / 60)
+            decision_rows.append(draw_decision(axes[6], trajectory, forecast, motion[index], endpoint))
+            axes[7].set_axis_off()
+            axes[7].text(
+                0.02,
+                0.9,
+                "Rows compare launch history with\nindependent current-state endpoints.\n\n"
+                "Fallback changes the conditioning:\nrecent state replaces the exhausted\nfinite launch sample.\n\n"
+                "Neither is a calibrated live guarantee.",
+                transform=axes[7].transAxes,
+                va="top",
+                fontsize=8,
+            )
+            draw_motion_vectors(axes[8], motion, index, component="velocity")
+            draw_motion_vectors(axes[9], motion, index, component="acceleration")
             writer.grab_frame(facecolor="white")
     figure.clear()
 
     figure, axes = create_figure(
         "Ball motion, simulated outcomes and current decisions",
         "How do spatial probability, outcome likelihood and ball-centered motion vectors evolve throughout the drop?",
-        rows=3,
+        rows=4,
         columns=3,
         footer_lines=3,
     )
@@ -562,10 +617,14 @@ def render_mesh_animations(
             forecast, cells = measurements[index]
             draw_landing_distribution(axes[3], forecast, paths, trajectory.board.width)
             draw_probability_history(axes[4], all_forecasts[: index + 1], final_seconds=selected[-1] / 60)
-            draw_decision(axes[5], trajectory, forecast, motion[index])
-            draw_motion_vectors(axes[6], motion, index, component="velocity")
-            draw_motion_vectors(axes[7], motion, index, component="acceleration")
-            draw_mesh_cells(axes[8], forecast, cells, trajectory.samples[0].x)
+            draw_sample_support(axes[5], forecast, config.max_points)
+            endpoint = endpoints[index] if endpoints else None
+            draw_endpoint_distribution(axes[6], endpoint, trajectory.board.width, active=not forecast.landing_distribution)
+            draw_endpoint_comparison(axes[7], all_forecasts[: index + 1], endpoints[: index + 1], final_seconds=selected[-1] / 60)
+            draw_decision(axes[8], trajectory, forecast, motion[index], endpoint)
+            draw_motion_vectors(axes[9], motion, index, component="velocity")
+            draw_motion_vectors(axes[10], motion, index, component="acceleration")
+            draw_mesh_cells(axes[11], forecast, cells, trajectory.samples[0].x)
             writer.grab_frame(facecolor="white")
     figure.clear()
     report: dict[str, object] = {
@@ -596,6 +655,9 @@ def render_mesh_animations(
         "selected_frames": selected,
         "frozen_conditioning_frame": 2,
         "sampled_paths": len(paths),
+        "requested_launch_samples": inputs.launch_samples,
+        "current_state_endpoints": cattrs.unstructure(endpoints),
+        "point_budget_schedule": "Cache allowance spread over the configured display-frame bound; exact native work remains bounded",
         "sampled_weight_sum": math.fsum(weights),
         "spatial_cell_counts": cell_counts,
         "adaptive_measurements": [cattrs.unstructure(value) for value in measurements],
@@ -608,6 +670,9 @@ def render_mesh_animations(
                 "probability-field",
                 "simulated-outcomes",
                 "probability-bounds",
+                "sample-support",
+                "current-state-endpoints",
+                "endpoint-comparison",
                 "decision-state",
                 "velocity-vectors",
                 "acceleration-vectors",
@@ -617,7 +682,11 @@ def render_mesh_animations(
                 "launch-mesh",
                 "probability-bounds",
                 "simulated-outcomes",
+                "sample-support",
+                "current-state-endpoints",
+                "endpoint-comparison",
                 "decision-state",
+                "conditioning-notes",
                 "velocity-vectors",
                 "acceleration-vectors",
             ],
@@ -634,6 +703,9 @@ def render_mesh_animations(
             "Adaptive bounds retain unresolved mass. Spatial colors show approximate matching-probe quadrature, "
             "not certified posterior bounds. The spatial rollout is conditioned only through frame two; "
             "the hollow observed ball is a reference, never a later conditioning input."
+            " Current-state endpoint samples use the latest three causal observations "
+            "with explicit contact-sensitive velocity assumptions; "
+            "they supply a separately labeled fallback without replacing full-prefix interval bounds."
         ),
         "artifacts": {f"../{path.name}": hashlib.sha256(path.read_bytes()).hexdigest() for path in targets[:2]},
         "sampled_particle_paths": cattrs.unstructure(paths),

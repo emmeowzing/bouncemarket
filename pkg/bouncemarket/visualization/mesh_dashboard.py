@@ -17,6 +17,7 @@ from bouncemarket.visualization.style import theme
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
 
+    from bouncemarket.physics.server.endpoints import EndpointForecast
     from bouncemarket.physics.server.mesh_records import MeshCellView, MeshForecast, MeshParticlePath
     from bouncemarket.trajectories.records import Trajectory
 
@@ -28,6 +29,9 @@ __all__ = [
     "draw_probability_history",
     "draw_landing_distribution",
     "draw_decision",
+    "draw_endpoint_distribution",
+    "draw_endpoint_comparison",
+    "draw_sample_support",
 ]
 
 
@@ -254,8 +258,9 @@ def draw_landing_distribution(axis: Axes, forecast: MeshForecast, paths: tuple[M
             bins=bins.tolist(),
             weights=[item[1] for item in prior],
             histtype="step",
-            color=palette.grid,
-            label="Frozen frame-two sample",
+            color=palette.colors[2],
+            linewidth=1.3,
+            label=f"Initial launch endpoints; n={len(prior)}",
         )
     if forecast.landing_distribution:
         axis.hist(
@@ -268,19 +273,159 @@ def draw_landing_distribution(axis: Axes, forecast: MeshForecast, paths: tuple[M
             label="Current-prefix sampled outcomes",
         )
     else:
-        axis.text(0.5, 0.75, "No compatible current-prefix landing sample", ha="center", fontsize=7, transform=axis.transAxes, wrap=True)
+        missing = (
+            "0 matching launch samples"
+            if forecast.consistent_starts == 0
+            else f"{forecast.consistent_starts} matching launch samples; no terminal landings"
+        )
+        axis.text(
+            0.5,
+            0.75,
+            f"{missing}\nCurrent-state endpoint row supplies the fallback",
+            ha="center",
+            fontsize=7,
+            transform=axis.transAxes,
+            wrap=True,
+        )
     axis.axvline(width / 2, color=palette.foreground, linestyle=":")
     axis.set(
         xlim=(0, width),
         ylim=(0, 1.02),
         xlabel="Simulated terminal x (pixels)",
         ylabel="Sampled weight",
-        title="Simulated outcomes / likelihood",
+        title="Launch-history endpoint likelihood",
     )
     axis.legend(fontsize=6)
 
 
-def draw_decision(axis: Axes, trajectory: Trajectory, forecast: MeshForecast, motion: MotionFrame) -> dict[str, object]:
+def draw_endpoint_distribution(axis: Axes, endpoint: EndpointForecast | None, width: float, *, active: bool) -> None:
+    """
+    Show current-state endpoint likelihood in its own row, retaining unresolved sample mass.
+
+    Args:
+        axis (Axes): Caller-owned endpoint histogram axes.
+        endpoint (EndpointForecast | None): Saved causal state simulation; None means an older snapshot lacks this computation.
+        width (float): Board width in pixels.
+        active (bool): Whether launch-history samples are exhausted at this cutoff.
+
+    Returns:
+        None: Draws independent finite endpoint weights and an explicit fallback/source label.
+    """
+    palette = theme()
+    if endpoint is not None:
+        if endpoint.landings:
+            axis.hist(
+                [item.x for item in endpoint.landings],
+                bins=np.linspace(0, width, 21).tolist(),
+                weights=[item.weight for item in endpoint.landings],
+                histtype="step",
+                linewidth=1.7,
+                color=palette.colors[0],
+                label=f"Current-state endpoints; {len(endpoint.landings)}/{endpoint.samples} landed",
+            )
+            axis.legend(fontsize=6)
+        axis.text(
+            0.02,
+            0.95,
+            f"State: {endpoint.state_method}\nUnresolved finite mass: {endpoint.unresolved_mass:.3f}",
+            transform=axis.transAxes,
+            va="top",
+            fontsize=7,
+        )
+    else:
+        axis.text(
+            0.5,
+            0.7,
+            "Current-state endpoints were not computed\nin this older saved snapshot",
+            transform=axis.transAxes,
+            ha="center",
+            fontsize=7,
+        )
+    axis.axvline(width / 2, color=palette.foreground, linestyle=":")
+    axis.set(
+        xlim=(0, width),
+        ylim=(0, 1.02),
+        xlabel="Simulated terminal x (pixels)",
+        ylabel="Finite sample mass",
+        title="Current-state endpoint fallback" if active else "Current-state endpoint comparison",
+    )
+
+
+def draw_endpoint_comparison(
+    axis: Axes,
+    forecasts: tuple[MeshForecast, ...],
+    endpoints: tuple[EndpointForecast, ...],
+    *,
+    final_seconds: float,
+) -> None:
+    """
+    Compare launch-history and latest-state probabilities without carrying stale launch matches forward.
+
+    Args:
+        axis (Axes): Caller-owned likelihood comparison axes.
+        forecasts (tuple[MeshForecast, ...]): Saved launch-history forecasts through this cutoff.
+        endpoints (tuple[EndpointForecast, ...]): Saved causal current-state forecasts through this cutoff.
+        final_seconds (float): Fixed presentation extent.
+
+    Returns:
+        None: Keeps launch gaps explicit while drawing the separately labeled approximate current-state likelihood.
+    """
+    palette = theme()
+    axis.plot(
+        [item.frame / 60 for item in forecasts],
+        [item.sampled_right_fraction if item.sampled_right_fraction is not None else math.nan for item in forecasts],
+        color=palette.colors[2],
+        label="Launch-history sample",
+    )
+    if endpoints:
+        axis.plot(
+            [item.frame / 60 for item in endpoints],
+            [item.probability_right for item in endpoints],
+            color=palette.colors[0],
+            label="Current-state endpoints",
+        )
+    axis.axhline(0.5, color=palette.grid, linestyle=":")
+    axis.set(
+        xlim=(0, max(1, final_seconds)),
+        ylim=(-0.03, 1.03),
+        xlabel="Observed time (seconds)",
+        ylabel="Approximate P(right)",
+        title="Launch history versus current state",
+    )
+    axis.legend(fontsize=6)
+
+
+def draw_sample_support(axis: Axes, forecast: MeshForecast, point_limit: int) -> None:
+    """
+    Distinguish exhausted finite launch samples from missing observations or a proof of impossible physics.
+
+    Args:
+        axis (Axes): Caller-owned diagnostic axes.
+        forecast (MeshForecast): Current full-prefix mesh evidence.
+        point_limit (int): Explicit maximum cached launch simulations.
+
+    Returns:
+        None: Displays observed sample support, remaining interval uncertainty and numerical budget.
+    """
+    axis.set_axis_off()
+    lines = (
+        f"Matching launch samples: {forecast.consistent_starts}",
+        f"Simulated starts: {forecast.simulated_starts} / {point_limit}",
+        f"Remaining launch intervals: {forecast.active_cells}",
+        f"Unresolved interval mass: {forecast.unresolved_mass:.3f}",
+        "\n".join(textwrap.wrap(forecast.status, width=42)),
+        "No matches means sampled support is exhausted;\nit does not mean observations disappeared.",
+    )
+    axis.text(0.02, 0.98, "\n\n".join(lines), transform=axis.transAxes, va="top", fontsize=7)
+
+
+def draw_decision(
+    axis: Axes,
+    trajectory: Trajectory,
+    forecast: MeshForecast,
+    motion: MotionFrame,
+    endpoint: EndpointForecast | None = None,
+) -> dict[str, object]:
     """
     Display the current directional forecast, selected-side probability, conditional bounds and explicit action limits.
 
@@ -289,6 +434,7 @@ def draw_decision(axis: Axes, trajectory: Trajectory, forecast: MeshForecast, mo
         trajectory (Trajectory): Retained round, used only for the labeled retrospective close rule.
         forecast (MeshForecast): Saved current-prefix forecast; missing support remains unavailable.
         motion (MotionFrame): Current causal measured values.
+        endpoint (EndpointForecast | None): Independent current-state fallback, used only when the launch sample is unavailable.
 
     Returns:
         dict[str, object]: Displayed decision evidence for the animation receipt; no order or executable value is implied.
@@ -296,6 +442,10 @@ def draw_decision(axis: Axes, trajectory: Trajectory, forecast: MeshForecast, mo
     palette = theme()
     lower, upper = forecast.probability_right_lower, forecast.probability_right_upper
     sampled = forecast.sampled_right_fraction
+    source = "launch-history sample"
+    if sampled is None and endpoint is not None:
+        sampled = endpoint.probability_right
+        source = "current-state endpoint fallback"
     pick = None if sampled is None else "right" if sampled >= 0.5 else "left"
     probability = None if sampled is None else sampled if pick == "right" else 1 - sampled
     bounds = None if lower is None or upper is None or pick is None else (lower, upper) if pick == "right" else (1 - upper, 1 - lower)
@@ -310,7 +460,8 @@ def draw_decision(axis: Axes, trajectory: Trajectory, forecast: MeshForecast, mo
         f"t = {motion.seconds:.2f} s; frame {motion.frame}",
         f"Model pick: {pick.upper() if pick else 'UNAVAILABLE'}",
         f"P(selected outcome): {probability_text}",
-        f"Conditional bounds: {bounds_text}",
+        f"Source: {source}",
+        f"Full-prefix bounds: {bounds_text}",
         f"Bound-based call: {decision.upper()}",
         f"Modeled market: {'OPEN' if modeled_open else 'CLOSED' if modeled_open is False else 'UNKNOWN'}",
         f"Unresolved mass: {forecast.unresolved_mass:.3f}",
@@ -328,6 +479,7 @@ def draw_decision(axis: Axes, trajectory: Trajectory, forecast: MeshForecast, mo
         "frame": forecast.frame,
         "sampled_pick": pick,
         "sampled_selected_probability": probability,
+        "probability_source": source,
         "selected_conditional_bounds": bounds,
         "bound_based_call": decision,
         "retrospective_modeled_open": modeled_open,

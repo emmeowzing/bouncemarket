@@ -391,6 +391,7 @@ class AdaptiveStartMesh:
         *,
         budget_seconds: float | None = None,
         clock: Callable[[], float] | None = None,
+        new_points_limit: int | None = None,
     ) -> MeshForecast:
         """
         Refine a monotonic observed prefix under a fixed new-simulation budget.
@@ -400,6 +401,7 @@ class AdaptiveStartMesh:
             frame (int): Last contiguous visible frame, including frame zero.
             budget_seconds (float | None): Optional zero-to-ten-second cooperative forecast budget; None uses deterministic work limits.
             clock (Callable[[], float] | None): Explicit monotonic clock, required exactly when a time budget is selected.
+            new_points_limit (int | None): Optional smaller new-start allowance for this update; initialization still requires its probes.
 
         Returns:
             MeshForecast: Conservative conditional probability bounds and sampled cluster diagnostics.
@@ -414,6 +416,14 @@ class AdaptiveStartMesh:
         ):
             raise ValueError("Supply both an explicit monotonic clock and a finite zero-to-ten-second forecast budget")
         deadline = clock() + budget_seconds if clock is not None and budget_seconds is not None else None
+        point_limit = self.config.new_points_per_update if new_points_limit is None else new_points_limit
+        if (
+            type(point_limit) is not int
+            or not 0 <= point_limit <= self.config.new_points_per_update
+            or self._root_count == 0
+            and point_limit < 3 * self.config.initial_cells
+        ):
+            raise ValueError("A per-update point allowance must fit the configured cap and initialize every first-call probe")
         eager = deadline is None
         samples = tuple(sample for sample in trajectory.samples if sample.frame <= frame)
         if (
@@ -443,7 +453,7 @@ class AdaptiveStartMesh:
             self._cells = [self._cell(left, right, 0, eager=eager) for left, right in zip(edges, edges[1:], strict=False)]
         assessments = self._prune(observed)
         if deadline is not None and clock is not None:
-            self._advance_pending(deadline, clock, started_before + self.config.new_points_per_update)
+            self._advance_pending(deadline, clock, started_before + point_limit)
             assessments = self._prune(observed)
 
         # Reserve regular widest-cell exploration so a locally attractive branch cannot consume every refinement.
@@ -488,10 +498,7 @@ class AdaptiveStartMesh:
             needed = {
                 self._prior.start(key) for key in _probe_keys(cell.lower, middle) + _probe_keys(middle, cell.upper)
             } - self._cache.keys()
-            if (
-                len(self._cache) + len(needed) > self.config.max_points
-                or len(self._cache) - before + len(needed) > self.config.new_points_per_update
-            ):
+            if len(self._cache) + len(needed) > self.config.max_points or len(self._cache) - before + len(needed) > point_limit:
                 break
             children = [
                 self._cell(cell.lower, middle, cell.depth + 1, eager=eager),
@@ -500,7 +507,7 @@ class AdaptiveStartMesh:
             self._cells[index : index + 1] = children
             self._refinements += 1
             if deadline is not None and clock is not None:
-                self._advance_pending(deadline, clock, started_before + self.config.new_points_per_update)
+                self._advance_pending(deadline, clock, started_before + point_limit)
             assessments = self._prune(observed)
         self._observed = observed
         started_after = sum(candidate.steps > 0 for candidate in self._cache.values())

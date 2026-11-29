@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -23,6 +24,27 @@ if TYPE_CHECKING:
     from bouncemarket.trajectories.records import Trajectory
 
 __all__ = ["retained_partitions", "read_hybrid_report", "hybrid_status"]
+
+
+def _diagnostic_number(value: object, target: object) -> float | int:
+    """
+    Discriminate actual JSON integer counts from finite floating-point diagnostic losses.
+
+    Args:
+        value (object): Decoded JSON number, retained caller-owned.
+        target (object): Requested numeric union supplied by the converter.
+
+    Returns:
+        float | int: Original finite numeric type, without boolean or string coercion.
+
+    Raises:
+        ValueError: If the diagnostic is not an actual finite JSON number.
+    """
+    if type(value) is int:
+        return value
+    if type(value) is float and math.isfinite(value):
+        return value
+    raise ValueError("Hybrid diagnostic values must be finite JSON integers or floats")
 
 
 def retained_partitions(source: Path, *, max_bytes: int) -> tuple[NecessityReport, dict[str, tuple[Trajectory, ...]]]:
@@ -88,7 +110,9 @@ def read_hybrid_report(path: Path) -> HybridReport:
     with path.open("rb") as stream:
         data = stream.read(64 * 1024**2 + 1)
     try:
-        report = record_converter().structure(json.loads(data), HybridReport)
+        converter = record_converter()
+        converter.register_structure_hook(float | int, _diagnostic_number)
+        report = converter.structure(json.loads(data), HybridReport)
     except (ValueError, TypeError, cattrs.ClassValidationError) as error:
         raise ValueError("Malformed hybrid study report") from error
     identities = [key for group in report.partitions.values() for key in group]

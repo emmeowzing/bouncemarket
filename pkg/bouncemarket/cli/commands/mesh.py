@@ -75,6 +75,8 @@ def _mesh(arguments: argparse.Namespace) -> int:
         name=arguments.name,
         density_decades=arguments.density_decades,
         replay=arguments.replay,
+        launch_samples=arguments.launch_points,
+        endpoint_samples=arguments.endpoint_points,
     )
     print(json.dumps({"animations": 2, "sampled_paths": report["sampled_paths"], "output": str(arguments.output)}))
     return 0
@@ -100,6 +102,10 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     command.add_argument("--fps", type=int, default=20)
     command.add_argument("--max-frames", type=int, default=160)
     command.add_argument("--points", type=int, default=128)
+    command.add_argument(
+        "--launch-points", type=int, help="16-4096 finer frozen launch strata; defaults to the resolution budget, capped at 2048"
+    )
+    command.add_argument("--endpoint-points", type=int, default=16, help="4-64 current-state endpoint simulations per displayed cutoff")
     command.add_argument("--resolution", type=int, default=10, help="1-16x multiplier for mesh computation and each spatial grid axis")
     command.add_argument("--speed", type=float, default=1.0, help="playback relative to physical motion time; 0.75 slows and 1.1 speeds up")
     command.add_argument("--bandwidth", type=float, default=8.0, help="probability-field smoothing in pixels")

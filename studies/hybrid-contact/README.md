@@ -12,6 +12,8 @@ For background, start with [Replay one collision](../first-contact-restarted/REA
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->
 
 - [What is compared](#what-is-compared)
+- [What happened](#what-happened)
+- [Explore the plots](#explore-the-plots)
 - [How the evidence is kept separate](#how-the-evidence-is-kept-separate)
 - [What the uncertainty means](#what-the-uncertainty-means)
 - [Reproduce or use the model](#reproduce-or-use-the-model)
@@ -27,6 +29,54 @@ For background, start with [Replay one collision](../first-contact-restarted/REA
 | Matched capacity           | Does depth help with exactly the same number of learned values?                 | 125 weights and biases at every depth, the same seeds and training budget                                                 |
 | Simple controls            | Is the extra model complexity useful?                                           | Unchanged physics, one scalar, five- and seventeen-parameter networks, direct position classifier and neutral probability |
 | History and runtime        | Do the results depend on how much motion or compute is available?               | Selected weights frozen; separate history-window and compute-cap sensitivities                                            |
+
+## What happened
+
+The selected hybrid did worse than the existing direct classifier and neutral probability. Selection chose the seven-layer,
+width-32 network initialized with seed 43, containing 6,465 learned values. Reserved calibration retained scale 1.0.
+At the primary three-second cutoff, 17 of the 20 outer drops were still eligible under the modeled close rule:
+
+| Method                          | Pre-close Brier | Supported on-time forecasts |
+| ------------------------------- | --------------: | --------------------------: |
+| Existing direct classifier      |          0.1991 |                       17/17 |
+| Older 17-parameter contact fit  |          0.2206 |                        3/17 |
+| Neutral probability             |          0.2500 |                       17/17 |
+| Native 17-parameter contact fit |          0.3088 |                       10/17 |
+| Native scalar contact fit       |          0.3382 |                       10/17 |
+| Published current-state physics |          0.4265 |                       10/17 |
+| Selected seven-layer hybrid     |          0.5294 |                       10/17 |
+
+Brier includes neutral fallback for missing or late forecasts. The selected hybrid's paired Brier gain relative to the direct
+classifier was -0.3303, with a 95% independent-drop bootstrap interval of [-0.5552, -0.1271]. Its 95th-percentile forecast call
+took 68.4 ms, versus 0.329 ms for the direct classifier. The packaged default remains the direct classifier. This result does
+not qualify the hybrid for promotion or establish profitable betting behavior.
+
+Native reconstruction found candidate branches for 343 of 424 test contact windows; 295 had at least one rounding-box match,
+and 153 admitted multiple native contact timings. This establishes ambiguity in the reconstruction, without identifying a unique
+measurement-bias cause. The selected law's test position-box MSE was 0.0003078 square pixels, versus 0.0003057 for unchanged
+physics. These local losses and the outcome Brier answer different questions.
+
+## Explore the plots
+
+| Plot                                                                           | What it shows                                                                   |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| [Depth comparison](depth-comparison.png)                                       | Fixed width and exactly matched capacity across depths 1-10 and all three seeds |
+| [Depth runtime](depth-runtime.png)                                             | Actual capacity, latency and forecast support                                   |
+| [Outcome comparison](outcome-comparison.png)                                   | Paired outcome loss and independent-drop score intervals for the controls       |
+| [Calibration and coverage](calibration-and-coverage.png)                       | Reliability frequencies, interval uncertainty and forecast availability         |
+| [Time and common cohort](time-and-common-cohort.png)                           | Cutoff-dependent scores alongside a fixed common cohort                         |
+| [Contact response and reconstruction](contact-response-and-reconstruction.png) | Learned collision law, native position reconstruction and timing ambiguity      |
+| [History and runtime sensitivity](history-and-runtime-sensitivity.png)         | Frozen selected weights under alternative history and compute allowances        |
+| [Probability revisions](probability-revisions.png)                             | Causal forecast changes without artificial smoothing                            |
+| [Held-out example 1](held-out-example-01.png)                                  | First predeclared sorted test drop, including failures and missing support      |
+| [Held-out example 2](held-out-example-02.png)                                  | Second predeclared sorted test drop                                             |
+| [Held-out example 3](held-out-example-03.png)                                  | Third predeclared sorted test drop                                              |
+
+The [complete report](data/hybrid-report.json), [frozen methods](data/frozen-methods.json),
+[selection receipt](data/selection.json) and [artifact receipt](data/hybrid-plot-index.json) retain the exact scores, source
+bindings and figure hashes. Initial fitting and primary forecasts used source `9b9a161`; an explicit `8ea5195` continuation
+completed dense illustrations and contact diagnostics after an illustration-cutoff validation failure. The original 8,780
+primary and sensitivity forecasts and frozen weights were validated and preserved without repetition.
 
 ## How the evidence is kept separate
 

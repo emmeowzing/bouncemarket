@@ -131,7 +131,8 @@ This replays every stage from its original score prefix and retains exact input,
 ```bash
 poetry run bouncemarket mesh-study \
     --input studies/historical/data/2026-11-28/round-replay-FYv-qiLU.json \
-    --output build/mesh-preview --resolution 10 --speed 0.75
+    --output build/mesh-preview --points 1024 --launch-points 2048 --endpoint-points 16 \
+    --resolution 10 --speed 0.75
 ```
 
 `--resolution` defaults to 10 and supports 1-16. It multiplies hypothesis budgets and both axes of the base 24-by-32 spatial grid.
@@ -145,11 +146,22 @@ The original 60 Hz measurements and 240 Hz source-step model retain their actual
 
 `adaptive-mesh.gif` shows successive observed prefixes refining launch intervals and conservative outcome bounds.
 The top row of `board-probability.gif` rolls out one frozen frame-two sample distribution over the board without admitting later measurements.
-Its second row compares simulated terminal outcomes, current-prefix likelihood and the current decision/state. A third row shows
-ball-centered velocity and acceleration vectors with parametric past trails, tracked values, rounding boxes and launch-mesh refinement.
-`adaptive-mesh.gif` carries the corresponding outcome, likelihood, decision and motion panels. The directional call uses conditional
-bounds and explicitly modeled close timing; actual quotes, measured spin and calibrated live probabilities remain unavailable.
-Sampled density is distinct from the interval mesh's unresolved mass. Settings, paths, weights and per-frame decisions are in `data/mesh.json`.
+Its second row shows endpoints of launch samples matching the whole observed prefix, conditional interval bounds and sample support.
+The third row shows independent current-state endpoint simulations, compares their right-side fraction with the launch samples,
+and reports the current decision/state. The fourth row shows ball-centered velocity and acceleration vectors and launch-mesh refinement.
+`adaptive-mesh.gif` carries the same comparison and explicit conditioning notes.
+
+`--launch-points` selects 16-4096 initial launch strata independently of the adaptive cache; the example uses 2048.
+The adaptive cache reserves new starts across display cutoffs so early frames cannot consume the entire budget.
+When no finite launch sample matches, that row reports zero matching samples. The endpoint fallback uses the latest three causal
+positions and joint position/velocity sensitivity, with broader explicit assumptions near a contact. It samples separate native futures
+from the current state and retains unlanded mass. This changes the conditioning and supplies an approximate endpoint display;
+it cannot replace the full-prefix interval bounds or establish that no other launch is possible.
+
+`--endpoint-points` selects 4-64 current-state samples per cutoff, default 16. The directional call continues to use conditional
+bounds and modeled close timing; actual quotes, measured spin and calibrated live probabilities remain unavailable.
+Sampled density is distinct from unresolved interval mass. Settings, paths, weights, endpoint samples and per-frame decisions
+are in `data/mesh.json`, with a bounded numerical snapshot for presentation-only replay.
 
 For synthetic motion with explicit truth:
 

@@ -15,7 +15,7 @@ from bouncemarket import env
 from bouncemarket.cli.app import main
 from bouncemarket.game import capture as collection
 from bouncemarket.game import replays
-from bouncemarket.game.models import PlayerConfig
+from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
 from bouncemarket.learning.datasets import dataset_rounds
 from bouncemarket.trajectories.records import Arrival, Sample, Trajectory
 from bouncemarket.trajectories.serialization import save_trajectory
@@ -92,6 +92,8 @@ def test_public_history_and_online_cli_workflow(tmp_path: Path, monkeypatch: pyt
         seconds: float = 3600.0,
         on_prefix: Callable[[Trajectory, int], None] | None = None,
         on_round: Callable[[Trajectory], None] | None = None,
+        on_market: Callable[[Trajectory, int, GameState], None] | None = None,
+        on_retire: Callable[[str], None] | None = None,
     ) -> int:
         """
         Announce buffered prefixes and save each complete fixture before its settlement callback.
@@ -103,6 +105,8 @@ def test_public_history_and_online_cli_workflow(tmp_path: Path, monkeypatch: pyt
             seconds (float): Explicit finite reception budget.
             on_prefix (Callable[[Trajectory, int], None] | None): Current-frame inference observer.
             on_round (Callable[[Trajectory], None] | None): Saved-settlement observer.
+            on_market (Callable[[Trajectory, int, GameState], None] | None): Same-prefix public quote observer.
+            on_retire (Callable[[str], None] | None): Idempotent completed-round inference release.
 
         Returns:
             int: Complete fixture count.
@@ -120,9 +124,13 @@ def test_public_history_and_online_cli_workflow(tmp_path: Path, monkeypatch: pyt
                     incomplete_reason="In progress",
                     arrivals=(Arrival(frame / 60, frame, 0, len(trajectory.samples)),),
                 )
+                if on_market is not None:
+                    on_market(snapshot, frame, GameState(True, True, MarketPrices(0.5, 0.5), frame=frame, costs=MarketPrices(0.5, 0.5)))
                 on_prefix(snapshot, frame)
             save_trajectory(trajectory, output / f"round-{index}.json")
             on_round(trajectory)
+            if on_retire is not None:
+                on_retire(trajectory.round_id)
         return rounds
 
     monkeypatch.setattr(collection, "capture_rounds", capture)
