@@ -15,6 +15,7 @@ from attrs import asdict, define, evolve, field, frozen, setters
 
 from bouncemarket.game.account import AccountState, AccountSummary, execution_cost
 from bouncemarket.game.client import buy_share
+from bouncemarket.game.purchase import PurchasePolicy, choose_purchase
 from bouncemarket.learning.inference import predict_probability
 from bouncemarket.studies.live.predictors import ForecastMethod
 
@@ -28,48 +29,6 @@ if TYPE_CHECKING:
 __all__ = ["AutomaticBuyer", "BettingPerformance", "BettingSummary", "HypotheticalResults", "PurchasePolicy"]
 
 _LOGGER = logging.getLogger(__name__)
-
-
-@frozen
-class PurchasePolicy:
-    """
-    Configure per-round quantity, receipt-time spacing and observed-quote qualification.
-
-    Attributes:
-        shares_per_round (int): Maximum single-share attempts in each independent drop; defaults to one.
-        bet_interval (float): Minimum monotonic cooldown after a live or simulated purchase completes; zero disables spacing.
-        max_share_price (float): Maximum observed one-share cost in game points; cannot constrain an execution-price change.
-        min_win_probability (float): Minimum modeled probability of winning on the selected side.
-            Supplied conditional forecasts use the lower win probability.
-        min_bet_points (float): Minimum observed one-share cost in game points; does not guarantee the final execution charge.
-    """
-
-    shares_per_round: int = 1
-    bet_interval: float = 0.0
-    max_share_price: float = 1.0
-    min_win_probability: float = 0.0
-    min_bet_points: float = 0.0
-
-    def __attrs_post_init__(self) -> None:
-        """
-        Reject invalid quantity, timing and quote filters before a stream or order can start.
-
-        Returns:
-            None: Validates positive quantities, finite nonnegative spacing and zero-through-one price/probability thresholds.
-
-        Raises:
-            ValueError: If a named purchase control is outside its supported range.
-        """
-        if type(self.shares_per_round) is not int or self.shares_per_round < 1:
-            raise ValueError("--shares-per-round must be an integer of at least 1")
-        if not math.isfinite(self.bet_interval) or self.bet_interval < 0:
-            raise ValueError("--bet-interval must be a finite number of seconds at least 0")
-        if not math.isfinite(self.max_share_price) or self.max_share_price < 0:
-            raise ValueError("--max-share-price must be a finite quoted price of at least 0 game points")
-        if not math.isfinite(self.min_bet_points) or self.min_bet_points < 0 or self.min_bet_points > self.max_share_price:
-            raise ValueError("--min-bet-points must be finite, at least 0 and no greater than --max-share-price")
-        if not math.isfinite(self.min_win_probability) or not 0 <= self.min_win_probability <= 1:
-            raise ValueError("--min-win-probability must be a finite probability between 0 and 1")
 
 
 @frozen
@@ -177,6 +136,7 @@ class _BetRecord:
         simulated (bool): Whether the share is a hypothetical quote-based purchase with no server request.
         execution_cost (float | None): Charge reconciled from one-share holdings, spending and cash changes in the accepted response.
         model_sha256 (str): Exact issuing model revision retained through later settlement.
+        policy_sha256 (str): Exact runtime control-vector identity retained through settlement.
     """
 
     attempt: int
@@ -188,6 +148,7 @@ class _BetRecord:
     simulated: bool = False
     execution_cost: float | None = None
     model_sha256: str = ""
+    policy_sha256: str = ""
 
 
 @define
@@ -208,6 +169,7 @@ class AutomaticBuyer:
         clock (Callable[[], float] | None): Injected monotonic clock sampled after inference, required for positive bet_interval.
         dry_run (bool): Fixed invocation mode that simulates quote-based purchases and outcomes without calling the order transport.
         require_account (bool): Wait for an initial numerical account snapshot before live orders; standalone callers may opt out.
+        policy_sha256 (str): Optional issuing tuner-control digest, separate from the forecast model.
     """
 
     config: PlayerConfig = field(repr=False)
@@ -222,6 +184,7 @@ class AutomaticBuyer:
     clock: Callable[[], float] | None = field(default=None, kw_only=True, repr=False)
     dry_run: bool = field(default=False, kw_only=True, on_setattr=setters.frozen)
     require_account: bool = field(default=False, kw_only=True)
+    policy_sha256: str = field(default="", kw_only=True)
 
     # Derive totals from immutable attempt states so interruption cannot split updates to separate counters.
     _bets: dict[str, tuple[_BetRecord, ...]] = field(factory=dict, init=False, repr=False)
@@ -406,21 +369,8 @@ class AutomaticBuyer:
             self.policy.shares_per_round,
         )
         available = self._account.points if not self.dry_run and self._account is not None else None
-        left_qualifies = (
-            left >= self.minimum_edge
-            and costs.left >= self.policy.min_bet_points
-            and costs.left <= self.policy.max_share_price
-            and left_probability >= self.policy.min_win_probability
-            and (available is None or costs.left <= available)
-        )
-        right_qualifies = (
-            right >= self.minimum_edge
-            and costs.right >= self.policy.min_bet_points
-            and costs.right <= self.policy.max_share_price
-            and right_probability >= self.policy.min_win_probability
-            and (available is None or costs.right <= available)
-        )
-        if not left_qualifies and not right_qualifies:
+        choice = choose_purchase(left_probability, right_probability, costs.left, costs.right, self.policy, self.minimum_edge, available)
+        if choice is None:
             _LOGGER.debug("Betting decision: wait; neither side meets all edge, quoted-price, win-probability and observed-funds filters")
             return
         # Inference can be slow, so spacing uses the actual attempt clock rather than the earlier observation timestamp.
@@ -434,14 +384,22 @@ class AutomaticBuyer:
             if elapsed < self.policy.bet_interval:
                 _LOGGER.debug("Betting decision: wait; next share is eligible in %.3f seconds", self.policy.bet_interval - elapsed)
                 return
-        side: Literal["left", "right"] = "left" if left_qualifies and (not right_qualifies or left > right) else "right"
-        quoted_cost = costs.left if side == "left" else costs.right
+        side = choice.side
+        quoted_cost = choice.cost
 
         # A failed response may follow acceptance; reserve the attempt and full-point budget before any transport effect.
         self.attempted.add(trajectory.round_id)
         self.orders += 1
         model_sha256 = self.model.source_sha256 if isinstance(self.model, ForecastMethod) else ""
-        attempt = _BetRecord(self.orders, frame, side, quoted_cost, simulated=self.dry_run, model_sha256=model_sha256)
+        attempt = _BetRecord(
+            self.orders,
+            frame,
+            side,
+            quoted_cost,
+            simulated=self.dry_run,
+            model_sha256=model_sha256,
+            policy_sha256=self.policy_sha256,
+        )
         self._bets[trajectory.round_id] = (*bets, attempt)
         if self._first_decision_seconds is None:
             self._first_decision_seconds = now
@@ -453,6 +411,8 @@ class AutomaticBuyer:
             "side": side,
             "probability_right": probability,
             "model_sha256": model_sha256,
+            "policy_sha256": self.policy_sha256,
+            "minimum_edge": self.minimum_edge,
             "conditional_lower_right": lower,
             "conditional_upper_right": upper,
             "quoted_cost": costs.left if side == "left" else costs.right,
@@ -555,6 +515,7 @@ class AutomaticBuyer:
                     "attempt": bet.attempt,
                     "frame": bet.frame,
                     "model_sha256": bet.model_sha256,
+                    "policy_sha256": bet.policy_sha256,
                     "side": bet.side,
                     "outcome": trajectory.outcome,
                     "won": won,

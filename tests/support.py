@@ -4,11 +4,19 @@ Construct analytic round evidence independently of the candidate rigid-body engi
 
 from __future__ import annotations
 
-import numpy as np
-from bouncemarket.game.board import Board
-from bouncemarket.trajectories.records import Sample, Trajectory
+import json
+from pathlib import Path
 
-__all__ = ["analytic_round", "canonical_round"]
+import cattrs
+import numpy as np
+from attrs import evolve
+from bouncemarket.game.board import Board
+from bouncemarket.learning.tuning.records import QuoteRound, TuningQuote
+from bouncemarket.studies.opportunity.records import PublicQuote
+from bouncemarket.trajectories.records import Sample, Trajectory
+from bouncemarket.trajectories.serialization import save_trajectory
+
+__all__ = ["analytic_round", "canonical_round", "tuning_round", "market_capture"]
 
 
 def analytic_round(round_id: str = "synthetic-analytic", *, x: float = 40.0, vx: float = 10.0, noise: float = 0.0) -> Trajectory:
@@ -68,3 +76,60 @@ def canonical_round(round_id: str = "canonical-example", *, start: float = 180) 
     if samples[-1].y < board.height - board.ball_r:
         samples += (Sample(len(samples), trace.floor_x, board.height - board.ball_r),)
     return Trajectory(round_id, "synthetic", board, samples, start_observed=True, result_added=True, outcome=trace.outcome, complete=True)
+
+
+def tuning_round(index: int, *, won: bool = True, cost: float = 0.3) -> QuoteRound:
+    """
+    Construct an explicitly synthetic independent tape with a monotonic capture clock.
+
+    Args:
+        index (int): Independent identity and receipt-clock offset.
+        won (bool): Later right outcome.
+        cost (float): Executable right quote.
+
+    Returns:
+        QuoteRound: Three actual-announcement stand-ins with a fixed causal forecast.
+    """
+    return QuoteRound(
+        f"synthetic-{index}",
+        f"motion-{index}",
+        "frozen-model",
+        tuple(TuningQuote(frame, index * 10.0 + seconds, 0.2, 0.8, 0.8, cost, True) for frame, seconds in ((5, 0.1), (6, 0.2), (10, 0.8))),
+        won,
+    )
+
+
+def market_capture(tmp_path: Path) -> tuple[Path, Path, Path]:
+    """
+    Build synthetic ownership fixtures on canonical geometry without collecting or spending points.
+
+    Args:
+        tmp_path (Path): Isolated pytest directory.
+
+    Returns:
+        tuple[Path, Path, Path]: Earlier development, later evaluation and mixed public/private test stream.
+    """
+    development, confirmation, events = tmp_path / "development", tmp_path / "confirmation", tmp_path / "events.jsonl"
+    development.mkdir()
+    confirmation.mkdir()
+    template = canonical_round()
+    quotes = []
+    for index in range(12):
+        identity = f"opportunity-fixture-{index:02}"
+        samples = (evolve(template.samples[0], x=template.samples[0].x + index * 0.01), *template.samples[1:])
+        trajectory = evolve(template, round_id=identity, source="historical", samples=samples)
+        save_trajectory(trajectory, (development if index < 8 else confirmation) / f"round-{identity}.json")
+        for frame in (5, 29, 35, 65):
+            quote = PublicQuote(identity, frame, 0.75, 0.25, 0.8, 0.3, True)
+            quotes.append(
+                {
+                    "event": "quote_forecast",
+                    "quote": {
+                        **cattrs.unstructure(quote),
+                        "unused_private_field": "never-export",
+                        "received_seconds": index * 10.0 + frame / 60,
+                    },
+                }
+            )
+    events.write_text("\n".join(json.dumps(item) for item in [*quotes, {"event": "private_account", "secret": "never-export"}]) + "\n")
+    return development, confirmation, events

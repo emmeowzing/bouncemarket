@@ -41,6 +41,8 @@ class MarketQuote:
         betting_open (bool): Actual server admission status at this observation.
         pick (str | None): Positive predicted-net-value side while open, otherwise abstention.
         model_sha256 (str): Exact issued model revision, empty for callers without a portable artifact.
+        lower_right (float | None): Issued conservative right endpoint, absent for the basic point classifier.
+        upper_right (float | None): Corresponding issued upper endpoint.
     """
 
     round_id: str
@@ -55,6 +57,8 @@ class MarketQuote:
     betting_open: bool
     pick: str | None
     model_sha256: str = ""
+    lower_right: float | None = None
+    upper_right: float | None = None
 
 
 @define
@@ -125,6 +129,8 @@ class MarketRecorder:
             state.betting_open,
             pick,
             self.model.source_sha256 if isinstance(self.model, ForecastMethod) else "",
+            value.lower if value is not None else None,
+            value.upper if value is not None else None,
         )
         event: dict[str, object] = {"event": "quote_forecast", "quote": cattrs.unstructure(quote)}
         if value is not None and value.hypotheses is not None:

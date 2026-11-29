@@ -86,6 +86,11 @@ The opportunity-study command evaluates the unchanged basic NN against public ex
 selection and later whole-drop cohorts. It exports price, edge and support maps, advisory calibration-only priorities and
 one-share paper exposure comparisons. Use [the opportunity guide](docs/opportunity-study.md); cohort-frequency intervals are
 not per-frame bounds and paper returns are not fills or account profit. Run requires clean committed source; queries do not collect.
+The explicit --tune-policy option initializes a separate loss-surrogate NN from the command's five purchase filters.
+It optimizes stressed shadow-bankroll growth with drawdown/downside penalties, checks historical validation and adopts
+at a new drop. Run share/point caps and the per-drop cap stay fixed. Its cancellable CPU worker admits only unique complete
+current-model motion. Use [runtime tuning](docs/runtime-tuner.md) and the separate tuner-study comparison; no actual execution
+ROI or globally optimal controls are established. Changed outcome-model scope resets tuner starts and warmup.
 
 `refresh` re-fetches explicitly selected historical segments, fits CPU methods on real development rounds,
 and commits all fixed methods' left/right forecasts during one later live collection before rendering local studies.

@@ -159,6 +159,13 @@ _ENTRIES = (
         226,
     ),
     StudyEntry(
+        "runtime-tuner",
+        "Tune purchase controls from runtime starting points",
+        "Does a secondary NN improve whole-bankroll growth after drawdown and downside penalties?",
+        "4. Evaluate forecasts before decisions",
+        227,
+    ),
+    StudyEntry(
         "nn-necessity",
         "Test whether learned contacts help",
         "Does a shared contact correction improve decisions over simple physics?",

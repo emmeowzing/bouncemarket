@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from bouncemarket.game.models import GameState
     from bouncemarket.trajectories.records import Trajectory
 
-__all__ = ["configure"]
+__all__ = ["configure", "configure_policy_filters"]
 
 
 def _run(arguments: argparse.Namespace) -> int:
@@ -46,14 +46,22 @@ def _run(arguments: argparse.Namespace) -> int:
     from bouncemarket.game.capture import capture_rounds
     from bouncemarket.learning.devices import selected_device
     from bouncemarket.learning.online import OnlineLearner
+    from bouncemarket.learning.tuning.records import PolicyParameters
+    from bouncemarket.learning.tuning.runtime import RuntimePolicyTuner, load_tuner_settings, parameters_digest
     from bouncemarket.studies.live.market import MarketRecorder
     from bouncemarket.studies.live.plotting import SessionPlotter
     from bouncemarket.studies.live.predictors import neural_method
     from bouncemarket.studies.live.session import SessionMetrics
 
     torch.set_num_threads(1)
-    if arguments.live_learn and selected_device().type != "cpu":
-        raise ValueError("Use --device cpu for live coordination and --training-device mps or cuda for the isolated learner")
+    if (arguments.live_learn or arguments.tune_policy) and selected_device().type != "cpu":
+        raise ValueError("Use --device cpu for adaptive live coordination and --training-device for the separate outcome learner")
+    if arguments.tuner_config is not None and not arguments.tune_policy:
+        raise ValueError("--tuner-config requires explicit --tune-policy")
+    tuner_settings = load_tuner_settings(arguments.tuner_config) if arguments.tune_policy else None
+    starting_parameters = PolicyParameters(
+        arguments.min_win_probability, arguments.min_edge, arguments.max_share_price, arguments.bet_interval, arguments.min_bet_points
+    )
     method = neural_method(arguments.model, key="selected")
     policy = PurchasePolicy(
         arguments.shares_per_round,
@@ -80,6 +88,17 @@ def _run(arguments: argparse.Namespace) -> int:
         if arguments.live_learn
         else nullcontext(None) as learner,
         SessionPlotter(arguments.output / "plots", arguments.plot_interval, monotonic) if arguments.plots else nullcontext(None) as plotter,
+        RuntimePolicyTuner(
+            starting_parameters,
+            tuner_settings,
+            arguments.output / "tuning",
+            stream,
+            shares_per_round=arguments.shares_per_round,
+            max_shares=arguments.max_shares,
+            max_points=arguments.max_points,
+        )
+        if tuner_settings is not None
+        else nullcontext(None) as tuner,
     ):
         config = player_config(arguments)
         buyer = AutomaticBuyer(
@@ -146,6 +165,9 @@ def _run(arguments: argparse.Namespace) -> int:
 
             Returns:
                 None: Records a forecast, then delegates at most one qualified share attempt on this fresh frame.
+
+            Raises:
+                ValueError: If a tuner attempts to change purchase controls inside the current drop.
             """
             nonlocal active_round, method
             if learner is not None:
@@ -161,11 +183,22 @@ def _run(arguments: argparse.Namespace) -> int:
                             + "\n"
                         )
                         stream.flush()
+            if tuner is not None:
+                parameters = tuner.begin_round(trajectory.round_id, method)
+                digest = parameters_digest(parameters)
+                if digest != buyer.policy_sha256:
+                    if active_round == trajectory.round_id and buyer.policy_sha256:
+                        raise ValueError("Tuned purchase controls cannot change inside a drop")
+                    buyer.policy = parameters.purchase_policy(arguments.shares_per_round)
+                    buyer.minimum_edge = parameters.min_edge
+                    buyer.policy_sha256 = digest
             active_round = trajectory.round_id
             seen.add(trajectory.round_id)
             quote = recorder.observe(trajectory, frame, state)
             if quote is not None:
                 metrics.observe(quote)
+                if tuner is not None:
+                    tuner.observe(quote)
             buyer.observe(trajectory, frame, state)
             publish_metrics()
 
@@ -211,6 +244,8 @@ def _run(arguments: argparse.Namespace) -> int:
             buyer.settle(trajectory)
             metrics.settle(trajectory)
             publish_metrics()
+            if tuner is not None:
+                tuner.settle(trajectory)
 
         publish_metrics()
         try:
@@ -246,7 +281,22 @@ def _run(arguments: argparse.Namespace) -> int:
         else None
     )
     print(
-        json.dumps({"complete_rounds": complete, **asdict(summary), "forecast_metrics": asdict(metrics.summary()), "learning": learning}),
+        json.dumps(
+            {
+                "complete_rounds": complete,
+                **asdict(summary),
+                "forecast_metrics": asdict(metrics.summary()),
+                "learning": learning,
+                "tuning": {
+                    "completed_fits": tuner.completed_fits,
+                    "adoptions": tuner.adoptions,
+                    "parameters": asdict(tuner.current),
+                    "basis": "stressed quoted shadow bankroll",
+                }
+                if tuner is not None
+                else None,
+            }
+        ),
         flush=True,
     )
     return 0
@@ -267,6 +317,16 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     command.add_argument("--player-key", type=Path)
     command.add_argument("--model", type=Path, help="portable neural or hybrid JSON model; defaults to the packaged selected model")
     command.add_argument("--dry-run", action="store_true", help="simulate quote-based purchases and outcomes without submitting orders")
+    command.add_argument(
+        "--tune-policy",
+        action="store_true",
+        help="initialize a secondary NN from command filters and tune between drops using past stressed-quote shadow growth",
+    )
+    command.add_argument(
+        "--tuner-config",
+        type=Path,
+        help="optional grouped objective/search JSON; requires --tune-policy and never changes share or point authorization",
+    )
     command.add_argument(
         "--live-learn",
         action="store_true",
@@ -310,6 +370,23 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
         "--max-points", type=float, required=True, help="finite worst-case budget of at least 1 point, without an upper limit"
     )
     command.add_argument("--shares-per-round", type=int, default=1, help="maximum single-share attempts per drop (default: 1)")
+    configure_policy_filters(command)
+    command.add_argument("--rounds", type=int, default=3)
+    command.add_argument("--seconds", type=float, default=180)
+    command.add_argument("--output", type=Path, required=True)
+    command.set_defaults(handler=_run, progress_stdout=True)
+
+
+def configure_policy_filters(command: argparse.ArgumentParser) -> None:
+    """
+    Share the five runtime starting filters with their independent study command.
+
+    Args:
+        command (argparse.ArgumentParser): Owning runtime or offline-study leaf parser.
+
+    Returns:
+        None: Adds the existing option names, aliases, domains and starting defaults once.
+    """
     command.add_argument(
         "--bet-interval",
         type=float,
@@ -334,7 +411,3 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
         default=0.05,
         help="minimum modeled probability minus quoted cost (default: 0.05)",
     )
-    command.add_argument("--rounds", type=int, default=3)
-    command.add_argument("--seconds", type=float, default=180)
-    command.add_argument("--output", type=Path, required=True)
-    command.set_defaults(handler=_run, progress_stdout=True)

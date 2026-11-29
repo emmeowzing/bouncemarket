@@ -9,18 +9,16 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import cattrs
 import pytest
 from attrs import evolve
 from bouncemarket.learning.artifacts import load_model
 from bouncemarket.learning.uncertainty import ProbabilityBounds
 from bouncemarket.studies.opportunity import operations
 from bouncemarket.studies.opportunity.analysis import calibrate, evaluate_policy, policy_grid, priorities, qualify, screen
-from bouncemarket.studies.opportunity.records import Entry, OpportunitySettings, PolicySpec, PublicQuote
+from bouncemarket.studies.opportunity.records import Entry, OpportunitySettings, PolicySpec
 from bouncemarket.studies.opportunity.rendering import replay_opportunity_report
-from bouncemarket.trajectories.serialization import save_trajectory
 
-from tests.support import canonical_round
+from tests.support import market_capture
 
 if TYPE_CHECKING:
     from bouncemarket.learning.network import PathClassifier
@@ -65,29 +63,15 @@ def _entry(identity: str, *, phase: str = "calibration", won: bool = True) -> En
 @pytest.fixture
 def opportunity_inputs(tmp_path: Path) -> tuple[Path, Path, Path]:
     """
-    Build synthetic ownership fixtures on canonical geometry without collecting or spending points.
+    Build shared synthetic source fixtures without collection or player actions.
 
     Args:
         tmp_path (Path): Isolated pytest directory.
 
     Returns:
-        tuple[Path, Path, Path]: Earlier development, later evaluation and mixed public/private test stream.
+        tuple[Path, Path, Path]: Earlier, later and mixed-stream fixture paths.
     """
-    development, confirmation, events = tmp_path / "development", tmp_path / "confirmation", tmp_path / "events.jsonl"
-    development.mkdir()
-    confirmation.mkdir()
-    template = canonical_round()
-    quotes = []
-    for index in range(12):
-        identity = f"opportunity-fixture-{index:02}"
-        samples = (evolve(template.samples[0], x=template.samples[0].x + index * 0.01), *template.samples[1:])
-        trajectory = evolve(template, round_id=identity, source="historical", samples=samples)
-        save_trajectory(trajectory, (development if index < 8 else confirmation) / f"round-{identity}.json")
-        for frame in (5, 29, 35, 65):
-            quote = PublicQuote(identity, frame, 0.75, 0.25, 0.8, 0.3, True)
-            quotes.append({"event": "quote_forecast", "quote": {**cattrs.unstructure(quote), "unused_private_field": "never-export"}})
-    events.write_text("\n".join(json.dumps(item) for item in [*quotes, {"event": "private_account", "secret": "never-export"}]) + "\n")
-    return development, confirmation, events
+    return market_capture(tmp_path)
 
 
 def _run(inputs: tuple[Path, Path, Path], output: Path) -> OpportunityReport:

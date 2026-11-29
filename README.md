@@ -239,6 +239,11 @@ entry only seven later drops had timely open quotes, and its two hypothetical sh
 +0.93 for the matched raw-NN edge rule. Seven plots and calibration-only information priorities remain available with
 [the method and replay commands](docs/opportunity-study.md).
 
+The optional [runtime policy tuner](docs/runtime-tuner.md) initializes a secondary NN from the command's five purchase
+filters and updates them between drops. Its cost function rewards shadow-bankroll growth and penalizes drawdown and
+downside returns. Hard share/point limits stay fixed. The [separate study](studies/runtime-tuner/README.md) compares this NN
+with fixed controls, non-neural search and cash on the same causal quote tapes.
+
 The [physics and contact-network depth study](studies/hybrid-contact/README.md) reuses those 80 real drops with 1-10 hidden layers,
 three seeds, separate fixed-width and exactly matched-capacity tracks, reserved calibration and causal history refinement.
 The selection-only winner was a seven-layer hybrid. On 17 eligible outer drops, its three-second Brier was **0.5294** versus

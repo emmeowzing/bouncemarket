@@ -33,6 +33,7 @@ from bouncemarket.cli.commands import (
     staged,
     studies,
     synthetic,
+    tuner,
     watch,
 )
 
@@ -76,6 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
         matrix.configure,
         necessity.configure,
         opportunity.configure,
+        tuner.configure,
         minimal.configure,
         hybrid.configure,
         boundary.configure,

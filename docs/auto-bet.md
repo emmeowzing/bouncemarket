@@ -192,6 +192,13 @@ Contact models reach the default only after [separate selection, calibration and
 The refinement command keeps the current default in place and reports every qualification gate. It does not promote a model merely
 because it has more layers, a lower contact reconstruction error, or one favorable reused-data score.
 
+## Runtime purchase-control tuning
+
+The explicit --tune-policy option initializes a secondary NN from the command's five purchase filters. It changes filters
+between drops using stressed shadow-bankroll growth with drawdown/downside penalties. The outcome NN, hard authorization
+limits and order lifecycle keep their existing roles. See [the investor cost function and runtime guide](runtime-tuner.md)
+and the [separate cold-start study](../studies/runtime-tuner/README.md). Tuning is off by default.
+
 ## Implementation map
 
 | Stage                                                      | Owning source                                                                                                                                                        |
