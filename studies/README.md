@@ -131,7 +131,7 @@ This replays every stage from its original score prefix and retains exact input,
 ```bash
 poetry run bouncemarket mesh-study \
     --input studies/historical/data/2026-11-28/round-replay-FYv-qiLU.json \
-    --output build/mesh-preview --points 1024 --launch-points 2048 --endpoint-points 16 \
+    --output build/mesh-preview --points 128 --launch-points 2048 --endpoint-points 16 \
     --resolution 10 --speed 0.75
 ```
 

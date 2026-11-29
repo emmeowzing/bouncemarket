@@ -5,11 +5,13 @@ Check independent causal launch/state quadratures, conserved unknown mass and re
 from __future__ import annotations
 
 import math
+from typing import TYPE_CHECKING, Literal
 
 import cattrs
 import pytest
 from attrs import evolve
 from bouncemarket.game.board import Board
+from bouncemarket.physics.server import mesh as mesh_module
 from bouncemarket.physics.server.endpoints import EndpointForecast, current_state_endpoints, sample_launch_paths
 from bouncemarket.physics.server.mesh import AdaptiveStartMesh
 from bouncemarket.physics.server.mesh_records import MeshConfig
@@ -17,6 +19,11 @@ from bouncemarket.physics.server.solver import simulate_server
 from bouncemarket.trajectories.records import Sample, Trajectory
 
 from tests.support import canonical_round
+
+if TYPE_CHECKING:
+    import numpy as np
+    from bouncemarket.physics.server.mesh import _Assessment, _Cell
+    from numpy.typing import NDArray
 
 
 def test_endpoint_state_sampling_excludes_future_and_conserves_unfinished_mass() -> None:
@@ -114,3 +121,60 @@ def test_per_update_allowance_reserves_native_starts_for_later_observations() ->
     assert held.new_starts == 0 and 0 < later.new_starts <= 32
     assert later.simulated_starts <= config.max_points
     assert later.remaining_support_size <= first.remaining_support_size
+
+
+@pytest.mark.parametrize("refinement", ("hybrid", "uniform", "boundary"))
+@pytest.mark.parametrize("unfinished_prelude", (False, True))
+def test_cached_cell_assessments_equal_full_reassessment_in_every_refinement_mode(
+    refinement: Literal["hybrid", "uniform", "boundary"], unfinished_prelude: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Compare incremental child assessment with the original full refresh, including a timed-to-eager transition.
+
+    Args:
+        refinement (Literal["hybrid", "uniform", "boundary"]): Actual native cell selection policy.
+        unfinished_prelude (bool): Whether to enter the eager update with unfinished timed work.
+        monkeypatch (pytest.MonkeyPatch): Scoped assessment counter and conservative full-refresh reference gate.
+
+    Returns:
+        None: Forecasts, cell order, rejected mass and paths remain exact while completed cells avoid redundant assessment.
+    """
+    motion = canonical_round(start=180.123)
+    config = MeshConfig(initial_cells=1, new_points_per_update=32, max_points=128, max_cells=32, horizon=120, refinement=refinement)
+    original_assess = mesh_module._assess
+    calls = [0]
+
+    def assess(cell: _Cell, observed: NDArray[np.float64]) -> _Assessment:
+        """
+        Count actual logical assessments without changing any physical or observation inputs.
+
+        Args:
+            cell (_Cell): Original or newly split prior cell.
+            observed (NDArray[np.float64]): Unchanged visible prefix.
+
+        Returns:
+            _Assessment: Exact original assessment result.
+        """
+        calls[0] += 1
+        return original_assess(cell, observed)
+
+    monkeypatch.setattr(mesh_module, "_assess", assess)
+    optimized = AdaptiveStartMesh(motion.board, config=config)
+    reference = AdaptiveStartMesh(motion.board, config=config)
+    if unfinished_prelude:
+        assert optimized.update(motion, 2, budget_seconds=0, clock=lambda: 0) == reference.update(
+            motion, 2, budget_seconds=0, clock=lambda: 0
+        )
+    calls[0] = 0
+    actual = tuple(optimized.update(motion, frame) for frame in (2, 3, 10, 30, 50))
+    optimized_count = calls[0]
+    calls[0] = 0
+
+    # This gate only selects the full-refresh branch in eager mode; native integration and assessment remain unmodified.
+    with monkeypatch.context() as baseline:
+        baseline.setattr(mesh_module._Cell, "finished", property(lambda cell: False))
+        expected = tuple(reference.update(motion, frame) for frame in (2, 3, 10, 30, 50))
+    assert actual == expected
+    assert optimized.cells() == reference.cells()
+    assert optimized.particle_paths() == reference.particle_paths()
+    assert optimized_count < calls[0]

@@ -456,6 +456,9 @@ class AdaptiveStartMesh:
             self._advance_pending(deadline, clock, started_before + point_limit)
             assessments = self._prune(observed)
 
+        # Completed paths cannot change under this fixed prefix. Timed or mixed-mode unfinished work still requires a full refresh.
+        reuse_assessments = eager and all(cell.finished for cell in self._cells)
+
         # Reserve regular widest-cell exploration so a locally attractive branch cannot consume every refinement.
         while len(self._cells) < self.config.max_cells:
             if deadline is not None and clock is not None and (clock() >= deadline or any(not cell.finished for cell in self._cells)):
@@ -508,7 +511,19 @@ class AdaptiveStartMesh:
             self._refinements += 1
             if deadline is not None and clock is not None:
                 self._advance_pending(deadline, clock, started_before + point_limit)
-            assessments = self._prune(observed)
+            if reuse_assessments:
+                # Only the replaced children have new evidence; preserve every other assessment and its deterministic ordering.
+                replacement = []
+                for child in children:
+                    assessment = _assess(child, observed)
+                    if assessment.invalid:
+                        self._rejected_count += child.upper - child.lower
+                    else:
+                        replacement.append(assessment)
+                assessments[index : index + 1] = replacement
+                self._cells[index : index + 2] = [item.cell for item in replacement]
+            else:
+                assessments = self._prune(observed)
         self._observed = observed
         started_after = sum(candidate.steps > 0 for candidate in self._cache.values())
         self._forecast = self._summarize(assessments, frame, started_after - started_before)
