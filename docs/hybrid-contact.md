@@ -55,6 +55,9 @@ in the diagnostic record. This changes the measurement assumptions; it does not 
 The retained finite alternatives do not enclose every continuous initial state. Their coefficient intervals are conditional on the
 sampled state and contact branch. Native position-box loss is a local diagnostic, separate from outcome Brier and live value.
 
+The [objective reference](model-objectives.md#native-contact-nn-position-box-reconstruction) defines the full reconstruction
+equation, every index and variable, equal-drop weighting, rounding-box units and the distinction from the legacy speed target.
+
 ## Sequential inference and its scope
 
 A predictor starts at a three-frame free-flight anchor within its declared history window. Deterministic area samples preserve

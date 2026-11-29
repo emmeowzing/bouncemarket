@@ -149,6 +149,7 @@ Review packaged schemas and exclude tests and runtime captures from distribution
 This is an unreleased research checkout. Builds are local artifacts; publishing packages, tags, or releases requires explicit authorization.
 Signed version tags use the [PyPI pipeline](docs/publishing.md); branch pushes do not upload packages.
 Standalone outcome-classifier architecture and optimizer defaults live in the static `NETWORK_SETTINGS` map in `learning/network.py`.
+Use [the objective reference](docs/model-objectives.md) for training losses, observation units, contact reconstruction and selection gates.
 Preserve saved network contracts and legacy loading when changing those defaults.
 `train --hidden-layers` overrides each hidden width for one fit; feature inputs and the one-logit binary head remain contract-derived.
 `matrix-study` collects the full real training target before any fitting, freezes every method, then acquires a separate shared live test.

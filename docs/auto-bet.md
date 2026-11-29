@@ -36,6 +36,9 @@ their architecture. The artifact SHA-256 is `bf78ccf7497cef5acd1e4e6ce5704d12d6e
 Its retained five-round evaluation reports accuracy 0.80 and Brier 0.1508151293 across 25 prefixes; that is saved evaluation
 evidence, not a promised live win rate.
 
+See [neural losses and selection criteria](model-objectives.md) for the cross-entropy training equation, Brier score,
+accuracy gate, symbol definitions and the separate physical and economic objectives.
+
 ## From a stream update to a forecast
 
 The diagram follows one validated public game update. Account events update numerical cash/holdings separately.

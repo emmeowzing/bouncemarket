@@ -12,6 +12,9 @@ learned parameters. Separate velocity and acceleration feature controls have sev
 causal features without physics rollout, collision labels or contact corrections. A one-parameter development base rate is
 the non-neural control.
 
+Its fitting objective is [binary cross-entropy](model-objectives.md#outcome-nn-fitting-binary-cross-entropy); held-out
+Brier scores guide the feature comparison. The objective reference defines the equations, symbols and observation units.
+
 Inner models fit the original 45 training drops and are compared on the 15 validation drops. Final models refit the 60
 development drops. Settings and portable final weights are saved before the 20 outer-test drops are evaluated. The validation
 preference is retained, while the five-parameter position model remains the declared primary comparison. Fixed cutoffs are
@@ -27,6 +30,9 @@ Contacts inherit whole-drop partitions, and each drop receives equal aggregate f
 
 The measured outcome is outgoing-normal-speed MSE on admitted outer-test contacts. A local fit improvement does not establish
 better end-to-end trajectory classification, timely market decisions or trading returns.
+
+The [legacy contact objective](model-objectives.md#legacy-contact-nn-normalized-normal-speed-error) distinguishes the
+dimensionless speed-normalized fitting loss from reported normal-speed MSE in physical units.
 
 ## Run and replay
 

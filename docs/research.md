@@ -173,6 +173,9 @@ Safe JSON artifacts contain CPU weights, source digests, exact partition identit
 and held-out accuracy/Brier evidence. No executable pickle is loaded.
 Per-round predictions at several cutoffs provide play-by-play evaluation.
 
+[Neural losses and selection criteria](model-objectives.md) defines cross-entropy fitting, Brier and accuracy evaluation,
+the live adoption gate, and both contact-model losses with complete symbol keys and units.
+
 Repeat `--dataset` for historical, live, or mixed inputs:
 
 ```bash

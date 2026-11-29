@@ -303,6 +303,9 @@ Domain functions receive explicit configuration. HTTP clients ignore ambient pro
 use bounded reads, close owned connections, and keep caller-owned clients open.
 See [package responsibilities and protocol details](docs/development.md).
 
+The [model objective reference](docs/model-objectives.md) explains each neural fitting loss, validation criterion and
+purchase-policy objective, with equations, symbol definitions, units and implementation links.
+
 ## Inputs
 
 Neural inference and fitting support explicit CPU, Metal and CUDA selection. See
