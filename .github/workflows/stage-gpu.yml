@@ -24,7 +24,7 @@ jobs:
           ref: ${{ inputs.source_revision }}
           persist-credentials: false
       - name: Inspect the actual Nvidia device and driver
-        run: nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+        run: nvidia-smi --query-gpu=name,driver_version,memory.total,compute_cap --format=csv
       - uses: ./.github/actions/setup
         with:
           extras: cuda

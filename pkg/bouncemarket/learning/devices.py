@@ -26,7 +26,7 @@ def resolve_device(requested: str) -> torch.device:
         torch.device: Available execution device; CUDA uses its current device.
 
     Raises:
-        ValueError: If the name is unsupported or an explicit GPU is unavailable.
+        ValueError: If the name is unsupported, an explicit GPU is unavailable, or Metal CPU fallback is enabled.
     """
     if requested not in {"cpu", "mps", "cuda", "auto"}:
         raise ValueError("Choose cpu, mps, cuda or auto for neural execution")
@@ -36,6 +36,8 @@ def resolve_device(requested: str) -> torch.device:
         raise ValueError("CUDA requested but unavailable: install the CUDA extra and check the Nvidia driver and runner GPU")
     if requested == "mps" and not torch.backends.mps.is_available():
         raise ValueError("Metal requested but unavailable: use an MPS-enabled PyTorch and a GPU-accessible macOS session")
+    if requested == "mps" and env.get("PYTORCH_ENABLE_MPS_FALLBACK") == "1":
+        raise ValueError("Metal execution requires CPU fallback disabled; unset PYTORCH_ENABLE_MPS_FALLBACK or set it to 0")
     return torch.device(requested)
 
 

@@ -59,13 +59,39 @@ def test_locked_backend_selection_is_exclusive(system: str, machine: str, extra:
     root = Path(__file__).resolve().parents[1]
     lock = tomllib.loads((root / "poetry.lock").read_text())
     target = {key: str(value) for key, value in default_environment().items()}
-    target.update(sys_platform=system, platform_machine=machine, extra=extra)
+    target.update(sys_platform=system, platform_system="Linux" if system == "linux" else "Darwin", platform_machine=machine, extra=extra)
     matches = [item for item in lock["package"] if item["name"] == "torch" and Marker(item["markers"]).evaluate(target)]
     assert [item["version"] for item in matches] == [expected]
     if "+cpu" in expected:
         assert matches[0]["source"]["reference"] == "pytorch-cpu"
     if "+cu132" in expected:
         assert matches[0]["source"]["url"] == "https://download.pytorch.org/whl/cu132"
+
+
+@pytest.mark.parametrize(
+    ("system", "machine", "extra"),
+    (("linux", "x86_64", "cuda"), ("linux", "x86_64", ""), ("linux", "aarch64", "cuda"), ("darwin", "arm64", "")),
+)
+def test_cuda_native_libraries_match_one_toolkit_generation(system: str, machine: str, extra: str) -> None:
+    """
+    Reject overlapping native library versions admitted by toolkit extras and unbounded cuDNN dependencies.
+
+    Args:
+        system (str): Synthetic operating-system target.
+        machine (str): Synthetic target architecture.
+        extra (str): Explicit CUDA installation or default CPU/Metal environment.
+
+    Returns:
+        None: Linux x64 CUDA selects exactly one toolkit-compatible cuBLAS/NVRTC pair; other environments select neither.
+    """
+    root = Path(__file__).resolve().parents[1]
+    lock = tomllib.loads((root / "poetry.lock").read_text())
+    target = {key: str(value) for key, value in default_environment().items()}
+    target.update(sys_platform=system, platform_system="Linux" if system == "linux" else "Darwin", platform_machine=machine, extra=extra)
+    enabled = system == "linux" and machine == "x86_64" and extra == "cuda"
+    for name, version in (("nvidia-cublas", "13.4.1.3"), ("nvidia-cuda-nvrtc", "13.2.86")):
+        matches = [item["version"] for item in lock["package"] if item["name"] == name and Marker(item["markers"]).evaluate(target)]
+        assert matches == ([version] if enabled else [])
 
 
 def test_gpu_workflow_requires_manual_cost_approval_and_real_hardware() -> None:

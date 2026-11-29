@@ -62,6 +62,7 @@ def test_device_selection_and_synchronization(monkeypatch: pytest.MonkeyPatch) -
     Returns:
         None: Missing requested GPUs fail, automatic selection is ordered and both GPU barriers execute.
     """
+    monkeypatch.delitem(env, "PYTORCH_ENABLE_MPS_FALLBACK", raising=False)
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
     monkeypatch.setattr(torch.backends.mps, "is_available", lambda: False)
     assert devices.resolve_device("auto").type == "cpu"
@@ -82,6 +83,30 @@ def test_device_selection_and_synchronization(monkeypatch: pytest.MonkeyPatch) -
     assert calls == ["mps", "cuda"]
     monkeypatch.setitem(env, "BOUNCEMARKET_DEVICE", "mps")
     assert devices.execution_metadata()["contact_fit_dtype"] == "torch.float32"
+
+
+@pytest.mark.parametrize("requested", ("mps", "auto"))
+def test_metal_selection_refuses_optional_cpu_fallback(requested: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Prevent a nominal Metal run from silently executing unsupported operations on CPU.
+
+    Args:
+        requested (str): Explicit Metal selection or automatic selection without CUDA.
+        monkeypatch (pytest.MonkeyPatch): Scoped physical-device probes and central fallback configuration.
+
+    Returns:
+        None: Metal rejects enabled CPU fallback while explicit CPU and CUDA retain their independent contracts.
+    """
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    monkeypatch.setattr(torch.backends.mps, "is_available", lambda: True)
+    monkeypatch.setitem(env, "PYTORCH_ENABLE_MPS_FALLBACK", "1")
+    with pytest.raises(ValueError, match="CPU fallback"):
+        devices.resolve_device(requested)
+    assert devices.resolve_device("cpu").type == "cpu"
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    assert devices.resolve_device("cuda").type == "cuda"
+    monkeypatch.setitem(env, "PYTORCH_ENABLE_MPS_FALLBACK", "0")
+    assert devices.resolve_device("mps").type == "mps"
 
 
 @pytest.mark.parametrize("kind", ("shared", "pin-wall", "constant"))

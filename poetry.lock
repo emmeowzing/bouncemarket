@@ -2485,10 +2485,10 @@ numpy = ">=2.5rc1,<2.6"
 name = "nvidia-cublas"
 version = "13.4.1.3"
 description = "CUBLAS native runtime libraries"
-optional = false
+optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "sys_platform == \"linux\" and platform_machine == \"x86_64\" and platform_system == \"Linux\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
+markers = "platform_machine == \"x86_64\" and sys_platform == \"linux\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cublas-13.4.1.3-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:4eb1472bf92b741e7cf24da7978dde251b58ddec2092d9f6a04f3623eb4e9a15"},
     {file = "nvidia_cublas-13.4.1.3-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:a5917cb642cfb07f4a0231ee16aec7e2e0357d8cb8b1b78a0c9c68dba3e6afc7"},
@@ -2505,7 +2505,7 @@ description = "CUBLAS native runtime libraries"
 optional = false
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and (platform_machine == \"x86_64\" or sys_platform != \"linux\") and (extra == \"cuda\" or sys_platform != \"linux\")"
+markers = "platform_system == \"Linux\" and sys_platform != \"linux\""
 files = [
     {file = "nvidia_cublas-13.10.1.6-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:0f26cf49a81377fd96f519e28fd56c5f638a2581f303d531f60e633fb222e1ea"},
     {file = "nvidia_cublas-13.10.1.6-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:0052e19ce6afed797ee445c60463de2460e950d9bb16ceac1ddd2141f611fbc1"},
@@ -2547,10 +2547,10 @@ files = [
 name = "nvidia-cuda-nvrtc"
 version = "13.2.86"
 description = "NVRTC native runtime libraries"
-optional = false
+optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "sys_platform == \"linux\" and platform_machine == \"x86_64\" and platform_system == \"Linux\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
+markers = "platform_machine == \"x86_64\" and sys_platform == \"linux\" and extra == \"cuda\" or sys_platform == \"win32\" and platform_machine == \"AMD64\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_nvrtc-13.2.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:8111c5130e967b78222ea2124145f8efe9ce201b752b2579a2513100a53be1c5"},
     {file = "nvidia_cuda_nvrtc-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:1e5d7b411a2eb83f5c71c98d58133a763fc9fa86a4241ee320c5c4782d9ad1fd"},
@@ -2564,7 +2564,7 @@ description = "NVRTC native runtime libraries"
 optional = false
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and (platform_machine == \"x86_64\" or sys_platform != \"linux\") and (extra == \"cuda\" or sys_platform != \"linux\")"
+markers = "platform_system == \"Linux\" and sys_platform != \"linux\""
 files = [
     {file = "nvidia_cuda_nvrtc-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:86b4d68058807988b7d9af5b44917a0601e9c337f35ccd657bfb3c759ff8d8bc"},
     {file = "nvidia_cuda_nvrtc-13.5.37-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:36e4fa2a8ada293f5693d308e531c196ab6f91cf7a0ff479bf96a537d43a6096"},
@@ -4123,9 +4123,9 @@ files = [
 ]
 
 [extras]
-cuda = ["torch"]
+cuda = ["nvidia-cublas", "nvidia-cuda-nvrtc", "torch"]
 
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<=3.15"
-content-hash = "6d6ee1bc737ba45bacbe9e95c254c1a4dc10b58ea449c4b897bb979ea585b8eb"
+content-hash = "269879cd986cf23471af0e7b044a0c16f6db7f5c4aee22c03b2667451ffb4344"

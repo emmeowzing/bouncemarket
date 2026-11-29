@@ -31,16 +31,19 @@ It applies to classifier training, model loading, evaluation and live classifier
 The explicit `benchmark-neural --devices` list owns benchmark placement independently of that root option.
 `auto` selects CUDA, then Metal, then CPU according to availability. An explicit unavailable accelerator fails with a diagnostic.
 CPU remains the reproducible default because these tiny models can cost less to execute than to dispatch to a GPU.
+Metal runs reject `PYTORCH_ENABLE_MPS_FALLBACK=1`, which can otherwise move unsupported operations onto CPU.
+Leave that standard PyTorch setting unset or select `0` before starting a Metal process.
 
-| Input                           | Scope                        | Default               | Meaning                                                 |
-| ------------------------------- | ---------------------------- | --------------------- | ------------------------------------------------------- |
-| `--device cpu\|mps\|cuda\|auto` | Root CLI option              | Environment, then CPU | Explicit command-local backend override                 |
-| `BOUNCEMARKET_DEVICE`           | Application process snapshot | `cpu`                 | Neural execution selection when the CLI has no override |
-| `BOUNCEMARKET_TEST_DEVICE`      | Hardware acceptance only     | CPU tests only        | Require actual `mps` or `cuda`; no GPU skip or fallback |
-| `--devices`                     | Benchmark                    | `cpu`                 | Explicit backend list, all of which must be available   |
-| `--batches`                     | Benchmark                    | `1 64 4096`           | Rows per completed call, not independent ball drops     |
-| `--threads`                     | Benchmark                    | `1`                   | Fixed CPU tensor thread count for the comparison        |
-| `--iterations`, `--warmup`      | Benchmark                    | `100`, `20`           | Timed warmed calls and prior untimed calls per cell     |
+| Input                           | Scope                        | Default               | Meaning                                                                 |
+| ------------------------------- | ---------------------------- | --------------------- | ----------------------------------------------------------------------- |
+| `--device cpu\|mps\|cuda\|auto` | Root CLI option              | Environment, then CPU | Explicit command-local backend override                                 |
+| `BOUNCEMARKET_DEVICE`           | Application process snapshot | `cpu`                 | Neural execution selection when the CLI has no override                 |
+| `BOUNCEMARKET_TEST_DEVICE`      | Hardware acceptance only     | CPU tests only        | Require actual `mps` or `cuda`; no GPU skip or fallback                 |
+| `PYTORCH_ENABLE_MPS_FALLBACK`   | PyTorch Metal runtime        | Unset                 | `1` is rejected for MPS; unset or `0` retains physical-device execution |
+| `--devices`                     | Benchmark                    | `cpu`                 | Explicit backend list, all of which must be available                   |
+| `--batches`                     | Benchmark                    | `1 64 4096`           | Rows per completed call, not independent ball drops                     |
+| `--threads`                     | Benchmark                    | `1`                   | Fixed CPU tensor thread count for the comparison                        |
+| `--iterations`, `--warmup`      | Benchmark                    | `100`, `20`           | Timed warmed calls and prior untimed calls per cell                     |
 
 The central package environment snapshot owns application inputs. No plaintext dotenv file is loaded.
 Model initialization still uses a private seeded CPU generator, then transfers parameters once before optimization.
@@ -94,7 +97,14 @@ This requires a CUDA-13-compatible Nvidia driver. The selected PyTorch release's
 [CUDA architecture matrix](https://github.com/pytorch/pytorch/blob/v2.15.0/RELEASE.md)
 includes Turing, the T4's architecture. The real acceptance suite must still pass on the selected runner;
 the lockfile and local Metal results do not establish successful T4 execution.
+The CUDA extra pins cuBLAS and NVRTC to the native versions declared by
+[Nvidia's CUDA 13.2.2 toolkit](https://pypi.org/project/cuda-toolkit/13.2.2/).
+Lock checks require exactly one compatible version of each library for Linux x64 CUDA and neither library for CPU or macOS Metal.
 The default Linux environment and published CPU containers retain the CPU wheel. The CUDA extra does not alter those image contracts.
+
+This physical-device contract was compared with the reviewed
+[Hypothesis Helm backend](https://github.com/astrivant/hypothesis-helm/blob/35c15222fb3019cbc24506072a8be0399b0ab02c/docs/benchmarking/backends.md):
+local Apple Metal and Nvidia CUDA both execute on their selected hardware, with explicit device evidence and no Metal CPU fallback.
 
 [Manual GPU validation](../.github/workflows/gpu.yml) accepts an existing Linux x64 Nvidia runner label.
 Its reusable stage expects at least 4 vCPU, 28 GiB RAM and one 16 GiB T4, with a compatible installed driver.
