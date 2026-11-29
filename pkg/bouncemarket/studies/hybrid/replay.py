@@ -62,7 +62,7 @@ def replay_hybrids(
     for index, trajectory in enumerate(rounds):
         if not trajectory.complete or trajectory.fps != 60 or trajectory.outcome is None:
             raise ValueError("Hybrid replay requires complete independent 60 Hz drops with retained settlement")
-        if trajectory.round_id in direct.training_ids:
+        if any(method.key == "direct-default" for method in methods) and trajectory.round_id in direct.training_ids:
             raise ValueError("The frozen direct control cannot be evaluated on one of its own training drops")
         close_frame = next(
             (max(0, sample.frame - 12) for sample in trajectory.samples if round(sample.y, 1) > trajectory.board.last_row_y), None

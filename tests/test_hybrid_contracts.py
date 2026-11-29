@@ -19,7 +19,8 @@ from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
 from bouncemarket.physics.server.hypotheses import HypothesisSettings
 from bouncemarket.studies.hybrid.operations import runtime_digests
 from bouncemarket.studies.hybrid.predictor import HybridArtifact, HybridPredictor, read_hybrid_artifact
-from bouncemarket.studies.hybrid.records import HybridObservation
+from bouncemarket.studies.hybrid.records import HybridMethod, HybridObservation, HybridSettings
+from bouncemarket.studies.hybrid.replay import replay_hybrids
 from bouncemarket.studies.hybrid.scoring import calibrated_observations, calibration_scale, score_hybrid
 from bouncemarket.studies.live.market import MarketRecorder
 from bouncemarket.studies.live.predictors import ForecastMethod, ForecastValue
@@ -146,6 +147,70 @@ def test_scoring_counts_independent_drops_and_keeps_abstention_fallback() -> Non
         score_hybrid((first, first))
     with pytest.raises(ValueError, match="availability"):
         evolve(first, modeled_open=False)
+
+
+def test_direct_control_exclusion_does_not_remove_other_methods_selection_drops() -> None:
+    """
+    Apply a frozen direct control's training exclusion only when that control is actually evaluated.
+
+    Returns:
+        None: Native selection retains its owned drops while an overlapping direct-control comparison is rejected.
+    """
+    trajectory = canonical_round(start=180.123)
+    direct = ForecastMethod(
+        "direct-default",
+        lambda path, frame: ForecastValue(0.5),
+        (trajectory.round_id,),
+        (),
+        "synthetic",
+        "b" * 64,
+        "Training-overlap control",
+    )
+    physics = HybridMethod("published-physics", "physics", (), None, None, 0, "unfitted")
+    settings = HybridSettings(
+        depths=(1,),
+        seeds=(7,),
+        epochs=1,
+        times=(1.0,),
+        primary_seconds=1.0,
+        forecast_seconds=0.001,
+        hypotheses=HypothesisSettings(candidates=4, horizon=60),
+    )
+    ticks = [0.0]
+
+    def clock() -> float:
+        """
+        Advance a deterministic bounded-work replay clock.
+
+        Returns:
+            float: Synthetic monotonic seconds.
+        """
+        ticks[0] += 0.0001
+        return ticks[0]
+
+    retained: list[HybridObservation] = []
+    result = replay_hybrids(
+        (trajectory,),
+        (physics,),
+        settings,
+        phase="selection",
+        direct=direct,
+        source_revision="a" * 40,
+        clock=clock,
+        on_observation=retained.append,
+    )
+    assert len(result) == len(retained) == 1 and result[0].round_id == trajectory.round_id
+    with pytest.raises(ValueError, match="own training"):
+        replay_hybrids(
+            (trajectory,),
+            (evolve(physics, key="direct-default"),),
+            settings,
+            phase="test",
+            direct=direct,
+            source_revision="a" * 40,
+            clock=clock,
+            on_observation=retained.append,
+        )
 
 
 def test_study_catalog_progresses_from_basics_and_preserves_manual_content(tmp_path: Path) -> None:

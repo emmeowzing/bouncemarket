@@ -150,9 +150,9 @@ def run_hybrid_study(
     direct_model, _ = load_model(None)
     direct = neural_method(None, key="direct-default")
     development = (*partitions["training"], *partitions["selection"], *partitions["calibration"])
-    for trajectory in (*partitions["selection"], *partitions["calibration"], *partitions["test"]):
+    for trajectory in partitions["test"]:
         if trajectory.round_id in direct.training_ids or motion_fingerprint(trajectory) in direct.training_fingerprints:
-            raise ValueError("The direct-control training set overlaps this study's outcome-selection/calibration/test cohort")
+            raise ValueError("The direct-control training set overlaps this study's outer-test cohort")
     write_record(
         {
             "settings": settings,
@@ -169,6 +169,7 @@ def run_hybrid_study(
             "calibration": "Last sorted original validation drops only; fixed grid shrinkage toward 0.5; no weight refit",
             "confirmation": "Previously examined outer outcomes are exploratory; reserve fresh confirmation for the selected method",
             "illustrations": ownership["test"][:3],
+            "direct_control_scope": "Outer test and illustrations only; some original validation motion was used by the packaged control",
             "scope": "Finite uniform-area state prior over explicit rolling history, not an all-physics or full-launch guarantee",
         },
         output / "data/specification.json",
@@ -294,7 +295,7 @@ def run_hybrid_study(
                 deadline=deadline,
             )
 
-        selection = replay("selection", tuple(methods), settings)
+        selection = replay("selection", tuple(item for item in methods if item.key != "direct-default"), settings)
         observations.extend(selection)
         metrics = {item.method: item for item in score_hybrid(selection) if item.seconds == settings.primary_seconds}
         candidates = [item for item in methods if item.key not in {"direct-default", "neutral-half", "launch-mesh"}]

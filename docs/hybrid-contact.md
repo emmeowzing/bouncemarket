@@ -19,6 +19,10 @@ fits on the original 45 training drops, and divides the sorted 15 validation IDs
 The original 20 test drops remain excluded from fitting, model selection and calibration. These outcomes were examined by earlier
 studies, so this follow-up is exploratory.
 
+The packaged direct classifier used some of the original validation motion in its earlier fit. It therefore appears only in outer-test
+and illustrative comparisons, where exact IDs and motion fingerprints are checked for overlap. It does not enter this study's selection
+or calibration replay. The retained partitions stay intact.
+
 The fixed-width track has 1-10 hidden ReLU layers, width 32, seeds 7/19/43 and 200 Adam iterations. The separate matched-capacity
 track uses exactly 125 weights and biases at every depth. A width-32 shallow model has 129 parameters; 129 cannot represent the
 requested two-layer shape, so the exactly matched track has its own declared budget. Query the actual shapes without fitting:
