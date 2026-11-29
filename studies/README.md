@@ -165,6 +165,10 @@ bounds and modeled close timing; actual quotes, measured spin and calibrated liv
 Sampled density is distinct from unresolved interval mass. Settings, paths, weights, endpoint samples and per-frame decisions
 are in `data/mesh.json`, with a bounded numerical snapshot for presentation-only replay.
 
+In the [saved real example](historical/data/mesh.json), none of the 2,048 sampled launch paths matches the observed prefix at frame 92 (1.53 seconds).
+The separate current-state row still has 16 landed simulations and approximate P(right) = 0.4375. Full-history bounds remain
+[0, 1], so the bound-based call abstains. A finer grid alone has not resolved this example's loss of whole-history support.
+
 For synthetic motion with explicit truth:
 
 ```bash
