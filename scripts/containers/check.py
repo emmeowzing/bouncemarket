@@ -128,7 +128,9 @@ def automation_logging_check(command: list[str]) -> None:
     )
     assert result.returncode == 2, result.stderr
     assert "INFO Starting auto-bet command" in result.stdout
-    assert "Local file/tool operation failed" in result.stderr and "Starting auto-bet command" not in result.stderr
+    # Artifact admission rejects the missing model before credentials are resolved; this is a validation error, not file I/O.
+    assert "Portable forecast artifacts" in result.stderr and "ERROR" in result.stderr, result.stderr[-1000:]
+    assert "Starting auto-bet command" not in result.stderr, result.stderr[-1000:]
 
 
 def cancellation_check(image: str) -> None:
