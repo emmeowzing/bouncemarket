@@ -4,7 +4,7 @@
 
 `pkg/bouncemarket/` is organized by ownership. `game/` handles public protocol and transport,
 `trajectories/` owns independent motion records and storage, `physics/` computes candidate dynamics,
-and `learning/` trains and evaluates CPU classifiers. `studies/` composes experiments from those layers;
+and `learning/` trains and evaluates portable device-selected classifiers. `studies/` composes experiments from those layers;
 its Brier, distribution, model, and live subpackages separate measurements from rendering.
 `visualization/` provides shared figure styling and independent per-round chart builders.
 
@@ -68,3 +68,6 @@ is not a portable expectation for Linux. Keep the reference fixture frozen when 
 CI pins action commits and shares the lockfile, runtime file, and check runner with local development.
 Quality/build and tests start independently. The final gate requires both producer jobs to succeed.
 No workflow publishes a package, tag, deployment, credential, or generated source commit.
+
+The [neural runtime guide](neural-runtime.md) separates NN latency from adaptive physical forecast cost and documents
+CPU, Metal and CUDA execution, portable artifacts and the manually dispatched GPU acceptance stage.

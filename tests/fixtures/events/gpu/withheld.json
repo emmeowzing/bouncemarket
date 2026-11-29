@@ -1,0 +1,5 @@
+{
+  "ref": "example-feature",
+  "repository": {"full_name": "example/research", "default_branch": "main", "private": false},
+  "inputs": {"runner_label": "example-gpu-t4", "cost_approved": "false"}
+}

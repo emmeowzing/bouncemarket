@@ -15,7 +15,8 @@ poetry run pre-commit run --all-files
 ```
 
 `pre-commit install` installs both commit and push hooks. The pinned ownership validator uses the declared Go toolchain
-in an isolated pre-commit environment. The application and its scientific dependencies remain CPU-only.
+in an isolated pre-commit environment. The default application environment uses CPU dependencies;
+the [optional CUDA extra](neural-runtime.md) is selected only for explicit Nvidia execution.
 
 ## Hook coverage
 

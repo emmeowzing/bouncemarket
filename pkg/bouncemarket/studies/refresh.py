@@ -362,6 +362,7 @@ def finish_refresh(settings: RefreshConfig) -> dict[str, object]:
         ValueError: If an audit event refers to a method outside the frozen inventory.
     """
     from bouncemarket.learning.datasets import dataset_rounds
+    from bouncemarket.learning.devices import execution_metadata
     from bouncemarket.learning.fingerprints import dataset_fingerprint
     from bouncemarket.studies.live.comparison import ComparisonRecorder
     from bouncemarket.studies.live.records import OnlinePrediction
@@ -399,7 +400,7 @@ def finish_refresh(settings: RefreshConfig) -> dict[str, object]:
     report: dict[str, object] = {
         "started_at": acquisition["started_at"],
         "finished_at": datetime.now(UTC).isoformat(),
-        "device": "cpu",
+        **execution_metadata(),
         "historical_training_rounds": required,
         "live_development_rounds": settings.development_rounds,
         "training_rounds": frozen["training_rounds"],

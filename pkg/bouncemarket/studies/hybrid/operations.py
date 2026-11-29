@@ -19,6 +19,7 @@ import torch
 from attrs import evolve
 
 from bouncemarket.learning.artifacts import load_model
+from bouncemarket.learning.devices import execution_metadata
 from bouncemarket.learning.fingerprints import MOTION_FINGERPRINT_CONTRACT, motion_fingerprint
 from bouncemarket.physics.calibration.contact_windows import ContactWindow, measure_contacts
 from bouncemarket.storage import publish_bytes
@@ -60,7 +61,7 @@ def runtime_digests() -> dict[str, str]:
             for name in ("records", "solver", "contact", "hypotheses", "bounds", "mesh", "mesh_records", "enclosure", "prior")
         )
         + tuple(f"physics/calibration/{name}.py" for name in ("contact_alignment", "contact_windows", "impacts", "geometry", "records"))
-        + tuple(f"learning/{name}.py" for name in ("artifacts", "features", "fingerprints", "inference", "network"))
+        + tuple(f"learning/{name}.py" for name in ("artifacts", "devices", "features", "fingerprints", "inference", "network"))
         + (
             "studies/necessity/fitting.py",
             "studies/necessity/statistics.py",
@@ -145,6 +146,7 @@ def run_hybrid_study(
         "architecture": platform.machine(),
         **{name: version(name) for name in ("numpy", "scipy", "torch")},
         "torch_threads": str(torch.get_num_threads()),
+        **execution_metadata(),
     }
     source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
     direct_model, _ = load_model(None)

@@ -9,6 +9,7 @@ import argparse
 from bouncemarket.cli.commands import (
     analysis,
     automation,
+    benchmark,
     boundary,
     brier,
     capture,
@@ -44,8 +45,11 @@ def build_parser() -> argparse.ArgumentParser:
     Returns:
         argparse.ArgumentParser: A fresh root parser with the existing commands and option ownership.
     """
-    parser = argparse.ArgumentParser(description="Bounce Market Prediction: CPU studies and explicit public-game workflows.")
+    parser = argparse.ArgumentParser(description="Bounce Market Prediction: trajectory studies and explicit public-game workflows.")
     parser.add_argument("--debug", action="store_true", help="emit diagnostic audit logs to stderr")
+    parser.add_argument(
+        "--device", choices=("cpu", "mps", "cuda", "auto"), help="neural backend; overrides BOUNCEMARKET_DEVICE (CPU default)"
+    )
     parser.add_argument(
         "--dataset-byte-budget", type=int, default=256 * 1024 * 1024, help="aggregate source-byte budget for stored datasets"
     )
@@ -54,6 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
     # Each family owns its declarations and selected handlers; root options are resolved once.
     for configure in (
         synthetic.configure,
+        benchmark.configure,
         game.configure_board,
         watch.configure,
         game.configure_orders,

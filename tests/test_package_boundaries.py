@@ -56,6 +56,7 @@ print(json.dumps(commands))
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True, timeout=20)
     assert set(json.loads(result.stdout)) == {
         "study",
+        "benchmark-neural",
         "board",
         "watch",
         "buy",

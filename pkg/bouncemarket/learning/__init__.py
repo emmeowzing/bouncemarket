@@ -1,5 +1,5 @@
 """
-Own causal features, CPU classifiers, and whole-round model evaluation.
+Own causal features, portable neural backends and whole-round model evaluation.
 """
 
 from __future__ import annotations

@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Literal
 import torch
 from torch import nn
 
+from bouncemarket.learning.devices import contact_dtype, selected_device
 from bouncemarket.physics.calibration.impacts import infer_impacts
 from bouncemarket.physics.server.bounds import Bounds
 from bouncemarket.physics.server.contact import ContactCorrection, ContactWeights
@@ -170,13 +171,16 @@ def _neural(examples: tuple[ContactExample, ...], settings: NecessitySettings, *
     """
     groups = tuple(tuple(item for item in examples if item.material == material) for material in ("pin", "wall")) if split else (examples,)
     weights = []
+    device = selected_device()
+    dtype = contact_dtype(device)
+    _LOGGER.info("Fitting contact correction on %s with %s; native physics remains float64 CPU", device.type, dtype)
     for index, group in enumerate(groups):
         counts = Counter(example.round_id for example in group)
-        inputs = torch.tensor([(item.incoming / 200, abs(item.tangent) / 200) for item in group], dtype=torch.float64, device="cpu")
-        target = torch.tensor([item.restitution for item in group], dtype=torch.float64, device="cpu")
-        normal = torch.tensor([item.incoming / 200 for item in group], dtype=torch.float64, device="cpu")
-        row_weight = torch.tensor([1 / counts[item.round_id] for item in group], dtype=torch.float64, device="cpu")
-        network = _ContactNetwork((settings.seed + index) % 2**32, settings.contact_hidden_units)
+        inputs = torch.tensor([(item.incoming / 200, abs(item.tangent) / 200) for item in group], dtype=dtype, device=device)
+        target = torch.tensor([item.restitution for item in group], dtype=dtype, device=device)
+        normal = torch.tensor([item.incoming / 200 for item in group], dtype=dtype, device=device)
+        row_weight = torch.tensor([1 / counts[item.round_id] for item in group], dtype=dtype, device=device)
+        network = _ContactNetwork((settings.seed + index) % 2**32, settings.contact_hidden_units).to(device=device, dtype=dtype)
         optimizer = torch.optim.Adam(network.parameters(), lr=0.01, weight_decay=0.0001)
         for _ in range(settings.epochs):
             optimizer.zero_grad()

@@ -2,17 +2,17 @@
   "report_sha256": "8b2a2ca558dfee72f91ff8c61b09f1012ff0a7dabb2c3022787f9df8c7a4da87",
   "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
   "renderer_sha256": {
-    "studies/necessity/rendering.py": "4235c902d3d1fd81cb753b583827a0e4a14f4c916c65ec58248e53584c233255",
+    "studies/necessity/rendering.py": "e0674cc394fcfbcd872294b125190242de4e537d1896c928e2057039d40bf98e",
     "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
     "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6"
   },
   "artifacts": {
     "decision-value.png": "c1ee7456654a1ab995273b6eceb43db153ecd9fc395edb68f44cdf8683e33d91",
     "paired-gains.png": "1594b8047f7fa17cdc41ca74265bef45caaa0e8f41a906b1cf0d6a04623c491a",
-    "uncertainty-budget.png": "3ac26afa3617ec7f93f830a3015a9ccb7172a368f09ebc0285b08f73e8b3f54b",
+    "uncertainty-budget.png": "0418162f2cf82e5c6865e0ba45624b59fc67469c85aca6b3cd8424a606e277c7",
     "contact-residuals.png": "855d133cf38d61c040962bc4e79aeb98aeb0843aa6b9f98c86eec20522c00af9",
     "metrics.csv": "931a6799a6f2e2be7ebfe4909e3de2fe1bfa92339356fa03028c570ef7a409f2",
-    "README.md": "f8c3053052f8011121eaa3f645e320eca696ec704776708d51413b14454257ee"
+    "README.md": "e2e8847f87f40d9f42b8f08a24627d02f5047277afeeb69026f09a569938b579"
   },
   "retrained": false,
   "recollected": false,

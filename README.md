@@ -283,18 +283,22 @@ See [package responsibilities and protocol details](docs/development.md).
 
 ## Inputs
 
-| Input                                    | Scope           | Required           | Default                        | Configuration location                                 |
-| ---------------------------------------- | --------------- | ------------------ | ------------------------------ | ------------------------------------------------------ |
-| `BOUNCEMARKET_PLAYER_ID`                 | Player commands | Browser option     | None                           | Secret-manager supplied process environment            |
-| `--base-url`                             | Game commands   | Yes                | None                           | Explicit HTTPS origin argument                         |
-| `--seed`                                 | `study`         | No                 | `7`                            | Argument                                               |
-| `--train-samples`, `--test-samples`      | `study`         | No                 | `1024`, `256`                  | Arguments, each 32-100000                              |
-| `--epochs`, `--threads`                  | `study`         | No                 | `100`, `1`                     | Arguments, bounded at 1000 epochs and 64 threads       |
-| `--events`, `--seconds`                  | `watch`         | No                 | `10`, `30`                     | Arguments, bounded at 1000000 events and 3600 seconds  |
-| `--debug`                                | All commands    | No                 | Disabled                       | Root argument, before the subcommand                   |
-| `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH` | Validation      | Supplied by runner | Synthetic pull request locally | `scripts/check.py` replay environment                  |
-| `BOUNCEMARKET_CONTAINER_PUBLICATION`     | Image delivery  | No                 | Disabled                       | GitHub Actions repository variable, exact value `true` |
-| `MPLCONFIGDIR`                           | Plotting        | No                 | `.cache/matplotlib/`           | Standard process environment                           |
+Neural inference and fitting support explicit CPU, Metal and CUDA selection. See
+[GPU execution and completed-work benchmarks](docs/neural-runtime.md) for setup, precision and opt-in CI.
+
+| Input                                    | Scope            | Required           | Default                        | Configuration location                                 |
+| ---------------------------------------- | ---------------- | ------------------ | ------------------------------ | ------------------------------------------------------ |
+| `BOUNCEMARKET_PLAYER_ID`                 | Player commands  | Browser option     | None                           | Secret-manager supplied process environment            |
+| `BOUNCEMARKET_DEVICE`                    | Neural execution | No                 | `cpu`                          | Process environment; root `--device` overrides it      |
+| `--base-url`                             | Game commands    | Yes                | None                           | Explicit HTTPS origin argument                         |
+| `--seed`                                 | `study`          | No                 | `7`                            | Argument                                               |
+| `--train-samples`, `--test-samples`      | `study`          | No                 | `1024`, `256`                  | Arguments, each 32-100000                              |
+| `--epochs`, `--threads`                  | `study`          | No                 | `100`, `1`                     | Arguments, bounded at 1000 epochs and 64 threads       |
+| `--events`, `--seconds`                  | `watch`          | No                 | `10`, `30`                     | Arguments, bounded at 1000000 events and 3600 seconds  |
+| `--debug`                                | All commands     | No                 | Disabled                       | Root argument, before the subcommand                   |
+| `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH` | Validation       | Supplied by runner | Synthetic pull request locally | `scripts/check.py` replay environment                  |
+| `BOUNCEMARKET_CONTAINER_PUBLICATION`     | Image delivery   | No                 | Disabled                       | GitHub Actions repository variable, exact value `true` |
+| `MPLCONFIGDIR`                           | Plotting         | No                 | `.cache/matplotlib/`           | Standard process environment                           |
 
 The first offline study requires no environment inputs. Stream budgets can exceed their wall-clock limit by at most a socket read timeout.
 An encrypted generated observer can replace a browser credential; see [the configuration and precedence](docs/research.md#configurable-observer-identity).

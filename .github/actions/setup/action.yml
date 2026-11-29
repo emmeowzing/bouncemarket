@@ -1,5 +1,10 @@
 name: Locked Python setup
 description: Install the selected Python and committed Poetry environment.
+inputs:
+  extras:
+    description: Optional locked dependency extra; empty preserves the CPU installation
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -18,6 +23,15 @@ runs:
           pyproject.toml
           poetry.toml
           .github/actions/setup/action.yml
+          ${{ inputs.extras == 'cuda' && '.github/workflows/stage-gpu.yml' || 'poetry.toml' }}
     - name: Synchronize locked dependencies and current package
       shell: bash
-      run: poetry sync
+      env:
+        POETRY_EXTRAS: ${{ inputs.extras }}
+      run: |
+        arguments=()
+        if [[ -n "$POETRY_EXTRAS" ]]; then
+            arguments+=(--extras "$POETRY_EXTRAS")
+        fi
+        printf 'INFO Synchronizing locked project dependencies\n' >&2
+        poetry sync "${arguments[@]}"

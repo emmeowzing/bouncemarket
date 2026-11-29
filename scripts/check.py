@@ -277,6 +277,20 @@ def validate_event_routes() -> None:
             payload = json.loads((fixtures / (trigger + ".json")).read_bytes())
             if payload.get("repository", {}).get("full_name") != "example/research":
                 raise ValueError("Container-maintenance fixtures must use a synthetic repository")
+    gpu_path = _ROOT / ".github/workflows/gpu.yml"
+    if gpu_path.exists():
+        gpu = yaml.safe_load(gpu_path.read_text())
+        if set(gpu["on"]) != {"workflow_dispatch"}:
+            raise ValueError("GPU execution must remain an explicitly dispatched pipeline")
+        for gpu_scenario, approved in (("approved", "true"), ("withheld", "false")):
+            fixture = _ROOT / f"tests/fixtures/events/gpu/{gpu_scenario}.json"
+            payload = json.loads(fixture.read_bytes())
+            if (
+                payload.get("repository", {}).get("full_name") != "example/research"
+                or payload.get("inputs", {}).get("cost_approved") != approved
+                or payload.get("inputs", {}).get("runner_label") != "example-gpu-t4"
+            ):
+                raise ValueError("GPU replay fixtures must preserve synthetic runner identity and explicit cost approval")
     for name in markdown_paths():
         path = _ROOT / name
         if path.name.casefold() == "readme.md" and _CONTENTS_MARKER not in path.read_text(encoding="utf-8"):
@@ -384,7 +398,7 @@ def main() -> int:
     """
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--suite", choices=("quality", "test", "build", "all"))
+    selection.add_argument("--suite", choices=("quality", "test", "gpu", "build", "all"))
     selection.add_argument("--check", choices=_QUALITY_CHECKS, action="append", help="run only this named hook; repeat to combine checks")
     parser.add_argument("--write", action="store_true", help="update README contents; valid only with --check documentation-contents")
     parser.add_argument("--event", choices=_EVENTS, default="pull_request")
@@ -421,6 +435,12 @@ def main() -> int:
     commands: list[list[str]] = []
     if suite in {"test", "all"}:
         commands.append([sys.executable, "-m", "pytest"])
+    if suite == "gpu":
+        if environment.get("BOUNCEMARKET_TEST_DEVICE") not in {"mps", "cuda"}:
+            logging.error("GPU acceptance requires explicit BOUNCEMARKET_TEST_DEVICE=mps or cuda; fallback is forbidden")
+            return 2
+        environment["GITHUB_EVENT_PATH"] = str(_ROOT / "tests/fixtures/events/gpu/approved.json")
+        commands.append([sys.executable, "-m", "pytest", "tests/test_accelerators.py", "--no-cov", "--junitxml=build/gpu-tests.xml"])
     if suite in {"build", "all"}:
         commands.append(["poetry", "build"])
         # Poetry must select this checkout rather than a parent process's active environment.

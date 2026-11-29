@@ -1,0 +1,26 @@
+name: Manual GPU validation
+run-name: GPU validation on ${{ inputs.runner_label }}
+"on":
+  workflow_dispatch:
+    inputs:
+      runner_label:
+        description: Existing approved Linux x64 Nvidia runner label; no runner is provisioned
+        required: true
+        type: string
+      cost_approved:
+        description: Explicitly approve this GPU job's runner charges (Linux GitHub T4 list price $0.052/min)
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: gpu-validation-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: ${{ inputs.cost_approved }}
+    uses: ./.github/workflows/stage-gpu.yml
+    with:
+      source_revision: ${{ github.sha }}
+      runner_label: ${{ inputs.runner_label }}

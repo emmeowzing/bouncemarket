@@ -1,5 +1,5 @@
 """
-Load strict finite CPU model weights and training provenance from JSON.
+Load strict finite portable model weights and training provenance from JSON.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ import cattrs
 import numpy as np
 import torch
 
+from bouncemarket.learning.devices import resolve_device, selected_device
 from bouncemarket.learning.features import FeatureSpec
 from bouncemarket.learning.fingerprints import MOTION_FINGERPRINT_CONTRACT
 from bouncemarket.learning.network import LEGACY_NETWORK, NetworkSpec, PathClassifier
@@ -20,22 +21,23 @@ from bouncemarket.trajectories.serialization import record_converter
 __all__ = ["load_model"]
 
 
-def load_model(path: Path | None = None) -> tuple[PathClassifier, tuple[str, ...]]:
+def load_model(path: Path | None = None, *, device: str | None = None) -> tuple[PathClassifier, tuple[str, ...]]:
     """
-    Load only the fixed CPU classifier's finite JSON tensor shapes.
+    Validate portable JSON tensor shapes on CPU, then place the model on the requested device.
 
     Args:
         path (Path | None): Previously saved model JSON, at most one MiB; None selects the packaged portable default.
+        device (str | None): Explicit runtime backend, or None for the central process selection; JSON remains portable.
 
     Returns:
-        tuple[PathClassifier, tuple[str, ...]]: CPU model and original training-round identities.
+        tuple[PathClassifier, tuple[str, ...]]: Device-resident model and original training-round identities.
 
     Raises:
         ValueError: If metadata, keys, tensor shapes, or numerical values are invalid.
     """
     if path is None:
         with as_file(files("bouncemarket").joinpath("assets/default-model.json")) as default:
-            return load_model(default)
+            return load_model(default, device=device)
     with path.open("rb") as stream:
         data = stream.read(1024 * 1024 + 1)
     if len(data) > 1024 * 1024:
@@ -106,5 +108,6 @@ def load_model(path: Path | None = None) -> tuple[PathClassifier, tuple[str, ...
             raise ValueError("Model contains invalid tensor values or shapes")
         state[name] = torch.tensor(values, dtype=torch.float32, device="cpu")
     model.load_state_dict(state, strict=True)
+    model.to(resolve_device(device) if device is not None else selected_device())
     model.eval()
     return model, tuple(payload["training_rounds"])
