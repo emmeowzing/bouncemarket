@@ -1,0 +1,224 @@
+{
+  "traces": {
+    "6e43ca46e80d49aeb312107cc548311c-000001": {
+      "rounding": [],
+      "calibration": [
+        {
+          "fraction_right": 0.6666666666666666,
+          "interval": {
+            "lower": 0.09429932405024613,
+            "upper": 0.9915962413403874,
+            "samples": 3,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 0,
+          "probability_bin": 5
+        },
+        {
+          "fraction_right": 0.8888888888888888,
+          "interval": {
+            "lower": 0.517503485082663,
+            "upper": 0.9971908632534006,
+            "samples": 9,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 1,
+          "probability_bin": 5
+        }
+      ]
+    },
+    "6e43ca46e80d49aeb312107cc548311c-000002": {
+      "rounding": [],
+      "calibration": [
+        {
+          "fraction_right": 0.8888888888888888,
+          "interval": {
+            "lower": 0.517503485082663,
+            "upper": 0.9971908632534006,
+            "samples": 9,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 1,
+          "probability_bin": 5
+        },
+        {
+          "fraction_right": 0.5,
+          "interval": {
+            "lower": 0.01257911709342506,
+            "upper": 0.9874208829065749,
+            "samples": 2,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 4,
+          "probability_bin": 5
+        }
+      ]
+    },
+    "6e43ca46e80d49aeb312107cc548311c-000003": {
+      "rounding": [],
+      "calibration": [
+        {
+          "fraction_right": 0.8888888888888888,
+          "interval": {
+            "lower": 0.517503485082663,
+            "upper": 0.9971908632534006,
+            "samples": 9,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 1,
+          "probability_bin": 5
+        },
+        {
+          "fraction_right": 0.8888888888888888,
+          "interval": {
+            "lower": 0.517503485082663,
+            "upper": 0.9971908632534006,
+            "samples": 9,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 1,
+          "probability_bin": 5
+        }
+      ]
+    }
+  },
+  "training_motion_contract": "not-fitted",
+  "depth_intervals": [
+    {
+      "depth": 0.1,
+      "accuracy": {
+        "lower": 0.5549838829718047,
+        "upper": 0.9974714214555382,
+        "samples": 10,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.25,
+        "upper": 0.25,
+        "samples": 10,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.2,
+      "accuracy": {
+        "lower": 0.2835820638819106,
+        "upper": 0.9949492366205319,
+        "samples": 5,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.25,
+        "upper": 0.25,
+        "samples": 5,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.3,
+      "accuracy": {
+        "lower": 0.2835820638819106,
+        "upper": 0.9949492366205319,
+        "samples": 5,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.25,
+        "upper": 0.25,
+        "samples": 5,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.4,
+      "accuracy": {
+        "lower": 0.2835820638819106,
+        "upper": 0.9949492366205319,
+        "samples": 5,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.25,
+        "upper": 0.25,
+        "samples": 5,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.5,
+      "accuracy": {
+        "lower": 0.2924017738212867,
+        "upper": 1.0,
+        "samples": 3,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.25,
+        "upper": 0.25,
+        "samples": 3,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.6,
+      "accuracy": {
+        "lower": 0.025000000000000022,
+        "upper": 1.0,
+        "samples": 1,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": null,
+        "upper": null,
+        "samples": 1,
+        "method": "unavailable: fewer than two independent drops"
+      }
+    },
+    {
+      "depth": 0.7,
+      "accuracy": {
+        "lower": 0.025000000000000022,
+        "upper": 1.0,
+        "samples": 1,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": null,
+        "upper": null,
+        "samples": 1,
+        "method": "unavailable: fewer than two independent drops"
+      }
+    },
+    {
+      "depth": 0.8,
+      "accuracy": {
+        "lower": null,
+        "upper": null,
+        "samples": 0,
+        "method": "unavailable: no independent drops"
+      },
+      "brier_score": {
+        "lower": null,
+        "upper": null,
+        "samples": 0,
+        "method": "unavailable: fewer than two independent drops"
+      }
+    },
+    {
+      "depth": 0.9,
+      "accuracy": {
+        "lower": null,
+        "upper": null,
+        "samples": 0,
+        "method": "unavailable: no independent drops"
+      },
+      "brier_score": {
+        "lower": null,
+        "upper": null,
+        "samples": 0,
+        "method": "unavailable: fewer than two independent drops"
+      }
+    }
+  ],
+  "scope": "Point forecasts remain the original online commitments. Calibration bands are retrospective held-out outcome-frequency intervals with the plotted drop excluded, not originally issued probabilities or trading bounds. Rounding sensitivity is unavailable without the exact original fixed NN. Accuracy intervals are exact binomial; Brier intervals use 1000 seeded independent-drop bootstrap replicates. Intervals are pointwise. Legacy or unavailable training-motion bindings leave calibration unassessed."
+}

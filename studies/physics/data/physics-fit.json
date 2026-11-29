@@ -1,0 +1,70 @@
+{
+  "calibration": {
+    "parameters": {
+      "gravity": 403.85125184083995,
+      "horizontal_acceleration": -0.9499263623965652,
+      "linear_drag": 7.93038125478628e-23,
+      "quadratic_drag": 1.0102789427602063e-24,
+      "wind_x": 0.0,
+      "wind_y": 0.0,
+      "pin_restitution": 0.6625633019075662,
+      "wall_restitution": 0.8512073130839397,
+      "friction": 0.0,
+      "magnus": 0.0
+    },
+    "flight_windows": 388,
+    "design_rank": 4,
+    "condition_number": 6.545980589098083,
+    "acceleration_rmse": 21.68771608502461,
+    "pin_impacts": 271,
+    "wall_impacts": 52,
+    "unidentified": [
+      "wind versus constant acceleration",
+      "friction versus unobserved spin",
+      "Magnus lift versus unobserved spin",
+      "unknown server integrator",
+      "measurement noise versus process noise",
+      "apparent contact energy gain; restitution estimate exceeds passive model"
+    ],
+    "training_rounds": [
+      "09080714700041fda2f51f9c647f31c1-000004",
+      "09080714700041fda2f51f9c647f31c1-000017",
+      "replay-FYv-qiLU",
+      "09080714700041fda2f51f9c647f31c1-000005",
+      "09080714700041fda2f51f9c647f31c1-000018",
+      "09080714700041fda2f51f9c647f31c1-000008",
+      "09080714700041fda2f51f9c647f31c1-000014",
+      "09080714700041fda2f51f9c647f31c1-000021",
+      "09080714700041fda2f51f9c647f31c1-000016",
+      "09080714700041fda2f51f9c647f31c1-000010",
+      "09080714700041fda2f51f9c647f31c1-000002",
+      "09080714700041fda2f51f9c647f31c1-000020",
+      "09080714700041fda2f51f9c647f31c1-000009",
+      "09080714700041fda2f51f9c647f31c1-000007",
+      "09080714700041fda2f51f9c647f31c1-000012",
+      "09080714700041fda2f51f9c647f31c1-000011"
+    ]
+  },
+  "held_out_rounds": [
+    {
+      "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+      "position_rmse_pixels": 0.05602520138573621
+    },
+    {
+      "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+      "position_rmse_pixels": 0.0621989459931342
+    },
+    {
+      "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+      "position_rmse_pixels": 0.06945325659625713
+    },
+    {
+      "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+      "position_rmse_pixels": 0.06257457156509105
+    },
+    {
+      "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+      "position_rmse_pixels": 0.06846583369420355
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+---
+name: bouncemarket-research
+description: Run and maintain CPU trajectory research and explicit public-game workflows from this checkout.
+---
+
+# Bounce Market Prediction
+
+Use this existing checkout with its selected Python and committed Poetry lockfile.
+Implementation lives under `pkg/bouncemarket/`, tests under `tests/`, and tooling under `scripts/`.
+The package separates `cli/`, `game/`, `trajectories/`, `physics/`, `learning/`, `studies/`, and `visualization/`.
+Keep scientific calculations independent of CLI namespaces, and preserve lightweight help at every command leaf.
+See [package responsibilities](docs/development.md#package-responsibilities) before moving definitions or source receipt inputs.
+
+## First useful workflow
+
+```bash
+poetry sync
+poetry run bouncemarket study
+```
+
+This runs a bounded synthetic CPU experiment with JSON output and stderr audit logs.
+The offline control and simulation commands use the reviewed real 90-pin layout. Preserve its packaged provenance and reject
+physical geometry drift before public research; synthetic test evidence remains separate from live observations.
+Read [the README](README.md) for inputs and [development](docs/development.md) for the observed protocol.
+Help must remain available without importing PyTorch or contacting the game.
+
+The root multi-stage Dockerfile provides production and development targets with non-root users and Tini.
+Use [container workflows](docs/containers.md) and the profiles in `services/cli-compose.yaml`.
+Keep the default-deny build context free of credentials, host environments, captures, Git history and study archives.
+Run the maintained image acceptance CLI against both built targets; never test containers with real game orders.
+
+For frame capture, physical tracing, noise/delay diagnostics, stored-round training, and optional full-round plots,
+follow [trajectory research](docs/research.md). A round starts at the first drop and finishes only after bottom contact
+and a newly published market result. Keep every reset independent, including training/test assignment and derivatives.
+
+## Game operations
+
+`board` reads public geometry. `watch` opens an explicit bounded stream and discards private event types.
+`capture` collects public round projections through the existing player stream without placing orders.
+`player-key` can generate a separate username-keyed observer with a secret salt encrypted to an existing GnuPG key.
+Keep generated inputs under ignored `.config/local/`, preserve existing generations, and never emit their bearer UUID or salt.
+`buy` and interactive `play` can spend the existing player's game points. Invoke them only when the requested task authorizes player actions.
+Never execute orders as a test or treat a timeout as proof of rejection. No automatic order retry is permitted.
+Obtain `BOUNCEMARKET_PLAYER_ID` from the established secret-manager environment. Never retain it in source, logs, fixtures, or arguments.
+Alternatively select the encrypted observer with `--player-key` or `BOUNCEMARKET_PLAYER_KEY`; an explicitly present browser UUID wins.
+`live-test` commits forecasts before settlement. Keep those observations separate from later offline training or replay.
+`live-test`, `evaluate`, and explicit `auto-bet` default to `assets/default-model.json`; preserve its portable JSON provenance.
+`staged-study` scores fresh batches before fitting their labels, keeps the original validation cohort fixed and exports only improved
+validation checkpoints. `--commit-best` requires a clean checkout and signs local stage checkpoints, without pushing or placing orders.
+`auto-bet` requires explicit order and worst-case game-point limits; never invoke it as a study or validation step.
+The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
+or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
+`compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.
+`brier-study` plots reliability, resolution, and uncertainty versus motion time from stored online forecasts or matched fixed-model replays.
+Keep one forecast per independent drop at each cutoff; explicit probability rounding changes the decomposed score.
+
+`refresh` re-fetches explicitly selected historical segments, fits CPU methods on real development rounds,
+and commits all fixed methods' left/right forecasts during one later live collection before rendering local studies.
+Use a new output directory and retain explicit abstentions, interval bounds, shared cohorts, and training-motion exclusions.
+See [the complete local refresh](docs/research.md#complete-local-refresh) for the one-shot command and artifact inventory.
+
+Keep plots directly under `studies/<study-name>/`, reports and raw records under that study's `data/`, and acquisition dates beneath `data/`.
+`render-studies` restyles saved measurements and fixed models without collection or training. `mesh-study` renders adaptive-launch
+and spatial-probability GIFs; resolution changes numerical budgets, while slowdown also increases sampled detail.
+`launch-study`, `contact-study`, and `corner-study` separate observed launch drift, material hypotheses, and symmetric reversal evidence.
+See [the study guide](studies/README.md). Maintain white backgrounds and a separate readable title and question on every figure.
+`index-studies` refreshes owned per-study README navigation; preserve the manually authored root guide.
+`render-studies --motion-only` refreshes existing per-round motion/spin views with their saved calibrations and retained contact grids.
+Label angular velocity in radians per second as candidate simulation; position-only captures leave measured spin unavailable.
+Preserve launch-time alignment, the explicit initial-spin assumption, source bindings and the published solver's absence of spin state.
+`render-studies --staged-report PATH --output STUDY` replays all staged score prefixes and writes source/palette/artifact receipts.
+`render-studies --uncertainty-only` refreshes organized saved NN, live, corner, distribution, Brier and motion figures, checking
+original point measurements and owned artifact bindings. Keep coordinate-rounding sensitivity distinct from held-out sampling
+and calibration intervals; empty or unbound evidence stays unavailable. See [uncertainty](docs/uncertainty.md).
+`minimal-study` runs separate five-parameter standalone-classification and contact-correction tracks from the retained necessity
+partitions, with seven/nine-parameter feature controls. Freeze weights before outer-test evaluation and label reuse exploratory.
+See [minimal neural networks](docs/minimal-nn.md); no live collection or default replacement is implied.
+`hybrid-study` reuses the retained whole-drop partitions for native contact reconstruction, fixed-width/exact-capacity depth sweeps,
+selection-only pre-close Brier and reserved calibration. Its portable artifact works with existing live `--model` inputs and bounded
+automation. Keep finite rolling-history state support separate from continuous launch enclosures and sampling/calibration intervals.
+Use [the hybrid guide](docs/hybrid-contact.md); fresh confirmation is reserved and no default promotion follows from local MSE.
+Retain every reviewed study input and report in Git. Packages exclude `studies/`; the signed release attaches a separate complete archive.
+`index-studies` maintains the reviewed plain-language learning path from basic motion through advanced physical hypotheses.
+Keep evidence directories stable and update the catalog when adding a study; preserve manual findings and unclassified outputs.
+
+## Validation
+
+Use Node from `.tool-versions` and install the development parsers with `npm --prefix scripts/documentation ci --ignore-scripts`.
+The [hook suite](docs/hooks.md) exposes each quality check independently; CI uses its read-only manual stage.
+
+```bash
+poetry run python scripts/check.py
+poetry run pre-commit run --all-files
+```
+
+Preserve CPU-only tensor placement, independent held-out trajectories, strict types, bounded streams,
+sanitized diagnostics, explicit client ownership, and machine-readable stdout.
+Change a protocol schema and its positive and negative synthetic fixtures together.
+Review packaged schemas and exclude tests and runtime captures from distributions.
+
+This is an unreleased research checkout. Builds are local artifacts; publishing packages, tags, or releases requires explicit authorization.
+Signed version tags use the [PyPI pipeline](docs/publishing.md); branch pushes do not upload packages.
+Standalone outcome-classifier architecture and optimizer defaults live in the static `NETWORK_SETTINGS` map in `learning/network.py`.
+Preserve saved network contracts and legacy loading when changing those defaults.
+`train --hidden-layers` overrides each hidden width for one fit; feature inputs and the one-logit binary head remain contract-derived.
+`matrix-study` collects the full real training target before any fitting, freezes every method, then acquires a separate shared live test.
+Its status/results leaves are read-only; keep source/settings pinned during a resumable run. See [the matrix guide](docs/model-matrix.md).
+`necessity-study` compares zero-weight published physics, one shared contact coefficient and a tiny shared contact correction NN.
+Keep whole-drop training, material-selection and outer-test partitions separate; use the same branch mesh and forecast budgets.
+Its calls use conditional probability bounds and hypothetical costs, with unresolved/late forecasts abstaining. See [the guide](docs/nn-necessity.md).
+`boundary-study` reuses the earlier test partition and validation-only launch illustrations without collecting or fitting.
+Keep uniform/boundary refinement and single/mass readouts distinct, unfinished point mass explicit, and zoom weights relative to the
+original prior. Compare Brier on common before-close cohorts with neutral fallback at identical runtime allowances. Its four unfitted
+controls also belong to the 157-method live matrix. See [the boundary guide](docs/boundary-sensitivity.md).
+See [contribution guidance](CONTRIBUTING.md) and [security reporting](SECURITY.md).

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Observed public game update projection",
+  "type": "object",
+  "required": ["dropping", "betting_open", "prices"],
+  "$defs": {
+    "prices": {
+      "type": "object",
+      "required": ["left", "right"],
+      "properties": {
+        "left": {"type": "number", "minimum": 0, "maximum": 1},
+        "right": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    }
+  },
+  "properties": {
+    "dropping": {"type": "boolean"},
+    "betting_open": {"type": "boolean"},
+    "prices": {"$ref": "#/$defs/prices"},
+    "costs": {"anyOf": [{"$ref": "#/$defs/prices"}, {"type": "null"}]},
+    "frame": {"type": ["integer", "null"], "minimum": 0},
+    "first_position": {"type": ["integer", "null"], "minimum": 0},
+    "last_bucket": {"enum": ["left", "right", null]},
+    "positions": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "array",
+        "prefixItems": [{"type": "number"}, {"type": "number"}],
+        "minItems": 2,
+        "maxItems": 2
+      }
+    }
+  }
+}

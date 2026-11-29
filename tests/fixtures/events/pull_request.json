@@ -1,0 +1,1 @@
+{"action":"synchronize","number":1,"pull_request":{"number":1,"base":{"ref":"master"},"head":{"ref":"feature/synthetic"}},"repository":{"full_name":"example/research"}}

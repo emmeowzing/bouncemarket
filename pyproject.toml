@@ -1,0 +1,127 @@
+[project]
+name = "bouncemarket-research"
+version = "0.1.0.dev0"
+description = "CPU trajectory modeling, live forecasts, and probability studies for Bounce Market"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Emma Doyle" }]
+readme = "README.md"
+requires-python = ">=3.14,<=3.15"
+dynamic = ["dependencies"]
+keywords = ["bounce-market", "trajectory", "physics", "probability", "pytorch", "cpu"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/emmeowzing/bouncemarket"
+Repository = "https://github.com/emmeowzing/bouncemarket"
+Documentation = "https://github.com/emmeowzing/bouncemarket#readme"
+Issues = "https://github.com/emmeowzing/bouncemarket/issues"
+
+[tool.poetry]
+packages = [{ include = "bouncemarket", from = "pkg" }]
+exclude = ["studies/**", "captures/**", "build/**"]
+include = [
+    { path = "pkg/bouncemarket/schemas/*.json", format = ["sdist", "wheel"] },
+    { path = "pkg/bouncemarket/assets/*.json", format = ["sdist", "wheel"] },
+]
+
+[tool.poetry.dependencies]
+attrs = "26.1.0"
+cattrs = "26.2.1"
+httpx = "0.29.0"
+jsonschema = "4.26.0"
+numpy = "2.5.5"
+rich = "15.0.0"
+matplotlib = "3.11.2"
+pillow = "13.0.0"
+scipy = "1.18.1"
+pymunk = "7.4.0"
+torch = [
+    { version = "2.15.0+cpu", source = "pytorch-cpu", markers = "sys_platform == 'linux'" },
+    { version = "2.15.0", markers = "sys_platform != 'linux'" },
+]
+
+[tool.poetry.group.dev.dependencies]
+hypothesis = "6.170.22"
+mypy = "2.4.1"
+pre-commit = "4.7.0"
+pydoclint = "0.12.0"
+pydocstyle = "6.3.0"
+pytest = "9.2.0"
+pytest-cov = "7.1.0"
+ruff = "0.17.6"
+types-jsonschema = "4.26.0.20261006"
+mdformat-toc = "0.5.0"
+mdformat-gfm = "1.0.0"
+mdformat-frontmatter = "2.2.0"
+actionlint-py = "1.7.12.25"
+shellcheck-py = "0.11.0.1"
+referencing = "0.37.0"
+pyyaml = "6.0.4"
+types-pyyaml = "6.0.12.20261122"
+scipy-stubs = "1.18.1.1"
+twine = "7.0.0"
+
+[project.scripts]
+bouncemarket = "bouncemarket.cli:main"
+
+[[tool.poetry.source]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+priority = "explicit"
+
+[build-system]
+requires = ["poetry-core==2.5.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 140
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "D"]
+ignore = ["D200", "D202", "D212"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["pkg", "tests", "scripts"]
+
+[tool.pydocstyle]
+convention = "google"
+add-select = ["D213"]
+add-ignore = ["D200", "D202", "D212"]
+
+[tool.pydoclint]
+style = "google"
+allow-init-docstring = true
+arg-type-hints-in-docstring = true
+check-return-types = true
+require-return-section-when-returning-nothing = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config --cov=bouncemarket --cov-report=term-missing --cov-report=xml:build/coverage.xml"
+
+[tool.coverage.run]
+branch = true
+source = ["bouncemarket"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true

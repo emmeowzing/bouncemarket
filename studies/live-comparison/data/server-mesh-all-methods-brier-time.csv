@@ -1,0 +1,2 @@
+method,seconds,rounds,probability_groups,singleton_groups,reliability,resolution,uncertainty,brier_score,raw_brier_score,maximum_age_seconds
+Committed live server-mesh,0.6166666666666667,10,1,0,0.16000000000000003,0.0,0.08999999999999998,0.25,0.25,0.5833333333333334

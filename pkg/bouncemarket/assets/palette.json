@@ -1,0 +1,20 @@
+{
+  "scope": "Tiger Lily Plants",
+  "source": "Public Tiger Lily Plants site colors, selected for this project by its author",
+  "source_url": "https://tiger-lily-plants.com/assets/main.css?v=1795120454",
+  "source_sha256": "bcf8d3eaab830de2903f9db536061ac646ba5996d2dea84a793cec134b38a8f1",
+  "base_background": "#14110F",
+  "base_surface": "#241A15",
+  "base_primary": "#C44A11",
+  "base_primary_dark": "#8F2E08",
+  "base_accent": "#C9971A",
+  "base_secondary": "#2F6B2E",
+  "base_text": "#F5E6D8",
+  "foreground": "#241A15",
+  "background": "#FFFFFF",
+  "primary": "#C44A11",
+  "secondary": "#C9971A",
+  "tertiary": "#618A59",
+  "grid": "#DDD5CE",
+  "derivation": "White plotting canvas with base_surface text; tertiary mixes base_secondary with 25 percent base_text in sRGB, rounded half up; pale warm grid preserves the brand hue"
+}

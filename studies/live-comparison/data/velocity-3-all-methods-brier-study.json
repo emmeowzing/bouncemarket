@@ -1,0 +1,1311 @@
+{
+  "study": {
+    "round_ids": [
+      "6e43ca46e80d49aeb312107cc548311c-000001",
+      "6e43ca46e80d49aeb312107cc548311c-000002",
+      "6e43ca46e80d49aeb312107cc548311c-000003",
+      "6e43ca46e80d49aeb312107cc548311c-000004",
+      "6e43ca46e80d49aeb312107cc548311c-000005",
+      "6e43ca46e80d49aeb312107cc548311c-000006",
+      "6e43ca46e80d49aeb312107cc548311c-000007",
+      "6e43ca46e80d49aeb312107cc548311c-000008",
+      "6e43ca46e80d49aeb312107cc548311c-000009",
+      "6e43ca46e80d49aeb312107cc548311c-000010"
+    ],
+    "probability_decimals": null,
+    "time_step": 0.25,
+    "curves": [
+      {
+        "label": "Committed live velocity-3",
+        "mode": "online_committed",
+        "forecast_sha256": "42850e1cbf6f9e9cecd6e302aececac0f2479a35ce9bc9c6b4be0c817b0ecc90",
+        "points": [
+          {
+            "seconds": 0.6166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.45939651119079394,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.45939651119079394,
+              "raw_brier_score": 0.45939651119079394
+            },
+            "selected_frames": [
+              4,
+              36,
+              37,
+              2,
+              2,
+              37,
+              37,
+              37,
+              32,
+              2
+            ],
+            "maximum_age_seconds": 0.5833333333333334,
+            "forecasts": [
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+                "frame": 4,
+                "seconds": 0.06666666666666667,
+                "probability_right": 0.13094650208950043,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+                "frame": 36,
+                "seconds": 0.6,
+                "probability_right": 0.4123861491680145,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.22910816967487335,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+                "frame": 2,
+                "seconds": 0.03333333333333333,
+                "probability_right": 0.34199997782707214,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+                "frame": 2,
+                "seconds": 0.03333333333333333,
+                "probability_right": 0.33478203415870667,
+                "outcome": 0
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.45341062545776367,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.22494196891784668,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.17861446738243103,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+                "frame": 32,
+                "seconds": 0.5333333333333333,
+                "probability_right": 0.5075982809066772,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+                "frame": 2,
+                "seconds": 0.03333333333333333,
+                "probability_right": 0.2668592929840088,
+                "outcome": 1
+              }
+            ]
+          },
+          {
+            "seconds": 0.8666666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.41500814750215953,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.41500814750215953,
+              "raw_brier_score": 0.41500814750215953
+            },
+            "selected_frames": [
+              40,
+              36,
+              37,
+              38,
+              38,
+              37,
+              37,
+              37,
+              32,
+              38
+            ],
+            "maximum_age_seconds": 0.33333333333333337,
+            "forecasts": [
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+                "frame": 40,
+                "seconds": 0.6666666666666666,
+                "probability_right": 0.2182283252477646,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+                "frame": 36,
+                "seconds": 0.6,
+                "probability_right": 0.4123861491680145,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.22910816967487335,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+                "frame": 38,
+                "seconds": 0.6333333333333333,
+                "probability_right": 0.4907258450984955,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+                "frame": 38,
+                "seconds": 0.6333333333333333,
+                "probability_right": 0.4891324043273926,
+                "outcome": 0
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.45341062545776367,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.22494196891784668,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.17861446738243103,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+                "frame": 32,
+                "seconds": 0.5333333333333333,
+                "probability_right": 0.5075982809066772,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+                "frame": 38,
+                "seconds": 0.6333333333333333,
+                "probability_right": 0.4669605493545532,
+                "outcome": 1
+              }
+            ]
+          },
+          {
+            "seconds": 1.1166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.41500814750215953,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.41500814750215953,
+              "raw_brier_score": 0.41500814750215953
+            },
+            "selected_frames": [
+              40,
+              36,
+              37,
+              38,
+              38,
+              37,
+              37,
+              37,
+              32,
+              38
+            ],
+            "maximum_age_seconds": 0.5833333333333334,
+            "forecasts": [
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+                "frame": 40,
+                "seconds": 0.6666666666666666,
+                "probability_right": 0.2182283252477646,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+                "frame": 36,
+                "seconds": 0.6,
+                "probability_right": 0.4123861491680145,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.22910816967487335,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+                "frame": 38,
+                "seconds": 0.6333333333333333,
+                "probability_right": 0.4907258450984955,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+                "frame": 38,
+                "seconds": 0.6333333333333333,
+                "probability_right": 0.4891324043273926,
+                "outcome": 0
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.45341062545776367,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.22494196891784668,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.17861446738243103,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+                "frame": 32,
+                "seconds": 0.5333333333333333,
+                "probability_right": 0.5075982809066772,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+                "frame": 38,
+                "seconds": 0.6333333333333333,
+                "probability_right": 0.4669605493545532,
+                "outcome": 1
+              }
+            ]
+          },
+          {
+            "seconds": 1.3666666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.7174752093824587,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.7174752093824587,
+              "raw_brier_score": 0.7174752093824587
+            },
+            "selected_frames": [
+              76,
+              72,
+              73,
+              74,
+              69,
+              68,
+              73,
+              73,
+              68,
+              74
+            ],
+            "maximum_age_seconds": 0.2333333333333334,
+            "forecasts": [
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+                "frame": 76,
+                "seconds": 1.2666666666666666,
+                "probability_right": 0.003140040673315525,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+                "frame": 72,
+                "seconds": 1.2,
+                "probability_right": 0.00041217112448066473,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+                "frame": 73,
+                "seconds": 1.2166666666666666,
+                "probability_right": 0.03459591418504715,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+                "frame": 74,
+                "seconds": 1.2333333333333334,
+                "probability_right": 0.16103440523147583,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+                "frame": 69,
+                "seconds": 1.15,
+                "probability_right": 0.21365341544151306,
+                "outcome": 0
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+                "frame": 68,
+                "seconds": 1.1333333333333333,
+                "probability_right": 0.02518448233604431,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+                "frame": 73,
+                "seconds": 1.2166666666666666,
+                "probability_right": 0.0058400267735123634,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+                "frame": 73,
+                "seconds": 1.2166666666666666,
+                "probability_right": 0.2326173484325409,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+                "frame": 68,
+                "seconds": 1.1333333333333333,
+                "probability_right": 0.3174663484096527,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+                "frame": 74,
+                "seconds": 1.2333333333333334,
+                "probability_right": 0.2879728078842163,
+                "outcome": 1
+              }
+            ]
+          },
+          {
+            "seconds": 1.6166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.7174752093824587,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.7174752093824587,
+              "raw_brier_score": 0.7174752093824587
+            },
+            "selected_frames": [
+              76,
+              72,
+              73,
+              74,
+              69,
+              68,
+              73,
+              73,
+              68,
+              74
+            ],
+            "maximum_age_seconds": 0.4833333333333334,
+            "forecasts": [
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+                "frame": 76,
+                "seconds": 1.2666666666666666,
+                "probability_right": 0.003140040673315525,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+                "frame": 72,
+                "seconds": 1.2,
+                "probability_right": 0.00041217112448066473,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+                "frame": 73,
+                "seconds": 1.2166666666666666,
+                "probability_right": 0.03459591418504715,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+                "frame": 74,
+                "seconds": 1.2333333333333334,
+                "probability_right": 0.16103440523147583,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+                "frame": 69,
+                "seconds": 1.15,
+                "probability_right": 0.21365341544151306,
+                "outcome": 0
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+                "frame": 68,
+                "seconds": 1.1333333333333333,
+                "probability_right": 0.02518448233604431,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+                "frame": 73,
+                "seconds": 1.2166666666666666,
+                "probability_right": 0.0058400267735123634,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+                "frame": 73,
+                "seconds": 1.2166666666666666,
+                "probability_right": 0.2326173484325409,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+                "frame": 68,
+                "seconds": 1.1333333333333333,
+                "probability_right": 0.3174663484096527,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+                "frame": 74,
+                "seconds": 1.2333333333333334,
+                "probability_right": 0.2879728078842163,
+                "outcome": 1
+              }
+            ]
+          },
+          {
+            "seconds": 1.8666666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.4853051883065153,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.4853051883065153,
+              "raw_brier_score": 0.4853051883065153
+            },
+            "selected_frames": [
+              112,
+              108,
+              104,
+              110,
+              105,
+              104,
+              109,
+              109,
+              98,
+              110
+            ],
+            "maximum_age_seconds": 0.2333333333333334,
+            "forecasts": [
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+                "frame": 112,
+                "seconds": 1.8666666666666667,
+                "probability_right": 0.08972560614347458,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+                "frame": 108,
+                "seconds": 1.8,
+                "probability_right": 0.009269939735531807,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+                "frame": 104,
+                "seconds": 1.7333333333333334,
+                "probability_right": 0.7277182936668396,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+                "frame": 110,
+                "seconds": 1.8333333333333333,
+                "probability_right": 0.43428435921669006,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+                "frame": 105,
+                "seconds": 1.75,
+                "probability_right": 0.007650662213563919,
+                "outcome": 0
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+                "frame": 104,
+                "seconds": 1.7333333333333334,
+                "probability_right": 0.23132584989070892,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+                "frame": 109,
+                "seconds": 1.8166666666666667,
+                "probability_right": 0.10682059824466705,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+                "frame": 109,
+                "seconds": 1.8166666666666667,
+                "probability_right": 0.0032658346462994814,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+                "frame": 98,
+                "seconds": 1.6333333333333333,
+                "probability_right": 0.5219900012016296,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+                "frame": 110,
+                "seconds": 1.8333333333333333,
+                "probability_right": 0.8048734664916992,
+                "outcome": 1
+              }
+            ]
+          },
+          {
+            "seconds": 2.1166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.4853051883065153,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.4853051883065153,
+              "raw_brier_score": 0.4853051883065153
+            },
+            "selected_frames": [
+              112,
+              108,
+              104,
+              110,
+              105,
+              104,
+              109,
+              109,
+              98,
+              110
+            ],
+            "maximum_age_seconds": 0.4833333333333334,
+            "forecasts": [
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+                "frame": 112,
+                "seconds": 1.8666666666666667,
+                "probability_right": 0.08972560614347458,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+                "frame": 108,
+                "seconds": 1.8,
+                "probability_right": 0.009269939735531807,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+                "frame": 104,
+                "seconds": 1.7333333333333334,
+                "probability_right": 0.7277182936668396,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+                "frame": 110,
+                "seconds": 1.8333333333333333,
+                "probability_right": 0.43428435921669006,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+                "frame": 105,
+                "seconds": 1.75,
+                "probability_right": 0.007650662213563919,
+                "outcome": 0
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+                "frame": 104,
+                "seconds": 1.7333333333333334,
+                "probability_right": 0.23132584989070892,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+                "frame": 109,
+                "seconds": 1.8166666666666667,
+                "probability_right": 0.10682059824466705,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+                "frame": 109,
+                "seconds": 1.8166666666666667,
+                "probability_right": 0.0032658346462994814,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+                "frame": 98,
+                "seconds": 1.6333333333333333,
+                "probability_right": 0.5219900012016296,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+                "frame": 110,
+                "seconds": 1.8333333333333333,
+                "probability_right": 0.8048734664916992,
+                "outcome": 1
+              }
+            ]
+          },
+          {
+            "seconds": 2.3666666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.48022253755249517,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.48022253755249517,
+              "raw_brier_score": 0.48022253755249517
+            },
+            "selected_frames": [
+              112,
+              108,
+              140,
+              110,
+              141,
+              140,
+              109,
+              109,
+              128,
+              110
+            ],
+            "maximum_age_seconds": 0.5666666666666667,
+            "forecasts": [
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+                "frame": 112,
+                "seconds": 1.8666666666666667,
+                "probability_right": 0.08972560614347458,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+                "frame": 108,
+                "seconds": 1.8,
+                "probability_right": 0.009269939735531807,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+                "frame": 140,
+                "seconds": 2.3333333333333335,
+                "probability_right": 0.7279225587844849,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+                "frame": 110,
+                "seconds": 1.8333333333333333,
+                "probability_right": 0.43428435921669006,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+                "frame": 141,
+                "seconds": 2.35,
+                "probability_right": 0.2903249263763428,
+                "outcome": 0
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+                "frame": 140,
+                "seconds": 2.3333333333333335,
+                "probability_right": 0.5815415978431702,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+                "frame": 109,
+                "seconds": 1.8166666666666667,
+                "probability_right": 0.10682059824466705,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+                "frame": 109,
+                "seconds": 1.8166666666666667,
+                "probability_right": 0.0032658346462994814,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+                "frame": 128,
+                "seconds": 2.1333333333333333,
+                "probability_right": 0.2863469123840332,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+                "frame": 110,
+                "seconds": 1.8333333333333333,
+                "probability_right": 0.8048734664916992,
+                "outcome": 1
+              }
+            ]
+          },
+          {
+            "seconds": 2.6166666666666667,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.27667475637582095,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.27667475637582095,
+              "raw_brier_score": 0.27667475637582095
+            },
+            "selected_frames": [
+              148,
+              144,
+              140,
+              146,
+              141,
+              140,
+              145,
+              145,
+              128,
+              146
+            ],
+            "maximum_age_seconds": 0.4833333333333334,
+            "forecasts": [
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+                "frame": 148,
+                "seconds": 2.466666666666667,
+                "probability_right": 0.5653818845748901,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+                "frame": 144,
+                "seconds": 2.4,
+                "probability_right": 0.37888193130493164,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+                "frame": 140,
+                "seconds": 2.3333333333333335,
+                "probability_right": 0.7279225587844849,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+                "frame": 146,
+                "seconds": 2.433333333333333,
+                "probability_right": 0.5188398957252502,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+                "frame": 141,
+                "seconds": 2.35,
+                "probability_right": 0.2903249263763428,
+                "outcome": 0
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+                "frame": 140,
+                "seconds": 2.3333333333333335,
+                "probability_right": 0.5815415978431702,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+                "frame": 145,
+                "seconds": 2.4166666666666665,
+                "probability_right": 0.3832665681838989,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+                "frame": 145,
+                "seconds": 2.4166666666666665,
+                "probability_right": 0.3844181299209595,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+                "frame": 128,
+                "seconds": 2.1333333333333333,
+                "probability_right": 0.2863469123840332,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+                "frame": 146,
+                "seconds": 2.433333333333333,
+                "probability_right": 0.4012279808521271,
+                "outcome": 1
+              }
+            ]
+          },
+          {
+            "seconds": 2.65,
+            "components": {
+              "rounds": 10,
+              "probability_groups": 10,
+              "singleton_groups": 10,
+              "reliability": 0.24327304038748254,
+              "resolution": 0.09,
+              "uncertainty": 0.08999999999999998,
+              "brier_score": 0.24327304038748254,
+              "raw_brier_score": 0.24327304038748254
+            },
+            "selected_frames": [
+              148,
+              144,
+              140,
+              146,
+              141,
+              140,
+              145,
+              145,
+              159,
+              146
+            ],
+            "maximum_age_seconds": 0.31666666666666643,
+            "forecasts": [
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+                "frame": 148,
+                "seconds": 2.466666666666667,
+                "probability_right": 0.5653818845748901,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+                "frame": 144,
+                "seconds": 2.4,
+                "probability_right": 0.37888193130493164,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+                "frame": 140,
+                "seconds": 2.3333333333333335,
+                "probability_right": 0.7279225587844849,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+                "frame": 146,
+                "seconds": 2.433333333333333,
+                "probability_right": 0.5188398957252502,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+                "frame": 141,
+                "seconds": 2.35,
+                "probability_right": 0.2903249263763428,
+                "outcome": 0
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+                "frame": 140,
+                "seconds": 2.3333333333333335,
+                "probability_right": 0.5815415978431702,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+                "frame": 145,
+                "seconds": 2.4166666666666665,
+                "probability_right": 0.3832665681838989,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+                "frame": 145,
+                "seconds": 2.4166666666666665,
+                "probability_right": 0.3844181299209595,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+                "frame": 159,
+                "seconds": 2.65,
+                "probability_right": 0.581331193447113,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+                "frame": 146,
+                "seconds": 2.433333333333333,
+                "probability_right": 0.4012279808521271,
+                "outcome": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "missing_reason": null
+  },
+  "identity": "BS = reliability - resolution + uncertainty",
+  "grouping": "Identical issued probabilities; optional rounding explicitly changes the decomposed score. No approximate bin means.",
+  "alignment": "Latest forecast at or before each motion-time cutoff; one per shared drop, fixed cohort and common interval. No future interpolation.",
+  "interpretation": "Outcome uncertainty stays constant for a fixed cohort. Singleton probability groups can make resolution equal uncertainty; this does not establish predictive skill. Shading is a pointwise 95% joint independent-drop bootstrap interval. Legacy reports without per-drop forecasts retain unavailable sampling bounds; bootstrap intervals do not remove small-sample bias.",
+  "reference": "https://doi.org/10.1175/2007WAF2006116.1",
+  "source_sha256": [],
+  "renderer_inputs": {
+    "studies/brier/records.py": "6ee8211321c1cbcdeafca503c5b5be62e2882b8f0babafe6416bfbb151d49bd9",
+    "studies/brier/decomposition.py": "30198548de10b54f5fbbe74289fdb082d5f299c68e51c98c3f4da5a107a4e7d0",
+    "studies/brier/alignment.py": "e9766e01aef5201156f29378578aa60c692f228767dab3293aa350f517e254db",
+    "studies/brier/rendering.py": "2f256fa73a6f7714c4cc8c886a1b5d6aa939518cc0a88d8f6b7fe06a1c7ad7b9",
+    "studies/brier/uncertainty.py": "10af1fb8903f82bbf017dabf0bf065fb81f4cb6ff42dd9328516cd8ad9b2fc5e",
+    "studies/uncertainty.py": "f8b1b8510c9508bb2b5d11f575815754ab949609f7560ed5d9cb25e5af5aeb7e",
+    "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
+    "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6",
+    "palette": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664"
+  },
+  "artifacts": {
+    "../velocity-3-all-methods-brier-time.png": "79b62d624e4d00b6b82736b5c2f1fdce2e2a0a41595c538dfc95da4458b75fa1"
+  },
+  "sampling_intervals": [
+    {
+      "label": "Committed live velocity-3",
+      "points": [
+        {
+          "seconds": 0.6166666666666667,
+          "reliability": {
+            "lower": 0.3399428393234687,
+            "upper": 0.5825421264870417,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "resolution": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "uncertainty": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "brier_score": {
+            "lower": 0.33994283932346864,
+            "upper": 0.5825421264870417,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          }
+        },
+        {
+          "seconds": 0.8666666666666667,
+          "reliability": {
+            "lower": 0.31836439378281917,
+            "upper": 0.5235343243916787,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "resolution": {
+            "lower": 0.0,
+            "upper": 0.21,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "uncertainty": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "brier_score": {
+            "lower": 0.31836439378281917,
+            "upper": 0.5235343243916788,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          }
+        },
+        {
+          "seconds": 1.1166666666666667,
+          "reliability": {
+            "lower": 0.31836439378281917,
+            "upper": 0.5235343243916787,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "resolution": {
+            "lower": 0.0,
+            "upper": 0.21,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "uncertainty": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "brier_score": {
+            "lower": 0.31836439378281917,
+            "upper": 0.5235343243916788,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          }
+        },
+        {
+          "seconds": 1.3666666666666667,
+          "reliability": {
+            "lower": 0.5222843535648235,
+            "upper": 0.8811779315475292,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "resolution": {
+            "lower": 0.0,
+            "upper": 0.21,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "uncertainty": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "brier_score": {
+            "lower": 0.5222843535648235,
+            "upper": 0.881177931547529,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          }
+        },
+        {
+          "seconds": 1.6166666666666667,
+          "reliability": {
+            "lower": 0.5222843535648235,
+            "upper": 0.8811779315475292,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "resolution": {
+            "lower": 0.0,
+            "upper": 0.21,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "uncertainty": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "brier_score": {
+            "lower": 0.5222843535648235,
+            "upper": 0.881177931547529,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          }
+        },
+        {
+          "seconds": 1.8666666666666667,
+          "reliability": {
+            "lower": 0.2711248658921244,
+            "upper": 0.6979011271233734,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "resolution": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "uncertainty": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "brier_score": {
+            "lower": 0.2711248658921244,
+            "upper": 0.6979011271233735,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          }
+        },
+        {
+          "seconds": 2.1166666666666667,
+          "reliability": {
+            "lower": 0.2711248658921244,
+            "upper": 0.6979011271233734,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "resolution": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "uncertainty": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "brier_score": {
+            "lower": 0.2711248658921244,
+            "upper": 0.6979011271233735,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          }
+        },
+        {
+          "seconds": 2.3666666666666667,
+          "reliability": {
+            "lower": 0.26586636837210365,
+            "upper": 0.7064810013500814,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "resolution": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "uncertainty": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "brier_score": {
+            "lower": 0.2658663683721036,
+            "upper": 0.7064810013500813,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          }
+        },
+        {
+          "seconds": 2.6166666666666667,
+          "reliability": {
+            "lower": 0.1855290922557896,
+            "upper": 0.3647696416866408,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "resolution": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "uncertainty": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "brier_score": {
+            "lower": 0.1855290922557896,
+            "upper": 0.3647696416866408,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          }
+        },
+        {
+          "seconds": 2.65,
+          "reliability": {
+            "lower": 0.17388290751725266,
+            "upper": 0.3104809469911764,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "resolution": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "uncertainty": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "brier_score": {
+            "lower": 0.17388290751725266,
+            "upper": 0.31048094699117634,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          }
+        }
+      ]
+    }
+  ],
+  "presentation_replay": {
+    "previous_report_sha256": "a1fb6029683980e7d5dcde48bb61cbd897f7fcbe9ee319253376916d8c3a5b11",
+    "recollected": false,
+    "retrained": false,
+    "point_measurements_preserved": true
+  }
+}

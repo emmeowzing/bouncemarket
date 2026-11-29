@@ -1,0 +1,201 @@
+{
+  "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+  "first_velocity_change_frame": 77,
+  "original_horizontal_acceleration": -0.9499263623965652,
+  "measured_initial_horizontal_span_pixels": 0.0,
+  "scenarios": [
+    {
+      "label": "Original fitted forcing",
+      "parameters": {
+        "gravity": 403.85125184083995,
+        "horizontal_acceleration": -0.9499263623965652,
+        "linear_drag": 7.93038125478628e-23,
+        "quadratic_drag": 1.0102789427602063e-24,
+        "wind_x": 0.0,
+        "wind_y": 0.0,
+        "pin_restitution": 0.6625633019075662,
+        "wall_restitution": 0.8512073130839397,
+        "friction": 0.0,
+        "magnus": 0.0
+      },
+      "precontact_rmse_pixels": 3.40752693990979,
+      "comparison_rmse_pixels": 13.161751944373801
+    },
+    {
+      "label": "Zero lateral forcing",
+      "parameters": {
+        "gravity": 403.85125184083995,
+        "horizontal_acceleration": 0.0,
+        "linear_drag": 7.93038125478628e-23,
+        "quadratic_drag": 1.0102789427602063e-24,
+        "wind_x": 0.0,
+        "wind_y": 0.0,
+        "pin_restitution": 0.6625633019075662,
+        "wall_restitution": 0.8512073130839397,
+        "friction": 0.0,
+        "magnus": 0.0
+      },
+      "precontact_rmse_pixels": 3.400542762746443,
+      "comparison_rmse_pixels": 38.093560861611955
+    },
+    {
+      "label": "Zero lateral forcing; restitution 0.85",
+      "parameters": {
+        "gravity": 403.85125184083995,
+        "horizontal_acceleration": 0.0,
+        "linear_drag": 7.93038125478628e-23,
+        "quadratic_drag": 1.0102789427602063e-24,
+        "wind_x": 0.0,
+        "wind_y": 0.0,
+        "pin_restitution": 0.85,
+        "wall_restitution": 0.8512073130839397,
+        "friction": 0.0,
+        "magnus": 0.0
+      },
+      "precontact_rmse_pixels": 3.400542762746443,
+      "comparison_rmse_pixels": 12.862325524351588
+    }
+  ],
+  "material_grid": [
+    {
+      "pin_restitution": 0.55,
+      "friction": 0.0,
+      "effective_contact_friction": 0.0,
+      "fit_rmse_pixels": 25.271749153830637,
+      "following_window_rmse_pixels": 99.70280338234859,
+      "maximum_simulated_spin": 5.958849369950182e-13
+    },
+    {
+      "pin_restitution": 0.6625633019075662,
+      "friction": 0.0,
+      "effective_contact_friction": 0.0,
+      "fit_rmse_pixels": 21.134782157454865,
+      "following_window_rmse_pixels": 69.34526515752565,
+      "maximum_simulated_spin": 6.388558800897304e-13
+    },
+    {
+      "pin_restitution": 0.75,
+      "friction": 0.0,
+      "effective_contact_friction": 0.0,
+      "fit_rmse_pixels": 12.344744884440159,
+      "following_window_rmse_pixels": 57.8731337917784,
+      "maximum_simulated_spin": 8.527870039686695e-13
+    },
+    {
+      "pin_restitution": 0.85,
+      "friction": 0.0,
+      "effective_contact_friction": 0.0,
+      "fit_rmse_pixels": 5.412086374105926,
+      "following_window_rmse_pixels": 27.138591585642597,
+      "maximum_simulated_spin": 7.704706457331788e-13
+    },
+    {
+      "pin_restitution": 0.95,
+      "friction": 0.0,
+      "effective_contact_friction": 0.0,
+      "fit_rmse_pixels": 5.30868519524907,
+      "following_window_rmse_pixels": 39.82769505504085,
+      "maximum_simulated_spin": 7.354411631940294e-13
+    },
+    {
+      "pin_restitution": 0.55,
+      "friction": 0.2,
+      "effective_contact_friction": 0.04000000000000001,
+      "fit_rmse_pixels": 15.181362976792693,
+      "following_window_rmse_pixels": 27.586384764576117,
+      "maximum_simulated_spin": 51.62844045767721
+    },
+    {
+      "pin_restitution": 0.6625633019075662,
+      "friction": 0.2,
+      "effective_contact_friction": 0.04000000000000001,
+      "fit_rmse_pixels": 12.833196144474128,
+      "following_window_rmse_pixels": 26.42278197726061,
+      "maximum_simulated_spin": 43.048676042865935
+    },
+    {
+      "pin_restitution": 0.75,
+      "friction": 0.2,
+      "effective_contact_friction": 0.04000000000000001,
+      "fit_rmse_pixels": 11.915304933206532,
+      "following_window_rmse_pixels": 26.74368050240179,
+      "maximum_simulated_spin": 53.86322404467354
+    },
+    {
+      "pin_restitution": 0.85,
+      "friction": 0.2,
+      "effective_contact_friction": 0.04000000000000001,
+      "fit_rmse_pixels": 11.314890571481927,
+      "following_window_rmse_pixels": 26.12966355038201,
+      "maximum_simulated_spin": 43.04867604286596
+    },
+    {
+      "pin_restitution": 0.95,
+      "friction": 0.2,
+      "effective_contact_friction": 0.04000000000000001,
+      "fit_rmse_pixels": 11.265798161962783,
+      "following_window_rmse_pixels": 61.914056033724506,
+      "maximum_simulated_spin": 43.04867604286597
+    },
+    {
+      "pin_restitution": 0.55,
+      "friction": 0.5,
+      "effective_contact_friction": 0.25,
+      "fit_rmse_pixels": 15.270413941000935,
+      "following_window_rmse_pixels": 28.223306922490647,
+      "maximum_simulated_spin": 54.14761995819082
+    },
+    {
+      "pin_restitution": 0.6625633019075662,
+      "friction": 0.5,
+      "effective_contact_friction": 0.25,
+      "fit_rmse_pixels": 12.833196144474128,
+      "following_window_rmse_pixels": 26.42278197726061,
+      "maximum_simulated_spin": 43.048676042865935
+    },
+    {
+      "pin_restitution": 0.75,
+      "friction": 0.5,
+      "effective_contact_friction": 0.25,
+      "fit_rmse_pixels": 11.915304933206532,
+      "following_window_rmse_pixels": 26.74368050240179,
+      "maximum_simulated_spin": 53.86322404467354
+    },
+    {
+      "pin_restitution": 0.85,
+      "friction": 0.5,
+      "effective_contact_friction": 0.25,
+      "fit_rmse_pixels": 11.314890571481927,
+      "following_window_rmse_pixels": 26.12966355038201,
+      "maximum_simulated_spin": 43.04867604286596
+    },
+    {
+      "pin_restitution": 0.95,
+      "friction": 0.5,
+      "effective_contact_friction": 0.25,
+      "fit_rmse_pixels": 11.265798161962783,
+      "following_window_rmse_pixels": 61.914056033724506,
+      "maximum_simulated_spin": 43.04867604286597
+    }
+  ],
+  "artifacts": {
+    "../first-contact.png": "c2f5190b09f0ccec0d29a5119ed7abc104ea75ac9d7f54300f56c34ccc0831e0",
+    "../contact-sensitivity.png": "656d78a59dcf104b9f7af9720ff495b3a501a1e8f74ad0f7915c53dcfc7aace3"
+  },
+  "limits": "The local contact window is retrospective fitting, not independent generalization evidence. The following window is reported separately. Position-only evidence does not uniquely identify spin or friction. The force comparison changes one lateral term at a time; no extra damping is silently inserted.",
+  "spin": {
+    "measured": false,
+    "units": "radians/second",
+    "displayed_quantity": "maximum absolute candidate angular velocity"
+  },
+  "presentation_replay": {
+    "previous_report_sha256": "c037350a1c68efb26a9623cc19e9a296ff071d55bf5502e32f726bfab561b44f",
+    "renderer_inputs": {
+      "studies/contact.py": "8a2bad55ee97c27b6091f04df4d1dd52d6b831c4ec51d5b6457b05e77fe85120",
+      "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
+      "visualization/saved.py": "b870be4bff5ca71ec8302d3b9e2118b78b64dabb5320b232e815ea3e64ca37f8"
+    },
+    "simulations_recomputed": false,
+    "refreshed_figure": "contact-sensitivity.png"
+  }
+}

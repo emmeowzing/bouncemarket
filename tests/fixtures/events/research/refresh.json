@@ -1,0 +1,19 @@
+{
+  "ref": "main",
+  "repository": {
+    "full_name": "example/research",
+    "default_branch": "main",
+    "private": false
+  },
+  "inputs": {
+    "mode": "refresh",
+    "rounds": "2",
+    "development_rounds": "4",
+    "seconds": "120",
+    "epochs": "1",
+    "max_orders": "",
+    "max_points": "",
+    "minimum_edge": "0.05",
+    "history_reference": "studies/historical/data/round-replay-example.json"
+  }
+}

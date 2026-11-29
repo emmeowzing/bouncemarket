@@ -1,0 +1,365 @@
+{
+  "complete_rounds": 10,
+  "unseen_rounds": 10,
+  "training_overlap_excluded": 0,
+  "training_motion_binding": "not-fitted",
+  "eligible_round_ids": [
+    "6e43ca46e80d49aeb312107cc548311c-000001",
+    "6e43ca46e80d49aeb312107cc548311c-000002",
+    "6e43ca46e80d49aeb312107cc548311c-000003",
+    "6e43ca46e80d49aeb312107cc548311c-000004",
+    "6e43ca46e80d49aeb312107cc548311c-000005",
+    "6e43ca46e80d49aeb312107cc548311c-000006",
+    "6e43ca46e80d49aeb312107cc548311c-000007",
+    "6e43ca46e80d49aeb312107cc548311c-000008",
+    "6e43ca46e80d49aeb312107cc548311c-000009",
+    "6e43ca46e80d49aeb312107cc548311c-000010"
+  ],
+  "committed_predictions": 26,
+  "scored_predictions": 26,
+  "accuracy": 0.8846153846153846,
+  "brier_score": 0.25,
+  "by_depth": [
+    {
+      "depth": 0.1,
+      "rounds": 10,
+      "accuracy": 0.9,
+      "brier_score": 0.25
+    },
+    {
+      "depth": 0.2,
+      "rounds": 5,
+      "accuracy": 0.8,
+      "brier_score": 0.25
+    },
+    {
+      "depth": 0.3,
+      "rounds": 5,
+      "accuracy": 0.8,
+      "brier_score": 0.25
+    },
+    {
+      "depth": 0.4,
+      "rounds": 5,
+      "accuracy": 0.8,
+      "brier_score": 0.25
+    },
+    {
+      "depth": 0.5,
+      "rounds": 3,
+      "accuracy": 1.0,
+      "brier_score": 0.25
+    },
+    {
+      "depth": 0.6,
+      "rounds": 1,
+      "accuracy": 1.0,
+      "brier_score": 0.25
+    },
+    {
+      "depth": 0.7,
+      "rounds": 1,
+      "accuracy": 1.0,
+      "brier_score": 0.25
+    },
+    {
+      "depth": 0.8,
+      "rounds": 0,
+      "accuracy": null,
+      "brier_score": null
+    },
+    {
+      "depth": 0.9,
+      "rounds": 0,
+      "accuracy": null,
+      "brier_score": null
+    }
+  ],
+  "predictions": [
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 4,
+        "seconds": 0.06666666666666667,
+        "depth": 0.0016216216216216218,
+        "probability_right": 0.5
+      },
+      "received_seconds": 0.5102357499999925
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+      "point": {
+        "frame": 40,
+        "seconds": 0.6666666666666666,
+        "depth": 0.1610810810810811,
+        "probability_right": 0.5
+      },
+      "received_seconds": 1.1034177909896243
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 36,
+        "seconds": 0.6,
+        "depth": 0.13063063063063063,
+        "probability_right": 0.5
+      },
+      "received_seconds": 14.87104412500048
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+      "point": {
+        "frame": 72,
+        "seconds": 1.2,
+        "depth": 0.4354954954954955,
+        "probability_right": 0.5
+      },
+      "received_seconds": 15.47821049997583
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 37,
+        "seconds": 0.6166666666666667,
+        "depth": 0.138018018018018,
+        "probability_right": 0.5
+      },
+      "received_seconds": 30.730613624997204
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+      "point": {
+        "frame": 73,
+        "seconds": 1.2166666666666666,
+        "depth": 0.13063063063063063,
+        "probability_right": 0.5
+      },
+      "received_seconds": 31.342630957980873
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "point": {
+        "frame": 2,
+        "seconds": 0.03333333333333333,
+        "depth": 0.00036036036036036037,
+        "probability_right": 0.5
+      },
+      "received_seconds": 44.89669850000064
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "point": {
+        "frame": 38,
+        "seconds": 0.6333333333333333,
+        "depth": 0.14540540540540542,
+        "probability_right": 0.5
+      },
+      "received_seconds": 45.492072082997765
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+      "point": {
+        "frame": 74,
+        "seconds": 1.2333333333333334,
+        "depth": 0.5500900900900901,
+        "probability_right": 0.5
+      },
+      "received_seconds": 46.087948540982325
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 2,
+        "seconds": 0.03333333333333333,
+        "depth": 0.00036036036036036037,
+        "probability_right": 0.5
+      },
+      "received_seconds": 54.76516787498258
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 38,
+        "seconds": 0.6333333333333333,
+        "depth": 0.14540540540540542,
+        "probability_right": 0.5
+      },
+      "received_seconds": 55.35341591597535
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+      "point": {
+        "frame": 69,
+        "seconds": 1.15,
+        "depth": 0.4783783783783784,
+        "probability_right": 0.5
+      },
+      "received_seconds": 55.86180908299866
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 37,
+        "seconds": 0.6166666666666667,
+        "depth": 0.138018018018018,
+        "probability_right": 0.5
+      },
+      "received_seconds": 67.80827237499761
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 68,
+        "seconds": 1.1333333333333333,
+        "depth": 0.15963963963963962,
+        "probability_right": 0.5
+      },
+      "received_seconds": 68.3118806249986
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+      "point": {
+        "frame": 104,
+        "seconds": 1.7333333333333334,
+        "depth": 0.11027027027027028,
+        "probability_right": 0.5
+      },
+      "received_seconds": 68.9250956659962
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 37,
+        "seconds": 0.6166666666666667,
+        "depth": 0.138018018018018,
+        "probability_right": 0.5
+      },
+      "received_seconds": 84.18469649998588
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+      "point": {
+        "frame": 73,
+        "seconds": 1.2166666666666666,
+        "depth": 0.12792792792792793,
+        "probability_right": 0.5
+      },
+      "received_seconds": 84.80545766599244
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+      "point": {
+        "frame": 37,
+        "seconds": 0.6166666666666667,
+        "depth": 0.138018018018018,
+        "probability_right": 0.5
+      },
+      "received_seconds": 100.35680420798599
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+      "point": {
+        "frame": 32,
+        "seconds": 0.5333333333333333,
+        "depth": 0.10324324324324324,
+        "probability_right": 0.5
+      },
+      "received_seconds": 118.86855991597986
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+      "point": {
+        "frame": 68,
+        "seconds": 1.1333333333333333,
+        "depth": 0.46450450450450453,
+        "probability_right": 0.5
+      },
+      "received_seconds": 119.45834154100157
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+      "point": {
+        "frame": 98,
+        "seconds": 1.6333333333333333,
+        "depth": 0.7320720720720721,
+        "probability_right": 0.5
+      },
+      "received_seconds": 119.97294033298385
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 2,
+        "seconds": 0.03333333333333333,
+        "depth": 0.00036036036036036037,
+        "probability_right": 0.5
+      },
+      "received_seconds": 126.32324574998347
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 38,
+        "seconds": 0.6333333333333333,
+        "depth": 0.14540540540540542,
+        "probability_right": 0.5
+      },
+      "received_seconds": 126.92791945798672
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 74,
+        "seconds": 1.2333333333333334,
+        "depth": 0.5500900900900901,
+        "probability_right": 0.5
+      },
+      "received_seconds": 127.52107254098519
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 110,
+        "seconds": 1.8333333333333333,
+        "depth": 0.5987387387387387,
+        "probability_right": 0.5
+      },
+      "received_seconds": 128.13217054097913
+    },
+    {
+      "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+      "point": {
+        "frame": 146,
+        "seconds": 2.433333333333333,
+        "depth": 0.5915315315315316,
+        "probability_right": 0.5
+      },
+      "received_seconds": 128.72191687498707
+    }
+  ],
+  "settlements": {
+    "6e43ca46e80d49aeb312107cc548311c-000001": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000002": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000003": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000004": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000005": "left",
+    "6e43ca46e80d49aeb312107cc548311c-000006": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000007": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000008": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000009": "right",
+    "6e43ca46e80d49aeb312107cc548311c-000010": "right"
+  },
+  "artifacts": {
+    "../server-mesh-confidence.png": "a2ec6afcabf516719c9cd9f35c89bf5e05211a2a40f077f91b426e27cd887b0c",
+    "../server-mesh-accuracy-depth.png": "11f2ff3d4946524dd92dad8bedacb26501f059312135bd37c0e87b25a77b0d68",
+    "server-mesh-uncertainty.json": "0bf63065520e86c1688b8c268daa8bea0305a031310e6f228943a9f3a5b2f90f"
+  },
+  "scope": "Online predictions committed before settlement; prefix scores share drops. Small cohorts provide limited accuracy evidence.",
+  "depth_measurement": "First actually received prediction at or beyond each threshold, one per independently settled unseen drop",
+  "presentation_replay": {
+    "previous_report_sha256": "b189c4761b42210bbd6ec635cfe64db8ec264f38b7fad785c9d49f77ec7e559e",
+    "recollected": false,
+    "retrained": false,
+    "point_measurements_preserved": true
+  }
+}

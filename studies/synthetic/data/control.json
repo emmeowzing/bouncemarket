@@ -1,0 +1,15 @@
+{
+  "source": "canonical-board-late-prefix-v2",
+  "device": "cpu",
+  "torch_version": "2.15.0",
+  "numpy_version": "2.5.5",
+  "config": {
+    "seed": 7,
+    "train_samples": 1024,
+    "test_samples": 256,
+    "epochs": 100
+  },
+  "accuracy": 1.0,
+  "brier_score": 0.009051774628460407,
+  "baseline_brier_score": 0.25
+}

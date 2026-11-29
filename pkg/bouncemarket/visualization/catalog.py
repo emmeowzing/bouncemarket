@@ -1,0 +1,277 @@
+"""
+Maintain reviewed plain-language study names and a progressive learning path without relocating retained evidence.
+"""
+
+from __future__ import annotations
+
+import logging
+from itertools import groupby
+from pathlib import Path
+
+from attrs import frozen
+
+__all__ = ["StudyEntry", "study_catalog", "study_entry", "update_catalog_index"]
+
+
+@frozen
+class StudyEntry:
+    """
+    Bind an existing evidence directory to an approachable reviewed name and learning-path position.
+
+    Attributes:
+        directory (str): Stable existing artifact directory, preserved for links and source receipts.
+        title (str): Plain-language display name.
+        question (str): Concrete question the study can address.
+        category (str): Progressive group heading, from observation through advanced inference.
+        order (int): Explicit learning-path order, independent of alphabetical filenames.
+    """
+
+    directory: str
+    title: str
+    question: str
+    category: str
+    order: int
+
+
+_ENTRIES = (
+    StudyEntry("historical", "Follow one real ball drop", "What does one complete measured path look like?", "1. Start with motion", 10),
+    StudyEntry(
+        "development",
+        "Explore a collection of real drops",
+        "What changes from one independent drop to the next?",
+        "1. Start with motion",
+        20,
+    ),
+    StudyEntry(
+        "distributions",
+        "Bounce, speed and landing patterns",
+        "Which motion and landing patterns recur across drops?",
+        "1. Start with motion",
+        30,
+    ),
+    StudyEntry(
+        "synthetic", "Follow a simulated drop", "What can we check when the generating physics is known?", "1. Start with motion", 40
+    ),
+    StudyEntry(
+        "synthetic-1000hz",
+        "Look between recorded frames",
+        "How does finer sampling expose motion hidden by a 60 Hz feed?",
+        "1. Start with motion",
+        50,
+    ),
+    StudyEntry(
+        "physics",
+        "Fit gravity and contact physics",
+        "How well do simple physical assumptions reproduce measured motion?",
+        "2. Understand the physics",
+        60,
+    ),
+    StudyEntry(
+        "launch-constrained",
+        "Check for drift before the first bounce",
+        "Is sideways launch drift observed or introduced by fitting?",
+        "2. Understand the physics",
+        70,
+    ),
+    StudyEntry("first-contact", "Study the first bounce", "What can a short collision window tell us?", "2. Understand the physics", 80),
+    StudyEntry(
+        "first-contact-restarted",
+        "Replay one collision",
+        "Does restarting just before contact improve a local fit?",
+        "2. Understand the physics",
+        90,
+    ),
+    StudyEntry(
+        "corner-cases",
+        "Inspect lower-corner visits",
+        "What was observed when a ball entered a lower corner?",
+        "2. Understand the physics",
+        100,
+    ),
+    StudyEntry(
+        "corner-thresholds",
+        "Define a corner carefully",
+        "How do location thresholds change reversal counts and decisions?",
+        "2. Understand the physics",
+        110,
+    ),
+    StudyEntry(
+        "endpoint-likelihood",
+        "Map position to landing likelihood",
+        "How often does a simulated visit to a board region precede each landing?",
+        "3. Learn to predict outcomes",
+        120,
+    ),
+    StudyEntry(
+        "nn-position",
+        "Predict from position alone",
+        "How much outcome information is present in the current position?",
+        "3. Learn to predict outcomes",
+        130,
+    ),
+    StudyEntry(
+        "nn-velocity-3", "Add recent velocity", "Does a short motion history help the position model?", "3. Learn to predict outcomes", 140
+    ),
+    StudyEntry(
+        "nn-velocity-9", "Use a longer velocity history", "Does extending the velocity window help?", "3. Learn to predict outcomes", 150
+    ),
+    StudyEntry(
+        "nn-acceleration-3",
+        "Add recent acceleration",
+        "Does a short acceleration estimate add useful information?",
+        "3. Learn to predict outcomes",
+        160,
+    ),
+    StudyEntry(
+        "nn-acceleration-9",
+        "Use a longer acceleration history",
+        "Does a longer acceleration window change outcome forecasts?",
+        "3. Learn to predict outcomes",
+        170,
+    ),
+    StudyEntry(
+        "features",
+        "Compare motion inputs fairly",
+        "Which causal inputs help when whole-drop partitions are held fixed?",
+        "3. Learn to predict outcomes",
+        180,
+    ),
+    StudyEntry(
+        "minimal-nn",
+        "Try the smallest neural models",
+        "What can a few parameters do in classification and contact correction?",
+        "3. Learn to predict outcomes",
+        190,
+    ),
+    StudyEntry(
+        "brier-replay",
+        "Separate calibration from useful signal",
+        "Where does probability forecast error come from?",
+        "4. Evaluate forecasts before decisions",
+        200,
+    ),
+    StudyEntry(
+        "live-comparison",
+        "Compare frozen models on fresh drops",
+        "How do fixed methods perform on the same later live observations?",
+        "4. Evaluate forecasts before decisions",
+        210,
+    ),
+    StudyEntry(
+        "staged-live-50",
+        "Score first, then learn between batches",
+        "Does updating between independent live batches improve the frozen incumbent?",
+        "4. Evaluate forecasts before decisions",
+        220,
+    ),
+    StudyEntry(
+        "boundary-sensitivity",
+        "Explore tiny launch differences",
+        "How much can nearby initial states change outcomes and finite-time forecasts?",
+        "5. Refine physical hypotheses",
+        230,
+    ),
+    StudyEntry(
+        "nn-necessity",
+        "Test whether learned contacts help",
+        "Does a shared contact correction improve decisions over simple physics?",
+        "5. Refine physical hypotheses",
+        240,
+    ),
+    StudyEntry(
+        "hybrid-contact",
+        "Combine physics, history and learned contacts",
+        "Do native contact reconstruction and deeper networks improve pre-close forecasts?",
+        "5. Refine physical hypotheses",
+        250,
+    ),
+    StudyEntry(
+        "run-summary", "Research run records", "Which source inputs and artifacts belong to the saved run?", "Reference records", 900
+    ),
+)
+_START = "<!-- study-catalog start -->"
+_END = "<!-- study-catalog end -->"
+
+
+def study_entry(directory: str) -> StudyEntry:
+    """
+    Resolve an explicit reviewed name while keeping unclassified evidence visible without guessing its purpose.
+
+    Args:
+        directory (str): Existing immediate-child study directory name.
+
+    Returns:
+        StudyEntry: Reviewed entry or a clearly unclassified fallback, sorted after the learning path.
+    """
+    return next(
+        (entry for entry in _ENTRIES if entry.directory == directory),
+        StudyEntry(
+            directory,
+            directory.replace("-", " ").capitalize(),
+            "Retained evidence awaiting a reviewed learning-path description.",
+            "Other retained studies",
+            1000,
+        ),
+    )
+
+
+def study_catalog(root: Path) -> tuple[StudyEntry, ...]:
+    """
+    List every owned immediate-child study in progressive conceptual order without changing its files.
+
+    Args:
+        root (Path): Existing study root.
+
+    Returns:
+        tuple[StudyEntry, ...]: Complete reviewed-first catalog with unknown directories retained at the end.
+    """
+    return tuple(
+        sorted(
+            (study_entry(path.name) for path in root.iterdir() if path.is_dir() and not path.is_symlink()),
+            key=lambda entry: (entry.order, entry.directory),
+        )
+    )
+
+
+def update_catalog_index(root: Path) -> bool:
+    """
+    Refresh only the explicitly owned learning-path block in a manually maintained root guide.
+
+    Args:
+        root (Path): Study root with an existing README and both catalog markers.
+
+    Returns:
+        bool: True if the catalog changed; False when the manual guide has not opted in or is already current.
+
+    Raises:
+        ValueError: If markers are duplicated, incomplete or out of order, or the index is symlinked.
+    """
+    path = root / "README.md"
+    if path.is_symlink():
+        raise ValueError("The study catalog must be a regular owned README")
+    if not path.is_file():
+        return False
+    content = path.read_text(encoding="utf-8")
+    if _START not in content and _END not in content:
+        return False
+    if content.count(_START) != 1 or content.count(_END) != 1 or content.index(_START) >= content.index(_END):
+        raise ValueError("The study guide requires one ordered pair of catalog ownership markers")
+    lines: list[str] = []
+    for category, entries in groupby(study_catalog(root), key=lambda entry: entry.category):
+        if lines:
+            lines.append("")
+        rows = [("Study", "Question"), *((f"[{entry.title}]({entry.directory}/README.md)", entry.question) for entry in entries)]
+        widths = tuple(max(len(row[index]) for row in rows) for index in (0, 1))
+        lines.extend((f"### {category}", ""))
+        for index, row in enumerate(rows):
+            lines.append("| " + " | ".join(cell.ljust(width) for cell, width in zip(row, widths, strict=True)) + " |")
+            if index == 0:
+                lines.append("| " + " | ".join("-" * width for width in widths) + " |")
+    replacement = _START + "\n\n" + "\n".join(lines).rstrip() + "\n\n" + _END
+    start, end = content.index(_START), content.index(_END) + len(_END)
+    updated = content[:start] + replacement + content[end:]
+    if updated == content:
+        return False
+    path.write_text(updated, encoding="utf-8")
+    logging.info("Refreshed the progressive study catalog without moving retained evidence")
+    return True
