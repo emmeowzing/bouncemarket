@@ -595,6 +595,8 @@ poetry run bouncemarket auto-bet \
 ```
 
 Each attempted one-share order reserves one whole point against the budget, including an unknown response outcome.
+The [default auto-bet architecture](auto-bet.md) traces every frame from the packaged position-only NN through purchase filters,
+order acceptance, and settlement, with Mermaid decision trees and the explicit contact-model and live-learning alternatives.
 `--max-points` accepts any finite value of at least 1, with no upper ceiling. `--max-shares` accepts any positive integer and limits
 single-share attempts across the whole invocation. `--max-orders` and `--minimum-edge` remain aliases for `--max-shares` and `--min-edge`.
 

@@ -108,7 +108,9 @@ docker run --rm -e BOUNCEMARKET_PLAYER_ID ghcr.io/emmeowzing/bouncemarket-dev:ed
 Orders use game points at the server's execution price. Failed or uncertain orders are never retried automatically.
 
 `live-test` and `auto-bet` load the [portable selected CPU weights](pkg/bouncemarket/assets/default-model.json) by default;
-pass `--model` to select another safe JSON export. `live-test` records forecasts only. `auto-bet` explicitly spends game points,
+the default is a position-only 2-32-1 tanh classifier. See the [auto-bet architecture and frame decision trees](docs/auto-bet.md)
+for the model inputs, purchase gates, settlement outcomes, and explicit contact-model alternatives.
+Pass `--model` to select another safe JSON export. `live-test` records forecasts only. `auto-bet` explicitly spends game points,
 requires both `--max-shares` and `--max-points`, defaults to one share per drop and reserves a full point per attempt.
 Configure repeat purchases, spacing, quoted-price ceilings and probability/edge thresholds through the linked guide.
 Add `--dry-run` to simulate purchases and report hypothetical outcomes at observed quotes without placing orders.
