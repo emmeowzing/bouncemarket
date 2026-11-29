@@ -600,6 +600,7 @@ single-share attempts across the whole invocation. `--max-orders` and `--minimum
 
 | Control                 | Default     | Purchase requirement                                                                                                      |
 | ----------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `--dry-run`             | Off         | Simulate buys at observed quotes and follow their outcomes without submitting orders.                                     |
 | `--max-shares`          | Required    | Run-wide limit on single-share attempts, including failed or unknown responses.                                           |
 | `--max-points`          | Required    | Worst-case point reservation; each attempt consumes one full point.                                                       |
 | `--shares-per-round`    | `1`         | Maximum share attempts in each drop. Values above one allow repeated purchases on fresh frames.                           |
@@ -613,14 +614,21 @@ It selects the highest-edge side among those meeting every filter. When a condit
 and left uses one minus its upper bound. A failed or uncertain attempt blocks further purchases in that drop, including when repeat
 purchases were configured. The run also stops as soon as a transport failure propagates.
 
+`--dry-run` watches the same bounded live stream using the existing observer credential, with identical quantity, spacing and
+qualification rules. Its INFO feed labels every purchase and settled result as hypothetical. The final summary and JSONL put paper
+counts under `hypothetical`; real order attempts, accepted orders and real point reservations remain zero. `settled_net_points` sums
+one point for each winning simulated share minus the observed quote cost for every settled simulated share. Pending shares stay
+unsettled and do not contribute to that net figure. This model does not include execution-price changes, market impact or actual
+account balances. Pass the same flags shown below with `--dry-run` to explore a policy before placing orders.
+
 For example, these optional controls allow up to five qualifying shares per drop, spaced by at least one second, within a 100-share run:
 
 ```bash
-poetry run bouncemarket --debug auto-bet \
+poetry run bouncemarket --debug auto-bet --dry-run \
   --base-url https://bouncemarket.minhanhday.com \
   --max-shares 100 --max-points 100 --shares-per-round 5 --bet-interval 1 \
   --max-share-price 0.6 --min-win-probability 0.7 --min-edge 0.05 \
-  --rounds 20 --seconds 1200 --output build/configured-orders
+  --rounds 20 --seconds 1200 --output build/hypothetical-orders
 ```
 
 INFO messages on stdout report each bet attempt, server acceptance, settled win or loss, and running session totals. Warnings and

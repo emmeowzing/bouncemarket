@@ -86,13 +86,22 @@ def automation_logging_check(command: list[str]) -> None:
     """
     _LOGGER.info("Checking non-TTY auto-bet stdout and stderr routing")
     help_text = run([*command, "auto-bet", "--help"])
-    for flag in ("--max-shares", "--shares-per-round", "--bet-interval", "--max-share-price", "--min-win-probability", "--min-edge"):
+    for flag in (
+        "--dry-run",
+        "--max-shares",
+        "--shares-per-round",
+        "--bet-interval",
+        "--max-share-price",
+        "--min-win-probability",
+        "--min-edge",
+    ):
         assert flag in help_text
     result = subprocess.run(
         [
             *command,
             "--debug",
             "auto-bet",
+            "--dry-run",
             "--base-url",
             "https://example.test",
             "--model",

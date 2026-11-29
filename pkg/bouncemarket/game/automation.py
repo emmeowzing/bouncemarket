@@ -11,7 +11,7 @@ from bisect import bisect_right
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Literal
 
-from attrs import asdict, define, evolve, field, frozen
+from attrs import asdict, define, evolve, field, frozen, setters
 
 from bouncemarket.game.client import buy_share
 from bouncemarket.learning.inference import predict_probability
@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     from bouncemarket.learning.network import PathClassifier
     from bouncemarket.trajectories.records import Trajectory
 
-__all__ = ["AutomaticBuyer", "BettingSummary", "PurchasePolicy"]
+__all__ = ["AutomaticBuyer", "BettingSummary", "HypotheticalResults", "PurchasePolicy"]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -36,7 +36,7 @@ class PurchasePolicy:
 
     Attributes:
         shares_per_round (int): Maximum single-share attempts in each independent drop; defaults to one.
-        bet_interval (float): Minimum monotonic cooldown after an accepted request finishes; zero disables spacing.
+        bet_interval (float): Minimum monotonic cooldown after a live or simulated purchase completes; zero disables spacing.
         max_share_price (float): Maximum observed one-share cost in game points; cannot constrain an execution-price change.
         min_win_probability (float): Minimum modeled probability of winning on the selected side.
             Supplied conditional forecasts use the lower win probability.
@@ -68,18 +68,44 @@ class PurchasePolicy:
 
 
 @frozen
+class HypotheticalResults:
+    """
+    Keep quote-based paper results separate from server-confirmed orders and account profit.
+
+    Attributes:
+        share_attempts (int): Hypothetical share reservations under the configured run limits.
+        simulated_shares (int): Paper purchases committed at observed quotes without transport.
+        wins (int): Simulated shares matching an observed market result.
+        losses (int): Simulated shares on the other side of an observed market result.
+        unsettled_shares (int): Paper purchases awaiting an observed settlement.
+        points_reserved (int): One hypothetical budget point per reserved attempt.
+        settled_net_points (float): Settled one-point payouts minus their observed quote costs, excluding pending shares and market impact.
+    """
+
+    share_attempts: int
+    simulated_shares: int
+    wins: int
+    losses: int
+    unsettled_shares: int
+    points_reserved: int
+    settled_net_points: float
+
+
+@frozen
 class BettingSummary:
     """
     Separate confirmed results from attempted orders whose acceptance or settlement is unresolved.
 
     Attributes:
-        order_attempts (int): Requests reserved before transport, including failed or unknown outcomes.
+        order_attempts (int): Live requests reserved before transport, including failed or unknown outcomes; zero for dry-run.
         accepted_orders (int): Requests the server confirmed accepting.
         failed_or_unknown_orders (int): Requests without confirmed acceptance.
         wins (int): Accepted bets whose side matched the independently observed settlement.
         losses (int): Accepted bets whose side differed from settlement.
         unsettled_orders (int): Accepted bets without an observed market settlement.
-        worst_case_points_reserved (int): One full game point retained per attempt.
+        worst_case_points_reserved (int): One full game point retained per live attempt; zero for dry-run.
+        mode (Literal["live", "dry-run"]): Explicit execution mode for this invocation.
+        hypothetical (HypotheticalResults | None): Paper share counts and quote-based outcomes, present only in dry-run mode.
     """
 
     order_attempts: int
@@ -89,6 +115,8 @@ class BettingSummary:
     losses: int
     unsettled_orders: int
     worst_case_points_reserved: int
+    mode: Literal["live", "dry-run"] = "live"
+    hypothetical: HypotheticalResults | None = None
 
 
 @frozen
@@ -103,6 +131,7 @@ class _BetRecord:
         quoted_cost (float): Decision-time quote, not a confirmed fill price.
         accepted (bool): Whether the server confirmed acceptance.
         outcome (Literal["left", "right"] | None): Newly observed market result, absent until settlement.
+        simulated (bool): Whether the share is a hypothetical quote-based purchase with no server request.
     """
 
     attempt: int
@@ -111,6 +140,7 @@ class _BetRecord:
     quoted_cost: float
     accepted: bool = False
     outcome: Literal["left", "right"] | None = None
+    simulated: bool = False
 
 
 @define
@@ -125,10 +155,11 @@ class AutomaticBuyer:
         max_points (float): Finite worst-case reservation budget of at least one point, without an upper ceiling.
         minimum_edge (float): Required model probability minus quoted one-share cost.
         attempted (set[str]): Drop identities with at least one reserved attempt, including unknown outcomes.
-        orders (int): Attempt count reserved before each request.
+        orders (int): Live or hypothetical share-attempt count reserved under this invocation's limits.
         stream (TextIO | None): Caller-owned public audit sink for attempts and outcomes, never player credentials.
         policy (PurchasePolicy): Fixed quantity, spacing, observed-price and modeled-probability controls.
         clock (Callable[[], float] | None): Injected monotonic clock sampled after inference, required for positive bet_interval.
+        dry_run (bool): Fixed invocation mode that simulates quote-based purchases and outcomes without calling the order transport.
     """
 
     config: PlayerConfig = field(repr=False)
@@ -141,10 +172,11 @@ class AutomaticBuyer:
     stream: TextIO | None = field(default=None, repr=False)
     policy: PurchasePolicy = field(factory=PurchasePolicy, kw_only=True)
     clock: Callable[[], float] | None = field(default=None, kw_only=True, repr=False)
+    dry_run: bool = field(default=False, kw_only=True, on_setattr=setters.frozen)
 
     # Derive totals from immutable attempt states so interruption cannot split updates to separate counters.
     _bets: dict[str, tuple[_BetRecord, ...]] = field(factory=dict, init=False, repr=False)
-    _last_request_finished_seconds: float | None = field(default=None, init=False, repr=False)
+    _last_purchase_finished_seconds: float | None = field(default=None, init=False, repr=False)
     _first_decision_seconds: float | None = field(default=None, init=False, repr=False)
 
     def __attrs_post_init__(self) -> None:
@@ -172,8 +204,9 @@ class AutomaticBuyer:
         if self.policy.bet_interval > 0 and self.clock is None:
             raise ValueError("--bet-interval requires an explicit monotonic clock in the buyer runtime")
         _LOGGER.info(
-            "Purchase controls: max_shares=%d max_points=%g shares_per_round=%d bet_interval=%g "
+            "Purchase controls: mode=%s max_shares=%d max_points=%g shares_per_round=%d bet_interval=%g "
             "max_share_price=%g min_win_probability=%g min_edge=%g",
+            "dry-run" if self.dry_run else "live",
             self.max_orders,
             self.max_points,
             self.policy.shares_per_round,
@@ -220,7 +253,7 @@ class AutomaticBuyer:
             _LOGGER.debug("Betting decision: wait for an open dropping market with executable costs")
             return
         bets = self._bets.get(trajectory.round_id, ())
-        if (trajectory.round_id in self.attempted and not bets) or (bets and not bets[-1].accepted):
+        if (trajectory.round_id in self.attempted and not bets) or (bets and not bets[-1].accepted and not bets[-1].simulated):
             _LOGGER.debug("Betting decision: hold; an earlier share attempt has no confirmed acceptance")
             return
         round_attempts = len(bets) if bets else int(trajectory.round_id in self.attempted)
@@ -290,8 +323,8 @@ class AutomaticBuyer:
         now = self.clock() if self.clock is not None else None
         if now is not None and not math.isfinite(now):
             raise ValueError("The purchase clock must return finite monotonic seconds")
-        if now is not None and self._last_request_finished_seconds is not None:
-            elapsed = now - self._last_request_finished_seconds
+        if now is not None and self._last_purchase_finished_seconds is not None:
+            elapsed = now - self._last_purchase_finished_seconds
             if not math.isfinite(elapsed) or elapsed < 0:
                 raise ValueError("The purchase clock must advance monotonically with finite elapsed seconds")
             if elapsed < self.policy.bet_interval:
@@ -303,12 +336,13 @@ class AutomaticBuyer:
         self.attempted.add(trajectory.round_id)
         self.orders += 1
         quoted_cost = costs.left if side == "left" else costs.right
-        attempt = _BetRecord(self.orders, frame, side, quoted_cost)
+        attempt = _BetRecord(self.orders, frame, side, quoted_cost, simulated=self.dry_run)
         self._bets[trajectory.round_id] = (*bets, attempt)
         if self._first_decision_seconds is None:
             self._first_decision_seconds = now
         event: dict[str, object] = {
-            "event": "order_attempt",
+            "event": "hypothetical_order_attempt" if self.dry_run else "order_attempt",
+            "mode": "dry-run" if self.dry_run else "live",
             "round_id": trajectory.round_id,
             "frame": frame,
             "side": side,
@@ -328,7 +362,8 @@ class AutomaticBuyer:
         }
         self._record(event)
         _LOGGER.info(
-            "Bet attempt: round=%s frame=%d side=%s probability_right=%.6f quoted_cost=%.6f edge=%.6f attempts=%d/%d reserved=%d budget=%g",
+            "%s: round=%s frame=%d side=%s probability_right=%.6f quoted_cost=%.6f edge=%.6f attempts=%d/%d reserved=%d budget=%g",
+            "Hypothetical bet attempt" if self.dry_run else "Bet attempt",
             trajectory.round_id,
             frame,
             side,
@@ -340,27 +375,34 @@ class AutomaticBuyer:
             self.orders,
             self.max_points,
         )
-        from bouncemarket.exceptions import GameError
+        # Dry-run commits a paper fill at the observed quote; all order transport stays inside the live-only branch.
+        if not self.dry_run:
+            from bouncemarket.exceptions import GameError
 
-        try:
-            buy_share(self.config, side)
-        except GameError:
-            self._record(dict(event, event="order_failed_or_unknown"))
-            _LOGGER.error("Bet failed or outcome unknown: round=%s side=%s; reservation retained", trajectory.round_id, side)
-            raise
-        self._bets[trajectory.round_id] = (*bets, evolve(attempt, accepted=True))
+            try:
+                buy_share(self.config, side)
+            except GameError:
+                self._record(dict(event, event="order_failed_or_unknown"))
+                _LOGGER.error("Bet failed or outcome unknown: round=%s side=%s; reservation retained", trajectory.round_id, side)
+                raise
+            self._bets[trajectory.round_id] = (*bets, evolve(attempt, accepted=True))
         if self.clock is not None:
             # Start the cooldown after request completion, including any slow journal, logging or transport work.
             finished = self.clock()
             if not math.isfinite(finished) or now is not None and finished < now:
                 raise ValueError("The purchase clock must advance monotonically through request completion")
-            self._last_request_finished_seconds = finished
-            event["request_finished_seconds"] = (
+            self._last_purchase_finished_seconds = finished
+            event["purchase_finished_seconds"] = (
                 finished - self._first_decision_seconds if self._first_decision_seconds is not None else None
             )
-        self._record(dict(event, event="order_accepted"))
+        self._record(dict(event, event="hypothetical_order" if self.dry_run else "order_accepted"))
         _LOGGER.info(
-            "Bet accepted: round=%s side=%s share_attempt=%d round_attempt=%d", trajectory.round_id, side, self.orders, round_attempts + 1
+            "%s: round=%s side=%s share_attempt=%d round_attempt=%d",
+            "Hypothetical buy" if self.dry_run else "Bet accepted",
+            trajectory.round_id,
+            side,
+            self.orders,
+            round_attempts + 1,
         )
 
     def settle(self, trajectory: Trajectory) -> None:
@@ -379,19 +421,21 @@ class AutomaticBuyer:
         if not trajectory.result_added or trajectory.outcome is None:
             raise ValueError("Bet results require a newly observed settlement for this round")
         bets = self._bets.get(trajectory.round_id, ())
-        pending = tuple(bet for bet in bets if bet.accepted and bet.outcome is None)
+        pending = tuple(bet for bet in bets if (bet.accepted or bet.simulated) and bet.outcome is None)
         if not pending:
             return
         # Settle the whole round in one state replacement before output, without changing uncertain acceptance.
         self._bets[trajectory.round_id] = tuple(
-            evolve(bet, outcome=trajectory.outcome) if bet.accepted and bet.outcome is None else bet for bet in bets
+            evolve(bet, outcome=trajectory.outcome) if (bet.accepted or bet.simulated) and bet.outcome is None else bet for bet in bets
         )
         summary = self.summary()
+        paper = summary.hypothetical
         for bet in pending:
             won = bet.side == trajectory.outcome
             self._record(
                 {
-                    "event": "bet_result",
+                    "event": "hypothetical_bet_result" if bet.simulated else "bet_result",
+                    "mode": summary.mode,
                     "round_id": trajectory.round_id,
                     "attempt": bet.attempt,
                     "frame": bet.frame,
@@ -399,10 +443,28 @@ class AutomaticBuyer:
                     "outcome": trajectory.outcome,
                     "won": won,
                     "quoted_cost": bet.quoted_cost,
-                    "wins": summary.wins,
-                    "losses": summary.losses,
+                    "wins": paper.wins if paper is not None else summary.wins,
+                    "losses": paper.losses if paper is not None else summary.losses,
+                    "quoted_net_points": (int(won) - bet.quoted_cost) if bet.simulated else None,
                 }
             )
+            if bet.simulated:
+                assert paper is not None
+                _LOGGER.info(
+                    "Hypothetical bet result: round=%s share_attempt=%d side=%s outcome=%s result=%s "
+                    "quoted_net=%+.6f wins=%d losses=%d unsettled=%d cumulative_settled_net=%+.6f",
+                    trajectory.round_id,
+                    bet.attempt,
+                    bet.side,
+                    trajectory.outcome,
+                    "WON" if won else "LOST",
+                    int(won) - bet.quoted_cost,
+                    paper.wins,
+                    paper.losses,
+                    paper.unsettled_shares,
+                    paper.settled_net_points,
+                )
+                continue
             _LOGGER.info(
                 "Bet result: round=%s share_attempt=%d side=%s outcome=%s result=%s quoted_cost=%.6f wins=%d losses=%d unsettled=%d",
                 trajectory.round_id,
@@ -424,6 +486,18 @@ class AutomaticBuyer:
             BettingSummary: Current attempt, acceptance, settlement and reservation counts, without inferred account profit.
         """
         accepted = tuple(bet for bets in self._bets.values() for bet in bets if bet.accepted)
+        if self.dry_run:
+            simulated = tuple(bet for bets in self._bets.values() for bet in bets if bet.simulated)
+            paper = HypotheticalResults(
+                self.orders,
+                len(simulated),
+                sum(bet.outcome == bet.side for bet in simulated),
+                sum(bet.outcome is not None and bet.outcome != bet.side for bet in simulated),
+                sum(bet.outcome is None for bet in simulated),
+                self.orders,
+                math.fsum(int(bet.outcome == bet.side) - bet.quoted_cost for bet in simulated if bet.outcome is not None),
+            )
+            return BettingSummary(0, 0, 0, 0, 0, 0, 0, mode="dry-run", hypothetical=paper)
         return BettingSummary(
             self.orders,
             len(accepted),
@@ -443,6 +517,19 @@ class AutomaticBuyer:
         """
         summary = self.summary()
         self._record({"event": "automation_summary", **asdict(summary)})
+        if summary.hypothetical is not None:
+            paper = summary.hypothetical
+            _LOGGER.info(
+                "Hypothetical results: shares=%d wins=%d losses=%d unsettled=%d settled_quoted_net=%+.6f "
+                "hypothetical_points_reserved=%d live_order_attempts=0",
+                paper.simulated_shares,
+                paper.wins,
+                paper.losses,
+                paper.unsettled_shares,
+                paper.settled_net_points,
+                paper.points_reserved,
+            )
+            return summary
         _LOGGER.info(
             "Betting results: attempts=%d accepted=%d wins=%d losses=%d unsettled=%d failed_or_unknown=%d reserved_points=%d",
             summary.order_attempts,

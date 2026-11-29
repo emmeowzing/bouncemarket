@@ -136,13 +136,17 @@ def test_canonical_pin_layout_accepts_only_the_reviewed_physical_geometry() -> N
             require_canonical_layout(changed)
 
 
-def test_headless_collection_commits_forecasts_and_defers_all_rendering(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_headless_collection_commits_forecasts_and_defers_all_rendering(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, dry_run: bool
+) -> None:
     """
     Collect two canonical drops with one mocked order, then score/render without any game credential or transport call.
 
     Args:
         tmp_path (Path): Exclusive public study evidence destination.
         monkeypatch (pytest.MonkeyPatch): Deterministic board, observation and order boundaries.
+        dry_run (bool): Whether purchases must remain hypothetical through collection and offline rendering.
 
     Returns:
         None: Collection/render separation, order audit, worst-case budgeting and credential exclusion are verified.
@@ -213,21 +217,33 @@ def test_headless_collection_commits_forecasts_and_defers_all_rendering(tmp_path
     monkeypatch.setattr(operations, "capture_rounds", capture)
     player = PlayerConfig("https://game.example", "00000000-0000-4000-8000-000000000001")
     output = tmp_path / "study"
-    report = operations.collect_market(player, output, rounds=2, seconds=30, model_path=model_path, max_orders=2, max_points=1)
-    assert report["complete_rounds"] == 2 and calls == ["right"]
+    report = operations.collect_market(
+        player, output, rounds=2, seconds=30, model_path=model_path, max_orders=2, max_points=1, dry_run=dry_run
+    )
+    assert report["complete_rounds"] == 2 and calls == ([] if dry_run else ["right"])
     assert not list(output.rglob("*.png"))
     data = (output / "data/events.jsonl").read_text()
     assert player.player_id not in data
     events = [json.loads(line)["event"] for line in data.splitlines()]
-    assert events[:3] == ["quote_forecast", "order_attempt", "order_accepted"]
-    assert events.count("bet_result") == 1 and events[-1] == "automation_summary"
-    assert (report["wins"], report["losses"]) in [(0, 1), (1, 0)] and report["unsettled_orders"] == 0
+    assert events[:3] == (
+        ["quote_forecast", "hypothetical_order_attempt", "hypothetical_order"]
+        if dry_run
+        else ["quote_forecast", "order_attempt", "order_accepted"]
+    )
+    assert events.count("hypothetical_bet_result" if dry_run else "bet_result") == 1 and events[-1] == "automation_summary"
+    assert report["unsettled_orders"] == 0
+    if dry_run:
+        assert report["orders_enabled"] is False and report["order_attempts"] == report["accepted_orders"] == 0
+        assert isinstance(report["hypothetical"], dict) and report["hypothetical"]["simulated_shares"] == 1
+    else:
+        assert (report["wins"], report["losses"]) in [(0, 1), (1, 0)]
     monkeypatch.delenv("BOUNCEMARKET_PLAYER_ID", raising=False)
     monkeypatch.setattr(geometry, "fetch_board", lambda *args, **kwargs: pytest.fail("Offline rendering contacted the game"))
     monkeypatch.setattr(operations, "capture_rounds", lambda *args, **kwargs: pytest.fail("Offline rendering reconnected"))
     monkeypatch.setattr(automation, "buy_share", lambda *args, **kwargs: pytest.fail("Offline rendering placed an order"))
     rendered = operations.render_market(output)
-    assert rendered["orders_accepted"] == 1 and rendered["net_profit"] is None
+    assert rendered["orders_accepted"] == (0 if dry_run else 1) and rendered["net_profit"] is None
+    assert rendered["hypothetical"] == report["hypothetical"]
     assert list(output.glob("*.png")) and (output / "data/results.json").exists()
 
 

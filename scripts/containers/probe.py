@@ -10,6 +10,50 @@ import logging
 import os
 import shutil
 from pathlib import Path
+from unittest.mock import patch
+
+
+def check_hypothetical_orders() -> None:
+    """
+    Verify installed dry-run decision and settlement code without an order transport call.
+
+    Returns:
+        None: Requires one simulated winning share, quote-based net points and zero live order reservations.
+    """
+    from attrs import evolve
+    from bouncemarket.game.automation import AutomaticBuyer
+    from bouncemarket.game.layout import canonical_board
+    from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
+    from bouncemarket.studies.live.predictors import ForecastMethod, ForecastValue
+    from bouncemarket.trajectories.records import Sample, Trajectory
+
+    logging.info("Checking dry-run purchase and settlement without order transport")
+    board = canonical_board()
+    trajectory = Trajectory(
+        "container-paper",
+        "synthetic",
+        board,
+        (Sample(0, 210, 0), Sample(1, 210, 200), Sample(2, 210, board.height - board.ball_r)),
+        start_observed=True,
+        result_added=True,
+        outcome="right",
+        complete=True,
+    )
+    prefix = evolve(trajectory, complete=False, result_added=False, outcome=None, incomplete_reason="Synthetic prefix")
+    method = ForecastMethod("paper", lambda path, frame: ForecastValue(0.9), (), (), "synthetic", "", "Synthetic dry-run probe")
+    player = PlayerConfig("https://example.test", "00000000-0000-4000-8000-000000000001")
+    buyer = AutomaticBuyer(player, method, max_orders=2, max_points=10000, dry_run=True)
+    with patch("bouncemarket.game.automation.buy_share", side_effect=AssertionError("Dry-run reached order transport")) as submit:
+        buyer.observe(prefix, 1, GameState(True, True, MarketPrices(0.4, 0.6), costs=MarketPrices(0.4, 0.6)))
+        buyer.settle(trajectory)
+        result = buyer.report()
+        submit.assert_not_called()
+    assert result.order_attempts == result.accepted_orders == result.worst_case_points_reserved == 0
+    assert result.mode == "dry-run" and result.hypothetical is not None
+    assert result.hypothetical.simulated_shares == result.hypothetical.wins == 1
+    assert result.hypothetical.losses == result.hypothetical.unsettled_shares == 0
+    assert abs(result.hypothetical.settled_net_points - 0.4) < 1e-12
+    logging.info("Verified simulated win, quoted point result and zero live order calls")
 
 
 def main() -> int:
@@ -44,6 +88,7 @@ def main() -> int:
     assert identities and all(parameter.device.type == "cpu" for parameter in model.parameters())
     assert torch.version.cuda is None
     assert len(canonical_board().pins) == 90
+    check_hypothetical_orders()
     package = importlib.util.find_spec("bouncemarket")
     assert package is not None and package.origin is not None
     assert ("/workspace/pkg/" in package.origin) == arguments.development

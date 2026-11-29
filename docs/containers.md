@@ -108,6 +108,8 @@ Interactive `play` requires `docker run -it`; forecasts and datasets can keep st
 `auto-bet` streams INFO bet attempts, acceptance, settled wins/losses and session totals to stdout without a TTY. Root `--debug` adds
 positions and decision metrics to that same stream. Warnings and errors remain on stderr, and the selected output directory retains
 the JSONL evidence. Standard logging handlers flush each record; both container targets also set `PYTHONUNBUFFERED=1`.
+`--dry-run` uses the same controls and stdout feed in both targets. It reports hypothetical outcomes without submitting orders.
+The image acceptance probe runs a synthetic winning paper bet with an order transport that fails the check if called.
 
 ## Development
 

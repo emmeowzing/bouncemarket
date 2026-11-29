@@ -19,10 +19,10 @@ __all__ = ["configure"]
 
 def _run(arguments: argparse.Namespace) -> int:
     """
-    Load fixed CPU weights and execute only the explicitly authorized order and game-point budgets.
+    Load fixed weights for bounded live or hypothetical purchases under the selected limits and policy.
 
     Args:
-        arguments (argparse.Namespace): Existing player, fixed model, explicit point/order limits and bounded capture output.
+        arguments (argparse.Namespace): Observer, fixed model, execution mode, purchase policy, explicit limits and bounded capture output.
 
     Returns:
         int: Zero after the bounded session; unknown order outcomes propagate without retry.
@@ -47,6 +47,7 @@ def _run(arguments: argparse.Namespace) -> int:
         arguments.min_edge,
         policy=policy,
         clock=monotonic,
+        dry_run=arguments.dry_run,
     )
     arguments.output.mkdir(parents=True, exist_ok=True)
     with (arguments.output / "automation-events.jsonl").open("x", encoding="utf-8") as stream:
@@ -121,18 +122,19 @@ def _run(arguments: argparse.Namespace) -> int:
 
 def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     """
-    Register automation only behind an explicit command and mandatory spend limits.
+    Register bounded live automation and an explicit non-spending hypothetical mode.
 
     Args:
         commands (argparse._SubParsersAction[argparse.ArgumentParser]): Existing root registry.
 
     Returns:
-        None: Adds a lazy command that can spend the selected existing player's game points when invoked.
+        None: Adds a lazy command with mandatory limits; --dry-run disables its order transport.
     """
-    command = commands.add_parser("auto-bet", help="explicitly authorize bounded one-share game-point orders using the selected CPU model")
+    command = commands.add_parser("auto-bet", help="run bounded live or hypothetical one-share purchases with the selected model")
     command.add_argument("--base-url", required=True)
     command.add_argument("--player-key", type=Path)
     command.add_argument("--model", type=Path, help="portable neural or hybrid JSON model; defaults to the packaged selected model")
+    command.add_argument("--dry-run", action="store_true", help="simulate quote-based purchases and outcomes without submitting orders")
     command.add_argument(
         "--max-shares",
         "--max-orders",

@@ -145,22 +145,27 @@ def test_point_budgets_still_require_a_finite_minimum(max_points: float) -> None
         AutomaticBuyer(config, PathClassifier(7), max_orders=2, max_points=max_points)
 
 
-def test_bet_results_and_debug_metrics_preserve_unsettled_orders(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_bet_results_and_debug_metrics_preserve_unsettled_orders(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, dry_run: bool
+) -> None:
     """
     Report confirmed wins and losses once while leaving an unfinished bet unresolved.
 
     Args:
         monkeypatch (pytest.MonkeyPatch): Fixed predictor and accepted-order transport without network access.
         caplog (pytest.LogCaptureFixture): Captured INFO results and DEBUG decision metrics.
+        dry_run (bool): Whether to simulate quote-based shares without reaching the order transport.
 
     Returns:
         None: Independent settlement, causal position logging, totals and credential exclusion are verified.
     """
     config = PlayerConfig("https://example.test", "00000000-0000-4000-8000-000000000001")
     stream = StringIO()
-    buyer = AutomaticBuyer(config, PathClassifier(7), max_orders=3, max_points=10000, stream=stream)
+    buyer = AutomaticBuyer(config, PathClassifier(7), max_orders=3, max_points=10000, stream=stream, dry_run=dry_run)
+    calls: list[str] = []
     monkeypatch.setattr(automation, "predict_probability", lambda model, trajectory, frame: 0.9)
-    monkeypatch.setattr(automation, "buy_share", lambda selected, side: None)
+    monkeypatch.setattr(automation, "buy_share", lambda selected, side: calls.append(side))
     caplog.set_level(logging.DEBUG, logger=automation.__name__)
     state = GameState(True, True, MarketPrices(0.5, 0.5), costs=MarketPrices(0.4, 0.6))
     won = evolve(analytic_round("won"), outcome="right")
@@ -177,11 +182,21 @@ def test_bet_results_and_debug_metrics_preserve_unsettled_orders(monkeypatch: py
     buyer.settle(won)
     buyer.settle(lost)
     summary = buyer.report()
-    assert summary.order_attempts == summary.accepted_orders == summary.worst_case_points_reserved == 3
-    assert summary.wins == summary.losses == summary.unsettled_orders == 1
+    if dry_run:
+        assert not calls and summary.order_attempts == summary.accepted_orders == summary.worst_case_points_reserved == 0
+        assert summary.mode == "dry-run" and summary.hypothetical is not None
+        paper = summary.hypothetical
+        assert paper.share_attempts == paper.simulated_shares == paper.points_reserved == 3
+        assert paper.wins == paper.losses == paper.unsettled_shares == 1
+        assert paper.settled_net_points == pytest.approx(-0.2)
+    else:
+        assert calls == ["right"] * 3
+        assert summary.order_attempts == summary.accepted_orders == summary.worst_case_points_reserved == 3
+        assert summary.wins == summary.losses == summary.unsettled_orders == 1
+        assert summary.hypothetical is None
     assert summary.failed_or_unknown_orders == 0
     events = [json.loads(line) for line in stream.getvalue().splitlines()]
-    results = [event for event in events if event["event"] == "bet_result"]
+    results = [event for event in events if event["event"] == ("hypothetical_bet_result" if dry_run else "bet_result")]
     assert [result["won"] for result in results] == [True, False]
     assert "result=WON" in caplog.text and "result=LOST" in caplog.text and "unsettled=1" in caplog.text
     sample = won.samples[10]
@@ -228,12 +243,14 @@ def test_interrupted_order_acceptance_remains_unknown(monkeypatch: pytest.Monkey
     assert summary.accepted_orders == summary.wins == summary.losses == summary.unsettled_orders == 0
 
 
-def test_purchase_quantity_spacing_and_fresh_frames(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_purchase_quantity_spacing_and_fresh_frames(monkeypatch: pytest.MonkeyPatch, dry_run: bool) -> None:
     """
-    Recheck each fresh share quote while enforcing per-round, receipt-time and run-wide limits.
+    Recheck each fresh share quote while enforcing per-round, completion-time and run-wide limits.
 
     Args:
         monkeypatch (pytest.MonkeyPatch): Fixed predictor and synthetic order spy without network access.
+        dry_run (bool): Whether to exercise the same controls through simulated purchases.
 
     Returns:
         None: Only four eligible attempts occur, and every accepted share receives exactly one settlement result.
@@ -241,7 +258,12 @@ def test_purchase_quantity_spacing_and_fresh_frames(monkeypatch: pytest.MonkeyPa
     config = PlayerConfig("https://example.test", "00000000-0000-4000-8000-000000000001")
     policy = PurchasePolicy(shares_per_round=3, bet_interval=2, max_share_price=0.65, min_win_probability=0.8)
     current_seconds = 0.0
-    buyer = AutomaticBuyer(config, PathClassifier(7), max_orders=4, max_points=10000, policy=policy, clock=lambda: current_seconds)
+    buyer = AutomaticBuyer(
+        config, PathClassifier(7), max_orders=4, max_points=10000, policy=policy, clock=lambda: current_seconds, dry_run=dry_run
+    )
+    if dry_run:
+        with pytest.raises(AttributeError):
+            buyer.dry_run = False
     calls: list[str] = []
     monkeypatch.setattr(automation, "predict_probability", lambda model, trajectory, frame: 0.9)
     monkeypatch.setattr(automation, "buy_share", lambda selected, side: calls.append(side))
@@ -264,14 +286,19 @@ def test_purchase_quantity_spacing_and_fresh_frames(monkeypatch: pytest.MonkeyPa
         current_seconds = received
         current = evolve(trajectory, round_id=round_id, arrivals=(Arrival(received, frame, 0, frame + 1),))
         buyer.observe(current, frame, GameState(True, True, MarketPrices(0.4, 0.6), costs=MarketPrices(0.4, cost)))
-        assert len(calls) == expected
-    assert calls == ["right"] * 4
+        assert buyer.orders == expected
+    assert calls == ([] if dry_run else ["right"] * 4)
     buyer.settle(evolve(trajectory, round_id="a", outcome="right"))
     buyer.settle(evolve(trajectory, round_id="a", outcome="right"))
     buyer.settle(evolve(trajectory, round_id="b", outcome="left"))
     summary = buyer.summary()
-    assert summary.order_attempts == summary.accepted_orders == 4
-    assert summary.wins == 3 and summary.losses == 1 and summary.unsettled_orders == 0
+    if dry_run:
+        assert summary.order_attempts == summary.accepted_orders == 0 and summary.hypothetical is not None
+        assert summary.hypothetical.simulated_shares == 4
+        assert summary.hypothetical.wins == 3 and summary.hypothetical.losses == 1 and summary.hypothetical.unsettled_shares == 0
+    else:
+        assert summary.order_attempts == summary.accepted_orders == 4
+        assert summary.wins == 3 and summary.losses == 1 and summary.unsettled_orders == 0
 
 
 @pytest.mark.parametrize(

@@ -41,6 +41,7 @@ def test_purchase_control_names_and_legacy_aliases(share_flag: str, edge_flag: s
     arguments = build_parser().parse_args(
         [
             "auto-bet",
+            "--dry-run",
             "--base-url",
             "https://example.test",
             share_flag,
@@ -64,12 +65,14 @@ def test_purchase_control_names_and_legacy_aliases(share_flag: str, edge_flag: s
     assert arguments.max_shares == 10000 and arguments.min_edge == 0.1
     assert arguments.shares_per_round == 5 and arguments.bet_interval == 1.5
     assert arguments.max_share_price == 0.6 and arguments.min_win_probability == 0.8
+    assert arguments.dry_run
 
 
 @pytest.mark.parametrize("debug", [False, True])
 @pytest.mark.parametrize("accepted", [False, True])
+@pytest.mark.parametrize("dry_run", [False, True])
 def test_automation_streams_results_and_preserves_unknown_orders(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], debug: bool, accepted: bool
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], debug: bool, accepted: bool, dry_run: bool
 ) -> None:
     """
     Exercise INFO stdout, DEBUG metrics, settlement results and failure cleanup without a terminal or real orders.
@@ -80,6 +83,7 @@ def test_automation_streams_results_and_preserves_unknown_orders(
         capsys (pytest.CaptureFixture[str]): Separate non-TTY stdout and stderr capture.
         debug (bool): Whether intermediate position and decision diagnostics were requested.
         accepted (bool): Whether the synthetic order transport confirms acceptance or fails with an unknown outcome.
+        dry_run (bool): Whether the CLI must simulate every purchase without calling that transport.
 
     Returns:
         None: Live feed levels, result counts, evidence, unresolved status and resource cleanup match the actual outcome.
@@ -106,6 +110,8 @@ def test_automation_streams_results_and_preserves_unknown_orders(
         Raises:
             GameError: If the controlled order outcome is unknown.
         """
+        if dry_run:
+            pytest.fail("Dry-run submitted a live order")
         assert config.player_id == player_id and side == "right"
         if not accepted:
             raise GameError("Synthetic order outcome is unknown")
@@ -184,6 +190,9 @@ def test_automation_streams_results_and_preserves_unknown_orders(
         ]
     )
 
+    if dry_run:
+        arguments.append("--dry-run")
+
     # Own only this invocation's handlers so pytest's logging configuration cannot mask real CLI stream routing.
     root = logging.getLogger()
     with monkeypatch.context() as logging_scope:
@@ -195,29 +204,41 @@ def test_automation_streams_results_and_preserves_unknown_orders(
             for handler in root.handlers:
                 handler.close()
     captured = capsys.readouterr()
-    assert status == (0 if accepted else 2)
-    assert "INFO Starting auto-bet command" in captured.out and "INFO Bet attempt:" in captured.out
+    assert status == (0 if accepted or dry_run else 2)
+    attempt_label = "Hypothetical bet attempt" if dry_run else "Bet attempt"
+    assert "INFO Starting auto-bet command" in captured.out and f"INFO {attempt_label}:" in captured.out
     assert ("DEBUG Betting observation:" in captured.out) == debug
     assert ("DEBUG Betting metrics:" in captured.out) == debug
     events_text = (output / "automation-events.jsonl").read_text()
     events = [json.loads(line) for line in events_text.splitlines()]
     summary = events[-1]
     assert summary["event"] == "automation_summary"
-    attempts = [event for event in events if event["event"] == "order_attempt"]
+    attempts = [event for event in events if event["event"] == ("hypothetical_order_attempt" if dry_run else "order_attempt")]
     assert attempts[0]["purchase_policy"] == {
         "shares_per_round": 2,
         "bet_interval": 1.0,
         "max_share_price": 0.6,
         "min_win_probability": 0.9,
     }
-    assert summary["order_attempts"] == (2 if accepted else 1)
-    assert summary["wins"] == summary["losses"] == int(accepted)
-    assert summary["unsettled_orders"] == 0 and summary["failed_or_unknown_orders"] == int(not accepted)
+    if dry_run:
+        assert summary["mode"] == "dry-run"
+        assert summary["order_attempts"] == summary["accepted_orders"] == summary["worst_case_points_reserved"] == 0
+        assert summary["wins"] == summary["losses"] == summary["failed_or_unknown_orders"] == 0
+        assert summary["hypothetical"]["share_attempts"] == summary["hypothetical"]["simulated_shares"] == 2
+        assert summary["hypothetical"]["wins"] == summary["hypothetical"]["losses"] == 1
+        assert summary["hypothetical"]["settled_net_points"] == pytest.approx(-0.2)
+        assert "Hypothetical buy:" in captured.out and "Bet accepted:" not in captured.out
+    else:
+        assert summary["order_attempts"] == (2 if accepted else 1)
+        assert summary["wins"] == summary["losses"] == int(accepted)
+        assert summary["failed_or_unknown_orders"] == int(not accepted)
+    assert summary["unsettled_orders"] == 0
     assert "won" in released
-    if accepted:
-        assert "INFO Bet accepted:" in captured.out and "result=WON" in captured.out and "result=LOST" in captured.out
+    if accepted or dry_run:
+        assert "result=WON" in captured.out and "result=LOST" in captured.out
         summaries = [json.loads(line) for line in captured.out.splitlines() if line.startswith("{")]
-        assert len(summaries) == 1 and summaries[0]["wins"] == 1 and summaries[0]["complete_rounds"] == 1
+        assert len(summaries) == 1 and summaries[0]["complete_rounds"] == 1
+        assert (summaries[0]["hypothetical"]["wins"] if dry_run else summaries[0]["wins"]) == 1
         assert not captured.err and "lost" in released
     else:
         assert "Bet failed or outcome unknown" in captured.err and "Bet result:" not in captured.out

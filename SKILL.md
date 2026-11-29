@@ -47,7 +47,9 @@ Alternatively select the encrypted observer with `--player-key` or `BOUNCEMARKET
 `live-test`, `evaluate`, and explicit `auto-bet` default to `assets/default-model.json`; preserve its portable JSON provenance.
 `staged-study` scores fresh batches before fitting their labels, keeps the original validation cohort fixed and exports only improved
 validation checkpoints. `--commit-best` requires a clean checkout and signs local stage checkpoints, without pushing or placing orders.
-`auto-bet` requires explicit `--max-shares` and worst-case `--max-points` limits; never invoke it as a study or validation step.
+`auto-bet` requires explicit `--max-shares` and worst-case `--max-points` limits. Live orders require explicit player-action authorization;
+use `--dry-run` for hypothetical purchase validation. Dry-run retains the same observer, model, filters and budgets but never calls
+the order transport. Keep hypothetical outcomes and quote-based net points separate from real acceptance and account profit.
 Both caps have no fixed upper ceiling; the point budget must remain finite. `--shares-per-round` defaults to one, while repeat
 purchases require a fresh frame, the configured `--bet-interval`, and all `--max-share-price`, `--min-win-probability` and `--min-edge`
 filters. The price ceiling applies to observed quotes. Keep `--max-orders` and `--minimum-edge` as compatible aliases.
