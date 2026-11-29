@@ -141,6 +141,8 @@ The comparison uses existing complete real captures and their matching `automati
 training, orders, or a default-file change. Only public `quote_forecast` frame/admission fields enter replay; account and bet payloads
 are excluded. At each nominal cutoff, all methods see the last actually announced frame at or before that time and its actual
 betting-open flag. Buffered future positions and later settlement are removed from every predictor input.
+Every intermediate stream announcement is processed in order before a scoring cutoff reads its already issued forecast.
+This preserves live conditioning, compute opportunities and reanchoring; scoring at four times does not thin the input stream.
 
 From a clean committed checkout with the locked Poetry environment, replace `captures/recorded-session` below with an existing
 session containing at least 70 new complete drops and its original automation event stream. Supply directories in capture order;

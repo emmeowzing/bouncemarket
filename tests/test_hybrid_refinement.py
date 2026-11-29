@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from bouncemarket.studies.hybrid.records import RefinementCutoff
-    from bouncemarket.studies.live.predictors import ForecastMethod
+    from bouncemarket.studies.live.predictors import ForecastMethod, ForecastValue
 
 
 def test_support_loss_recovery_declares_new_prior_and_preserves_issued_values() -> None:
@@ -248,7 +248,7 @@ def _refinement_inputs(root: Path) -> tuple[Path, Path, Path]:
         save_trajectory(item, data / f"round-{item.round_id}.json")
         rows.extend(
             {"event": "quote_forecast", "quote": {"round_id": item.round_id, "frame": frame, "betting_open": opened}}
-            for frame, opened in ((29, True), (35, False))
+            for frame, opened in ((5, True), (11, True), (17, True), (23, True), (29, True), (35, False))
         )
     events.write_text("".join(json.dumps(row) + "\n" for row in rows))
     return prior, data, events
@@ -279,12 +279,30 @@ def test_refinement_freezes_before_confirmation_and_saved_reader_rejects_missing
     )
     destination = tmp_path / "refined"
     real_replay = refinement._replay
+    real_predict = HybridPredictor.__call__
     confirmed: list[str] = []
+    observed_frames: list[int] = []
+
+    def observe_frame(predictor: HybridPredictor, trajectory: Trajectory, frame: int) -> ForecastValue:
+        """
+        Observe actual native prediction calls while preserving the real stateful computation.
+
+        Args:
+            predictor (HybridPredictor): Round-owned frozen contact predictor.
+            trajectory (Trajectory): Actual announced causal prefix with later truth removed.
+            frame (int): Current announced frame, including intermediate updates before the scored cutoff.
+
+        Returns:
+            ForecastValue: The unmodified real native forecast.
+        """
+        observed_frames.append(frame)
+        return real_predict(predictor, trajectory, frame)
 
     def observe_freeze(
         rounds: tuple[Trajectory, ...],
         artifacts: dict[str, HybridArtifact],
         cutoffs: tuple[RefinementCutoff, ...],
+        announcements: dict[str, tuple[tuple[int, bool], ...]],
         *,
         phase: str,
         direct: ForecastMethod,
@@ -299,6 +317,7 @@ def test_refinement_freezes_before_confirmation_and_saved_reader_rejects_missing
             rounds (tuple[Trajectory, ...]): Assigned independent cohort.
             artifacts (dict[str, HybridArtifact]): Already frozen contact candidates.
             cutoffs (tuple[RefinementCutoff, ...]): Recorded actual announcement frame/admission.
+            announcements (dict[str, tuple[tuple[int, bool], ...]]): Full observed update sequence, including intermediate frames.
             phase (str): Requested comparison phase.
             direct (ForecastMethod): Fixed current default.
             settings (RefinementSettings): Predeclared comparison contract.
@@ -312,9 +331,12 @@ def test_refinement_freezes_before_confirmation_and_saved_reader_rejects_missing
             assert (destination / "candidate.json").is_file()
             assert json.loads((destination / "selection.json").read_text())["confirmation_outcomes_used"] is False
             confirmed.extend(item.round_id for item in rounds)
-        return real_replay(rounds, artifacts, cutoffs, phase=phase, direct=direct, settings=settings, clock=clock, deadline=deadline)
+        return real_replay(
+            rounds, artifacts, cutoffs, announcements, phase=phase, direct=direct, settings=settings, clock=clock, deadline=deadline
+        )
 
     monkeypatch.setattr(refinement, "_replay", observe_freeze)
+    monkeypatch.setattr(HybridPredictor, "__call__", observe_frame)
     ticks = itertools.count()
     report = refine_contact_methods(
         source,
@@ -327,6 +349,7 @@ def test_refinement_freezes_before_confirmation_and_saved_reader_rejects_missing
         clock=lambda: next(ticks) * 0.00001,
     )
     assert confirmed == list(report.partitions["confirmation"])
+    assert set(observed_frames) == {5, 11, 17, 23, 29}
     assert all(item.frame == 29 and item.betting_open for item in report.cutoffs)
     assert read_refinement_report(destination / "refinement-report.json") == report
     assert "excluded-protocol-sentinel" not in (destination / "specification.json").read_text()

@@ -32,7 +32,7 @@ from bouncemarket.studies.hybrid.records import (
 )
 from bouncemarket.studies.hybrid.scoring import score_hybrid
 from bouncemarket.studies.hybrid.storage import read_hybrid_report
-from bouncemarket.studies.live.predictors import ForecastMethod, neural_method
+from bouncemarket.studies.live.predictors import ForecastMethod, ForecastValue, neural_method
 from bouncemarket.studies.necessity.statistics import paired_interval
 from bouncemarket.studies.necessity.storage import write_record
 from bouncemarket.trajectories.records import Trajectory
@@ -64,6 +64,20 @@ class _Inputs:
     frames: dict[str, tuple[tuple[int, bool], ...]]
     paths: dict[str, Path]
     hashes: dict[str, str]
+
+
+@frozen
+class _IssuedForecast:
+    """
+    Retain the already issued result and measured full-call duration at one actual stream announcement.
+
+    Attributes:
+        value (ForecastValue): Immutable predictor output, including physical support and explicit abstention.
+        elapsed_seconds (float): Full prediction-call wall time on the injected monotonic clock.
+    """
+
+    value: ForecastValue
+    elapsed_seconds: float
 
 
 def _input_hashes(paths: dict[str, Path], max_bytes: int) -> dict[str, str]:
@@ -187,6 +201,7 @@ def _replay(
     rounds: tuple[Trajectory, ...],
     artifacts: dict[str, HybridArtifact],
     cutoffs: tuple[RefinementCutoff, ...],
+    announcements: dict[str, tuple[tuple[int, bool], ...]],
     *,
     phase: str,
     direct: ForecastMethod,
@@ -195,12 +210,13 @@ def _replay(
     deadline: float,
 ) -> tuple[HybridObservation, ...]:
     """
-    Compare frozen contact artifacts and the current default on identical observed-open causal cutoffs.
+    Replay every actual announcement, then score frozen methods at identical observed-open causal cutoffs.
 
     Args:
         rounds (tuple[Trajectory, ...]): One independently assigned whole-drop cohort.
         artifacts (dict[str, HybridArtifact]): Frozen contact laws, anchor policy and calibration choices.
         cutoffs (tuple[RefinementCutoff, ...]): Explicit actual stream announcements for the selected source.
+        announcements (dict[str, tuple[tuple[int, bool], ...]]): Complete per-drop frame/admission sequence, including intermediate updates.
         phase (str): Selection, calibration or untouched confirmation identity.
         direct (ForecastMethod): Current packaged default, unchanged throughout the comparison.
         settings (RefinementSettings): Common timing and cutoff contract.
@@ -217,8 +233,38 @@ def _replay(
     cases = {(item.round_id, item.seconds): item for item in cutoffs}
     for index, trajectory in enumerate(rounds):
         predictors = {key: HybridPredictor(artifact, clock) for key, artifact in artifacts.items()}
+        updates = announcements[trajectory.round_id]
+        update_index, last_frame = 0, -1
+        issued: dict[str, _IssuedForecast] = {}
         for seconds in settings.times:
             case = cases[trajectory.round_id, seconds]
+
+            # Stateful predictors must receive the same intermediate announcements as live capture. Sparse scoring cutoffs
+            # are readouts, not permission to skip prior conditioning, cooperative compute, support loss or reanchoring.
+            while case.frame is not None and update_index < len(updates) and updates[update_index][0] <= case.frame:
+                frame, _ = updates[update_index]
+                update_index += 1
+                if frame <= last_frame:
+                    continue
+                prefix = evolve(
+                    trajectory,
+                    samples=trajectory.samples[: frame + 1],
+                    arrivals=(),
+                    outcome=None,
+                    result_added=False,
+                    complete=False,
+                    incomplete_reason="Continuous causal announcement replay without future motion or settlement",
+                )
+                for key in (*artifacts, "direct-default"):
+                    if clock() >= deadline:
+                        raise ValueError("Refinement deadline expired; partial evidence is not a qualified confirmation")
+                    before = clock()
+                    value = direct.predict(prefix, frame) if key == "direct-default" else predictors[key](prefix, frame)
+                    elapsed = clock() - before
+                    if not math.isfinite(elapsed) or elapsed < 0:
+                        raise ValueError("Refinement timing requires a finite monotonically advancing clock")
+                    issued[key] = _IssuedForecast(value, elapsed)
+                last_frame = frame
             for key in (*artifacts, "direct-default"):
                 if clock() >= deadline:
                     raise ValueError("Refinement deadline expired; partial evidence is not a qualified confirmation")
@@ -227,19 +273,9 @@ def _replay(
                 on_time = True
                 status = "No actually observed open-market announcement at this cutoff"
                 if case.betting_open and case.frame is not None:
-                    prefix = evolve(
-                        trajectory,
-                        samples=trajectory.samples[: case.frame + 1],
-                        arrivals=(),
-                        outcome=None,
-                        result_added=False,
-                        complete=False,
-                        incomplete_reason="Causal observed-cutoff refinement without future motion or settlement",
-                    )
-                    before = clock()
-                    value = direct.predict(prefix, case.frame) if key == "direct-default" else predictors[key](prefix, case.frame)
+                    timed = issued[key]
+                    value, elapsed = timed.value, timed.elapsed_seconds
                     probability, lower, upper = value.probability_right, value.lower, value.upper
-                    elapsed = max(0.0, clock() - before)
                     on_time = elapsed <= settings.forecast_seconds + 0.005
                     status = value.unavailable_reason if probability is None else "Frozen forecast at an actual open-market announcement"
                     if value.hypotheses is not None:
@@ -441,13 +477,22 @@ def refine_contact_methods(
             "cutoffs": cutoffs,
             "candidate_methods": tuple(artifacts),
             "admission": "Actual recorded market-open announcements; no retrospective close model",
+            "cadence": "Every intermediate announcement is replayed; scoring reads the already issued forecast at its cutoff",
             "promotion": "Positive paired Brier interval, nondecreasing accuracy, at least 95-percent relative on-time availability",
         },
         output / "specification.json",
     )
     direct = neural_method(None, key="direct-default")
     selection = _replay(
-        groups["selection"], artifacts, cutoffs, phase="selection", direct=direct, settings=settings, clock=clock, deadline=deadline
+        groups["selection"],
+        artifacts,
+        cutoffs,
+        inputs.frames,
+        phase="selection",
+        direct=direct,
+        settings=settings,
+        clock=clock,
+        deadline=deadline,
     )
     write_record(selection, output / "selection-forecasts.json")
     scores = {item.method: item for item in score_hybrid(selection) if item.seconds == settings.primary_seconds}
@@ -458,6 +503,7 @@ def refine_contact_methods(
         groups["calibration"],
         {chosen: artifacts[chosen]},
         cutoffs,
+        inputs.frames,
         phase="calibration",
         direct=direct,
         settings=settings,
@@ -499,6 +545,7 @@ def refine_contact_methods(
         groups["confirmation"],
         {"candidate": candidate},
         cutoffs,
+        inputs.frames,
         phase="confirmation",
         direct=direct,
         settings=settings,
