@@ -16,26 +16,34 @@ from bouncemarket.visualization.saved import _read, _write
 __all__ = ["copy_study_inputs", "organize_studies", "refresh_study_indexes"]
 
 
-def refresh_study_indexes(root: Path) -> int:
+def refresh_study_indexes(root: Path, *, preserve_manual: bool = False) -> int:
     """
     Refresh owned study navigation without changing measurements or manually authored guides.
 
     Args:
         root (Path): Existing study root; its own README is preserved.
+        preserve_manual (bool): Skip manually authored child guides during an explicit navigation refresh.
 
     Returns:
         int: Number of generated immediate-child study indexes.
 
     Raises:
-        ValueError: If an existing index contains unrecognized manually authored content.
+        ValueError: If an index is symlinked, or contains manually authored content without the explicit preservation mode.
     """
     count = 0
     introduction = "Plots are directly in this study; retained inputs and results are in `data/`."
     marker = "<!-- Generated study index. -->"
     for study in sorted(path for path in root.iterdir() if path.is_dir() and not path.is_symlink()):
         readme = study / "README.md"
-        if readme.exists() and marker not in readme.read_text() and introduction not in readme.read_text():
-            raise ValueError(f"Preserve the manually authored study index: {study.name}")
+        if readme.is_symlink():
+            raise ValueError("Study indexes must be regular owned files")
+        if readme.exists():
+            previous = readme.read_text()
+            if marker not in previous and introduction not in previous:
+                if preserve_manual:
+                    logging.info("Preserved manually authored guide for %s", study.name)
+                    continue
+                raise ValueError(f"Preserve the manually authored study index: {study.name}")
         figures = sorted(path.name for path in study.iterdir() if path.suffix in {".png", ".gif"} and path.is_file())
         content = (
             f"# {study.name.replace('-', ' ').title()}\n\n{introduction}\n\n{marker}\n\n"

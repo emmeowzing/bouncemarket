@@ -1,0 +1,719 @@
+{
+  "traces": {
+    "6e43ca46e80d49aeb312107cc548311c-000001": {
+      "rounding": [],
+      "calibration": [
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 0,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.47817624989501856,
+            "upper": 1.0,
+            "samples": 5,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 1,
+          "probability_bin": 1
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 1,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 1,
+          "probability_bin": 8
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 2,
+          "probability_bin": 5
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.2924017738212867,
+            "upper": 1.0,
+            "samples": 3,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 4,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.15811388300841905,
+            "upper": 1.0,
+            "samples": 2,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 6,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.15811388300841905,
+            "upper": 1.0,
+            "samples": 2,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 6,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 0.5,
+          "interval": {
+            "lower": 0.01257911709342506,
+            "upper": 0.9874208829065749,
+            "samples": 2,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 7,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 0.5,
+          "interval": {
+            "lower": 0.01257911709342506,
+            "upper": 0.9874208829065749,
+            "samples": 2,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 7,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 0.8,
+          "interval": {
+            "lower": 0.2835820638819106,
+            "upper": 0.9949492366205319,
+            "samples": 5,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 8,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": 0.8,
+          "interval": {
+            "lower": 0.2835820638819106,
+            "upper": 0.9949492366205319,
+            "samples": 5,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 8,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": 0.8,
+          "interval": {
+            "lower": 0.2835820638819106,
+            "upper": 0.9949492366205319,
+            "samples": 5,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 8,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": 0.75,
+          "interval": {
+            "lower": 0.19412044968324343,
+            "upper": 0.9936905367902901,
+            "samples": 4,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 9,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": 0.8,
+          "interval": {
+            "lower": 0.2835820638819106,
+            "upper": 0.9949492366205319,
+            "samples": 5,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 8,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 9,
+          "probability_bin": 6
+        }
+      ]
+    },
+    "6e43ca46e80d49aeb312107cc548311c-000002": {
+      "rounding": [],
+      "calibration": [
+        {
+          "fraction_right": 0.6666666666666666,
+          "interval": {
+            "lower": 0.09429932405024613,
+            "upper": 0.9915962413403874,
+            "samples": 3,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 1,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.2924017738212867,
+            "upper": 1.0,
+            "samples": 3,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 4,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 0.5,
+          "interval": {
+            "lower": 0.01257911709342506,
+            "upper": 0.9874208829065749,
+            "samples": 2,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 3,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 0.5,
+          "interval": {
+            "lower": 0.01257911709342506,
+            "upper": 0.9874208829065749,
+            "samples": 2,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 3,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.2924017738212867,
+            "upper": 1.0,
+            "samples": 3,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 4,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.025000000000000022,
+            "upper": 1.0,
+            "samples": 1,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 6,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 6,
+          "probability_bin": 2
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 6,
+          "probability_bin": 1
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.2924017738212867,
+            "upper": 1.0,
+            "samples": 3,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 6,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 7,
+          "probability_bin": 1
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.3976353643835254,
+            "upper": 1.0,
+            "samples": 4,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 7,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.3976353643835254,
+            "upper": 1.0,
+            "samples": 4,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 7,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 7,
+          "probability_bin": 8
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 8,
+          "probability_bin": 6
+        },
+        {
+          "fraction_right": 0.8333333333333334,
+          "interval": {
+            "lower": 0.3587654210023252,
+            "upper": 0.9957892554855106,
+            "samples": 6,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 8,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": 0.75,
+          "interval": {
+            "lower": 0.19412044968324343,
+            "upper": 0.9936905367902901,
+            "samples": 4,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 9,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": 0.75,
+          "interval": {
+            "lower": 0.19412044968324343,
+            "upper": 0.9936905367902901,
+            "samples": 4,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 9,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": 0.75,
+          "interval": {
+            "lower": 0.19412044968324343,
+            "upper": 0.9936905367902901,
+            "samples": 4,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 9,
+          "probability_bin": 9
+        }
+      ]
+    },
+    "6e43ca46e80d49aeb312107cc548311c-000003": {
+      "rounding": [],
+      "calibration": [
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.47817624989501856,
+            "upper": 1.0,
+            "samples": 5,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 1,
+          "probability_bin": 1
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.47817624989501856,
+            "upper": 1.0,
+            "samples": 5,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 1,
+          "probability_bin": 1
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 0,
+          "probability_bin": 4
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 2,
+          "probability_bin": 8
+        },
+        {
+          "fraction_right": 0.5,
+          "interval": {
+            "lower": 0.01257911709342506,
+            "upper": 0.9874208829065749,
+            "samples": 2,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 3,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.025000000000000022,
+            "upper": 1.0,
+            "samples": 1,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 4,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.3976353643835254,
+            "upper": 1.0,
+            "samples": 4,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 4,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 7,
+          "probability_bin": 3
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.025000000000000022,
+            "upper": 1.0,
+            "samples": 1,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 6,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.2924017738212867,
+            "upper": 1.0,
+            "samples": 3,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 6,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": 1.0,
+          "interval": {
+            "lower": 0.3976353643835254,
+            "upper": 1.0,
+            "samples": 4,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 7,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 7,
+          "probability_bin": 8
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 7,
+          "probability_bin": 2
+        },
+        {
+          "fraction_right": 0.6666666666666666,
+          "interval": {
+            "lower": 0.09429932405024613,
+            "upper": 0.9915962413403874,
+            "samples": 3,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 7,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 8,
+          "probability_bin": 0
+        },
+        {
+          "fraction_right": 0.8333333333333334,
+          "interval": {
+            "lower": 0.3587654210023252,
+            "upper": 0.9957892554855106,
+            "samples": 6,
+            "method": "exact-binomial-95"
+          },
+          "depth_bin": 8,
+          "probability_bin": 9
+        },
+        {
+          "fraction_right": null,
+          "interval": {
+            "lower": null,
+            "upper": null,
+            "samples": 0,
+            "method": "unavailable: no independent drops"
+          },
+          "depth_bin": 9,
+          "probability_bin": 8
+        }
+      ]
+    }
+  },
+  "training_motion_contract": "canonical-numeric-motion-v1",
+  "depth_intervals": [
+    {
+      "depth": 0.1,
+      "accuracy": {
+        "lower": 0.002528578544461787,
+        "upper": 0.4450161170281954,
+        "samples": 10,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.5398230539577613,
+        "upper": 0.8479381819693159,
+        "samples": 10,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.2,
+      "accuracy": {
+        "lower": 0.18708602844739855,
+        "upper": 0.8129139715526015,
+        "samples": 10,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.18539046480031543,
+        "upper": 0.6016033267048467,
+        "samples": 10,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.3,
+      "accuracy": {
+        "lower": 0.06673951117773448,
+        "upper": 0.6524528500599972,
+        "samples": 10,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.3303676412913913,
+        "upper": 0.7968236116640348,
+        "samples": 10,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.4,
+      "accuracy": {
+        "lower": 0.12155225811982721,
+        "upper": 0.7376219233930549,
+        "samples": 10,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.2710016771378196,
+        "upper": 0.7701292200151323,
+        "samples": 10,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.5,
+      "accuracy": {
+        "lower": 0.34754714994000274,
+        "upper": 0.9332604888222655,
+        "samples": 10,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.03198388614049065,
+        "upper": 0.3752999078420987,
+        "samples": 10,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.6,
+      "accuracy": {
+        "lower": 0.2623780766069451,
+        "upper": 0.8784477418801727,
+        "samples": 10,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.0490502652411937,
+        "upper": 0.5223453221465792,
+        "samples": 10,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.7,
+      "accuracy": {
+        "lower": 0.18708602844739855,
+        "upper": 0.8129139715526015,
+        "samples": 10,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.17102857505728145,
+        "upper": 0.6531611844724906,
+        "samples": 10,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.8,
+      "accuracy": {
+        "lower": 0.4439045376923585,
+        "upper": 0.9747892736731666,
+        "samples": 10,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 0.023896001591675774,
+        "upper": 0.4657997622064639,
+        "samples": 10,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    },
+    {
+      "depth": 0.9,
+      "accuracy": {
+        "lower": 0.42127680295680486,
+        "upper": 0.9963897031380994,
+        "samples": 7,
+        "method": "exact-binomial-95"
+      },
+      "brier_score": {
+        "lower": 7.570553710780002e-06,
+        "upper": 0.3860479126743205,
+        "samples": 7,
+        "method": "independent-drop-percentile-bootstrap-95"
+      }
+    }
+  ],
+  "scope": "Point forecasts remain the original online commitments. Calibration bands are retrospective held-out outcome-frequency intervals with the plotted drop excluded, not originally issued probabilities or trading bounds. Rounding sensitivity is unavailable without the exact original fixed NN. Accuracy intervals are exact binomial; Brier intervals use 1000 seeded independent-drop bootstrap replicates. Intervals are pointwise. Legacy or unavailable training-motion bindings leave calibration unassessed."
+}

@@ -4,15 +4,17 @@
   "complete": true,
   "bottom_contact_evidence": "bracketed",
   "input_sha256": "b536de59c124fa5e295dc4cc4b032c988f1d14176470fe090a52da01f610de5e",
-  "renderer_sha256": "b2305cfdb8c8cfe8d3f1fc8770d9f7ae189e0b255eb301a08b091ff9055f449f",
+  "renderer_sha256": "e9487b87e428ebd0aa36a11c4c34deaaa50d780d1ae8c19c9a9ae2822383dc7c",
   "renderer_inputs": {
-    "visualization/trajectories/rendering.py": "b2305cfdb8c8cfe8d3f1fc8770d9f7ae189e0b255eb301a08b091ff9055f449f",
-    "visualization/trajectories/charts.py": "34137933087104baf0b6e9db600668ec436a4341c9cfb698d1865b6ff2d9860b",
-    "visualization/trajectories/records.py": "b49629de950ee7710222f89952fcd4728f18ae02d8289fa68cfe95875c3efa65",
+    "visualization/trajectories/rendering.py": "e9487b87e428ebd0aa36a11c4c34deaaa50d780d1ae8c19c9a9ae2822383dc7c",
+    "visualization/trajectories/charts.py": "06658553c375a56ff661bc252ffd1ca06336a16b1387ea3965186bf0d117d5c1",
+    "visualization/trajectories/records.py": "ed0253d6fb77d69c66db7e3c92433d8c32a186a34aee8497ded8a7c84cb0dc17",
     "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
     "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6",
     "trajectories/records.py": "dd01444f842ce0ab2f5fe9e302a60671b9a4dff4c24a48f9dadfd484d6678e4b",
     "trajectories/kinematics.py": "985edbae375fdddf76dbbebd39c602efbf1f6c6010fdf3efa5977ca5491af068",
+    "trajectories/uncertainty.py": "6434a49e6def2150ec95f824424bd417246ae345d25bd31b63798f8a7ce99b33",
+    "visualization/uncertainty.py": "148ed7d30d13eb88ab5a30eb5b769e8ce94372fc075bb1ee5d28506a97275812",
     "game/board.py": "a710b8ee696fcf219b5bab0852e2bbea58247b9c430c51e23f6a81351563df83",
     "physics/engine.py": "f28e31852ad167071522fd15f2f99a3a6eff610972f3094a03d5b0c1e8357ffd",
     "physics/parameters.py": "c61df917e8b658099d5966f91e37bd5c4238738de353cdcbd07d6b01a3775e2e",
@@ -492,6 +494,12 @@
     "conclusion": "Model error, coordinate rounding, hidden state, and injected process noise are not uniquely distinguishable from one position trace"
   },
   "prediction_landed": true,
+  "measurement_uncertainty": {
+    "coordinate_rounding_step_pixels": 0.1,
+    "method": "Independent coordinate boxes propagated through the exact sparse first/second finite-difference stencils.",
+    "scope": "Measurement sensitivity, not statistical confidence or an enclosure of model, hidden-force or timing error.",
+    "statistical_motion_error": "Unavailable: no independent calibrated continuous-motion ground truth is retained."
+  },
   "spin": {
     "measured": false,
     "units": "radians/second",
@@ -501,28 +509,27 @@
     "series": "candidate-spin.csv"
   },
   "artifacts": {
-    "../trajectory.png": "1a5709c2511014384286428e2b2fb844b5000fcf702cd76808b75086b3d88304",
-    "../velocity.png": "2d8aff5f565b72a1a8644a9dabcdd05e7df8f9acd6fc5ff8859bf2d4e81e6ca1",
-    "../acceleration.png": "97265bb75097d4e2e26d5c89bd7c064d5afc58f8f667ced9dd19728057992101",
+    "../trajectory.png": "5952ea7e5763841c5372561a9451e3531900269bfa101a16d13af09dedb831b7",
+    "../velocity.png": "0eaa69f0b5bed0aa028fe1f71b51da4f717f812cb3f97df1f0ac0fff55a1af09",
+    "../acceleration.png": "dbdeedb223eaa5d1cc2e7fceeb16824d57a05bf9ee852800c91618116250a248",
     "../timing.png": "80f18d6931cff0701028b65f8801073e281a292b113461faf923ac4c417f6281",
     "../residuals.png": "38f6ed3e0b86d45e404d82111b2c7abb93f9676cce4766fea496fbf1f32807ea",
     "candidate-spin.csv": "70493b8946ad40c44c0daf79816a5fa3b68dd608400b372ed794ea4123ac3e74"
   },
   "presentation_replay": {
-    "previous_report_sha256": "c4426d7533949121f3573ff8a33f86b15fced1db36e2771e1df895dc8b9c7ba7",
+    "previous_report_sha256": "951813d0fb7cf098142ba50b23b48b77fa4206b0953d63f9640047ab1bafaca2",
     "original_input_sha256": "b536de59c124fa5e295dc4cc4b032c988f1d14176470fe090a52da01f610de5e",
     "input_number_spelling_normalized": false,
     "refreshed_figures": [
-      "velocity.png"
-    ],
-    "reused_figures": [
       "trajectory.png",
+      "velocity.png",
       "acceleration.png",
       "timing.png",
       "residuals.png"
     ],
+    "reused_figures": [],
     "renderer_inputs": {
-      "visualization/saved.py": "5c8818cece0adfeb1fd413a5a8c27b4b79f34724cf98bf784b50182c5cbe0bdb"
+      "visualization/saved.py": "b870be4bff5ca71ec8302d3b9e2118b78b64dabb5320b232e815ea3e64ca37f8"
     },
     "retrained": false,
     "recollected": false

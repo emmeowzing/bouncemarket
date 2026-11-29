@@ -5,6 +5,7 @@ Verify manual research routes, immutable artifacts, canonical geometry and expli
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 import sys
 from collections.abc import Callable
@@ -145,11 +146,25 @@ def test_headless_collection_commits_forecasts_and_defers_all_rendering(tmp_path
     """
     from bouncemarket.game import automation
     from bouncemarket.game import board as geometry
-    from bouncemarket.studies.live import market
 
     monkeypatch.setattr(geometry, "fetch_board", lambda base_url: canonical_board())
-    monkeypatch.setattr(automation, "predict_probability", lambda model, trajectory, frame: 0.9)
-    monkeypatch.setattr(market, "predict_probability", lambda model, trajectory, frame: 0.9)
+    # Retain the same explicit constant weights for online commitment and retrospective input-rounding replay.
+    model_path = tmp_path / "constant-model.json"
+    model_path.write_text(
+        json.dumps(
+            {
+                "version": 3,
+                "device": "cpu",
+                "feature_contract": "causal-prefix-polynomial-v2",
+                "features": {"kind": "position", "window": 3},
+                "network": {"hidden_layers": [1], "activation": "tanh", "optimizer": "adam", "learning_rate": 0.02},
+                "training_rounds": [],
+                "training_motion_sha256": [],
+                "motion_fingerprint_contract": "unavailable",
+                "weights": {"hidden_weight": [[0.0], [0.0]], "hidden_bias": [0.0], "output_weight": [[0.0]], "output_bias": [math.log(9)]},
+            }
+        )
+    )
     calls: list[str] = []
     monkeypatch.setattr(automation, "buy_share", lambda config, side: calls.append(side))
 
@@ -191,7 +206,7 @@ def test_headless_collection_commits_forecasts_and_defers_all_rendering(tmp_path
     monkeypatch.setattr(operations, "capture_rounds", capture)
     player = PlayerConfig("https://game.example", "00000000-0000-4000-8000-000000000001")
     output = tmp_path / "study"
-    report = operations.collect_market(player, output, rounds=2, seconds=30, max_orders=2, max_points=1)
+    report = operations.collect_market(player, output, rounds=2, seconds=30, model_path=model_path, max_orders=2, max_points=1)
     assert report["complete_rounds"] == 2 and calls == ["right"]
     assert not list(output.rglob("*.png"))
     data = (output / "data/events.jsonl").read_text()

@@ -2,11 +2,13 @@
   "sampling": "first N complete drops in each explicitly selected dataset's stable filename order",
   "bounce_measurement": "geometry-supported contact candidates, one-frame timing uncertainty; floor settlement is separate",
   "velocity_measurement": "speed is the nonnegative Euclidean norm of full-round finite-difference velocity, including launch",
+  "uncertainty": "Shaded vertical spans are pointwise 95% independent-drop percentile-bootstrap intervals for each mean, with 1000 explicit seeded replicates. Histogram counts themselves remain the exact retained counts. These sampling intervals do not bound contact-inference, measurement-rounding or physical-model error.",
   "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
-  "renderer_sha256": "43f2ded5067178dc5d34bacb162b95eb4c9a58321ee3a858c22cb50bf94503d9",
+  "renderer_sha256": "6f955b7592881389451d1a491bd6fa0fd10e09a47634b8c1e413b4cfd48692bd",
   "renderer_inputs": {
-    "studies/distributions/rendering.py": "43f2ded5067178dc5d34bacb162b95eb4c9a58321ee3a858c22cb50bf94503d9",
+    "studies/distributions/rendering.py": "6f955b7592881389451d1a491bd6fa0fd10e09a47634b8c1e413b4cfd48692bd",
     "studies/distributions/metrics.py": "f3e73a2bde24850c4492c27f80b0656dcb688a0e8143ea16fe48585962a75273",
+    "studies/uncertainty.py": "f8b1b8510c9508bb2b5d11f575815754ab949609f7560ed5d9cb25e5af5aeb7e",
     "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
     "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6"
   },
@@ -27,6 +29,32 @@
             "landing_fraction": 0.5282,
             "minimum_speed": 5.399999999999966,
             "maximum_speed": 472.0464103426475
+          },
+          "mean_intervals": {
+            "bounces": {
+              "lower": 17.785,
+              "upper": 36.2,
+              "samples": 5,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "landing_fraction": {
+              "lower": 0.36705,
+              "upper": 0.6659499999999999,
+              "samples": 5,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "minimum_speed": {
+              "lower": 4.199999999999898,
+              "upper": 6.0,
+              "samples": 5,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "maximum_speed": {
+              "lower": 435.9659835912536,
+              "upper": 514.9302349371262,
+              "samples": 5,
+              "method": "independent-drop-percentile-bootstrap-95"
+            }
           },
           "outcome_counts": {
             "left": 2,
@@ -108,6 +136,32 @@
             "landing_fraction": 0.6635,
             "minimum_speed": 5.648528137423499,
             "maximum_speed": 462.4989358236586
+          },
+          "mean_intervals": {
+            "bounces": {
+              "lower": 29.2,
+              "upper": 38.4,
+              "samples": 5,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "landing_fraction": {
+              "lower": 0.45845,
+              "upper": 0.7930499999999999,
+              "samples": 5,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "minimum_speed": {
+              "lower": 4.945584412270635,
+              "upper": 6.0,
+              "samples": 5,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "maximum_speed": {
+              "lower": 436.01068947409067,
+              "upper": 488.9871821732265,
+              "samples": 5,
+              "method": "independent-drop-percentile-bootstrap-95"
+            }
           },
           "outcome_counts": {
             "left": 1,
@@ -313,6 +367,32 @@
             "minimum_speed": 4.799999999999881,
             "maximum_speed": 469.5141302451375
           },
+          "mean_intervals": {
+            "bounces": {
+              "lower": 23.4,
+              "upper": 35.205,
+              "samples": 10,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "landing_fraction": {
+              "lower": 0.3552125,
+              "upper": 0.580649375,
+              "samples": 10,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "minimum_speed": {
+              "lower": 3.2999999999998977,
+              "upper": 5.7074999999999765,
+              "samples": 10,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "maximum_speed": {
+              "lower": 449.88073367179794,
+              "upper": 490.2332716879484,
+              "samples": 10,
+              "method": "independent-drop-percentile-bootstrap-95"
+            }
+          },
           "outcome_counts": {
             "left": 6,
             "right": 4
@@ -453,6 +533,32 @@
             "landing_fraction": 0.71565,
             "minimum_speed": 5.472792206135679,
             "maximum_speed": 470.12317838124534
+          },
+          "mean_intervals": {
+            "bounces": {
+              "lower": 28.5975,
+              "upper": 38.7,
+              "samples": 10,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "landing_fraction": {
+              "lower": 0.604079375,
+              "upper": 0.78922875,
+              "samples": 10,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "minimum_speed": {
+              "lower": 4.945584412271392,
+              "upper": 5.828657466994159,
+              "samples": 10,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "maximum_speed": {
+              "lower": 444.8769967664161,
+              "upper": 494.3430560265714,
+              "samples": 10,
+              "method": "independent-drop-percentile-bootstrap-95"
+            }
           },
           "outcome_counts": {
             "left": 1,
@@ -707,7 +813,13 @@
     }
   ],
   "artifacts": {
-    "../sample-sizes-distributions-n-5-page-01.png": "9b6cbc20b31389a76d3ed1bb4eaffb878e0c8ce4c3c72be6e49dcf1974088997",
-    "../sample-sizes-distributions-n-10-page-01.png": "16ef5ca3dd89b6541311ba25fa4b5d353eadfaa55d550117e36d431e5fc36a5b"
+    "../sample-sizes-distributions-n-5-page-01.png": "a1686c7ab01e960f71fcc3080e74abdf48c6243ab6ef0e9a7d51851035306f86",
+    "../sample-sizes-distributions-n-10-page-01.png": "c55b39737449a8f441f476749e7cf15bb26e858004a6a519b4d5364db47ad178"
+  },
+  "presentation_replay": {
+    "previous_report_sha256": "fea09b6deea93e0b3a7d8f2e639e59efdfbc34ecc40eb297e3cd459a84e78b79",
+    "recollected": false,
+    "retrained": false,
+    "point_measurements_preserved": true
   }
 }

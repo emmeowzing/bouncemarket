@@ -1600,9 +1600,16 @@
     "6e43ca46e80d49aeb312107cc548311c-000010": "right"
   },
   "artifacts": {
-    "../acceleration-3-confidence.png": "4220338a926149555136d88cda9b8dcb7511b0844808c490c3c236b9a7bdbb71",
-    "../acceleration-3-accuracy-depth.png": "7d6f35e7e585ce4576bcd9a8b097a2765107a22a51a066b43f52ec7f8905b42a"
+    "../acceleration-3-confidence.png": "24ae4caf6d29e9900e2c9b6b5318e63ec64d4ba81d21c9100e3648e03c420d87",
+    "../acceleration-3-accuracy-depth.png": "563d5cde730fa4740b59c2ea6c02c8357acb9f94d3ac0b156af2a9df88fa28b1",
+    "acceleration-3-uncertainty.json": "18e9f944a1f5cf01617584629ac19e4d20a2aab5a18252a5e362280649c1c53b"
   },
   "scope": "Online predictions committed before settlement; prefix scores share drops. Small cohorts provide limited accuracy evidence.",
-  "depth_measurement": "First actually received prediction at or beyond each threshold, one per independently settled unseen drop"
+  "depth_measurement": "First actually received prediction at or beyond each threshold, one per independently settled unseen drop",
+  "presentation_replay": {
+    "previous_report_sha256": "09c0f427873dd367d9fb4bc29e38568a263956a1e6588188b7feac96d5b941bd",
+    "recollected": false,
+    "retrained": false,
+    "point_measurements_preserved": true
+  }
 }

@@ -44,7 +44,79 @@
               32,
               2
             ],
-            "maximum_age_seconds": 0.5833333333333334
+            "maximum_age_seconds": 0.5833333333333334,
+            "forecasts": [
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000001",
+                "frame": 4,
+                "seconds": 0.06666666666666667,
+                "probability_right": 0.5,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000002",
+                "frame": 36,
+                "seconds": 0.6,
+                "probability_right": 0.5,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000003",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.5,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000004",
+                "frame": 2,
+                "seconds": 0.03333333333333333,
+                "probability_right": 0.5,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000005",
+                "frame": 2,
+                "seconds": 0.03333333333333333,
+                "probability_right": 0.5,
+                "outcome": 0
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000006",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.5,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000007",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.5,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000008",
+                "frame": 37,
+                "seconds": 0.6166666666666667,
+                "probability_right": 0.5,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000009",
+                "frame": 32,
+                "seconds": 0.5333333333333333,
+                "probability_right": 0.5,
+                "outcome": 1
+              },
+              {
+                "round_id": "6e43ca46e80d49aeb312107cc548311c-000010",
+                "frame": 2,
+                "seconds": 0.03333333333333333,
+                "probability_right": 0.5,
+                "outcome": 1
+              }
+            ]
           }
         ]
       }
@@ -54,19 +126,61 @@
   "identity": "BS = reliability - resolution + uncertainty",
   "grouping": "Identical issued probabilities; optional rounding explicitly changes the decomposed score. No approximate bin means.",
   "alignment": "Latest forecast at or before each motion-time cutoff; one per shared drop, fixed cohort and common interval. No future interpolation.",
-  "interpretation": "Outcome uncertainty stays constant for a fixed cohort. Singleton probability groups can make resolution equal uncertainty; this does not establish predictive skill.",
+  "interpretation": "Outcome uncertainty stays constant for a fixed cohort. Singleton probability groups can make resolution equal uncertainty; this does not establish predictive skill. Shading is a pointwise 95% joint independent-drop bootstrap interval. Legacy reports without per-drop forecasts retain unavailable sampling bounds; bootstrap intervals do not remove small-sample bias.",
   "reference": "https://doi.org/10.1175/2007WAF2006116.1",
   "source_sha256": [],
   "renderer_inputs": {
-    "studies/brier/records.py": "97b5bbcb9e1221f88c53591f585922a88e49582898b0969947e0e080da73fc41",
+    "studies/brier/records.py": "6ee8211321c1cbcdeafca503c5b5be62e2882b8f0babafe6416bfbb151d49bd9",
     "studies/brier/decomposition.py": "30198548de10b54f5fbbe74289fdb082d5f299c68e51c98c3f4da5a107a4e7d0",
-    "studies/brier/alignment.py": "da25b54db840a5eb2bc7fa92041bfedec2028f0f319386775948bb15b80a75bc",
-    "studies/brier/rendering.py": "e8bade742a0a3a11512a5a3e2aeb1c4385e675d4f2d4e57a68949e7a84c7fff0",
+    "studies/brier/alignment.py": "e9766e01aef5201156f29378578aa60c692f228767dab3293aa350f517e254db",
+    "studies/brier/rendering.py": "2f256fa73a6f7714c4cc8c886a1b5d6aa939518cc0a88d8f6b7fe06a1c7ad7b9",
+    "studies/brier/uncertainty.py": "10af1fb8903f82bbf017dabf0bf065fb81f4cb6ff42dd9328516cd8ad9b2fc5e",
+    "studies/uncertainty.py": "f8b1b8510c9508bb2b5d11f575815754ab949609f7560ed5d9cb25e5af5aeb7e",
     "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
     "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6",
     "palette": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664"
   },
   "artifacts": {
-    "../server-mesh-all-methods-brier-time.png": "d20ed44cfe46900e236b550e59f2a14624c7fad8ce1b70176a4faf7d04d0db4a"
+    "../server-mesh-all-methods-brier-time.png": "69733144a8ec8015040dcd405b812e7852bcc54d1868033414eae8d45d5f9f6f"
+  },
+  "sampling_intervals": [
+    {
+      "label": "Committed live server-mesh",
+      "points": [
+        {
+          "seconds": 0.6166666666666667,
+          "reliability": {
+            "lower": 0.03999999999999998,
+            "upper": 0.25,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "resolution": {
+            "lower": 0.0,
+            "upper": 0.0,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "uncertainty": {
+            "lower": 0.0,
+            "upper": 0.21000000000000002,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          },
+          "brier_score": {
+            "lower": 0.25,
+            "upper": 0.25,
+            "samples": 10,
+            "method": "independent-drop-joint-percentile-bootstrap-95"
+          }
+        }
+      ]
+    }
+  ],
+  "presentation_replay": {
+    "previous_report_sha256": "553bfe555267f311e82beec5efa7ea6d6527b5e8e4b3b88072832c1c10644447",
+    "recollected": false,
+    "retrained": false,
+    "point_measurements_preserved": true
   }
 }

@@ -217,6 +217,12 @@ The incumbent scored 45/50 correct (90%) and Brier 0.0806 at the last observed o
 All candidates scored worse on the frozen five-round validation cohort, so the packaged default remains the incumbent.
 See the [cumulative and relative accuracy](studies/staged-live-50/accuracy.png) and [Brier progress](studies/staged-live-50/brier.png).
 
+The [minimal-NN follow-up](studies/minimal-nn/README.md) separates a five-parameter standalone classifier from a five-parameter
+contact correction. On the reused outer partition, the standalone model's three-second Brier was 0.3052 versus the base-rate
+control's 0.3012. The separate contact NN's local normal-speed MSE was 4,397 versus 4,622 for one scalar correction.
+The [uncertainty guide](docs/uncertainty.md) distinguishes coordinate-rounding sensitivity, held-out calibration frequencies
+and independent-drop sampling intervals across the figures.
+
 One correctly classified [held-out live drop](studies/live-comparison/data/drop-001-study.json) illustrates how position becomes velocity
 and then a candidate trajectory. Both the candidate simulation and the
 [observed result](studies/live-comparison/data/2026-11-28/round-6e43ca46e80d49aeb312107cc548311c-000001.json) finish on the right:
@@ -232,11 +238,12 @@ retain their own scores and assumptions. These figures describe saved evidence, 
 The angular-velocity panel shows Pymunk candidate spin in radians per second. Position-only game captures do not measure rotation;
 the initial candidate spin is an explicit assumption, and the published server solver has no spin state.
 
-Across 1,000 synthetic launches, the map below connects each visited board cell to the mean final horizontal position of those runs.
-Only visits before the modeled betting deadline contribute. The [endpoint study](studies/README.md#endpoint-likelihood-and-synthetic-time)
-retains support counts and full landing distributions behind these averages. The map groups visits by position alone.
+Across 1,000 retained synthetic launches, the aligned matrix compares cell-visit frequency, right-outcome likelihood and mean
+terminal position, with a separate sampling-uncertainty row. Only visits before the modeled betting deadline contribute.
+The [endpoint study](studies/README.md#endpoint-likelihood-and-synthetic-time) retains the original support counts and landing
+distributions. These maps group visits by position alone and describe the fixed synthetic solver and launch prior.
 
-![Mean terminal horizontal position for cells visited before modeled close in 1,000 synthetic launches](https://raw.githubusercontent.com/emmeowzing/bouncemarket/74dd9c4e91d17cf5082be8033b2224b7830d2b3c/studies/endpoint-likelihood/mean-endpoint.png)
+![Aligned visit frequency, right-outcome likelihood and mean endpoint with separate sampling uncertainty](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/endpoint-likelihood/endpoint-summary.png)
 
 ## Architecture
 

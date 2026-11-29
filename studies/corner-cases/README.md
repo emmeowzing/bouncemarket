@@ -27,6 +27,7 @@ Plots are directly in this study; retained inputs and results are in `data/`.
 - [case-012.png](case-012.png)
 - [case-013.png](case-013.png)
 - [corner-outcomes.png](corner-outcomes.png)
+- [corner-sensitivity.png](corner-sensitivity.png)
 - [live-decision-edges.png](live-decision-edges.png)
 
 ## Retained data

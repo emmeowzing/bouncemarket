@@ -33,6 +33,7 @@ from bouncemarket.studies.uncertainty import (
 from bouncemarket.trajectories.kinematics import ephemerides
 from bouncemarket.trajectories.uncertainty import motion_rounding_radius
 from bouncemarket.visualization.mesh_dashboard import motion_frames
+from bouncemarket.visualization.organization import refresh_study_indexes
 from bouncemarket.visualization.uncertainty_replay import hydrate_brier_study
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -277,3 +278,28 @@ def test_retained_distribution_rows_need_no_reconstructed_raw_motion(tmp_path: P
     assert isinstance(interval, dict) and interval["samples"] == 2
     with pytest.raises(ValueError, match="unique retained"):
         render_distribution_metrics((("Repeated", (rows[0], rows[0])),), tmp_path / "invalid")
+
+
+def test_index_refresh_preserves_authored_study_guides(tmp_path: Path) -> None:
+    """
+    Refresh owned figure navigation while retaining detailed manually authored study results.
+
+    Args:
+        tmp_path (Path): Isolated study root with one manual and one generated index.
+
+    Returns:
+        None: Preservation mode leaves manual bytes intact and the stricter organization default still rejects them.
+    """
+    manual = tmp_path / "a-manual"
+    generated = tmp_path / "b-generated"
+    manual.mkdir()
+    generated.mkdir()
+    guide = b"# Detailed results\n\nPreserve this reviewed explanation.\n"
+    (manual / "README.md").write_bytes(guide)
+    (generated / "README.md").write_text("<!-- Generated study index. -->\n")
+    (generated / "new-figure.png").write_bytes(b"inventory only")
+    with pytest.raises(ValueError, match="manually authored"):
+        refresh_study_indexes(tmp_path)
+    assert refresh_study_indexes(tmp_path, preserve_manual=True) == 1
+    assert (manual / "README.md").read_bytes() == guide
+    assert "[new-figure.png](new-figure.png)" in (generated / "README.md").read_text()

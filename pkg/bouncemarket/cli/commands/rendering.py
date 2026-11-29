@@ -25,7 +25,7 @@ def _index(arguments: argparse.Namespace) -> int:
     """
     from bouncemarket.visualization.organization import refresh_study_indexes
 
-    print(json.dumps({"study_indexes": refresh_study_indexes(arguments.input)}))
+    print(json.dumps({"study_indexes": refresh_study_indexes(arguments.input, preserve_manual=True)}))
     return 0
 
 

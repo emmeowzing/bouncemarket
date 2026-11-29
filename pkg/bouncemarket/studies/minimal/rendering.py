@@ -52,6 +52,38 @@ def _errorbar(axis: Axes, x: float, value: float, interval: SamplingInterval, *,
         axis.scatter([x], [value], color=color, marker="x", label="Sampling interval unavailable" if label else None)
 
 
+def _table(headers: tuple[str, ...], rows: tuple[tuple[str, ...], ...]) -> list[str]:
+    """
+    Emit formatter-stable GFM tables with text names and right-aligned numeric columns.
+
+    Args:
+        headers (tuple[str, ...]): Nonempty display column names.
+        rows (tuple[tuple[str, ...], ...]): Already formatted cells in the same signature order.
+
+    Returns:
+        list[str]: Header, alignment separator and data lines with widths computed from all retained cells.
+
+    Raises:
+        ValueError: If a row has a different number of columns.
+    """
+    if any(len(row) != len(headers) for row in rows):
+        raise ValueError("Every Markdown table row must match the declared columns")
+    widths = tuple(max(3, len(header), *(len(row[index]) for row in rows)) for index, header in enumerate(headers))
+    values = (headers, *rows)
+    rendered = [
+        "| "
+        + " | ".join(
+            value.ljust(width) if index == 0 else value.rjust(width) for index, (value, width) in enumerate(zip(row, widths, strict=True))
+        )
+        + " |"
+        for row in values
+    ]
+    rendered.insert(
+        1, "| " + " | ".join("-" * width if index == 0 else "-" * (width - 1) + ":" for index, width in enumerate(widths)) + " |"
+    )
+    return rendered
+
+
 def _readme(report: MinimalReport) -> str:
     """
     Explain the separate minimal-neural roles and actual exploratory results.
@@ -91,13 +123,13 @@ def _readme(report: MinimalReport) -> str:
         "",
         f"Primary cutoff: {report.settings.primary_seconds:g} seconds, using only the common retained pre-close drops.",
         "",
-        "| Method | Parameters | Eligible drops | Accuracy | Brier |",
-        "| --- | ---: | ---: | ---: | ---: |",
     ]
+    classification_rows = []
     for item in primary:
         accuracy = "Unavailable" if item.accuracy is None else f"{item.accuracy:.4f}"
         brier = "Unavailable" if item.brier is None else f"{item.brier:.4f}"
-        lines.append(f"| {item.method} | {item.learned_parameters} | {item.eligible_rounds} | {accuracy} | {brier} |")
+        classification_rows.append((item.method, str(item.learned_parameters), str(item.eligible_rounds), accuracy, brier))
+    lines.extend(_table(("Method", "Parameters", "Eligible drops", "Accuracy", "Brier"), tuple(classification_rows)))
     lines.extend(
         (
             "",
@@ -112,15 +144,15 @@ def _readme(report: MinimalReport) -> str:
             "Zero-weight published physics and one shared scalar correction are evaluated on the same admitted outer-test contacts. "
             "Drops receive equal aggregate fitting and evaluation weight.",
             "",
-            "| Method | Parameters | Independent drops | Contacts | Normal-speed MSE |",
-            "| --- | ---: | ---: | ---: | ---: |",
         )
     )
+    contact_rows = []
     for contact_score in report.contact_metrics:
         value = "Unavailable" if contact_score.normal_velocity_mse is None else f"{contact_score.normal_velocity_mse:.2f}"
-        lines.append(
-            f"| {contact_score.method} | {contact_score.learned_parameters} | {contact_score.rounds} | {contact_score.contacts} | {value} |"
+        contact_rows.append(
+            (contact_score.method, str(contact_score.learned_parameters), str(contact_score.rounds), str(contact_score.contacts), value)
         )
+    lines.extend(_table(("Method", "Parameters", "Independent drops", "Contacts", "Normal-speed MSE"), tuple(contact_rows)))
     lines.extend(
         (
             "",

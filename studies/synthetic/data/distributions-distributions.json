@@ -2,11 +2,13 @@
   "sampling": "first N complete drops in each explicitly selected dataset's stable filename order",
   "bounce_measurement": "geometry-supported contact candidates, one-frame timing uncertainty; floor settlement is separate",
   "velocity_measurement": "speed is the nonnegative Euclidean norm of full-round finite-difference velocity, including launch",
+  "uncertainty": "Shaded vertical spans are pointwise 95% independent-drop percentile-bootstrap intervals for each mean, with 1000 explicit seeded replicates. Histogram counts themselves remain the exact retained counts. These sampling intervals do not bound contact-inference, measurement-rounding or physical-model error.",
   "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
-  "renderer_sha256": "43f2ded5067178dc5d34bacb162b95eb4c9a58321ee3a858c22cb50bf94503d9",
+  "renderer_sha256": "6f955b7592881389451d1a491bd6fa0fd10e09a47634b8c1e413b4cfd48692bd",
   "renderer_inputs": {
-    "studies/distributions/rendering.py": "43f2ded5067178dc5d34bacb162b95eb4c9a58321ee3a858c22cb50bf94503d9",
+    "studies/distributions/rendering.py": "6f955b7592881389451d1a491bd6fa0fd10e09a47634b8c1e413b4cfd48692bd",
     "studies/distributions/metrics.py": "f3e73a2bde24850c4492c27f80b0656dcb688a0e8143ea16fe48585962a75273",
+    "studies/uncertainty.py": "f8b1b8510c9508bb2b5d11f575815754ab949609f7560ed5d9cb25e5af5aeb7e",
     "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
     "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6"
   },
@@ -27,6 +29,32 @@
             "landing_fraction": 0.5813125,
             "minimum_speed": 8.653116008505256,
             "maximum_speed": 459.94347241926414
+          },
+          "mean_intervals": {
+            "bounces": {
+              "lower": 22.125,
+              "upper": 30.875,
+              "samples": 8,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "landing_fraction": {
+              "lower": 0.4084671875,
+              "upper": 0.740465625,
+              "samples": 8,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "minimum_speed": {
+              "lower": 6.3586121522354855,
+              "upper": 11.479512921666753,
+              "samples": 8,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "maximum_speed": {
+              "lower": 411.4948801139799,
+              "upper": 516.5257784188465,
+              "samples": 8,
+              "method": "independent-drop-percentile-bootstrap-95"
+            }
           },
           "outcome_counts": {
             "left": 2,
@@ -144,6 +172,32 @@
             "landing_fraction": 0.4749375,
             "minimum_speed": 7.733092173027596,
             "maximum_speed": 486.9487456597136
+          },
+          "mean_intervals": {
+            "bounces": {
+              "lower": 21.375,
+              "upper": 34.5,
+              "samples": 8,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "landing_fraction": {
+              "lower": 0.30665156250000003,
+              "upper": 0.64906484375,
+              "samples": 8,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "minimum_speed": {
+              "lower": 5.852534032136407,
+              "upper": 9.784123511924024,
+              "samples": 8,
+              "method": "independent-drop-percentile-bootstrap-95"
+            },
+            "maximum_speed": {
+              "lower": 428.57777574175105,
+              "upper": 551.4547348773241,
+              "samples": 8,
+              "method": "independent-drop-percentile-bootstrap-95"
+            }
           },
           "outcome_counts": {
             "left": 4,
@@ -375,6 +429,12 @@
     }
   ],
   "artifacts": {
-    "../distributions-distributions-n-all-page-01.png": "b4d823fe1025325e78504c20958738a481116898903e02e4259cf64f092ff0a8"
+    "../distributions-distributions-n-all-page-01.png": "cd7c8c0a075fb005d5835e7ea1948ca776a50fd7af69089207b64463aef8c4dc"
+  },
+  "presentation_replay": {
+    "previous_report_sha256": "6e8d11073963b9532283b4a653c1642730e06e5e7c268e9174be3d9c02b1a7a7",
+    "recollected": false,
+    "retrained": false,
+    "point_measurements_preserved": true
   }
 }

@@ -7,6 +7,7 @@ Plots are directly in this study; retained inputs and results are in `data/`.
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->
 
 - [Figures](#figures)
+- [Retained data](#retained-data)
 
 <!-- mdformat-toc end -->
 
@@ -17,3 +18,7 @@ Plots are directly in this study; retained inputs and results are in `data/`.
 - [timing.png](timing.png)
 - [trajectory.png](trajectory.png)
 - [velocity.png](velocity.png)
+
+## Retained data
+
+[Inputs and results](data/)

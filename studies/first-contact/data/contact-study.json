@@ -189,11 +189,11 @@
     "displayed_quantity": "maximum absolute candidate angular velocity"
   },
   "presentation_replay": {
-    "previous_report_sha256": "c6d046ce7b1b1ed6e9ea7aa0aba16fb3b5803a3b803a00ba19307243dd34ac86",
+    "previous_report_sha256": "c037350a1c68efb26a9623cc19e9a296ff071d55bf5502e32f726bfab561b44f",
     "renderer_inputs": {
       "studies/contact.py": "8a2bad55ee97c27b6091f04df4d1dd52d6b831c4ec51d5b6457b05e77fe85120",
       "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
-      "visualization/saved.py": "5c8818cece0adfeb1fd413a5a8c27b4b79f34724cf98bf784b50182c5cbe0bdb"
+      "visualization/saved.py": "b870be4bff5ca71ec8302d3b9e2118b78b64dabb5320b232e815ea3e64ca37f8"
     },
     "simulations_recomputed": false,
     "refreshed_figure": "contact-sensitivity.png"

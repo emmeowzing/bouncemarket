@@ -347,6 +347,7 @@ def render_saved_studies(
                 "model-study.json",
                 "feature-study.json",
                 "online-evaluation.json",
+                "live-uncertainty.json",
                 "brier-study.json",
                 "distributions.json",
                 "refresh.json",
