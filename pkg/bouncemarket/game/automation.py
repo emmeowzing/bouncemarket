@@ -172,6 +172,7 @@ class _BetRecord:
         outcome (Literal["left", "right"] | None): Newly observed market result, absent until settlement.
         simulated (bool): Whether the share is a hypothetical quote-based purchase with no server request.
         execution_cost (float | None): Charge reconciled from one-share holdings, spending and cash changes in the accepted response.
+        model_sha256 (str): Exact issuing model revision retained through later settlement.
     """
 
     attempt: int
@@ -182,6 +183,7 @@ class _BetRecord:
     outcome: Literal["left", "right"] | None = None
     simulated: bool = False
     execution_cost: float | None = None
+    model_sha256: str = ""
 
 
 @define
@@ -430,7 +432,8 @@ class AutomaticBuyer:
         # A failed response may follow acceptance; reserve the attempt and full-point budget before any transport effect.
         self.attempted.add(trajectory.round_id)
         self.orders += 1
-        attempt = _BetRecord(self.orders, frame, side, quoted_cost, simulated=self.dry_run)
+        model_sha256 = self.model.source_sha256 if isinstance(self.model, ForecastMethod) else ""
+        attempt = _BetRecord(self.orders, frame, side, quoted_cost, simulated=self.dry_run, model_sha256=model_sha256)
         self._bets[trajectory.round_id] = (*bets, attempt)
         if self._first_decision_seconds is None:
             self._first_decision_seconds = now
@@ -441,6 +444,7 @@ class AutomaticBuyer:
             "frame": frame,
             "side": side,
             "probability_right": probability,
+            "model_sha256": model_sha256,
             "conditional_lower_right": lower,
             "conditional_upper_right": upper,
             "quoted_cost": costs.left if side == "left" else costs.right,
@@ -542,6 +546,7 @@ class AutomaticBuyer:
                     "round_id": trajectory.round_id,
                     "attempt": bet.attempt,
                     "frame": bet.frame,
+                    "model_sha256": bet.model_sha256,
                     "side": bet.side,
                     "outcome": trajectory.outcome,
                     "won": won,

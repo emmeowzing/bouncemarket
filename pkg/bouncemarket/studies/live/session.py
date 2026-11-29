@@ -13,6 +13,7 @@ from attrs import define, field, frozen
 from bouncemarket.game.automation import BettingSummary
 from bouncemarket.learning.fingerprints import motion_fingerprint
 from bouncemarket.studies.live.market import MarketQuote
+from bouncemarket.studies.live.predictors import ForecastMethod
 from bouncemarket.trajectories.records import Trajectory
 
 __all__ = ["ForecastOutcome", "ForecastSummary", "SessionMetrics", "SessionSample", "SessionSnapshot"]
@@ -33,6 +34,7 @@ class ForecastOutcome:
         outcome_right (bool): Independently observed right-side result.
         correct (bool): Whether the probability's half-threshold pick matched that result.
         brier_score (float): Squared probability error for this one drop.
+        model_sha256 (str): Exact model that issued this pre-settlement forecast.
     """
 
     round_id: str
@@ -42,6 +44,7 @@ class ForecastOutcome:
     outcome_right: bool
     correct: bool
     brier_score: float
+    model_sha256: str = ""
 
 
 @frozen
@@ -124,6 +127,19 @@ class SessionMetrics:
     _overlap: int = field(default=0, init=False)
     _missing: int = field(default=0, init=False)
     _last_seconds: float | None = field(default=None, init=False)
+    _bindings: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = field(factory=dict, init=False, repr=False)
+
+    def register_model(self, method: ForecastMethod) -> None:
+        """
+        Preserve training exclusions for each issued model without changing earlier round evidence.
+
+        Args:
+            method (ForecastMethod): Validated portable model adopted at a new round boundary.
+
+        Returns:
+            None: Retains immutable identity and motion bindings indexed by exact artifact digest.
+        """
+        self._bindings[method.source_sha256] = method.training_ids, method.training_fingerprints
 
     def observe(self, quote: MarketQuote) -> None:
         """
@@ -158,11 +174,14 @@ class SessionMetrics:
             return
         self._settled.add(trajectory.round_id)
         quote = self._pending.pop(trajectory.round_id, None)
+        training_ids, fingerprints = self._bindings.get(
+            quote.model_sha256 if quote is not None else "", (self.training_ids, self.training_fingerprints)
+        )
 
         # Full motion supports the same training-overlap exclusion used by retained live studies.
         if not trajectory.complete:
             self._incomplete += 1
-        elif trajectory.round_id in self.training_ids or motion_fingerprint(trajectory) in self.training_fingerprints:
+        elif trajectory.round_id in training_ids or motion_fingerprint(trajectory) in fingerprints:
             self._overlap += 1
         elif quote is None:
             self._missing += 1
@@ -177,6 +196,7 @@ class SessionMetrics:
                     truth,
                     (quote.probability_right >= 0.5) == truth,
                     (quote.probability_right - int(truth)) ** 2,
+                    quote.model_sha256,
                 )
             )
         summary = self.summary()

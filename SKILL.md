@@ -66,6 +66,14 @@ activity separately. Account cash change includes unresolved exposure and other 
 `plots/` directory, then flushes and joins on exit or cancellation. Score one last observed open-market forecast per complete
 non-training drop, keep share win rate distinct, and preserve the numerical receipt and missing cost coverage. Do not open generated
 images automatically. See [live session metrics](docs/research.md#live-session-metrics-and-plots).
+`auto-bet --live-learn` keeps coordination/inference on CPU and owns one separate `--training-device` worker. Score a settled complete
+round before admitting it to training; exclude partial and duplicate motion, freeze the original validation cohort, and retain original
+source digests. Require strictly improved fixed-cohort Brier with nondecreasing accuracy before round-boundary adoption. Never change
+weights inside a drop or replace committed probabilities with retrospective predictions. Preserve per-model training exclusions and
+exact model hashes on forecasts, attempts and settlements. Cancel and reap owned workers before exit.
+Every live-learning invocation creates and names a fresh random benchmark account, preserving the existing observer and encrypting new
+recovery inputs to its verified GnuPG recipient before the single name request. `--dry-run` disables purchase transport but naming still
+occurs. Offline hardware acceptance uses synthetic inputs only. See [live learning](docs/research.md#live-learning-during-betting).
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.

@@ -35,14 +35,14 @@ It does not claim or rename an existing named account.
 
 ## Player action endpoints
 
-These routes were observed in the frontend. I did not execute them against the live service while testing this project.
+These routes were observed in the frontend. Live mutations require an explicitly selected player-action workflow.
 
-| Method and path    | JSON inputs observed                                                     | Effect                                                                                                           | CLI support                                                                   |
-| ------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `POST /buy`        | `player`, `side` (`left` or `right`), `frame` (displayed frame or null). | Buys one share using game points at the execution price.                                                         | Explicit `buy` or an individually prompted `play` action. No automatic retry. |
-| `POST /reset`      | `player`                                                                 | Resets the player's game state/points.                                                                           | Not implemented.                                                              |
-| `POST /name`       | `player`, `name`                                                         | Claims or changes a display name when the server permits it.                                                     | Not implemented; observer-key generation does not call it.                    |
-| `POST /card/clear` | `player`                                                                 | Clears the player's current best-card selection. The frontend states that previously shared links remain usable. | Not implemented.                                                              |
+| Method and path    | JSON inputs observed                                                     | Effect                                                                                                           | CLI support                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `POST /buy`        | `player`, `side` (`left` or `right`), `frame` (displayed frame or null). | Buys one share using game points at the execution price.                                                         | Explicit `buy`, prompted `play` or bounded `auto-bet`. No automatic retry.                                     |
+| `POST /reset`      | `player`                                                                 | Resets the player's game state/points.                                                                           | Not implemented.                                                                                               |
+| `POST /name`       | `player`, `name`                                                         | Claims or changes a display name when the server permits it.                                                     | `auto-bet --fresh-player` or `--live-learn` claims a new random benchmark name once, after encrypted recovery. |
+| `POST /card/clear` | `player`                                                                 | Clears the player's current best-card selection. The frontend states that previously shared links remain usable. | Not implemented.                                                                                               |
 
 The player UUID functions as a bearer identifier for this observed protocol. Keep it and its derivation salt out of source,
 fixtures, diagnostics, command arguments, and captures. A lost order response leaves an unknown outcome.

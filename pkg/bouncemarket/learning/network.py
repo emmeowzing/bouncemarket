@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import logging
 import math
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Literal, TypedDict
 
 import numpy as np
@@ -171,6 +172,7 @@ def train_classifier(
     specification: FeatureSpec = DEFAULT_FEATURE_SPEC,
     network: NetworkSpec | None = None,
     device: str | None = None,
+    cancelled: Callable[[], bool] | None = None,
 ) -> PathClassifier:
     """
     Fit a classifier on the selected backend without accessing evaluation data.
@@ -183,12 +185,14 @@ def train_classifier(
         specification (FeatureSpec): Feature order, tensor width, and causal derivative window.
         network (NetworkSpec | None): Explicit architecture and optimizer; None snapshots the static defaults.
         device (str | None): Explicit backend, or None for the central process selection.
+        cancelled (Callable[[], bool] | None): Cooperative cancellation checked before every optimizer iteration.
 
     Returns:
         PathClassifier: Trained model on the selected backend, owned by the caller.
 
     Raises:
         ValueError: If shapes, labels, values, or workload bounds are invalid.
+        InterruptedError: If the caller cancels before an optimizer iteration.
     """
     if (
         features.ndim != 2
@@ -214,6 +218,9 @@ def train_classifier(
     )
     model.train()
     for epoch in range(epochs):
+        # Cancellation belongs to the runtime owner and never publishes partially trained weights.
+        if cancelled is not None and cancelled():
+            raise InterruptedError("Classifier training cancelled")
         optimizer.zero_grad(set_to_none=True)
         loss = nn.functional.binary_cross_entropy_with_logits(model.forward(x_train), y_train)
         torch.autograd.backward(loss)

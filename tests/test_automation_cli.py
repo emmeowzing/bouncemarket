@@ -20,11 +20,147 @@ from bouncemarket.exceptions import GameError
 from bouncemarket.game import automation, capture
 from bouncemarket.game.account import AccountState, ShareHoldings
 from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
+from bouncemarket.learning.online import ValidationScore
 from bouncemarket.studies.live import predictors
 from bouncemarket.studies.live.predictors import ForecastMethod, ForecastValue
 from bouncemarket.trajectories.records import Arrival, Trajectory
 
 from tests.support import analytic_round
+
+
+def test_live_learning_adopts_only_between_rounds_and_scores_before_training(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """
+    Exercise the real CPU betting callbacks with a controlled independent trainer and fresh-account boundary.
+
+    Args:
+        tmp_path (Path): Exclusive synthetic session destination.
+        monkeypatch (pytest.MonkeyPatch): Fixed model versions, isolated trainer state and offline game callbacks.
+        capsys (pytest.CaptureFixture[str]): Separate real CLI stdout and stderr.
+
+    Returns:
+        None: CPU decisions continue during work, versions stay fixed within a round and scoring precedes training admission.
+    """
+    first = ForecastMethod("selected", lambda item, frame: ForecastValue(0.1), (), (), "synthetic", "original", "Original")
+    second = ForecastMethod("selected", lambda item, frame: ForecastValue(0.9), ("first",), (), "synthetic", "updated", "Updated")
+    monkeypatch.setattr(predictors, "neural_method", lambda path, **kwargs: first)
+    monkeypatch.setitem(env, "BOUNCEMARKET_PLAYER_ID", "00000000-0000-4000-8000-000000000001")
+    fresh = PlayerConfig("https://example.test", "00000000-0000-4000-8000-000000000002")
+    order: list[str] = []
+    state = {"ready": False, "adopted": False}
+
+    class Learner:
+        """
+        Keep a controlled training result pending until the next independent round.
+        """
+
+        device = "mps"
+        completed_fits = 1
+        promotions = 1
+        score = ValidationScore(0.1, 1.0)
+
+        def poll(self) -> None:
+            """
+            Observe background work without waiting for its controlled completion.
+
+            Returns:
+                None: The caller remains free to issue the next CPU forecast.
+            """
+
+        def adopt(self) -> ForecastMethod | None:
+            """
+            Release the completed candidate exactly once at the caller's round boundary.
+
+            Returns:
+                ForecastMethod | None: New method after independent settlement, otherwise None.
+            """
+            if state["ready"] and not state["adopted"]:
+                state["adopted"] = True
+                return second
+            return None
+
+        def observe_settlement(self, item: Trajectory) -> None:
+            """
+            Admit complete data only after its prediction score has already been committed.
+
+            Args:
+                item (Trajectory): Synthetic settled independent round.
+
+            Returns:
+                None: Marks the candidate ready while retaining callback ordering evidence.
+            """
+            events = [json.loads(line) for line in (tmp_path / "session/automation-events.jsonl").read_text().splitlines()]
+            assert any(event.get("event") == "session_metrics" and event["sample"]["forecast"]["scored_rounds"] >= 1 for event in events)
+            order.append(item.round_id)
+            state["ready"] = True
+
+    from contextlib import nullcontext
+
+    monkeypatch.setattr("bouncemarket.learning.online.OnlineLearner", lambda *args, **kwargs: nullcontext(Learner()))
+    monkeypatch.setattr("bouncemarket.game.benchmark_player.fresh_player", lambda *args, **kwargs: fresh)
+
+    def collect(config: PlayerConfig, output: Path, **callbacks: Callable[..., object]) -> int:
+        """
+        Drive multiple observations per round while an independent training result is pending.
+
+        Args:
+            config (PlayerConfig): Fresh synthetic benchmark identity.
+            output (Path): Owned session root.
+            **callbacks (Callable[..., object]): Real CLI observer, settlement and account callbacks.
+
+        Returns:
+            int: Two complete independently settled rounds.
+        """
+        assert config == fresh and output.exists()
+        account = callbacks["on_account"]
+        account(AccountState(10.0, ShareHoldings(0, 0), 0.0, 0.0))
+        for name, x in (("first", 30.0), ("second", 140.0)):
+            item = evolve(analytic_round(name, x=x), arrivals=(Arrival(0.5, 11, 0, 12),))
+            prefix = evolve(item, complete=False, result_added=False, outcome=None, incomplete_reason="Synthetic prefix")
+            for frame in (10, 11):
+                callbacks["on_market"](prefix, frame, GameState(True, True, MarketPrices(0.5, 0.5), costs=MarketPrices(0.5, 0.5)))
+            callbacks["on_result"](item)
+            callbacks["on_round"](item)
+        return 2
+
+    monkeypatch.setattr(capture, "capture_rounds", collect)
+    root = logging.getLogger()
+    with monkeypatch.context() as scope:
+        scope.setattr(root, "handlers", [])
+        scope.setattr(root, "level", root.level)
+        try:
+            status = main(
+                [
+                    "--device",
+                    "cpu",
+                    "auto-bet",
+                    "--base-url",
+                    "https://example.test",
+                    "--player-key",
+                    str(tmp_path / "old.gpg"),
+                    "--max-shares",
+                    "2",
+                    "--max-points",
+                    "2",
+                    "--dry-run",
+                    "--live-learn",
+                    "--output",
+                    str(tmp_path / "session"),
+                ]
+            )
+        finally:
+            for handler in root.handlers:
+                handler.close()
+    captured = capsys.readouterr()
+    assert status == 0 and not captured.err and order == ["first", "second"]
+    events = [json.loads(line) for line in (tmp_path / "session/automation-events.jsonl").read_text().splitlines()]
+    quotes = [event["quote"] for event in events if event["event"] == "quote_forecast"]
+    assert [quote["model_sha256"] for quote in quotes] == ["original", "original", "updated", "updated"]
+    attempts = [event for event in events if event["event"] == "hypothetical_order_attempt"]
+    assert [event["model_sha256"] for event in attempts] == ["original", "updated"]
+    final = json.loads(next(line for line in captured.out.splitlines() if line.startswith("{")))
+    assert final["forecast_metrics"]["scored_rounds"] == 2 and final["learning"]["promotions"] == 1
 
 
 @pytest.mark.parametrize(("share_flag", "edge_flag"), [("--max-shares", "--min-edge"), ("--max-orders", "--minimum-edge")])

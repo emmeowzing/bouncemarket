@@ -114,6 +114,9 @@ Configure repeat purchases, spacing, quoted-price ceilings and probability/edge 
 Add `--dry-run` to simulate purchases and report hypothetical outcomes at observed quotes without placing orders.
 Live sessions report starting/current points, cash change, share win rate and average gains/losses from reconciled execution charges.
 Add `--plots --plot-interval 10` for refreshed accuracy, balance and betting PNGs under the session's `plots/` directory.
+For [learning during play](docs/research.md#live-learning-during-betting), keep `--device cpu` and add `--live-learn --training-device mps`
+on a Mac, or `--training-device cuda` with the CUDA environment. Settled rounds train in a separate process; improving fixed-validation
+weights are adopted between drops. Each learning run uses a fresh random account with encrypted recovery inputs.
 See [staged learning and bounded automation](docs/research.md#staged-live-learning-and-portable-defaults) for the complete commands.
 
 Collect 100 independent drops, with optional plots rendered after collection:

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -86,9 +87,13 @@ def fit_model(
     epochs: int = 200,
     specification: FeatureSpec = DEFAULT_FEATURE_SPEC,
     network: NetworkSpec | None = None,
+    device: str | None = None,
+    cancelled: Callable[[], bool] | None = None,
 ) -> dict[str, object]:
     """
     Fit every selected training round for an explicitly separate future evaluation.
+
+    Cooperative runtime cancellation propagates InterruptedError without publishing a partial model.
 
     Args:
         rounds (tuple[Trajectory, ...]): At least four unique complete training trajectories.
@@ -97,6 +102,8 @@ def fit_model(
         epochs (int): Fixed optimization budget chosen before collecting the test cohort.
         specification (FeatureSpec): Causal feature contract.
         network (NetworkSpec | None): Explicit architecture and optimizer; None snapshots the static defaults.
+        device (str | None): Explicit training backend, or None for the central process selection.
+        cancelled (Callable[[], bool] | None): Optional cooperative cancellation between optimizer steps.
 
     Returns:
         dict[str, object]: Frozen model metadata with every input in training and evaluation explicitly unavailable.
@@ -111,7 +118,18 @@ def fit_model(
         or len({motion_fingerprint(item) for item in rounds}) != len(rounds)
     ):
         raise ValueError("Full fitting requires four or more unique complete independent training rounds")
-    return _fit_partition(rounds, rounds, (), output, seed=seed, epochs=epochs, specification=specification, network=network)
+    return _fit_partition(
+        rounds,
+        rounds,
+        (),
+        output,
+        seed=seed,
+        epochs=epochs,
+        specification=specification,
+        network=network,
+        device=device,
+        cancelled=cancelled,
+    )
 
 
 def _fit_partition(
@@ -126,6 +144,8 @@ def _fit_partition(
     network: NetworkSpec | None,
     required_training_ids: tuple[str, ...] = (),
     fixed_validation: bool = False,
+    device: str | None = None,
+    cancelled: Callable[[], bool] | None = None,
 ) -> dict[str, object]:
     """
     Fit and exclusively retain one already admitted whole-round partition.
@@ -141,16 +161,21 @@ def _fit_partition(
         network (NetworkSpec | None): Explicit network or static default selection.
         required_training_ids (tuple[str, ...]): Required original training identities.
         fixed_validation (bool): Whether validation membership was explicitly frozen.
+        device (str | None): Explicit training backend override.
+        cancelled (Callable[[], bool] | None): Optional runtime cancellation check.
 
     Returns:
         dict[str, object]: Model weights, source bindings, architecture and available validation evidence.
 
     Raises:
         ValueError: If the fitted weights exceed the portable model's one-MiB byte budget.
+        InterruptedError: If cancellation prevents publication of the completed fit.
     """
     features, labels = _rows(training, specification)
     _LOGGER.info("Training classifier: %d rounds; holding out %d entire rounds", len(training), len(testing))
-    model = train_classifier(features, labels, seed=seed, epochs=epochs, specification=specification, network=network)
+    model = train_classifier(
+        features, labels, seed=seed, epochs=epochs, specification=specification, network=network, device=device, cancelled=cancelled
+    )
     ids = tuple(trajectory.round_id for trajectory in training)
     model.training_fingerprints = tuple(motion_fingerprint(trajectory) for trajectory in training)
     model.training_fingerprint_contract = MOTION_FINGERPRINT_CONTRACT
@@ -181,6 +206,8 @@ def _fit_partition(
     output.parent.mkdir(parents=True, exist_ok=True)
     # A cancelled fit must not leave a partial model, and every published model must fit its loader's byte budget.
     data = json.dumps(report, indent=2, allow_nan=False).encode() + b"\n"
+    if cancelled is not None and cancelled():
+        raise InterruptedError("Classifier publication cancelled")
     if len(data) > 1024 * 1024:
         raise ValueError("Trained model exceeds the one-MiB portable JSON budget")
     publish_bytes(data, output)

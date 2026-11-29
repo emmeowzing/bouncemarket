@@ -20,6 +20,7 @@ from bouncemarket.learning.artifacts import load_model
 from bouncemarket.learning.benchmark import benchmark_neural
 from bouncemarket.learning.contact import TensorContactCorrection
 from bouncemarket.learning.inference import predict_probability
+from bouncemarket.learning.online import OnlineLearner
 from bouncemarket.learning.training import train_model
 from bouncemarket.physics.calibration.contact_windows import ContactHypothesis, ContactWindow
 from bouncemarket.physics.server.contact import ContactCorrection, ContactWeights, DenseContactLayer
@@ -29,8 +30,43 @@ from bouncemarket.studies.hybrid.fitting import _fit_network
 from bouncemarket.studies.hybrid.records import HybridSettings
 from bouncemarket.studies.necessity.fitting import _neural
 from bouncemarket.studies.necessity.records import ContactExample, NecessitySettings
+from bouncemarket.trajectories.serialization import load_trajectory, save_trajectory
 
 from tests.support import analytic_round
+
+
+def test_isolated_live_trainer_on_required_backend(backend: str, tmp_path: Path) -> None:
+    """
+    Complete a real one-shot settled-round fit on the explicitly required device while CPU inference remains available.
+
+    Args:
+        backend (str): CPU or the actual required Metal/CUDA backend from the existing hardware suite.
+        tmp_path (Path): Exclusive synthetic cohort, worker and portable candidate destinations.
+
+    Returns:
+        None: The child reports the actual requested backend, independent validation and portable CPU weights.
+    """
+    data = tmp_path / "data"
+    data.mkdir()
+    rounds = tuple(analytic_round(f"online-{index}", x=x) for index, x in enumerate((20, 30, 40, 140, 150, 160)))
+    for index, item in enumerate(rounds):
+        save_trajectory(item, data / f"round-{index}.json")
+    original = tmp_path / "original.json"
+    stored = tuple(load_trajectory(data / f"round-{index}.json") for index in range(len(rounds)))
+    train_model(stored, original, epochs=2, validation_ids=("online-1", "online-4"))
+    with OnlineLearner(original, (data,), tmp_path / "learning", device=backend, epochs=2, every=1) as learner:
+        learner.observe_settlement(analytic_round("fresh-settled", x=70))
+        assert learner._process is not None
+        incumbent, _ = load_model(original, device="cpu")
+        assert 0 <= predict_probability(incumbent, rounds[0], 10) <= 1
+        assert learner._process.wait(timeout=60) == 0
+        learner.poll()
+        assert learner.completed_fits == 1
+        report = json.loads((tmp_path / "learning/result-0001.json").read_text())
+        assert report["training_device"] == backend and report["validation_rounds"] == 2
+        candidate, _ = load_model(tmp_path / "learning/candidate-0001.json", device="cpu")
+        assert all(parameter.device.type == "cpu" for parameter in candidate.parameters())
+
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray

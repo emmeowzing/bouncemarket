@@ -648,6 +648,60 @@ The command requires actual one-share quotes, an open market and a positive mode
 `--max-share-price` filters quotes rather than imposing a server-enforced fill-price limit. The command never retries a failed or
 uncertain request. Probabilities and quote edges do not establish profit or calibration.
 
+### Live learning during betting
+
+Keep capture, inference, orders and metrics on the CPU while one subprocess trains on the selected GPU:
+
+```bash
+poetry run bouncemarket --device cpu auto-bet \
+  --base-url https://bouncemarket.minhanhday.com \
+  --player-key .config/local/observer.gpg \
+  --live-learn --training-device mps \
+  --learning-data studies/development/data/2026-11-28 captures \
+  --train-every 1 --train-epochs 200 \
+  --max-shares 100 --max-points 10000 \
+  --shares-per-round 5 --bet-interval 1 \
+  --max-share-price 2 --min-win-probability 0.96 --min-edge 0.11 \
+  --rounds 200 --seconds 1200 --plots --plot-interval 10 \
+  --output "build/live-learning-$(date -u +%Y%m%dT%H%M%SZ)"
+```
+
+This command places live game-point orders. Add `--dry-run` to simulate purchases instead.
+`--live-learn` creates a fresh random benchmark account each time, initializes it through one bounded public stream, then claims its
+display name with one `POST /name` request. The server requires that guest initialization before naming.
+Dry-run suppresses `/buy`; fresh-account naming still contacts `/name`.
+The selected `--player-key` supplies its existing trusted GnuPG recovery recipient. It is preserved, and the new account's secret
+inputs are encrypted before naming under ignored `.config/local/benchmarks/`. Use `--benchmark-key PATH` for an explicit new encrypted
+destination, or `--fresh-player` to select this account behavior without learning. Names and bearer IDs are excluded from logs and reports.
+The display name is sent to the game server and may appear on its public leaderboard. Local keys and session reports remain until
+the owner removes them; server retention is controlled by the game operator. This workflow does not delete server accounts.
+
+The model's original training and validation records must all be present in `--learning-data`. Source digests and motion bindings are
+checked before account creation. Checkout defaults use the two directories above; installed/container workflows must supply mounted
+data directories. The packaged model retains 16 training rounds and five fixed whole-round validation rounds.
+
+Each complete, newly settled independent round is scored from its already issued pre-close forecast before joining the training set.
+Incomplete motion and duplicate training/validation motion are excluded. The worker refits the same feature contract and architecture
+from the original training cohort plus newly settled rounds, with a fixed initialization seed. It never fits validation data.
+`--train-every` accepts 1-100 new rounds per batch; `--train-epochs` accepts 1-1000 optimizer steps. At most one worker runs, and new
+settlements coalesce into its next batch. Training is bounded to 512 rounds, validation to 128 rounds and each worker's inputs to 256 MiB.
+
+Completed candidates are evaluated on the CPU against the same frozen validation cohort. Adoption requires a Brier reduction greater
+than `0.000001` and no decrease in prefix accuracy. An eligible model becomes active at the next round boundary, with the previous
+weights retained throughout the current drop. Failed or rejected candidates leave the incumbent active. Repeated use of this cohort
+makes it model-selection evidence; the live prequential results remain the separate record of performance on later drops.
+
+`--training-device auto` prefers CUDA, then Metal, then CPU. Explicit `mps` or `cuda` refuses unavailable hardware and Metal CPU fallback.
+See [GPU setup and acceptance](neural-runtime.md) for the locked CUDA extra and existing cost-approved Nvidia pipeline.
+The CPU loop does not wait for fitting or plot rendering. On cancellation it stops training admission, requests cooperative worker
+termination between optimizer steps and reaps the child, with a bounded forced fallback reported explicitly.
+
+`OUTPUT/learning/` retains the frozen validation receipt, immutable requests, private worker logs, portable candidate weights,
+fit/validation timings, numerical gate results, promotions and shutdown outcome. Forecasts, attempts, results and model-adoption events
+retain exact model hashes. Settled results keep the issuing model's training exclusions even after later models learn from that round.
+These local files contain public trajectories and model evidence; account balances in the adjacent session reports remain plaintext
+private observations. The encrypted recovery file covers the account's derivation inputs, not these numerical reports.
+
 ### Live session metrics and plots
 
 `--max-share-price` is a client-side filter. A value such as `2.0` is accepted and is nonbinding for quotes within the observed

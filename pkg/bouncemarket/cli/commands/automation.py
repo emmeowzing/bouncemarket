@@ -8,6 +8,7 @@ import argparse
 import json
 import math
 import os
+import secrets
 from contextlib import nullcontext
 from pathlib import Path
 from time import monotonic
@@ -23,10 +24,10 @@ __all__ = ["configure"]
 
 def _run(arguments: argparse.Namespace) -> int:
     """
-    Load fixed weights for bounded live or hypothetical purchases under the selected limits and policy.
+    Coordinate bounded purchases, metrics and optional validated background learning.
 
     Args:
-        arguments (argparse.Namespace): Observer, fixed model, execution mode, purchase policy, explicit limits and bounded capture output.
+        arguments (argparse.Namespace): Observer, model, execution mode, policy, limits, output and optional learner configuration.
 
     Returns:
         int: Zero after the bounded session; unknown order outcomes propagate without retry.
@@ -41,37 +42,65 @@ def _run(arguments: argparse.Namespace) -> int:
 
     from bouncemarket.cli.configuration import player_config
     from bouncemarket.game.automation import AutomaticBuyer, PurchasePolicy
+    from bouncemarket.game.benchmark_player import fresh_player
     from bouncemarket.game.capture import capture_rounds
+    from bouncemarket.learning.devices import selected_device
+    from bouncemarket.learning.online import OnlineLearner
     from bouncemarket.studies.live.market import MarketRecorder
     from bouncemarket.studies.live.plotting import SessionPlotter
     from bouncemarket.studies.live.predictors import neural_method
     from bouncemarket.studies.live.session import SessionMetrics
 
     torch.set_num_threads(1)
+    if arguments.live_learn and selected_device().type != "cpu":
+        raise ValueError("Use --device cpu for live coordination and --training-device mps or cuda for the isolated learner")
     method = neural_method(arguments.model, key="selected")
     policy = PurchasePolicy(arguments.shares_per_round, arguments.bet_interval, arguments.max_share_price, arguments.min_win_probability)
-    buyer = AutomaticBuyer(
-        player_config(arguments),
-        method,
-        arguments.max_shares,
-        arguments.max_points,
-        arguments.min_edge,
-        policy=policy,
-        clock=monotonic,
-        dry_run=arguments.dry_run,
-        require_account=True,
-    )
     arguments.output.mkdir(parents=True, exist_ok=True, mode=0o700)
     descriptor = os.open(arguments.output / "automation-events.jsonl", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     metrics = SessionMetrics(method.training_ids, method.training_fingerprints, method.source_sha256)
+    metrics.register_model(method)
     started = monotonic()
     with (
         os.fdopen(descriptor, "w", encoding="utf-8") as stream,
+        OnlineLearner(
+            arguments.model,
+            tuple(arguments.learning_data or (Path("studies/development/data/2026-11-28"), Path("captures"))),
+            arguments.output / "learning",
+            device=arguments.training_device,
+            epochs=arguments.train_epochs,
+            every=arguments.train_every,
+        )
+        if arguments.live_learn
+        else nullcontext(None) as learner,
         SessionPlotter(arguments.output / "plots", arguments.plot_interval, monotonic) if arguments.plots else nullcontext(None) as plotter,
     ):
+        config = player_config(arguments)
+        buyer = AutomaticBuyer(
+            config,
+            method,
+            arguments.max_shares,
+            arguments.max_points,
+            arguments.min_edge,
+            policy=policy,
+            clock=monotonic,
+            dry_run=arguments.dry_run,
+            require_account=True,
+        )
+        # Fresh-account creation follows model/cohort admission and preserves recovery before its single remote name request.
+        if arguments.fresh_player or arguments.live_learn:
+            from bouncemarket import env
+
+            recovery = arguments.player_key or env.get("BOUNCEMARKET_PLAYER_KEY")
+            if not recovery:
+                raise ValueError("Fresh benchmarks require --player-key selecting an existing encrypted recovery recipient")
+            destination = arguments.benchmark_key or Path(".config/local/benchmarks") / f"player-{secrets.token_hex(8)}.gpg"
+            config = fresh_player(arguments.base_url, Path(recovery), destination)
+            buyer.config = config
         buyer.stream = stream
         recorder = MarketRecorder(method, stream)
         seen: set[str] = set()
+        active_round: str | None = None
 
         def publish_metrics() -> None:
             """
@@ -112,6 +141,21 @@ def _run(arguments: argparse.Namespace) -> int:
             Returns:
                 None: Records a forecast, then delegates at most one qualified share attempt on this fresh frame.
             """
+            nonlocal active_round, method
+            if learner is not None:
+                learner.poll()
+                if active_round != trajectory.round_id:
+                    replacement = learner.adopt()
+                    if replacement is not None:
+                        method = replacement
+                        buyer.model = recorder.model = method
+                        metrics.register_model(method)
+                        stream.write(
+                            json.dumps({"event": "model_adopted", "round_id": trajectory.round_id, "model_sha256": method.source_sha256})
+                            + "\n"
+                        )
+                        stream.flush()
+            active_round = trajectory.round_id
             seen.add(trajectory.round_id)
             quote = recorder.observe(trajectory, frame, state)
             if quote is not None:
@@ -144,6 +188,8 @@ def _run(arguments: argparse.Namespace) -> int:
                 None: Retains settlement evidence and retires bounded round-owned inference state.
             """
             recorder.settle(trajectory)
+            if learner is not None:
+                learner.observe_settlement(trajectory)
             retire(trajectory.round_id)
 
         def result(trajectory: Trajectory) -> None:
@@ -183,7 +229,20 @@ def _run(arguments: argparse.Namespace) -> int:
                 if method.release_round is not None:
                     for round_id in seen:
                         method.release_round(round_id)
-    print(json.dumps({"complete_rounds": complete, **asdict(summary), "forecast_metrics": asdict(metrics.summary())}), flush=True)
+    learning = (
+        {
+            "training_device": learner.device,
+            "completed_fits": learner.completed_fits,
+            "promotions": learner.promotions,
+            "validation": asdict(learner.score),
+        }
+        if learner is not None
+        else None
+    )
+    print(
+        json.dumps({"complete_rounds": complete, **asdict(summary), "forecast_metrics": asdict(metrics.summary()), "learning": learning}),
+        flush=True,
+    )
     return 0
 
 
@@ -202,6 +261,31 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     command.add_argument("--player-key", type=Path)
     command.add_argument("--model", type=Path, help="portable neural or hybrid JSON model; defaults to the packaged selected model")
     command.add_argument("--dry-run", action="store_true", help="simulate quote-based purchases and outcomes without submitting orders")
+    command.add_argument(
+        "--live-learn",
+        action="store_true",
+        help="train settled rounds in an isolated worker and gate adoption on fixed validation; uses a fresh benchmark player",
+    )
+    command.add_argument(
+        "--training-device",
+        choices=("auto", "mps", "cuda", "cpu"),
+        default="auto",
+        help="background training backend, independent of --device cpu",
+    )
+    command.add_argument(
+        "--learning-data",
+        nargs="+",
+        type=Path,
+        help="directories containing every original training/validation round; checkout defaults use retained development and captures",
+    )
+    command.add_argument("--train-epochs", type=int, default=200, help="optimizer steps per settled-round batch, 1-1000 (default: 200)")
+    command.add_argument("--train-every", type=int, default=1, help="new independent settled rounds per coalesced fit, 1-100 (default: 1)")
+    command.add_argument(
+        "--fresh-player", action="store_true", help="encrypt and claim a random benchmark account instead of reusing the selected observer"
+    )
+    command.add_argument(
+        "--benchmark-key", type=Path, help="new encrypted benchmark recovery destination; defaults under ignored .config/local/benchmarks"
+    )
     command.add_argument(
         "--plots", action="store_true", help="refresh accuracy, account points and betting PNGs during the run and on exit"
     )

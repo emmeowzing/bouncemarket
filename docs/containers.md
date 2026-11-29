@@ -114,6 +114,10 @@ refreshes accuracy, balance and betting PNGs plus `session-metrics.json` beneath
 or cancellation. The worker uses the same headless renderer in both targets. Keep the output mount writable by the runtime user;
 account report files and new plot directories have private permissions. No player name or bearer identifier is exported.
 The image acceptance probe runs a synthetic winning paper bet with an order transport that fails the check if called.
+For [live learning](research.md#live-learning-during-betting) in the development target, select `--device cpu` and
+`--training-device cpu`, mount the original training/validation data read-only and use the documented GnuPG recovery access.
+The CPU image contract supplies CPU workers; local Metal runs use the macOS host, and CUDA uses the locked Nvidia environment
+described in [GPU execution](neural-runtime.md).
 
 ## Development
 
