@@ -126,19 +126,19 @@ It preserves the original forecast stream and records new phases in a separate e
 identities. `--attempt 002` selects a new label after an interrupted completion. Earlier fitting or main-replay interruptions require a
 new empty run. The dense illustrative domain contains 96 cutoffs; the main comparison retains its four predeclared cutoffs.
 
-The packaged default remains pending a successful fresh independent comparison. Local contact MSE, reused outcomes and a larger
-network alone do not qualify it for promotion. Retrospective source-rule close timing and hypothetical finite-support decisions do
-not establish actual order execution or live profitability.
+The packaged default is the basic position-only neural classifier. Contact methods remain optional research artifacts.
+Local contact MSE, reused outcomes and a larger network alone do not qualify a replacement. Retrospective source-rule close timing
+and hypothetical finite-support decisions do not establish actual order execution or live profitability.
 
 ## Refine and qualify a candidate
 
-`refine` reuses four frozen laws: published restitution, native shallow, legacy-proxy shallow, and the prior selected law.
+By default, `refine` reuses four frozen laws: published restitution, native shallow, legacy-proxy shallow, and the prior selected law.
 For each it compares the original earliest-anchor policy with a recent-anchor policy that explicitly replaces exhausted finite support.
 Rejected trajectories remain rejected; recovery starts a new conditional state prior and discards the earlier history constraint.
 Existing artifacts retain their original behavior because these new inference controls default to off/earliest.
 
 The comparison uses existing complete real captures and their matching `automation-events.jsonl`, without acquisition, naming,
-training, orders, or a default-file change. Only public `quote_forecast` frame/admission fields enter replay; account and bet payloads
+contact-weight fitting, orders, or a default-file change. Only public `quote_forecast` frame/admission fields enter replay; account and bet payloads
 are excluded. At each nominal cutoff, all methods see the last actually announced frame at or before that time and its actual
 betting-open flag. Buffered future positions and later settlement are removed from every predictor input.
 Every intermediate stream announcement is processed in order before a scoring cutoff reads its already issued forecast.
@@ -212,3 +212,7 @@ Its mean unfinished finite support was 83.4 percent. This suggests work allocati
 that a larger contact network would improve outcomes. The numerical receipt digest is
 `add630c74a00e70b2498fe1bf2a0dfdb112b4743a3d6621e0ed8e7ddad112565`, bound to implementation
 `b9bd352e82e35db5a348ac244bd623d372e2c021`. The account-bearing source stream remains private.
+
+Further contact refinement was stopped in favor of the basic NN. The follow-up forecast-only acquisition was cancelled and its
+planned eight-case work-allocation comparison was not run. The failed confirmation remains evidence; the partial follow-up capture
+does not establish a result. The packaged classifier and its weights are unchanged.

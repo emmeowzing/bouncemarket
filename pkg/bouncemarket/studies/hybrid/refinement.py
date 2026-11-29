@@ -407,7 +407,7 @@ def refine_contact_methods(
     max_bytes: int = 256 * 1024**2,
 ) -> RefinementReport:
     """
-    Refine four frozen contact laws with two explicit anchor policies, reserve calibration, then confirm once without orders.
+    Compare a bounded frozen-law inference grid, reserve calibration, then confirm once without orders.
 
     Args:
         source (Path): Existing completed hybrid report with unchanged frozen laws and owned source motion.
