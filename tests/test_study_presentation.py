@@ -12,8 +12,9 @@ import numpy as np
 import pytest
 from attrs import evolve
 from bouncemarket.game.board import Board
+from bouncemarket.physics.server.endpoints import EndpointForecast
 from bouncemarket.physics.server.mesh import AdaptiveStartMesh
-from bouncemarket.physics.server.mesh_records import MeshForecast
+from bouncemarket.physics.server.mesh_records import MeshConfig, MeshForecast
 from bouncemarket.physics.server.simulation import simulate_server_dataset
 from bouncemarket.studies.brier.alignment import time_decomposition
 from bouncemarket.studies.brier.records import ForecastSeries, ScoredForecast
@@ -23,9 +24,14 @@ from bouncemarket.studies.likelihood_rendering import replay_likelihood_study
 from bouncemarket.trajectories.records import Trajectory
 from bouncemarket.visualization.gif import TimedGifWriter
 from bouncemarket.visualization.mesh import probability_field, render_mesh_animations, spatial_cells
+from bouncemarket.visualization.mesh_dashboard import draw_decision, draw_motion_vectors, motion_frames
+from bouncemarket.visualization.mesh_history import LaunchHistoryForecast
 from bouncemarket.visualization.style import create_figure
+from matplotlib.backend_bases import RendererBase
 from PIL import Image
 from PIL.GifImagePlugin import GifImageFile
+
+from tests.support import canonical_round
 
 
 def test_gif_frames_match_the_actual_raster_at_changed_dpi(tmp_path: Path) -> None:
@@ -77,6 +83,44 @@ def test_spatial_mass_and_tenfold_computational_resolution() -> None:
         probability_field(points, weights, board, resolution=0)
     with pytest.raises(ValueError):
         spatial_cells(points, (1,), board.width, board.height)
+
+
+def test_dense_dashboard_decision_and_acceleration_labels_do_not_overlap() -> None:
+    """
+    Check the actual compact board layout at GIF resolution after a launch-history gap.
+
+    Returns:
+        None: Decision text fits its panel without a colliding status footer and wide physical tick labels remain separated.
+    """
+    trajectory = canonical_round(start=180.123)
+    state = evolve(motion_frames(trajectory, (92,))[0], ax=30000, ay=-24000)
+    mesh = AdaptiveStartMesh(
+        trajectory.board, config=MeshConfig(initial_cells=1, new_points_per_update=4, max_points=8, max_cells=4, horizon=120)
+    )
+    forecast = mesh.update(trajectory, 92)
+    endpoint = EndpointForecast(92, "contact-sensitive", 16, (), 1, 0.5, "Explicit unfinished finite samples")
+    history = LaunchHistoryForecast(92, 2048, 0, (), 1, None)
+    figure, axes = create_figure(
+        "Observed comparison", "Do the causal launch and current-state rows remain readable?", rows=4, columns=3, footer_lines=3
+    )
+    figure.set_dpi(85)
+    draw_decision(axes[8], trajectory, forecast, state, endpoint, history)
+    draw_motion_vectors(axes[10], (state,), 0, component="acceleration")
+    with BytesIO() as buffer:
+        figure.savefig(buffer, format="png", dpi=85)
+    renderer = RendererBase()
+    panel = axes[8].get_window_extent(renderer)
+    text_boxes = [text.get_window_extent(renderer) for text in axes[8].texts]
+    assert all(box.y0 >= panel.y0 - 1 and box.y1 <= panel.y1 + 1 for box in text_boxes)
+    assert all(not first.overlaps(second) for index, first in enumerate(text_boxes) for second in text_boxes[index + 1 :])
+    lower, upper = sorted(axes[10].get_xlim())
+    tick_boxes = [
+        label.get_window_extent(renderer)
+        for location, label in zip(axes[10].get_xticks(), axes[10].get_xticklabels(), strict=True)
+        if lower <= location <= upper
+    ]
+    assert all(left.x1 + 2 <= right.x0 for left, right in zip(tick_boxes, tick_boxes[1:], strict=False))
+    figure.clear()
 
 
 def test_gif_speed_and_mesh_budgets_are_executed(tmp_path: Path) -> None:

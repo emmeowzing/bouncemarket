@@ -130,6 +130,7 @@ def draw_motion_vectors(axis: Axes, motion: tuple[MotionFrame, ...], index: int,
         ValueError: If the display index or physical component is invalid.
     """
     from matplotlib.patches import Circle, Rectangle
+    from matplotlib.ticker import MaxNLocator
 
     if not 0 <= index < len(motion) or component not in {"velocity", "acceleration"}:
         raise ValueError("Select a present motion frame and velocity or acceleration")
@@ -171,6 +172,10 @@ def draw_motion_vectors(axis: Axes, motion: tuple[MotionFrame, ...], index: int,
         ylabel=f"{symbol}y ({unit}; downward)",
         title=f"{component.title()}: ({xs[index]:.1f}, {ys[index]:.1f}) {unit}",
     )
+    # Compact tick labels preserve physical coordinates when contact acceleration spans tens of thousands of pixels per second squared.
+    axis.xaxis.set_major_locator(MaxNLocator(nbins=4))
+    axis.yaxis.set_major_locator(MaxNLocator(nbins=4))
+    axis.ticklabel_format(axis="both", style="sci", scilimits=(-3, 3), useOffset=False)
     axis.legend(fontsize=6, loc="upper right")
 
 
@@ -487,8 +492,17 @@ def draw_decision(
         "Actual quotes / calibration: unavailable",
         "Forecast display only; no orders",
     ]
-    axis.text(0.02, 0.98, "\n".join(lines), ha="left", va="top", fontsize=8, color=palette.foreground, transform=axis.transAxes)
-    axis.text(0.02, 0.02, textwrap.fill(forecast.status, 48), ha="left", va="bottom", fontsize=6, transform=axis.transAxes)
+    axis.text(
+        0.02,
+        0.98,
+        "\n".join(lines),
+        ha="left",
+        va="top",
+        fontsize=8,
+        linespacing=1.0,
+        color=palette.foreground,
+        transform=axis.transAxes,
+    )
     return {
         "frame": forecast.frame,
         "sampled_pick": pick,
