@@ -1,7 +1,8 @@
 # Repository verification inventory
 
-Local source, physics, acquisition, and study validation refreshed on 2026-11-28 (America/New_York).
-Unchanged protocol and host-setting observations retain their 2026-11-27 evidence. Hosted CI and local checks have separate status.
+Local automation, CPU/Metal execution and source validation refreshed on 2026-11-29 (America/New_York).
+Retained physics and acquisition studies keep their 2026-11-28 evidence; unchanged host observations retain their earlier dates.
+Hosted CI and local checks have separate status.
 
 | Contract                  | Evidence                                                                                                                                                                                              | Status                                                                                                                                  |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,12 +22,14 @@ Unchanged protocol and host-setting observations retain their 2026-11-27 evidenc
 | Optional figures          | White TLP-themed plots, separated Brier captions, strong-log mesh GIFs and 1000-run pre-close endpoint heatmaps.                                                                                      | Generated with source/palette/artifact receipts.                                                                                        |
 | Observer configuration    | Salted username/server derivation; encrypted GnuPG inputs; private permissions; no overwrite; existing UUID precedence.                                                                               | Synthetic tests and actual encrypted recovery pass.                                                                                     |
 | Public protocol           | Board/schema tests, chunked SSE filtering, endpoint inventory, time/count limits, and owned-client cleanup.                                                                                           | Local tests and bounded live reads pass.                                                                                                |
-| Player orders             | Synthetic accepted, rejected, and uncertain outcomes; exactly one POST and no retry.                                                                                                                  | No live orders executed.                                                                                                                |
+| Player orders             | Run/per-drop share limits, cooldown, quote/probability/edge/funds filters, reconciled execution charges and no retry after uncertainty.                                                               | Synthetic transport regressions and an authorized local live-learning session exercised real orders; account artifacts remain ignored.  |
+| Live learning             | CPU capture/inference/orders, one isolated Metal trainer, settled-only admission, fixed whole-round validation and round-boundary model promotion.                                                    | Physical Metal optimizer/portable CPU checks and bounded local live execution observed; Nvidia hardware execution remains unverified.   |
+| Session metrics           | Numerical balance/cost projection, separate prequential forecast accuracy and share win rate, per-model exclusions/hashes and background PNG export.                                                  | Synthetic CLI/renderer regressions and live numerical receipts pass. No account details or session figures are published.               |
 | Python quality            | Ruff, strict mypy, docstrings, exports, offline schemas, and workflow/ShellCheck; Git inventory excludes deleted paths while retaining broken-link failures.                                          | Quality checks and deletion/broken-link regressions pass on maintained Git inputs.                                                      |
 | Python runtime            | `>=3.14,<3.16`; all Python 3.15 patch releases are admitted. CI selection is Python 3.14.10, with matching formatter and type-checker targets.                                                        | Poetry installation and 40 focused model, package, and dependency checks passed locally on Python 3.15.2; CI remains on 3.14.10.        |
 | Documentation tooling     | Locked Markdown structure/prose, KaTeX/MathJax, Mermaid and ESLint checks; ten parser/runtime/retention regressions; shared asdf/CI Node pin and read-only TOC stage.                                 | Hooks pass; npm audit reports zero vulnerabilities.                                                                                     |
-| Tests and coverage        | 229 tests in the Linux development container under synthetic pull-request context; final admission guards also have focused host checks.                                                              | 89.45% combined coverage passes the 85% gate in the development container; hosted Docker execution remains unverified.                  |
-| Package adoption          | All 125 Python modules are included in wheel/sdist; six packaged assets/schemas, typed marker and Apache license; CPU study runs from a separate wheel installation target.                           | Both local builds, package-byte verification, and installed module smoke check pass; no package published.                              |
+| Tests and coverage        | 488 host tests in the native pre-push gate at `873ed7f`, with maintained synthetic pull-request context; an additional explicit Metal trainer regression passed.                                      | 88.41% combined statement/branch coverage passes the 85% host gate. Hosted checks for this revision were not monitored.                 |
+| Package adoption          | All 201 Python modules and seven JSON assets/schemas match the final wheel and source archive byte for byte; typed marker, Apache license and isolated CPU entrypoint retained.                       | Strict distribution checks and installed-wheel ownership/default-model smoke pass. No package was published.                            |
 | Review routing            | Scoped CODEOWNERS, pinned syntax/path validator, eligible owner with repository admin permission.                                                                                                     | Local validation passes; branch protection is not configured.                                                                           |
 | Vulnerability reports     | GitHub private vulnerability reporting setting.                                                                                                                                                       | Enabled and verified.                                                                                                                   |
 | macOS system inventory    | brew bundle check --file=Brewfile --verbose.                                                                                                                                                          | Python, Poetry, and Node formulae require installation or updating; selected project runtimes work.                                     |
@@ -46,8 +49,8 @@ The original campaign receipt binds 414 artifacts; the supplemental comparison r
 The all-eight-method comparison shares only one early checkpoint because the interval method later abstains.
 The seven full-coverage methods retain a separate time curve on the same ten drops. Reviewed study captures and reports are retained in Git; transient build output remains ignored.
 
-The project has no service listener, Helm chart, database, cloud deployment, GPU job, or downstream release consumer.
-Those acceptance surfaces do not apply. Automated hosted coverage-badge publication and the optional repository intent graph
+The project has no deployed service listener, Helm chart, database, cloud deployment or downstream release consumer.
+The optional Nvidia acceptance route is prepared separately; its physical hardware run remains pending. Automated hosted coverage-badge publication and the optional repository intent graph
 integration are not established. Passing tests and generated figures do not certify complete repository compliance or general prediction quality.
 
 The uncertainty replay refreshed 425 owned NN, live, corner, Brier, distribution and motion artifacts while preserving original
@@ -62,8 +65,9 @@ do not establish hosted CI or fresh live performance.
 New local evidence includes 41 stationary rounded launch prefixes, symmetric corner threshold sensitivity, ten additional complete quote-observed drops, and a restarted first-contact material comparison. No orders were placed. The 1000-run endpoint study retains per-run unique pre-close cell visits, endpoint bins and support counts; all runs resolved under its explicit synthetic assumptions. Native server sampling is 240 Hz and a separate candidate example uses 1000 Hz. Network version-three JSON preserves configurable architecture, while legacy models retain their original shape.
 
 Staged-learning regressions cover fixed validation as datasets grow, forecast-before-settlement ordering, closed-market exclusion,
-candidate retention and portable default loading. Automatic-order tests cover worst-case point reservations, one attempt per drop and
-unknown-response ownership using synthetic transports. No automatic order has been executed against the game.
+candidate retention and portable default loading. Automatic-order tests cover worst-case point reservations, configurable per-drop attempts, purchase spacing and
+unknown-response ownership using synthetic transports. Subsequent authorized live learning exercised fresh-account naming,
+CPU decisions, concurrent Metal fitting, fixed-cohort gating and real orders. Session account records remain local and ignored.
 
 The subsequent staged live campaign completed 50 eligible independent drops in ten signed local checkpoints, with 26 right and 24 left
 outcomes. The incumbent scored 45/50 correct (90%) and Brier 0.0805883 at the last observed-open cutoff. No candidate improved its frozen
@@ -82,8 +86,8 @@ the selected project runtime and currently installed release CLIs passed the che
 Manual research CI now has explicit refresh, live, train and bet routes with immutable producer inventories, separate offline rendering,
 source-check gates and a results PR publisher. Local route, artifact drift, directory-link, order-budget and setup-admission regressions pass.
 The existing observer is configured in default-branch-only research and betting environment secrets; both admit only master, and the
-repository permits Actions PR creation while retaining read-only default token permissions. No research workflow or live order was run.
-Hosted collection and bot-PR publication remain unverified until the reviewed workflow reaches master and is manually dispatched.
+repository permits Actions PR creation while retaining read-only default token permissions. No manual research workflow was run.
+Hosted research collection and bot-PR publication remain unverified until an explicit dispatch.
 
 Docker production and development targets were built locally on Linux arm64 using the pinned Python base. Both targets passed the
 offline image acceptance flow: Tini as PID 1, non-root execution, CPU weights, dependency separation, synthetic simulation/training/

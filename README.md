@@ -1,6 +1,6 @@
 # Bounce Market Prediction
 
-[![Combined statement and branch coverage (development container): 89.45%](https://img.shields.io/badge/local%20coverage-89.45%25-2F6B2E?labelColor=241A15)](docs/verification.md)
+[![Combined statement and branch coverage (macOS host): 88.41%](https://img.shields.io/badge/local%20coverage-88.41%25-2F6B2E?labelColor=241A15)](docs/verification.md)
 
 My independent CLI and CPU modeling studies for the [Bounce Market points game](https://bouncemarket.minhanhday.com/).
 Inspect the board, collect public game events, choose individual orders interactively, and run reproducible CPU experiments.
