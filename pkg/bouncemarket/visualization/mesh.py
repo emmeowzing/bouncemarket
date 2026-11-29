@@ -33,6 +33,7 @@ from bouncemarket.visualization.mesh_dashboard import (
     draw_sample_support,
     motion_frames,
 )
+from bouncemarket.visualization.mesh_history import launch_history_forecasts
 from bouncemarket.visualization.provenance import source_digests
 from bouncemarket.visualization.style import create_figure, theme
 
@@ -441,6 +442,7 @@ def render_mesh_animations(
         _LOGGER.info("Replaying frozen mesh inputs without simulation or refinement")
     measurements = inputs.measurements
     endpoints = inputs.endpoints
+    history_forecasts = launch_history_forecasts(paths, trajectory, tuple(selected)) if inputs.launch_samples else ()
     duration_ms = durations[0]
     weights = tuple(path.weight for path in paths)
     encoded = (json.dumps(cattrs.unstructure(inputs), allow_nan=False) + "\n").encode("utf-8")
@@ -458,6 +460,7 @@ def render_mesh_animations(
         (
             "visualization/mesh.py",
             "visualization/mesh_dashboard.py",
+            "visualization/mesh_history.py",
             "visualization/board.py",
             "visualization/gif.py",
             "visualization/style.py",
@@ -498,12 +501,20 @@ def render_mesh_animations(
                 axis.grid(color=palette.grid, alpha=0.45)
             draw_mesh_cells(axes[0], forecast, cells, trajectory.samples[0].x)
             draw_probability_history(axes[1], all_forecasts[: index + 1], final_seconds=selected[-1] / 60)
-            draw_landing_distribution(axes[2], forecast, paths, trajectory.board.width)
-            draw_sample_support(axes[3], forecast, config.max_points)
+            history = history_forecasts[index] if history_forecasts else None
+            draw_landing_distribution(axes[2], forecast, paths, trajectory.board.width, history)
+            draw_sample_support(axes[3], forecast, config.max_points, history)
             endpoint = endpoints[index] if endpoints else None
-            draw_endpoint_distribution(axes[4], endpoint, trajectory.board.width, active=not forecast.landing_distribution)
-            draw_endpoint_comparison(axes[5], all_forecasts[: index + 1], endpoints[: index + 1], final_seconds=selected[-1] / 60)
-            decision_rows.append(draw_decision(axes[6], trajectory, forecast, motion[index], endpoint))
+            landed = history.landings if history is not None else forecast.landing_distribution
+            draw_endpoint_distribution(axes[4], endpoint, trajectory.board.width, active=not landed)
+            draw_endpoint_comparison(
+                axes[5],
+                all_forecasts[: index + 1],
+                endpoints[: index + 1],
+                final_seconds=selected[-1] / 60,
+                launch_history=history_forecasts[: index + 1],
+            )
+            decision_rows.append(draw_decision(axes[6], trajectory, forecast, motion[index], endpoint, history))
             axes[7].set_axis_off()
             axes[7].text(
                 0.02,
@@ -615,13 +626,21 @@ def render_mesh_animations(
             axes[1].set_title("Active sampled spatial mesh", fontsize=9)
             axes[2].set_title(f"Smoothed density; paths={len(paths)}", fontsize=9)
             forecast, cells = measurements[index]
-            draw_landing_distribution(axes[3], forecast, paths, trajectory.board.width)
+            history = history_forecasts[index] if history_forecasts else None
+            draw_landing_distribution(axes[3], forecast, paths, trajectory.board.width, history)
             draw_probability_history(axes[4], all_forecasts[: index + 1], final_seconds=selected[-1] / 60)
-            draw_sample_support(axes[5], forecast, config.max_points)
+            draw_sample_support(axes[5], forecast, config.max_points, history)
             endpoint = endpoints[index] if endpoints else None
-            draw_endpoint_distribution(axes[6], endpoint, trajectory.board.width, active=not forecast.landing_distribution)
-            draw_endpoint_comparison(axes[7], all_forecasts[: index + 1], endpoints[: index + 1], final_seconds=selected[-1] / 60)
-            draw_decision(axes[8], trajectory, forecast, motion[index], endpoint)
+            landed = history.landings if history is not None else forecast.landing_distribution
+            draw_endpoint_distribution(axes[6], endpoint, trajectory.board.width, active=not landed)
+            draw_endpoint_comparison(
+                axes[7],
+                all_forecasts[: index + 1],
+                endpoints[: index + 1],
+                final_seconds=selected[-1] / 60,
+                launch_history=history_forecasts[: index + 1],
+            )
+            draw_decision(axes[8], trajectory, forecast, motion[index], endpoint, history)
             draw_motion_vectors(axes[9], motion, index, component="velocity")
             draw_motion_vectors(axes[10], motion, index, component="acceleration")
             draw_mesh_cells(axes[11], forecast, cells, trajectory.samples[0].x)
@@ -657,6 +676,7 @@ def render_mesh_animations(
         "sampled_paths": len(paths),
         "requested_launch_samples": inputs.launch_samples,
         "current_state_endpoints": cattrs.unstructure(endpoints),
+        "finer_launch_history": cattrs.unstructure(history_forecasts),
         "point_budget_schedule": "Cache allowance spread over the configured display-frame bound; exact native work remains bounded",
         "sampled_weight_sum": math.fsum(weights),
         "spatial_cell_counts": cell_counts,

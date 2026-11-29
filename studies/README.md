@@ -152,6 +152,8 @@ and reports the current decision/state. The fourth row shows ball-centered veloc
 `adaptive-mesh.gif` carries the same comparison and explicit conditioning notes.
 
 `--launch-points` selects 16-4096 initial launch strata independently of the adaptive cache; the example uses 2048.
+The launch-history row filters that entire finer frozen grid at each causal cutoff and renormalizes its original stratum weights.
+The adaptive interval mesh retains its own probes and support counts, reported separately.
 The adaptive cache reserves new starts across display cutoffs so early frames cannot consume the entire budget.
 When no finite launch sample matches, that row reports zero matching samples. The endpoint fallback uses the latest three causal
 positions and joint position/velocity sensitivity, with broader explicit assumptions near a contact. It samples separate native futures

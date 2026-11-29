@@ -14,9 +14,10 @@ from bouncemarket.game.board import Board
 from bouncemarket.physics.server import mesh as mesh_module
 from bouncemarket.physics.server.endpoints import EndpointForecast, current_state_endpoints, sample_launch_paths
 from bouncemarket.physics.server.mesh import AdaptiveStartMesh
-from bouncemarket.physics.server.mesh_records import MeshConfig
+from bouncemarket.physics.server.mesh_records import MeshConfig, MeshParticlePath
 from bouncemarket.physics.server.solver import simulate_server
 from bouncemarket.trajectories.records import Sample, Trajectory
+from bouncemarket.visualization.mesh_history import launch_history_forecasts
 
 from tests.support import canonical_round
 
@@ -178,3 +179,38 @@ def test_cached_cell_assessments_equal_full_reassessment_in_every_refinement_mod
     assert optimized.cells() == reference.cells()
     assert optimized.particle_paths() == reference.particle_paths()
     assert optimized_count < calls[0]
+
+
+def test_finer_launch_history_reweights_all_initial_paths_causally_and_retains_unknown_mass() -> None:
+    """
+    Compare the full finer grid with an independent weighted-prefix oracle, including empty and singleton support.
+
+    Returns:
+        None: Original weights remain unchanged, future edits cannot change earlier forecasts and unfinished mass is conserved.
+    """
+    motion = canonical_round(start=180.123)
+    positions = tuple((item.x, item.y) for item in motion.samples[:61])
+    mismatched = (*positions[:4], (positions[4][0] + 1, positions[4][1]), *positions[5:])
+    paths = (
+        MeshParticlePath(180.1, 0.2, positions, motion.board.width / 4),
+        MeshParticlePath(180.2, 0.3, mismatched, motion.board.width * 3 / 4),
+        MeshParticlePath(180.3, 0.5, positions[:40], None),
+    )
+    forecasts = launch_history_forecasts(paths, motion, (2, 4, 50))
+    assert [item.matching for item in forecasts] == [3, 2, 1]
+    assert forecasts[0].probability_right == pytest.approx(0.55)
+    assert forecasts[1].probability_right == pytest.approx(5 / 14)
+    assert forecasts[2].probability_right == 0
+    assert [item.unresolved_mass for item in forecasts] == pytest.approx([0.5, 5 / 7, 0])
+    assert all(math.fsum(point.weight for point in item.landings) + item.unresolved_mass == pytest.approx(1) for item in forecasts)
+    changed = evolve(motion, samples=tuple(item if item.frame <= 10 else evolve(item, x=item.x + 5) for item in motion.samples))
+    assert launch_history_forecasts(paths, changed, (2, 4)) == forecasts[:2]
+    assert launch_history_forecasts(paths, changed, (50,))[0].matching == 0
+    empty = launch_history_forecasts((), motion, (2,))[0]
+    assert empty.matching == empty.samples == 0 and empty.probability_right is None and empty.unresolved_mass == 1
+    assert tuple(item.weight for item in paths) == (0.2, 0.3, 0.5)
+    assert paths[0].positions == positions
+    with pytest.raises(ValueError, match="causal"):
+        launch_history_forecasts(paths, motion, (4, 2))
+    with pytest.raises(ValueError, match="normalized"):
+        launch_history_forecasts((evolve(paths[0], weight=-1),), motion, (2,))

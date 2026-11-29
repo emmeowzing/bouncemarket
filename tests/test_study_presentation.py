@@ -147,8 +147,12 @@ def test_mesh_style_replay_does_not_recompute_physics(tmp_path: Path, monkeypatc
         raise AssertionError("Style replay must not compute a mesh")
 
     monkeypatch.setattr(AdaptiveStartMesh, "update", forbidden)
+    monkeypatch.setattr("bouncemarket.visualization.mesh.current_state_endpoints", forbidden)
+    monkeypatch.setattr("bouncemarket.visualization.mesh.sample_launch_paths", forbidden)
     source = tmp_path / "first/data/mesh-mesh-inputs.json"
     restored = render_mesh_animations(trajectory, tmp_path / "replayed", replay=source, density_decades=3)
+    assert restored["finer_launch_history"] == original["finer_launch_history"]
+    assert restored["current_state_endpoints"] == original["current_state_endpoints"]
     assert restored["sampled_particle_paths"] == original["sampled_particle_paths"]
     assert restored["encoded_frame_durations_ms"] == original["encoded_frame_durations_ms"]
     assert restored["density_decades"] == 3

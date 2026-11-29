@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from bouncemarket.physics.server.endpoints import EndpointForecast
     from bouncemarket.physics.server.mesh_records import MeshCellView, MeshForecast, MeshParticlePath
     from bouncemarket.trajectories.records import Trajectory
+    from bouncemarket.visualization.mesh_history import LaunchHistoryForecast
 
 __all__ = [
     "MotionFrame",
@@ -236,7 +237,13 @@ def draw_probability_history(axis: Axes, forecasts: tuple[MeshForecast, ...], *,
     axis.legend(fontsize=6, loc="best")
 
 
-def draw_landing_distribution(axis: Axes, forecast: MeshForecast, paths: tuple[MeshParticlePath, ...], width: float) -> None:
+def draw_landing_distribution(
+    axis: Axes,
+    forecast: MeshForecast,
+    paths: tuple[MeshParticlePath, ...],
+    width: float,
+    history: LaunchHistoryForecast | None = None,
+) -> None:
     """
     Compare frozen launch-conditioned outcomes with the current prefix's sampled terminal distribution.
 
@@ -245,6 +252,7 @@ def draw_landing_distribution(axis: Axes, forecast: MeshForecast, paths: tuple[M
         forecast (MeshForecast): Current saved conditional landing diagnostics.
         paths (tuple[MeshParticlePath, ...]): Frozen frame-two sampled paths and their original weights.
         width (float): Board width in pixels.
+        history (LaunchHistoryForecast | None): Full finer-grid prefix readout; absent for legacy adaptive-probe snapshots.
 
     Returns:
         None: Adds explicitly weighted outcome histograms and keeps missing conditional support visible.
@@ -262,22 +270,20 @@ def draw_landing_distribution(axis: Axes, forecast: MeshForecast, paths: tuple[M
             linewidth=1.3,
             label=f"Initial launch endpoints; n={len(prior)}",
         )
-    if forecast.landing_distribution:
+    current = history.landings if history is not None else forecast.landing_distribution
+    matching = history.matching if history is not None else forecast.consistent_starts
+    if current:
         axis.hist(
-            [item.x for item in forecast.landing_distribution],
+            [item.x for item in current],
             bins=bins.tolist(),
-            weights=[item.weight for item in forecast.landing_distribution],
+            weights=[item.weight for item in current],
             histtype="step",
             color=palette.colors[0],
             linewidth=1.6,
-            label="Current-prefix sampled outcomes",
+            label=f"Full-prefix launch endpoints; n={matching}",
         )
     else:
-        missing = (
-            "0 matching launch samples"
-            if forecast.consistent_starts == 0
-            else f"{forecast.consistent_starts} matching launch samples; no terminal landings"
-        )
+        missing = "0 matching launch samples" if matching == 0 else f"{matching} matching launch samples; no terminal landings"
         axis.text(
             0.5,
             0.75,
@@ -293,7 +299,7 @@ def draw_landing_distribution(axis: Axes, forecast: MeshForecast, paths: tuple[M
         ylim=(0, 1.02),
         xlabel="Simulated terminal x (pixels)",
         ylabel="Sampled weight",
-        title="Launch-history endpoint likelihood",
+        title="Finer launch-history endpoint likelihood" if history is not None else "Launch-history endpoint likelihood",
     )
     axis.legend(fontsize=6)
 
@@ -357,6 +363,7 @@ def draw_endpoint_comparison(
     endpoints: tuple[EndpointForecast, ...],
     *,
     final_seconds: float,
+    launch_history: tuple[LaunchHistoryForecast, ...] = (),
 ) -> None:
     """
     Compare launch-history and latest-state probabilities without carrying stale launch matches forward.
@@ -366,6 +373,7 @@ def draw_endpoint_comparison(
         forecasts (tuple[MeshForecast, ...]): Saved launch-history forecasts through this cutoff.
         endpoints (tuple[EndpointForecast, ...]): Saved causal current-state forecasts through this cutoff.
         final_seconds (float): Fixed presentation extent.
+        launch_history (tuple[LaunchHistoryForecast, ...]): Optional finer-grid whole-prefix values at matching cutoffs.
 
     Returns:
         None: Keeps launch gaps explicit while drawing the separately labeled approximate current-state likelihood.
@@ -373,9 +381,11 @@ def draw_endpoint_comparison(
     palette = theme()
     axis.plot(
         [item.frame / 60 for item in forecasts],
-        [item.sampled_right_fraction if item.sampled_right_fraction is not None else math.nan for item in forecasts],
+        [item.probability_right if item.probability_right is not None else math.nan for item in launch_history]
+        if launch_history
+        else [item.sampled_right_fraction if item.sampled_right_fraction is not None else math.nan for item in forecasts],
         color=palette.colors[2],
-        label="Launch-history sample",
+        label="Finer launch-history grid" if launch_history else "Launch-history sample",
     )
     if endpoints:
         axis.plot(
@@ -395,7 +405,7 @@ def draw_endpoint_comparison(
     axis.legend(fontsize=6)
 
 
-def draw_sample_support(axis: Axes, forecast: MeshForecast, point_limit: int) -> None:
+def draw_sample_support(axis: Axes, forecast: MeshForecast, point_limit: int, history: LaunchHistoryForecast | None = None) -> None:
     """
     Distinguish exhausted finite launch samples from missing observations or a proof of impossible physics.
 
@@ -403,13 +413,15 @@ def draw_sample_support(axis: Axes, forecast: MeshForecast, point_limit: int) ->
         axis (Axes): Caller-owned diagnostic axes.
         forecast (MeshForecast): Current full-prefix mesh evidence.
         point_limit (int): Explicit maximum cached launch simulations.
+        history (LaunchHistoryForecast | None): Independent finer frozen grid, kept separate from adaptive probes and interval mass.
 
     Returns:
         None: Displays observed sample support, remaining interval uncertainty and numerical budget.
     """
     axis.set_axis_off()
     lines = (
-        f"Matching launch samples: {forecast.consistent_starts}",
+        *(() if history is None else (f"Finer grid matches: {history.matching} / {history.samples}",)),
+        f"Matching adaptive probes: {forecast.consistent_starts}",
         f"Simulated starts: {forecast.simulated_starts} / {point_limit}",
         f"Remaining launch intervals: {forecast.active_cells}",
         f"Unresolved interval mass: {forecast.unresolved_mass:.3f}",
@@ -425,6 +437,7 @@ def draw_decision(
     forecast: MeshForecast,
     motion: MotionFrame,
     endpoint: EndpointForecast | None = None,
+    launch_history: LaunchHistoryForecast | None = None,
 ) -> dict[str, object]:
     """
     Display the current directional forecast, selected-side probability, conditional bounds and explicit action limits.
@@ -435,14 +448,15 @@ def draw_decision(
         forecast (MeshForecast): Saved current-prefix forecast; missing support remains unavailable.
         motion (MotionFrame): Current causal measured values.
         endpoint (EndpointForecast | None): Independent current-state fallback, used only when the launch sample is unavailable.
+        launch_history (LaunchHistoryForecast | None): Finer launch-grid probability; absent for legacy adaptive-probe display.
 
     Returns:
         dict[str, object]: Displayed decision evidence for the animation receipt; no order or executable value is implied.
     """
     palette = theme()
     lower, upper = forecast.probability_right_lower, forecast.probability_right_upper
-    sampled = forecast.sampled_right_fraction
-    source = "launch-history sample"
+    sampled = launch_history.probability_right if launch_history is not None else forecast.sampled_right_fraction
+    source = "finer launch-history grid" if launch_history is not None else "launch-history sample"
     if sampled is None and endpoint is not None:
         sampled = endpoint.probability_right
         source = "current-state endpoint fallback"
