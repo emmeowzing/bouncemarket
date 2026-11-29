@@ -1,0 +1,860 @@
+{
+  "inputs": {
+    "renderer/image_provenance/__init__.py": "4f6fbee00f2aaec7b9603b4501711ecad6481df8dea44c2061e59c80aef7fdd6",
+    "renderer/image_provenance/cli.py": "8bf7fd1726fc851d2b1c2f52b262886a7065b39cbe2934a77cc813119a447fc6",
+    "renderer/image_provenance/core.py": "19d15d127c0b30fff8d3c3ff19763375a0acbad3c3145b535d42af742e4e5e3f",
+    "renderer/pr_files/__init__.py": "8ba23c3c18fb2390baa4b588062636cc4c347be53500b388084edc94b81df1e0",
+    "renderer/pr_files/cli.py": "c12da118d495408b93c63c68d0618819228e642ee182781584a42fb10ca8def8",
+    "renderer/pr_files/complete.py": "06ce1d778ead4a9b5d01e841a402f1a5a3bd96d1e54a5019701c3a5b42c7e229",
+    "renderer/pr_files/descriptions.py": "38f75acbd8a930cc9bdb82a6ba1537dc1bb77550a998924216262dec8dc8636d",
+    "renderer/pr_files/grouping.py": "f32cc09ecbca42a26a978c7e2dfa8aa36353cc2c0ae4c43a03faaaf51f9fc750",
+    "renderer/pr_files/models.py": "1543595d1fac65d569f225d02714c5ab13231753181ade47622a3fb515c97b5d",
+    "renderer/pr_files/plotting.py": "abf126ccde82612feaa305b5d05d6144e66c0b345dc1aecf5dc6626f1b11931a",
+    "renderer/pr_intent/__init__.py": "0cc1ccc65f5e7f158bb61bbb067e64990a4e45763ce03e4747fe04200a09adfc",
+    "renderer/pr_intent/cli.py": "938a7a195b44b967c2954bfd869ebf76bac0b136f9cba0d188b6ca328afbd87f",
+    "renderer/pr_intent/client.py": "ee8132f0c830e4514610cc1769c25eba126f02083f6aeb5ae6fefdde37ea8e67",
+    "renderer/pr_intent/graph.py": "487f8897e19e1cfc4b6ed9c0041746fc3c7170573bc732c296b03572270dd586",
+    "renderer/pr_intent/plotting.py": "38591921ebcc5d8a29a2e5b18c62404e283964498ed16b8924632626bad231f6",
+    "renderer/pr_intent/source.py": "9f91202a3047b8c8ae17822dc9f4cd5ed10f392b64d87d03894437eb1928bb9a",
+    "renderer/pr_language.py": "432083a1b472452a34dbc2495d4a459028bb1bdf67d4073859eb97523a543a9d",
+    "renderer/pr_presentation.py": "e1502b1ceea631fe8f631e65b55655a4d14613fd8eb2a885b1df44edc0f8982f",
+    "renderer/resources/fonts/EBGaramond-Regular.otf": "d3e1471a4a0f836716bad35326d3c0ab5caddb74ae5c1917f99f8225abf43a7d",
+    "renderer/resources/intent-result.schema.json": "19e00a10d5a159220f5035bd378da53110017ece9e6286aeb2438b858f01f9a4",
+    "renderer/review_paths/core.py": "192487505ae783c2a2fc42c38cb121b7b65f187e9f54266febffa67f640e3227",
+    "environment/poetry.lock": "2cd3b89141edfdf8f61a3e50006d806c839dab1ae7060bb408d922c0b8b2b6b1",
+    "data/palette": "37e71aaa01e304d30b79aee20d08b1c9f02af99856fbadaac4382eeb02ad67c3"
+  },
+  "source": {
+    "target": "136678f5a36ffb62c1163c6c30744d8c9a855629",
+    "base": "136678f5a36ffb62c1163c6c30744d8c9a855629",
+    "head": "4a23dde26dd0b3be3b7aa45d0401e5686474044b",
+    "tree": "20a1551f0e14294cde529ef3b75931f563653eac",
+    "staged": false,
+    "deltas": [
+      {
+        "before": ".github/actions/setup/action.yml",
+        "after": ".github/actions/setup/action.yml",
+        "added": 15,
+        "deleted": 1
+      },
+      {
+        "before": ".github/workflows/gpu.yml",
+        "after": ".github/workflows/gpu.yml",
+        "added": 26,
+        "deleted": 0
+      },
+      {
+        "before": ".github/workflows/stage-gpu.yml",
+        "after": ".github/workflows/stage-gpu.yml",
+        "added": 47,
+        "deleted": 0
+      },
+      {
+        "before": "README.md",
+        "after": "README.md",
+        "added": 25,
+        "deleted": 21
+      },
+      {
+        "before": "SKILL.md",
+        "after": "SKILL.md",
+        "added": 6,
+        "deleted": 1
+      },
+      {
+        "before": "docs/api-sdk.md",
+        "after": "docs/api-sdk.md",
+        "added": 17,
+        "deleted": 17
+      },
+      {
+        "before": "docs/containers.md",
+        "after": "docs/containers.md",
+        "added": 1,
+        "deleted": 1
+      },
+      {
+        "before": "docs/development.md",
+        "after": "docs/development.md",
+        "added": 4,
+        "deleted": 1
+      },
+      {
+        "before": "docs/hooks.md",
+        "after": "docs/hooks.md",
+        "added": 2,
+        "deleted": 1
+      },
+      {
+        "before": "docs/neural-runtime.md",
+        "after": "docs/neural-runtime.md",
+        "added": 137,
+        "deleted": 0
+      },
+      {
+        "before": "docs/publishing.md",
+        "after": "docs/publishing.md",
+        "added": 2,
+        "deleted": 2
+      },
+      {
+        "before": "docs/tracking-study.md",
+        "after": "docs/tracking-study.md",
+        "added": 8,
+        "deleted": 8
+      },
+      {
+        "before": "pkg/bouncemarket/__init__.py",
+        "after": "pkg/bouncemarket/__init__.py",
+        "added": 1,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/cli/app.py",
+        "after": "pkg/bouncemarket/cli/app.py",
+        "added": 9,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/cli/commands/benchmark.py",
+        "after": "pkg/bouncemarket/cli/commands/benchmark.py",
+        "added": 73,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/cli/commands/modeling.py",
+        "after": "pkg/bouncemarket/cli/commands/modeling.py",
+        "added": 3,
+        "deleted": 3
+      },
+      {
+        "before": "pkg/bouncemarket/cli/parser.py",
+        "after": "pkg/bouncemarket/cli/parser.py",
+        "added": 6,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/learning/__init__.py",
+        "after": "pkg/bouncemarket/learning/__init__.py",
+        "added": 1,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/learning/artifacts.py",
+        "after": "pkg/bouncemarket/learning/artifacts.py",
+        "added": 8,
+        "deleted": 5
+      },
+      {
+        "before": "pkg/bouncemarket/learning/benchmark.py",
+        "after": "pkg/bouncemarket/learning/benchmark.py",
+        "added": 270,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/learning/contact.py",
+        "after": "pkg/bouncemarket/learning/contact.py",
+        "added": 99,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/learning/devices.py",
+        "after": "pkg/bouncemarket/learning/devices.py",
+        "added": 105,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/learning/evaluation.py",
+        "after": "pkg/bouncemarket/learning/evaluation.py",
+        "added": 2,
+        "deleted": 2
+      },
+      {
+        "before": "pkg/bouncemarket/learning/inference.py",
+        "after": "pkg/bouncemarket/learning/inference.py",
+        "added": 5,
+        "deleted": 3
+      },
+      {
+        "before": "pkg/bouncemarket/learning/network.py",
+        "after": "pkg/bouncemarket/learning/network.py",
+        "added": 13,
+        "deleted": 8
+      },
+      {
+        "before": "pkg/bouncemarket/learning/training.py",
+        "after": "pkg/bouncemarket/learning/training.py",
+        "added": 7,
+        "deleted": 5
+      },
+      {
+        "before": "pkg/bouncemarket/studies/hybrid/fitting.py",
+        "after": "pkg/bouncemarket/studies/hybrid/fitting.py",
+        "added": 11,
+        "deleted": 7
+      },
+      {
+        "before": "pkg/bouncemarket/studies/hybrid/operations.py",
+        "after": "pkg/bouncemarket/studies/hybrid/operations.py",
+        "added": 3,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/studies/minimal/operations.py",
+        "after": "pkg/bouncemarket/studies/minimal/operations.py",
+        "added": 3,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/studies/necessity/fitting.py",
+        "after": "pkg/bouncemarket/studies/necessity/fitting.py",
+        "added": 9,
+        "deleted": 5
+      },
+      {
+        "before": "pkg/bouncemarket/studies/necessity/operations.py",
+        "after": "pkg/bouncemarket/studies/necessity/operations.py",
+        "added": 3,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/studies/necessity/rendering.py",
+        "after": "pkg/bouncemarket/studies/necessity/rendering.py",
+        "added": 5,
+        "deleted": 4
+      },
+      {
+        "before": "pkg/bouncemarket/studies/refresh.py",
+        "after": "pkg/bouncemarket/studies/refresh.py",
+        "added": 2,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/studies/synthetic.py",
+        "after": "pkg/bouncemarket/studies/synthetic.py",
+        "added": 11,
+        "deleted": 7
+      },
+      {
+        "before": "pkg/bouncemarket/visualization/catalog.py",
+        "after": "pkg/bouncemarket/visualization/catalog.py",
+        "added": 7,
+        "deleted": 0
+      },
+      {
+        "before": "poetry.lock",
+        "after": "poetry.lock",
+        "added": 97,
+        "deleted": 22
+      },
+      {
+        "before": "pyproject.toml",
+        "after": "pyproject.toml",
+        "added": 33,
+        "deleted": 16
+      },
+      {
+        "before": "scripts/check.py",
+        "after": "scripts/check.py",
+        "added": 21,
+        "deleted": 1
+      },
+      {
+        "before": "scripts/package_smoke.py",
+        "after": "scripts/package_smoke.py",
+        "added": 23,
+        "deleted": 2
+      },
+      {
+        "before": "studies/README.md",
+        "after": "studies/README.md",
+        "added": 6,
+        "deleted": 5
+      },
+      {
+        "before": "studies/neural-runtime/README.md",
+        "after": "studies/neural-runtime/README.md",
+        "added": 57,
+        "deleted": 0
+      },
+      {
+        "before": "studies/neural-runtime/data/mac-metal.json",
+        "after": "studies/neural-runtime/data/mac-metal.json",
+        "added": 512,
+        "deleted": 0
+      },
+      {
+        "before": "studies/nn-necessity/data/necessity-artifacts.json",
+        "after": "studies/nn-necessity/data/necessity-artifacts.json",
+        "added": 3,
+        "deleted": 3
+      },
+      {
+        "before": "studies/nn-necessity/uncertainty-budget.png",
+        "after": "studies/nn-necessity/uncertainty-budget.png",
+        "added": null,
+        "deleted": null
+      },
+      {
+        "before": "studies/synthetic-1000hz/data/legacy-input/README.md",
+        "after": "studies/synthetic-1000hz/data/legacy-input/README.md",
+        "added": 1,
+        "deleted": 1
+      },
+      {
+        "before": "tests/fixtures/events/gpu/approved.json",
+        "after": "tests/fixtures/events/gpu/approved.json",
+        "added": 5,
+        "deleted": 0
+      },
+      {
+        "before": "tests/fixtures/events/gpu/withheld.json",
+        "after": "tests/fixtures/events/gpu/withheld.json",
+        "added": 5,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_accelerators.py",
+        "after": "tests/test_accelerators.py",
+        "added": 289,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_ci_gpu.py",
+        "after": "tests/test_ci_gpu.py",
+        "added": 167,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_package_boundaries.py",
+        "after": "tests/test_package_boundaries.py",
+        "added": 1,
+        "deleted": 0
+      }
+    ],
+    "excluded_root": ".github/review-evidence/"
+  },
+  "view": {
+    "nodes": [
+      {
+        "id": "F1",
+        "label": ".github/actions/setup/action.yml",
+        "kind": "file",
+        "status": "changed",
+        "weight": 16.0,
+        "group": ".github/actions/setup",
+        "context": false
+      },
+      {
+        "id": "F2",
+        "label": ".github/workflows/gpu.yml",
+        "kind": "file",
+        "status": "changed",
+        "weight": 26.0,
+        "group": ".github/workflows",
+        "context": false
+      },
+      {
+        "id": "F3",
+        "label": ".github/workflows/stage-gpu.yml",
+        "kind": "file",
+        "status": "changed",
+        "weight": 47.0,
+        "group": ".github/workflows",
+        "context": false
+      },
+      {
+        "id": "F4",
+        "label": "README.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 46.0,
+        "group": ".",
+        "context": false
+      },
+      {
+        "id": "F5",
+        "label": "SKILL.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 7.0,
+        "group": ".",
+        "context": false
+      },
+      {
+        "id": "F6",
+        "label": "docs/api-sdk.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 34.0,
+        "group": "docs",
+        "context": false
+      },
+      {
+        "id": "F7",
+        "label": "docs/containers.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 2.0,
+        "group": "docs",
+        "context": false
+      },
+      {
+        "id": "F8",
+        "label": "docs/development.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 5.0,
+        "group": "docs",
+        "context": false
+      },
+      {
+        "id": "F9",
+        "label": "docs/hooks.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 3.0,
+        "group": "docs",
+        "context": false
+      },
+      {
+        "id": "F10",
+        "label": "docs/neural-runtime.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 137.0,
+        "group": "docs",
+        "context": false
+      },
+      {
+        "id": "F11",
+        "label": "docs/publishing.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 4.0,
+        "group": "docs",
+        "context": false
+      },
+      {
+        "id": "F12",
+        "label": "docs/tracking-study.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 16.0,
+        "group": "docs",
+        "context": false
+      },
+      {
+        "id": "F13",
+        "label": "pkg/bouncemarket/__init__.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 2.0,
+        "group": "pkg/bouncemarket",
+        "context": false
+      },
+      {
+        "id": "F14",
+        "label": "pkg/bouncemarket/cli/app.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 9.0,
+        "group": "pkg/bouncemarket/cli",
+        "context": false
+      },
+      {
+        "id": "F15",
+        "label": "pkg/bouncemarket/cli/commands/benchmark.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 73.0,
+        "group": "pkg/bouncemarket/cli/commands",
+        "context": false
+      },
+      {
+        "id": "F16",
+        "label": "pkg/bouncemarket/cli/commands/modeling.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 6.0,
+        "group": "pkg/bouncemarket/cli/commands",
+        "context": false
+      },
+      {
+        "id": "F17",
+        "label": "pkg/bouncemarket/cli/parser.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 7.0,
+        "group": "pkg/bouncemarket/cli",
+        "context": false
+      },
+      {
+        "id": "F18",
+        "label": "pkg/bouncemarket/learning/__init__.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 2.0,
+        "group": "pkg/bouncemarket/learning",
+        "context": false
+      },
+      {
+        "id": "F19",
+        "label": "pkg/bouncemarket/learning/artifacts.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 13.0,
+        "group": "pkg/bouncemarket/learning",
+        "context": false
+      },
+      {
+        "id": "F20",
+        "label": "pkg/bouncemarket/learning/benchmark.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 270.0,
+        "group": "pkg/bouncemarket/learning",
+        "context": false
+      },
+      {
+        "id": "F21",
+        "label": "pkg/bouncemarket/learning/contact.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 99.0,
+        "group": "pkg/bouncemarket/learning",
+        "context": false
+      },
+      {
+        "id": "F22",
+        "label": "pkg/bouncemarket/learning/devices.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 105.0,
+        "group": "pkg/bouncemarket/learning",
+        "context": false
+      },
+      {
+        "id": "F23",
+        "label": "pkg/bouncemarket/learning/evaluation.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 4.0,
+        "group": "pkg/bouncemarket/learning",
+        "context": false
+      },
+      {
+        "id": "F24",
+        "label": "pkg/bouncemarket/learning/inference.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 8.0,
+        "group": "pkg/bouncemarket/learning",
+        "context": false
+      },
+      {
+        "id": "F25",
+        "label": "pkg/bouncemarket/learning/network.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 21.0,
+        "group": "pkg/bouncemarket/learning",
+        "context": false
+      },
+      {
+        "id": "F26",
+        "label": "pkg/bouncemarket/learning/training.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 12.0,
+        "group": "pkg/bouncemarket/learning",
+        "context": false
+      },
+      {
+        "id": "F27",
+        "label": "pkg/bouncemarket/studies/hybrid/fitting.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 18.0,
+        "group": "pkg/bouncemarket/studies/hybrid",
+        "context": false
+      },
+      {
+        "id": "F28",
+        "label": "pkg/bouncemarket/studies/hybrid/operations.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 4.0,
+        "group": "pkg/bouncemarket/studies/hybrid",
+        "context": false
+      },
+      {
+        "id": "F29",
+        "label": "pkg/bouncemarket/studies/minimal/operations.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 3.0,
+        "group": "pkg/bouncemarket/studies/minimal",
+        "context": false
+      },
+      {
+        "id": "F30",
+        "label": "pkg/bouncemarket/studies/necessity/fitting.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 14.0,
+        "group": "pkg/bouncemarket/studies/necessity",
+        "context": false
+      },
+      {
+        "id": "F31",
+        "label": "pkg/bouncemarket/studies/necessity/operations.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 4.0,
+        "group": "pkg/bouncemarket/studies/necessity",
+        "context": false
+      },
+      {
+        "id": "F32",
+        "label": "pkg/bouncemarket/studies/necessity/rendering.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 9.0,
+        "group": "pkg/bouncemarket/studies/necessity",
+        "context": false
+      },
+      {
+        "id": "F33",
+        "label": "pkg/bouncemarket/studies/refresh.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 3.0,
+        "group": "pkg/bouncemarket/studies",
+        "context": false
+      },
+      {
+        "id": "F34",
+        "label": "pkg/bouncemarket/studies/synthetic.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 18.0,
+        "group": "pkg/bouncemarket/studies",
+        "context": false
+      },
+      {
+        "id": "F35",
+        "label": "pkg/bouncemarket/visualization/catalog.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 7.0,
+        "group": "pkg/bouncemarket/visualization",
+        "context": false
+      },
+      {
+        "id": "F36",
+        "label": "poetry.lock",
+        "kind": "file",
+        "status": "changed",
+        "weight": 119.0,
+        "group": ".",
+        "context": false
+      },
+      {
+        "id": "F37",
+        "label": "pyproject.toml",
+        "kind": "file",
+        "status": "changed",
+        "weight": 49.0,
+        "group": ".",
+        "context": false
+      },
+      {
+        "id": "F38",
+        "label": "scripts/check.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 22.0,
+        "group": "scripts",
+        "context": false
+      },
+      {
+        "id": "F39",
+        "label": "scripts/package_smoke.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 25.0,
+        "group": "scripts",
+        "context": false
+      },
+      {
+        "id": "F40",
+        "label": "studies/README.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 11.0,
+        "group": "studies",
+        "context": false
+      },
+      {
+        "id": "F41",
+        "label": "studies/neural-runtime/README.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 57.0,
+        "group": "studies/neural-runtime",
+        "context": false
+      },
+      {
+        "id": "F42",
+        "label": "studies/neural-runtime/data/mac-metal.json",
+        "kind": "file",
+        "status": "changed",
+        "weight": 512.0,
+        "group": "studies/neural-runtime/data",
+        "context": false
+      },
+      {
+        "id": "F43",
+        "label": "studies/nn-necessity/data/necessity-artifacts.json",
+        "kind": "file",
+        "status": "changed",
+        "weight": 6.0,
+        "group": "studies/nn-necessity/data",
+        "context": false
+      },
+      {
+        "id": "F44",
+        "label": "studies/nn-necessity/uncertainty-budget.png",
+        "kind": "file",
+        "status": "changed",
+        "weight": 1.0,
+        "group": "studies/nn-necessity",
+        "context": false
+      },
+      {
+        "id": "F45",
+        "label": "studies/synthetic-1000hz/data/legacy-input/README.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 2.0,
+        "group": "studies/synthetic-1000hz/data/legacy-input",
+        "context": false
+      },
+      {
+        "id": "F46",
+        "label": "tests/fixtures/events/gpu/approved.json",
+        "kind": "file",
+        "status": "changed",
+        "weight": 5.0,
+        "group": "tests/fixtures/events/gpu",
+        "context": false
+      },
+      {
+        "id": "F47",
+        "label": "tests/fixtures/events/gpu/withheld.json",
+        "kind": "file",
+        "status": "changed",
+        "weight": 5.0,
+        "group": "tests/fixtures/events/gpu",
+        "context": false
+      },
+      {
+        "id": "F48",
+        "label": "tests/test_accelerators.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 289.0,
+        "group": "tests",
+        "context": false
+      },
+      {
+        "id": "F49",
+        "label": "tests/test_ci_gpu.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 167.0,
+        "group": "tests",
+        "context": false
+      },
+      {
+        "id": "F50",
+        "label": "tests/test_package_boundaries.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 1.0,
+        "group": "tests",
+        "context": false
+      }
+    ],
+    "links": [],
+    "missing": [
+      ".github/actions/setup/action.yml",
+      ".github/workflows/gpu.yml",
+      ".github/workflows/stage-gpu.yml",
+      "README.md",
+      "SKILL.md",
+      "docs/api-sdk.md",
+      "docs/containers.md",
+      "docs/development.md",
+      "docs/hooks.md",
+      "docs/neural-runtime.md",
+      "docs/publishing.md",
+      "docs/tracking-study.md",
+      "pkg/bouncemarket/__init__.py",
+      "pkg/bouncemarket/cli/app.py",
+      "pkg/bouncemarket/cli/commands/benchmark.py",
+      "pkg/bouncemarket/cli/commands/modeling.py",
+      "pkg/bouncemarket/cli/parser.py",
+      "pkg/bouncemarket/learning/__init__.py",
+      "pkg/bouncemarket/learning/artifacts.py",
+      "pkg/bouncemarket/learning/benchmark.py",
+      "pkg/bouncemarket/learning/contact.py",
+      "pkg/bouncemarket/learning/devices.py",
+      "pkg/bouncemarket/learning/evaluation.py",
+      "pkg/bouncemarket/learning/inference.py",
+      "pkg/bouncemarket/learning/network.py",
+      "pkg/bouncemarket/learning/training.py",
+      "pkg/bouncemarket/studies/hybrid/fitting.py",
+      "pkg/bouncemarket/studies/hybrid/operations.py",
+      "pkg/bouncemarket/studies/minimal/operations.py",
+      "pkg/bouncemarket/studies/necessity/fitting.py",
+      "pkg/bouncemarket/studies/necessity/operations.py",
+      "pkg/bouncemarket/studies/necessity/rendering.py",
+      "pkg/bouncemarket/studies/refresh.py",
+      "pkg/bouncemarket/studies/synthetic.py",
+      "pkg/bouncemarket/visualization/catalog.py",
+      "poetry.lock",
+      "pyproject.toml",
+      "scripts/check.py",
+      "scripts/package_smoke.py",
+      "studies/README.md",
+      "studies/neural-runtime/README.md",
+      "studies/neural-runtime/data/mac-metal.json",
+      "studies/nn-necessity/data/necessity-artifacts.json",
+      "studies/nn-necessity/uncertainty-budget.png",
+      "studies/synthetic-1000hz/data/legacy-input/README.md",
+      "tests/fixtures/events/gpu/approved.json",
+      "tests/fixtures/events/gpu/withheld.json",
+      "tests/test_accelerators.py",
+      "tests/test_ci_gpu.py",
+      "tests/test_package_boundaries.py"
+    ],
+    "state": "unavailable: native-operation-unavailable",
+    "graph_revision": "",
+    "input_sha256": "",
+    "omitted_dependencies": 0,
+    "omitted_evidence": 0
+  },
+  "palette_sha256": "37e71aaa01e304d30b79aee20d08b1c9f02af99856fbadaac4382eeb02ad67c3",
+  "seed": 1729,
+  "renderer": 1,
+  "implementation_sha256": "d100f9e20170bd6c6a56de44e911d1b5607d239189f487dca3eaf8a192d4cc3c",
+  "matplotlib": "3.11.2",
+  "networkx": "3.7",
+  "numpy": "2.5.3",
+  "witful": "0.8.4",
+  "model_calls": 0,
+  "evaluated_at": null,
+  "image_sha256": "8a6588056175856185cc1446111addd7d6bbe9368e0c8c9dd83b679c4a6ed8b1"
+}
