@@ -61,6 +61,7 @@ def image_checks(production: str, development: str, output: Path, architecture: 
         assert run(["docker", "image", "inspect", "--format", "{{.Architecture}}", image]).strip() == architecture
         run([*secure, "--mount", probe, "--entrypoint", "/usr/bin/tini", image, "-g", "--", "python", "/probe.py", *extra])
         run([*secure, image, "--help"])
+        automation_logging_check([*secure, image])
     command = [*secure, "--user", f"{os.getuid()}:{os.getgid()}", "--mount", f"type=bind,src={output},dst=/work", production]
     study = json.loads(run([*command, "study", "--train-samples", "32", "--test-samples", "32", "--epochs", "1", "--threads", "1"]))
     assert study["device"] == "cpu"
@@ -71,6 +72,54 @@ def image_checks(production: str, development: str, output: Path, architecture: 
     selected = sorted((output / "rounds").glob("round-*.json"))[0].relative_to(output)
     run([*command, "analyze", "--input", str(selected), "--output", "plots"])
     assert (output / "model.json").is_file() and list((output / "plots").glob("*.png"))
+
+
+def automation_logging_check(command: list[str]) -> None:
+    """
+    Verify non-TTY automation progress and failure streams without a model, credentials or network access.
+
+    Args:
+        command (list[str]): Isolated container invocation ending with the selected image.
+
+    Returns:
+        None: Requires INFO stdout and separate stderr diagnostics before any game action can begin.
+    """
+    _LOGGER.info("Checking non-TTY auto-bet stdout and stderr routing")
+    help_text = run([*command, "auto-bet", "--help"])
+    for flag in ("--max-shares", "--shares-per-round", "--bet-interval", "--max-share-price", "--min-win-probability", "--min-edge"):
+        assert flag in help_text
+    result = subprocess.run(
+        [
+            *command,
+            "--debug",
+            "auto-bet",
+            "--base-url",
+            "https://example.test",
+            "--model",
+            "/validation-missing-model.json",
+            "--max-shares",
+            "2",
+            "--max-points",
+            "10000",
+            "--shares-per-round",
+            "3",
+            "--bet-interval",
+            "1",
+            "--max-share-price",
+            "0.6",
+            "--min-win-probability",
+            "0.8",
+            "--output",
+            "/tmp/unused-automation-output",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    assert result.returncode == 2, result.stderr
+    assert "INFO Starting auto-bet command" in result.stdout
+    assert "Local file/tool operation failed" in result.stderr and "Starting auto-bet command" not in result.stderr
 
 
 def cancellation_check(image: str) -> None:

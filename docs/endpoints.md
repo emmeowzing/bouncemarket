@@ -41,6 +41,12 @@ These routes were observed in the frontend. I did not execute them against the l
 The player UUID functions as a bearer identifier for this observed protocol. Keep it and its derivation salt out of source,
 fixtures, diagnostics, command arguments, and captures. A lost order response leaves an unknown outcome.
 
+On 2026-11-29, the [published purchase handler](https://bouncemarket.minhanhday.com/game.js) still submitted one share with `player`,
+`side` and `frame`. Its comments specify that `frame` is retained for analysis rather than locking the price. No quantity or limit-price
+field appears in that handler. `auto-bet` therefore buys one share per qualified fresh frame and applies `--max-share-price` to the
+observed quote. This does not assert an execution-price ceiling. The inspected `game.js` SHA-256 was
+`e5d9b2513b5875a4d4725095f3dd8cf8d70c0d9fe77439258120d0ae26c8e34d`.
+
 ## Static frontend resources
 
 All four resources returned HTTP 200 without player input.

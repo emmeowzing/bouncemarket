@@ -46,7 +46,8 @@ def build_parser() -> argparse.ArgumentParser:
         argparse.ArgumentParser: A fresh root parser with the existing commands and option ownership.
     """
     parser = argparse.ArgumentParser(description="Bounce Market Prediction: trajectory studies and explicit public-game workflows.")
-    parser.add_argument("--debug", action="store_true", help="emit diagnostic audit logs to stderr")
+    parser.set_defaults(progress_stdout=False)
+    parser.add_argument("--debug", action="store_true", help="emit diagnostic logs; auto-bet progress uses stdout, other commands stderr")
     parser.add_argument(
         "--device", choices=("cpu", "mps", "cuda", "auto"), help="neural backend; overrides BOUNCEMARKET_DEVICE (CPU default)"
     )

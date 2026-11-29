@@ -7,9 +7,11 @@ from __future__ import annotations
 import json
 import logging
 import math
+from bisect import bisect_right
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Literal
 
-from attrs import define, field
+from attrs import asdict, define, evolve, field, frozen
 
 from bouncemarket.game.client import buy_share
 from bouncemarket.learning.inference import predict_probability
@@ -22,25 +24,111 @@ if TYPE_CHECKING:
     from bouncemarket.learning.network import PathClassifier
     from bouncemarket.trajectories.records import Trajectory
 
-__all__ = ["AutomaticBuyer"]
+__all__ = ["AutomaticBuyer", "BettingSummary", "PurchasePolicy"]
 
 _LOGGER = logging.getLogger(__name__)
+
+
+@frozen
+class PurchasePolicy:
+    """
+    Configure per-round quantity, receipt-time spacing and observed-quote qualification.
+
+    Attributes:
+        shares_per_round (int): Maximum single-share attempts in each independent drop; defaults to one.
+        bet_interval (float): Minimum monotonic cooldown after an accepted request finishes; zero disables spacing.
+        max_share_price (float): Maximum observed one-share cost in game points; cannot constrain an execution-price change.
+        min_win_probability (float): Minimum modeled probability of winning on the selected side.
+            Supplied conditional forecasts use the lower win probability.
+    """
+
+    shares_per_round: int = 1
+    bet_interval: float = 0.0
+    max_share_price: float = 1.0
+    min_win_probability: float = 0.0
+
+    def __attrs_post_init__(self) -> None:
+        """
+        Reject invalid quantity, timing and quote filters before a stream or order can start.
+
+        Returns:
+            None: Validates positive quantities, finite nonnegative spacing and zero-through-one price/probability thresholds.
+
+        Raises:
+            ValueError: If a named purchase control is outside its supported range.
+        """
+        if type(self.shares_per_round) is not int or self.shares_per_round < 1:
+            raise ValueError("--shares-per-round must be an integer of at least 1")
+        if not math.isfinite(self.bet_interval) or self.bet_interval < 0:
+            raise ValueError("--bet-interval must be a finite number of seconds at least 0")
+        if not math.isfinite(self.max_share_price) or not 0 <= self.max_share_price <= 1:
+            raise ValueError("--max-share-price must be a finite quoted price between 0 and 1 game point")
+        if not math.isfinite(self.min_win_probability) or not 0 <= self.min_win_probability <= 1:
+            raise ValueError("--min-win-probability must be a finite probability between 0 and 1")
+
+
+@frozen
+class BettingSummary:
+    """
+    Separate confirmed results from attempted orders whose acceptance or settlement is unresolved.
+
+    Attributes:
+        order_attempts (int): Requests reserved before transport, including failed or unknown outcomes.
+        accepted_orders (int): Requests the server confirmed accepting.
+        failed_or_unknown_orders (int): Requests without confirmed acceptance.
+        wins (int): Accepted bets whose side matched the independently observed settlement.
+        losses (int): Accepted bets whose side differed from settlement.
+        unsettled_orders (int): Accepted bets without an observed market settlement.
+        worst_case_points_reserved (int): One full game point retained per attempt.
+    """
+
+    order_attempts: int
+    accepted_orders: int
+    failed_or_unknown_orders: int
+    wins: int
+    losses: int
+    unsettled_orders: int
+    worst_case_points_reserved: int
+
+
+@frozen
+class _BetRecord:
+    """
+    Retain one attempt's public side, quote, confirmed acceptance and observed settlement.
+
+    Attributes:
+        attempt (int): Run-wide reserved share-attempt identity.
+        frame (int): Announced causal frame at which this share was attempted.
+        side (Literal["left", "right"]): Selected one-share side.
+        quoted_cost (float): Decision-time quote, not a confirmed fill price.
+        accepted (bool): Whether the server confirmed acceptance.
+        outcome (Literal["left", "right"] | None): Newly observed market result, absent until settlement.
+    """
+
+    attempt: int
+    frame: int
+    side: Literal["left", "right"]
+    quoted_cost: float
+    accepted: bool = False
+    outcome: Literal["left", "right"] | None = None
 
 
 @define
 class AutomaticBuyer:
     """
-    Own explicit game-point order limits and never retry an attempted drop.
+    Own explicit run and per-round share limits and never retry an uncertain request.
 
     Attributes:
         config (PlayerConfig): Existing player's explicit origin and credential, excluded from representations.
         model (PathClassifier | ForecastMethod): Fixed CPU weights or a shared native-hypothesis predictor selected before the session.
-        max_orders (int): Maximum one-share attempts across all drops.
-        max_points (float): Worst-case reservation budget, one full game point per attempt.
+        max_orders (int): Positive run-wide single-share attempt limit; the CLI names this max_shares.
+        max_points (float): Finite worst-case reservation budget of at least one point, without an upper ceiling.
         minimum_edge (float): Required model probability minus quoted one-share cost.
-        attempted (set[str]): Drop identities whose order was attempted, including unknown outcomes.
+        attempted (set[str]): Drop identities with at least one reserved attempt, including unknown outcomes.
         orders (int): Attempt count reserved before each request.
         stream (TextIO | None): Caller-owned public audit sink for attempts and outcomes, never player credentials.
+        policy (PurchasePolicy): Fixed quantity, spacing, observed-price and modeled-probability controls.
+        clock (Callable[[], float] | None): Injected monotonic clock sampled after inference, required for positive bet_interval.
     """
 
     config: PlayerConfig = field(repr=False)
@@ -51,6 +139,13 @@ class AutomaticBuyer:
     attempted: set[str] = field(factory=set)
     orders: int = 0
     stream: TextIO | None = field(default=None, repr=False)
+    policy: PurchasePolicy = field(factory=PurchasePolicy, kw_only=True)
+    clock: Callable[[], float] | None = field(default=None, kw_only=True, repr=False)
+
+    # Derive totals from immutable attempt states so interruption cannot split updates to separate counters.
+    _bets: dict[str, tuple[_BetRecord, ...]] = field(factory=dict, init=False, repr=False)
+    _last_request_finished_seconds: float | None = field(default=None, init=False, repr=False)
+    _first_decision_seconds: float | None = field(default=None, init=False, repr=False)
 
     def __attrs_post_init__(self) -> None:
         """
@@ -60,23 +155,40 @@ class AutomaticBuyer:
             None: Confirms finite explicit order and worst-case point budgets.
 
         Raises:
-            ValueError: If limits or the probability edge are outside the supported domain.
+            ValueError: If limits or the probability edge are invalid, or positive spacing has no injected monotonic clock.
         """
         if (
-            not 1 <= self.max_orders <= 100
+            type(self.max_orders) is not int
+            or self.max_orders < 1
             or not math.isfinite(self.max_points)
-            or not 1 <= self.max_points <= 100
+            or self.max_points < 1
             or not math.isfinite(self.minimum_edge)
             or not 0 < self.minimum_edge < 1
         ):
-            raise ValueError("Authorize 1-100 one-share attempts, 1-100 worst-case game points and a positive probability edge below one")
+            raise ValueError(
+                "Authorize a positive --max-shares (--max-orders) limit, a finite worst-case budget of at least 1 game point "
+                "and a positive probability edge below one"
+            )
+        if self.policy.bet_interval > 0 and self.clock is None:
+            raise ValueError("--bet-interval requires an explicit monotonic clock in the buyer runtime")
+        _LOGGER.info(
+            "Purchase controls: max_shares=%d max_points=%g shares_per_round=%d bet_interval=%g "
+            "max_share_price=%g min_win_probability=%g min_edge=%g",
+            self.max_orders,
+            self.max_points,
+            self.policy.shares_per_round,
+            self.policy.bet_interval,
+            self.policy.max_share_price,
+            self.policy.min_win_probability,
+            self.minimum_edge,
+        )
 
     def observe(self, trajectory: Trajectory, frame: int, state: GameState) -> None:
         """
-        Submit at most one favorable one-share attempt per drop while retaining worst-case budget ownership.
+        Submit one qualified share on a fresh frame while retaining run, per-round and worst-case budget ownership.
 
         Args:
-            trajectory (Trajectory): Current caller-owned observation prefix.
+            trajectory (Trajectory): Current caller-owned prefix with optional capture-relative receipt timing.
             frame (int): Announced server cutoff, excluding future buffered coordinates.
             state (GameState): Same update's public order-admission status and actual one-share costs.
 
@@ -84,18 +196,44 @@ class AutomaticBuyer:
             None: Abstains or reserves one full point before a single order request; no action is retried.
 
         Raises:
-            ValueError: If a forecast or quote is invalid.
+            ValueError: If a forecast, quote or supplied clock is invalid.
             GameError: If the single order fails or has an unknown outcome; the reserved attempt remains consumed.
         """
-        if (
-            not state.dropping
-            or not state.betting_open
-            or state.costs is None
-            or trajectory.round_id in self.attempted
-            or self.orders >= self.max_orders
-            or self.orders + 1 > self.max_points
-        ):
+        if _LOGGER.isEnabledFor(logging.DEBUG):
+            cutoff = bisect_right(trajectory.samples, frame, key=lambda sample: sample.frame)
+            sample = trajectory.samples[cutoff - 1] if cutoff else None
+            position = f"({sample.x:.3f}, {sample.y:.3f}) at frame {sample.frame}" if sample is not None else "unavailable"
+            _LOGGER.debug(
+                "Betting observation: round=%s frame=%d seconds=%.3f position=%s market_open=%s attempts=%d/%d reserved=%d budget=%g",
+                trajectory.round_id,
+                frame,
+                frame / trajectory.fps,
+                position,
+                state.betting_open,
+                self.orders,
+                self.max_orders,
+                self.orders,
+                self.max_points,
+            )
+
+        if not state.dropping or not state.betting_open or state.costs is None:
+            _LOGGER.debug("Betting decision: wait for an open dropping market with executable costs")
             return
+        bets = self._bets.get(trajectory.round_id, ())
+        if (trajectory.round_id in self.attempted and not bets) or (bets and not bets[-1].accepted):
+            _LOGGER.debug("Betting decision: hold; an earlier share attempt has no confirmed acceptance")
+            return
+        round_attempts = len(bets) if bets else int(trajectory.round_id in self.attempted)
+        if round_attempts >= self.policy.shares_per_round:
+            _LOGGER.debug("Betting decision: hold; round share limit reached (%d/%d)", round_attempts, self.policy.shares_per_round)
+            return
+        if bets and frame <= bets[-1].frame:
+            _LOGGER.debug("Betting decision: wait for a fresh frame after the last share attempt")
+            return
+        if self.orders >= self.max_orders or self.orders + 1 > self.max_points:
+            _LOGGER.debug("Betting decision: stop; the next attempt would exceed an authorized share or point budget")
+            return
+        received_seconds = trajectory.arrivals[-1].received_seconds if trajectory.arrivals else None
         costs = state.costs
         if any(not math.isfinite(cost) or not 0 <= cost <= 1 for cost in (costs.left, costs.right)):
             raise ValueError("Automatic orders require finite one-share costs between zero and one game point")
@@ -104,6 +242,7 @@ class AutomaticBuyer:
             value = self.model.predict(trajectory, frame)
             probability = value.probability_right
             if probability is None:
+                _LOGGER.debug("Betting decision: abstain; the fixed model has no available forecast")
                 self._record(
                     {"event": "order_abstention", "round_id": trajectory.round_id, "frame": frame, "reason": value.unavailable_reason}
                 )
@@ -113,15 +252,61 @@ class AutomaticBuyer:
             probability = predict_probability(self.model, trajectory, frame)
         if not math.isfinite(probability) or not 0 <= probability <= 1:
             raise ValueError("Automatic orders require a finite probability between zero and one")
-        left = 1 - (upper if upper is not None else probability) - costs.left
-        right = (lower if lower is not None else probability) - costs.right
-        if max(left, right) < self.minimum_edge:
+        left_probability = 1 - (upper if upper is not None else probability)
+        right_probability = lower if lower is not None else probability
+        left = left_probability - costs.left
+        right = right_probability - costs.right
+        _LOGGER.debug(
+            "Betting metrics: round=%s frame=%d probability_right=%.6f lower=%s upper=%s "
+            "left_cost=%.6f right_cost=%.6f left_edge=%.6f right_edge=%.6f minimum_edge=%.6f "
+            "max_share_price=%.6f min_win_probability=%.6f round_attempts=%d/%d",
+            trajectory.round_id,
+            frame,
+            probability,
+            lower,
+            upper,
+            costs.left,
+            costs.right,
+            left,
+            right,
+            self.minimum_edge,
+            self.policy.max_share_price,
+            self.policy.min_win_probability,
+            round_attempts,
+            self.policy.shares_per_round,
+        )
+        left_qualifies = (
+            left >= self.minimum_edge and costs.left <= self.policy.max_share_price and left_probability >= self.policy.min_win_probability
+        )
+        right_qualifies = (
+            right >= self.minimum_edge
+            and costs.right <= self.policy.max_share_price
+            and right_probability >= self.policy.min_win_probability
+        )
+        if not left_qualifies and not right_qualifies:
+            _LOGGER.debug("Betting decision: wait; neither side meets all edge, quoted-price and win-probability filters")
             return
-        side: Literal["left", "right"] = "left" if left > right else "right"
+        # Inference can be slow, so spacing uses the actual attempt clock rather than the earlier observation timestamp.
+        now = self.clock() if self.clock is not None else None
+        if now is not None and not math.isfinite(now):
+            raise ValueError("The purchase clock must return finite monotonic seconds")
+        if now is not None and self._last_request_finished_seconds is not None:
+            elapsed = now - self._last_request_finished_seconds
+            if not math.isfinite(elapsed) or elapsed < 0:
+                raise ValueError("The purchase clock must advance monotonically with finite elapsed seconds")
+            if elapsed < self.policy.bet_interval:
+                _LOGGER.debug("Betting decision: wait; next share is eligible in %.3f seconds", self.policy.bet_interval - elapsed)
+                return
+        side: Literal["left", "right"] = "left" if left_qualifies and (not right_qualifies or left > right) else "right"
 
         # A failed response may follow acceptance; reserve the attempt and full-point budget before any transport effect.
         self.attempted.add(trajectory.round_id)
         self.orders += 1
+        quoted_cost = costs.left if side == "left" else costs.right
+        attempt = _BetRecord(self.orders, frame, side, quoted_cost)
+        self._bets[trajectory.round_id] = (*bets, attempt)
+        if self._first_decision_seconds is None:
+            self._first_decision_seconds = now
         event: dict[str, object] = {
             "event": "order_attempt",
             "round_id": trajectory.round_id,
@@ -132,18 +317,143 @@ class AutomaticBuyer:
             "conditional_upper_right": upper,
             "quoted_cost": costs.left if side == "left" else costs.right,
             "attempt": self.orders,
+            "round_attempt": round_attempts + 1,
+            "received_seconds": received_seconds,
+            "decision_seconds": now - self._first_decision_seconds
+            if now is not None and self._first_decision_seconds is not None
+            else None,
+            "modeled_win_probability": left_probability if side == "left" else right_probability,
+            "purchase_policy": asdict(self.policy),
             "reserved_points": self.orders,
         }
         self._record(event)
-        _LOGGER.info("Reserved one automatic %s share attempt, %d/%d attempts used", side, self.orders, self.max_orders)
+        _LOGGER.info(
+            "Bet attempt: round=%s frame=%d side=%s probability_right=%.6f quoted_cost=%.6f edge=%.6f attempts=%d/%d reserved=%d budget=%g",
+            trajectory.round_id,
+            frame,
+            side,
+            probability,
+            costs.left if side == "left" else costs.right,
+            left if side == "left" else right,
+            self.orders,
+            self.max_orders,
+            self.orders,
+            self.max_points,
+        )
         from bouncemarket.exceptions import GameError
 
         try:
             buy_share(self.config, side)
         except GameError:
             self._record(dict(event, event="order_failed_or_unknown"))
+            _LOGGER.error("Bet failed or outcome unknown: round=%s side=%s; reservation retained", trajectory.round_id, side)
             raise
+        self._bets[trajectory.round_id] = (*bets, evolve(attempt, accepted=True))
+        if self.clock is not None:
+            # Start the cooldown after request completion, including any slow journal, logging or transport work.
+            finished = self.clock()
+            if not math.isfinite(finished) or now is not None and finished < now:
+                raise ValueError("The purchase clock must advance monotonically through request completion")
+            self._last_request_finished_seconds = finished
+            event["request_finished_seconds"] = (
+                finished - self._first_decision_seconds if self._first_decision_seconds is not None else None
+            )
         self._record(dict(event, event="order_accepted"))
+        _LOGGER.info(
+            "Bet accepted: round=%s side=%s share_attempt=%d round_attempt=%d", trajectory.round_id, side, self.orders, round_attempts + 1
+        )
+
+    def settle(self, trajectory: Trajectory) -> None:
+        """
+        Report an accepted bet's win or loss once a new settlement is observed, independently of motion completeness.
+
+        Args:
+            trajectory (Trajectory): Round with a newly observed market result; motion may be incomplete.
+
+        Returns:
+            None: Logs and records one result per accepted bet; repeated settlements do not change totals.
+
+        Raises:
+            ValueError: If the supplied round has no new settlement evidence.
+        """
+        if not trajectory.result_added or trajectory.outcome is None:
+            raise ValueError("Bet results require a newly observed settlement for this round")
+        bets = self._bets.get(trajectory.round_id, ())
+        pending = tuple(bet for bet in bets if bet.accepted and bet.outcome is None)
+        if not pending:
+            return
+        # Settle the whole round in one state replacement before output, without changing uncertain acceptance.
+        self._bets[trajectory.round_id] = tuple(
+            evolve(bet, outcome=trajectory.outcome) if bet.accepted and bet.outcome is None else bet for bet in bets
+        )
+        summary = self.summary()
+        for bet in pending:
+            won = bet.side == trajectory.outcome
+            self._record(
+                {
+                    "event": "bet_result",
+                    "round_id": trajectory.round_id,
+                    "attempt": bet.attempt,
+                    "frame": bet.frame,
+                    "side": bet.side,
+                    "outcome": trajectory.outcome,
+                    "won": won,
+                    "quoted_cost": bet.quoted_cost,
+                    "wins": summary.wins,
+                    "losses": summary.losses,
+                }
+            )
+            _LOGGER.info(
+                "Bet result: round=%s share_attempt=%d side=%s outcome=%s result=%s quoted_cost=%.6f wins=%d losses=%d unsettled=%d",
+                trajectory.round_id,
+                bet.attempt,
+                bet.side,
+                trajectory.outcome,
+                "WON" if won else "LOST",
+                bet.quoted_cost,
+                summary.wins,
+                summary.losses,
+                summary.unsettled_orders,
+            )
+
+    def summary(self) -> BettingSummary:
+        """
+        Derive totals from confirmed attempt states without mutating or emitting evidence.
+
+        Returns:
+            BettingSummary: Current attempt, acceptance, settlement and reservation counts, without inferred account profit.
+        """
+        accepted = tuple(bet for bets in self._bets.values() for bet in bets if bet.accepted)
+        return BettingSummary(
+            self.orders,
+            len(accepted),
+            self.orders - len(accepted),
+            sum(bet.outcome == bet.side for bet in accepted),
+            sum(bet.outcome is not None and bet.outcome != bet.side for bet in accepted),
+            sum(bet.outcome is None for bet in accepted),
+            self.orders,
+        )
+
+    def report(self) -> BettingSummary:
+        """
+        Emit session totals while preserving unknown acceptance and outstanding settlement.
+
+        Returns:
+            BettingSummary: Current attempt, acceptance, settlement and reservation counts, without inferred account profit.
+        """
+        summary = self.summary()
+        self._record({"event": "automation_summary", **asdict(summary)})
+        _LOGGER.info(
+            "Betting results: attempts=%d accepted=%d wins=%d losses=%d unsettled=%d failed_or_unknown=%d reserved_points=%d",
+            summary.order_attempts,
+            summary.accepted_orders,
+            summary.wins,
+            summary.losses,
+            summary.unsettled_orders,
+            summary.failed_or_unknown_orders,
+            summary.worst_case_points_reserved,
+        )
+        return summary
 
     def _record(self, event: dict[str, object]) -> None:
         """

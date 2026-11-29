@@ -180,11 +180,13 @@ def test_interrupted_capture_keeps_partial(board_payload: dict[str, object], tmp
         None: The partial example remains readable and carries no new market result.
     """
     closed = install_capture(monkeypatch, parse_board(board_payload), interrupted=True)
+    results: list[Trajectory] = []
     with pytest.raises(KeyboardInterrupt):
-        capture_rounds(_CONFIG, tmp_path, rounds=2)
+        capture_rounds(_CONFIG, tmp_path, rounds=2, on_result=results.append)
     records = [load_trajectory(path) for path in tmp_path.glob("round-*.json")]
     assert len(records) == 1 and not records[0].complete and not records[0].result_added
     assert closed == [True]
+    assert not results
 
 
 def test_signal_between_settlement_and_publication(
@@ -224,7 +226,38 @@ def test_signal_between_settlement_and_publication(
         return save_trajectory(trajectory, path)
 
     monkeypatch.setattr(collection, "save_trajectory", save)
+    results: list[Trajectory] = []
     with pytest.raises(KeyboardInterrupt):
-        capture_rounds(_CONFIG, tmp_path, rounds=2)
+        capture_rounds(_CONFIG, tmp_path, rounds=2, on_result=results.append)
     records = [load_trajectory(path) for path in tmp_path.glob("round-*.json")]
     assert len(records) == 1 and records[0].complete
+    assert results == records
+
+
+def test_mid_drop_capture_reports_a_new_result_without_complete_motion(
+    board_payload: dict[str, object], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Deliver observed settlement even when the missing launch prevents a complete research example.
+
+    Args:
+        board_payload (dict[str, object]): Synthetic board geometry.
+        tmp_path (Path): Isolated capture directory.
+        monkeypatch (pytest.MonkeyPatch): Public feed beginning during an active drop.
+
+    Returns:
+        None: Bet-result evidence is available while complete-round scoring remains unavailable.
+    """
+    prices = MarketPrices(0.5, 0.5)
+    states = (
+        GameState(True, True, prices, frame=0, first_position=0, positions=((50, 0), (51, 80), (52, 158))),
+        GameState(False, True, prices, last_bucket="right"),
+    )
+    monkeypatch.setattr(collection, "fetch_board", lambda base_url: parse_board(board_payload))
+    monkeypatch.setattr(collection, "watch_game", lambda config, **kwargs: (state for state in states))
+    results: list[Trajectory] = []
+    complete: list[Trajectory] = []
+    assert capture_rounds(_CONFIG, tmp_path, rounds=1, on_result=results.append, on_round=complete.append) == 0
+    assert len(results) == 1 and not complete and not results[0].complete
+    assert results[0].result_added and results[0].outcome == "right"
+    assert [load_trajectory(path) for path in tmp_path.glob("round-*.json")] == results

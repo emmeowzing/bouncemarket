@@ -590,11 +590,46 @@ Explicit automation can spend the existing player's game points. With `BOUNCEMAR
 ```bash
 poetry run bouncemarket auto-bet \
   --base-url https://bouncemarket.minhanhday.com \
-  --max-orders 2 --max-points 2 --minimum-edge 0.05 \
+  --max-shares 2 --max-points 2 --min-edge 0.05 \
   --rounds 3 --seconds 180 --output build/explicit-orders
 ```
 
 Each attempted one-share order reserves one whole point against the budget, including an unknown response outcome.
+`--max-points` accepts any finite value of at least 1, with no upper ceiling. `--max-shares` accepts any positive integer and limits
+single-share attempts across the whole invocation. `--max-orders` and `--minimum-edge` remain aliases for `--max-shares` and `--min-edge`.
+
+| Control                 | Default     | Purchase requirement                                                                                                      |
+| ----------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `--max-shares`          | Required    | Run-wide limit on single-share attempts, including failed or unknown responses.                                           |
+| `--max-points`          | Required    | Worst-case point reservation; each attempt consumes one full point.                                                       |
+| `--shares-per-round`    | `1`         | Maximum share attempts in each drop. Values above one allow repeated purchases on fresh frames.                           |
+| `--bet-interval`        | `0` seconds | Minimum cooldown after an accepted request finishes, measured with a monotonic clock after inference.                     |
+| `--max-share-price`     | `1` point   | Selected side's currently observed one-share cost must be at or below this value.                                         |
+| `--min-win-probability` | `0`         | Selected side's modeled win probability must reach this floor. Supplied conditional bounds use the lower win probability. |
+| `--min-edge`            | `0.05`      | Selected side's modeled win probability minus its observed cost must reach this threshold.                                |
+
+Each purchase is one share. The bot rechecks all filters against each fresh frame; it never queues a batch against an old quote.
+It selects the highest-edge side among those meeting every filter. When a conditional interval is supplied, right uses its lower bound
+and left uses one minus its upper bound. A failed or uncertain attempt blocks further purchases in that drop, including when repeat
+purchases were configured. The run also stops as soon as a transport failure propagates.
+
+For example, these optional controls allow up to five qualifying shares per drop, spaced by at least one second, within a 100-share run:
+
+```bash
+poetry run bouncemarket --debug auto-bet \
+  --base-url https://bouncemarket.minhanhday.com \
+  --max-shares 100 --max-points 100 --shares-per-round 5 --bet-interval 1 \
+  --max-share-price 0.6 --min-win-probability 0.7 --min-edge 0.05 \
+  --rounds 20 --seconds 1200 --output build/configured-orders
+```
+
+INFO messages on stdout report each bet attempt, server acceptance, settled win or loss, and running session totals. Warnings and
+errors use stderr. Accepted bets without an observed settlement remain unsettled; failed or unknown order outcomes are counted separately.
+An observed market result can settle a bet even when a missing launch or motion gap leaves its research trajectory incomplete.
+The same events and final totals are flushed to `automation-events.jsonl`. Quotes are decision-time costs, not confirmed execution charges
+or account-balance changes. Add root `--debug` before `auto-bet` for causal ball positions, probabilities, quote edges, budget use and
+reasons for waiting between actions. This feed also works without a TTY in containers.
 The pinned server's one-share cost is capped below one point; execution quotes can move between observation and the request.
-The command requires actual one-share costs, an open market and a positive model edge, attempts at most one order per drop,
-and never retries a failed or uncertain order. Probabilities and quote edges do not establish profit or calibration.
+The command requires actual one-share quotes, an open market and a positive model edge, and defaults to one attempt per drop.
+`--max-share-price` filters quotes rather than imposing a server-enforced fill-price limit. The command never retries a failed or
+uncertain request. Probabilities and quote edges do not establish profit or calibration.

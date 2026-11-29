@@ -105,6 +105,9 @@ Production does not include GnuPG. Resolve an encrypted observer through the est
 the environment. Development includes GnuPG but never copies host keyrings into the image. Signed Git checkpointing remains a host
 operation unless a separately authorized signing environment is provided. Containerizing does not bypass `--commit-best` signing checks.
 Interactive `play` requires `docker run -it`; forecasts and datasets can keep stdout machine-readable without a TTY.
+`auto-bet` streams INFO bet attempts, acceptance, settled wins/losses and session totals to stdout without a TTY. Root `--debug` adds
+positions and decision metrics to that same stream. Warnings and errors remain on stderr, and the selected output directory retains
+the JSONL evidence. Standard logging handlers flush each record; both container targets also set `PYTHONUNBUFFERED=1`.
 
 ## Development
 

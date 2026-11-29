@@ -34,6 +34,7 @@ def capture_rounds(
     on_round: Callable[[Trajectory], None] | None = None,
     on_market: Callable[[Trajectory, int, GameState], None] | None = None,
     on_retire: Callable[[str], None] | None = None,
+    on_result: Callable[[Trajectory], None] | None = None,
 ) -> int:
     """
     Retain complete launch-to-settlement examples and preserve an interrupted final path.
@@ -48,6 +49,8 @@ def capture_rounds(
         on_market (Callable[[Trajectory, int, GameState], None] | None): Optional same-prefix observer of public prices and betting status.
         on_retire (Callable[[str], None] | None): Optional idempotent inference-cache release when a round ends or capture exits,
             including abandoned/interrupted rounds. Retirement does not establish settlement or successful disk publication.
+        on_result (Callable[[Trajectory], None] | None): Optional observer of a newly published market result after the round is saved,
+            including incomplete motion; absence of a result never produces a callback.
 
     Returns:
         int: Number of complete examples saved by this invocation.
@@ -61,8 +64,23 @@ def capture_rounds(
     tracker = RoundTracker(fetch_board(config.base_url), uuid4().hex)
     started = time.monotonic()
     completed_ids: set[str] = set()
+    result_ids: set[str] = set()
     observed_ids: set[str] = set()
     pending: Trajectory | None = None
+
+    def result(trajectory: Trajectory) -> None:
+        """
+        Notify a new settlement independently of motion completeness without repeating a callback during cleanup.
+
+        Args:
+            trajectory (Trajectory): Saved round whose result may or may not be available.
+
+        Returns:
+            None: Dispatches at most once per independently identified round in this capture.
+        """
+        if on_result is not None and trajectory.result_added and trajectory.outcome is not None and trajectory.round_id not in result_ids:
+            result_ids.add(trajectory.round_id)
+            on_result(trajectory)
 
     def retire(round_id: str) -> None:
         """
@@ -103,6 +121,7 @@ def capture_rounds(
                 if pending is None:
                     continue
                 save_trajectory(pending, output / f"round-{pending.round_id}.json")
+                result(pending)
                 if pending.complete:
                     completed_ids.add(pending.round_id)
                     if on_round is not None:
@@ -122,6 +141,7 @@ def capture_rounds(
                         raise ValueError("Interrupted round publication differs from the pending example")
                 else:
                     save_trajectory(pending, destination)
+                result(pending)
                 if pending.complete:
                     completed_ids.add(pending.round_id)
             partial = tracker.interrupted()

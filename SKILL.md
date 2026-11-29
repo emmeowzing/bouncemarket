@@ -47,7 +47,13 @@ Alternatively select the encrypted observer with `--player-key` or `BOUNCEMARKET
 `live-test`, `evaluate`, and explicit `auto-bet` default to `assets/default-model.json`; preserve its portable JSON provenance.
 `staged-study` scores fresh batches before fitting their labels, keeps the original validation cohort fixed and exports only improved
 validation checkpoints. `--commit-best` requires a clean checkout and signs local stage checkpoints, without pushing or placing orders.
-`auto-bet` requires explicit order and worst-case game-point limits; never invoke it as a study or validation step.
+`auto-bet` requires explicit `--max-shares` and worst-case `--max-points` limits; never invoke it as a study or validation step.
+Both caps have no fixed upper ceiling; the point budget must remain finite. `--shares-per-round` defaults to one, while repeat
+purchases require a fresh frame, the configured `--bet-interval`, and all `--max-share-price`, `--min-win-probability` and `--min-edge`
+filters. The price ceiling applies to observed quotes. Keep `--max-orders` and `--minimum-edge` as compatible aliases.
+INFO bet actions and settled win/loss totals stream to stdout; root `--debug` adds
+causal positions and decision metrics there. Keep warnings/errors on stderr, preserve the JSONL evidence and unresolved outcomes,
+and never present decision-time quotes as actual account profit. Containers use the same streams without a TTY.
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.
@@ -94,7 +100,7 @@ poetry run pre-commit run --all-files
 ```
 
 Preserve explicit neural device placement, independent held-out trajectories, strict types, bounded streams,
-sanitized diagnostics, explicit client ownership, and machine-readable stdout.
+sanitized diagnostics, explicit client ownership, and machine-readable report outputs.
 CPU remains the default; root `--device` or `BOUNCEMARKET_DEVICE` selects Metal/CUDA for classifiers and contact fitting.
 Require physical devices without Metal CPU fallback, and preserve the CUDA toolkit's matching native library pins.
 Native physical rollouts and certified interval bounds remain CPU arithmetic. Use `benchmark-neural` to time completed

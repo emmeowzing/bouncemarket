@@ -100,7 +100,7 @@ def test_betting_limits_are_required_before_run_state_exists(tmp_path: Path, mon
         None: No game access or run-state write occurs before spend authorization is complete.
     """
     event = json.loads((Path(__file__).parent / "fixtures/events/research/bet.json").read_text())
-    event["inputs"]["max_points"] = ""
+    event["inputs"]["max_points"] = "10000"
     path = tmp_path / "event.json"
     path.write_text(json.dumps(event))
     for name, value in {
@@ -113,6 +113,9 @@ def test_betting_limits_are_required_before_run_state_exists(tmp_path: Path, mon
         "GITHUB_RUN_ATTEMPT": "1",
     }.items():
         monkeypatch.setitem(env, name, value)
+    assert resolve(tmp_path / "valid-state").max_points == 10000
+    event["inputs"]["max_points"] = ""
+    path.write_text(json.dumps(event))
     with pytest.raises(ValueError, match="explicitly supply"):
         resolve(tmp_path / "state")
     assert not (tmp_path / "state").exists()
@@ -176,6 +179,7 @@ def test_headless_collection_commits_forecasts_and_defers_all_rendering(tmp_path
         seconds: float,
         on_market: Callable[[Trajectory, int, GameState], None],
         on_round: Callable[[Trajectory], None],
+        on_result: Callable[[Trajectory], None] | None,
     ) -> int:
         """
         Supply source-matched synthetic public updates in actual collector callback order.
@@ -187,6 +191,7 @@ def test_headless_collection_commits_forecasts_and_defers_all_rendering(tmp_path
             seconds (float): Bounded synthetic duration.
             on_market (Callable[[Trajectory, int, GameState], None]): Forecast/order callback before settlement.
             on_round (Callable[[Trajectory], None]): Complete saved settlement callback.
+            on_result (Callable[[Trajectory], None] | None): Optional independent bet-result callback.
 
         Returns:
             int: Complete independently saved examples.
@@ -200,6 +205,8 @@ def test_headless_collection_commits_forecasts_and_defers_all_rendering(tmp_path
             )
             on_market(snapshot, 3, GameState(True, True, MarketPrices(0.4, 0.6), costs=MarketPrices(0.4, 0.6)))
             save_trajectory(trajectory, output / f"round-{trajectory.round_id}.json")
+            if on_result is not None:
+                on_result(trajectory)
             on_round(trajectory)
         return rounds
 
@@ -213,6 +220,8 @@ def test_headless_collection_commits_forecasts_and_defers_all_rendering(tmp_path
     assert player.player_id not in data
     events = [json.loads(line)["event"] for line in data.splitlines()]
     assert events[:3] == ["quote_forecast", "order_attempt", "order_accepted"]
+    assert events.count("bet_result") == 1 and events[-1] == "automation_summary"
+    assert (report["wins"], report["losses"]) in [(0, 1), (1, 0)] and report["unsettled_orders"] == 0
     monkeypatch.delenv("BOUNCEMARKET_PLAYER_ID", raising=False)
     monkeypatch.setattr(geometry, "fetch_board", lambda *args, **kwargs: pytest.fail("Offline rendering contacted the game"))
     monkeypatch.setattr(operations, "capture_rounds", lambda *args, **kwargs: pytest.fail("Offline rendering reconnected"))

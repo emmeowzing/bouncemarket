@@ -88,9 +88,9 @@ class ResearchConfig:
         if self.mode == "bet" and (
             self.max_orders is None
             or self.max_points is None
-            or not 1 <= self.max_orders <= 100
+            or self.max_orders < 1
             or not math.isfinite(self.max_points)
-            or not 1 <= self.max_points <= 100
+            or self.max_points < 1
         ):
             raise ValueError("Every betting dispatch must explicitly supply max_orders and max_points")
         if self.mode != "bet" and (self.max_orders is not None or self.max_points is not None):

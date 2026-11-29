@@ -109,7 +109,8 @@ Orders use game points at the server's execution price. Failed or uncertain orde
 
 `live-test` and `auto-bet` load the [portable selected CPU weights](pkg/bouncemarket/assets/default-model.json) by default;
 pass `--model` to select another safe JSON export. `live-test` records forecasts only. `auto-bet` explicitly spends game points,
-requires both `--max-orders` and `--max-points`, attempts at most one share per drop and reserves a full point per attempt.
+requires both `--max-shares` and `--max-points`, defaults to one share per drop and reserves a full point per attempt.
+Configure repeat purchases, spacing, quoted-price ceilings and probability/edge thresholds through the linked guide.
 See [staged learning and bounded automation](docs/research.md#staged-live-learning-and-portable-defaults) for the complete commands.
 
 Collect 100 independent drops, with optional plots rendered after collection:
@@ -194,11 +195,11 @@ For intentional point-spending automation, each invocation separately authorizes
 
 ```bash
 poetry run bouncemarket auto-bet --base-url https://bouncemarket.minhanhday.com \
-  --model captures/model.json --max-orders 2 --max-points 2 --rounds 3 --seconds 180 --output captures/orders
+  --model captures/model.json --max-shares 2 --max-points 2 --rounds 3 --seconds 180 --output captures/orders
 
 docker compose -f services/cli-compose.yaml --profile production run --rm --user "$(id -u):$(id -g)" cli \
   auto-bet --base-url https://bouncemarket.minhanhday.com \
-  --model captures/model.json --max-orders 2 --max-points 2 --rounds 3 --seconds 180 --output captures/orders
+  --model captures/model.json --max-shares 2 --max-points 2 --rounds 3 --seconds 180 --output captures/orders
 ```
 
 Keep `BOUNCEMARKET_PLAYER_ID` in the secret-manager process environment for collection, live forecasts and orders.
