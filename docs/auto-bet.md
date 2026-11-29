@@ -187,6 +187,10 @@ current incumbent; repeated use of the fixed cohort is selection evidence, not f
 Adopting a candidate changes the running session's model binding; it does not overwrite the packaged default artifact for future runs.
 See [live learning](research.md#live-learning-during-betting) for source admission, worker cancellation, budgets, and account setup.
 
+Contact models reach the default only after [separate selection, calibration and independent confirmation](hybrid-contact.md#refine-and-qualify-a-candidate).
+The refinement command keeps the current default in place and reports every qualification gate. It does not promote a model merely
+because it has more layers, a lower contact reconstruction error, or one favorable reused-data score.
+
 ## Implementation map
 
 | Stage                                                      | Owning source                                                                                                                                                        |

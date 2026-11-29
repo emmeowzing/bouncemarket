@@ -208,6 +208,105 @@ def _finish(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def _refine(arguments: argparse.Namespace) -> int:
+    """
+    Refine existing frozen contact laws on separate recorded cohorts without acquisition, orders or default mutation.
+
+    Args:
+        arguments (argparse.Namespace): Existing report, new captures/market events and bounded comparison controls.
+
+    Returns:
+        int: Zero after a complete numerical report, even when the candidate does not qualify for promotion.
+
+    Raises:
+        ValueError: If the checkout is dirty and cannot identify the committed experiment source.
+    """
+    import subprocess
+    import time
+    from datetime import UTC, datetime
+
+    import torch
+
+    from bouncemarket.learning.devices import selected_device
+    from bouncemarket.studies.hybrid.records import RefinementSettings
+    from bouncemarket.studies.hybrid.refinement import refine_contact_methods
+
+    if subprocess.run(["git", "status", "--porcelain"], check=True, capture_output=True, text=True).stdout:
+        raise ValueError("Commit the reviewed refinement source before running its source-bound comparison")
+    if selected_device().type != "cpu":
+        raise ValueError("Use --device cpu for the matched contact/default inference comparison")
+    revision = subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    torch.set_num_threads(1)
+    report = refine_contact_methods(
+        arguments.prior_report,
+        tuple(arguments.data),
+        arguments.market_events,
+        arguments.output,
+        RefinementSettings(
+            selection_rounds=arguments.selection_rounds,
+            calibration_rounds=arguments.calibration_rounds,
+            forecast_seconds=arguments.forecast_ms / 1000,
+            total_seconds=arguments.seconds,
+        ),
+        source_revision=revision,
+        timestamp=lambda: datetime.now(UTC).isoformat(),
+        clock=time.perf_counter,
+        max_bytes=arguments.dataset_byte_budget,
+    )
+    import cattrs
+
+    print(
+        json.dumps(
+            {
+                "selected": report.selected,
+                "decision": cattrs.unstructure(report.decision),
+                "default_changed": False,
+                "network_access": False,
+                "orders": 0,
+            },
+            allow_nan=False,
+        )
+    )
+    return 0
+
+
+def _refinement_results(arguments: argparse.Namespace) -> int:
+    """
+    Query validated refinement evidence without replaying motion or changing the selected candidate/default.
+
+    Args:
+        arguments (argparse.Namespace): Saved refinement root, phase, method prefix and maximum row count.
+
+    Returns:
+        int: Zero after bounded saved metrics and the actual qualification outcome are emitted.
+
+    Raises:
+        ValueError: If the requested row count is outside its supported range.
+    """
+    import cattrs
+
+    from bouncemarket.studies.hybrid.refinement import read_refinement_report
+
+    if not 1 <= arguments.limit <= 1000:
+        raise ValueError("Select one through one thousand saved refinement metric rows")
+    report = read_refinement_report(arguments.output / "refinement-report.json")
+    metrics = tuple(item for item in report.metrics if item.phase == arguments.phase and item.method.startswith(arguments.method_prefix))
+    logging.info("Read refinement evidence; returning %d/%d matching metric rows", min(len(metrics), arguments.limit), len(metrics))
+    print(
+        json.dumps(
+            {
+                "selected": report.selected,
+                "metrics": cattrs.unstructure(metrics[: arguments.limit]),
+                "matching_rows": len(metrics),
+                "decision": cattrs.unstructure(report.decision),
+                "default_changed": False,
+            },
+            allow_nan=False,
+        )
+    )
+    return 0
+
+
 def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     """
     Mount standalone lazy run, query, exact-capacity lookup and presentation operations under one study owner.
@@ -249,3 +348,17 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     finish.add_argument("--source-report", type=Path, required=True)
     finish.add_argument("--attempt", default="001", help="new exclusive completion label; preserves earlier partial attempts")
     finish.set_defaults(handler=_finish)
+    refine = leaves.add_parser("refine", help="improve frozen contact inference on separate recorded cohorts; no collection or orders")
+    refine.add_argument("--prior-report", type=Path, required=True)
+    refine.add_argument("--data", type=Path, nargs="+", required=True, help="new capture directories in explicit capture order")
+    refine.add_argument("--market-events", type=Path, required=True, help="matching retained automation JSONL; only public quotes are read")
+    refine.add_argument("--selection-rounds", type=int, default=20)
+    refine.add_argument("--calibration-rounds", type=int, default=10)
+    refine.add_argument("--forecast-ms", type=float, default=100.0)
+    refine.add_argument("--seconds", type=float, default=1200.0)
+    refine.set_defaults(handler=_refine)
+    refinement_results = leaves.add_parser("refinement-results", help="query saved refinement scores and qualification without replay")
+    refinement_results.add_argument("--phase", choices=("selection", "calibration", "confirmation"), default="confirmation")
+    refinement_results.add_argument("--method-prefix", default="")
+    refinement_results.add_argument("--limit", type=int, default=100)
+    refinement_results.set_defaults(handler=_refinement_results)

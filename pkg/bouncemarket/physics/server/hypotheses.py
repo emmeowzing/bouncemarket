@@ -5,7 +5,7 @@ Refine separate native-step state hypotheses with causal observations and an exp
 from __future__ import annotations
 
 import math
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from attrs import define, field, frozen
 
@@ -35,6 +35,8 @@ class HypothesisSettings:
         quantization (float): Full measured-coordinate rounding step in pixels.
         tolerance (float): Extra position-model discrepancy allowance per coordinate in pixels, distinct from rounding.
         quantum (int): Native steps per cooperative scheduling quantum.
+        anchor_strategy (Literal["earliest", "latest"]): Free-flight triple chosen within each newly declared state prior.
+        recover_on_empty (bool): Replace exhausted finite support using a newer anchor, explicitly discarding the earlier prior.
     """
 
     candidates: int = 64
@@ -43,6 +45,8 @@ class HypothesisSettings:
     quantization: float = 0.1
     tolerance: float = 0.2
     quantum: int = 32
+    anchor_strategy: Literal["earliest", "latest"] = "earliest"
+    recover_on_empty: bool = False
 
     def __attrs_post_init__(self) -> None:
         """
@@ -67,6 +71,8 @@ class HypothesisSettings:
             or not 0 <= self.tolerance <= 2
             or type(self.quantum) is not int
             or not 1 <= self.quantum <= 240
+            or self.anchor_strategy not in {"earliest", "latest"}
+            or type(self.recover_on_empty) is not bool
         ):
             raise ValueError("Use bounded finite hypotheses, native work, history and explicit measurement allowances")
 
@@ -192,7 +198,7 @@ class SequentialHypotheses:
         settings (HypothesisSettings): Explicit finite support, observational history and native work choices.
         correction (ContactCorrection | None): Frozen passive contact law, never fitted during inference.
         round_id (str): Bound on first observation; another drop requires another instance.
-        anchor_frame (int | None): First supported three-frame free-flight state in the declared initial history suffix.
+        anchor_frame (int | None): Selected supported three-frame free-flight state for the current explicitly declared prior.
     """
 
     board: Board
@@ -205,10 +211,11 @@ class SequentialHypotheses:
     _cache: HypothesisForecast | None = field(default=None, init=False, repr=False)
     _cursor: int = field(default=0, init=False, repr=False)
     _reanchors: int = field(default=0, init=False, repr=False)
+    _minimum_anchor: int = field(default=2, init=False, repr=False)
 
     def _initialize(self, trajectory: Trajectory, frame: int) -> None:
         """
-        Construct a finite uniform-area state prior at the earliest supported free-flight anchor in the initial suffix.
+        Construct a finite uniform-area state prior at the explicitly selected supported free-flight anchor.
 
         Args:
             trajectory (Trajectory): Causal positions, never settlement or future motion.
@@ -218,7 +225,9 @@ class SequentialHypotheses:
             None: Owns separate native continuations or leaves unavailable evidence explicit.
         """
         samples = trajectory.samples
-        for anchor in range(max(2, frame - self.settings.history_frames + 2), frame + 1):
+        first = max(self._minimum_anchor, frame - self.settings.history_frames + 2)
+        anchors = range(first, frame + 1) if self.settings.anchor_strategy == "earliest" else range(frame, first - 1, -1)
+        for anchor in anchors:
             xs = feasible_axis_states(
                 (samples[anchor - 2].x, samples[anchor - 1].x, samples[anchor].x), quantization=self.settings.quantization
             )
@@ -308,6 +317,18 @@ class SequentialHypotheses:
             self._initialize(trajectory, frame)
         for hypothesis in self._hypotheses:
             self._check(hypothesis, frame)
+
+        # Finite quadrature can lose every sample even when a later local state is observable. Recovery declares a new prior;
+        # it never revives a contradicted path or claims that the replacement agrees with discarded history.
+        if self.settings.recover_on_empty and self._hypotheses and all(item.rejected for item in self._hypotheses):
+            self._minimum_anchor = (self.anchor_frame or 0) + 1
+            self.anchor_frame = None
+            self._hypotheses.clear()
+            self._cursor = 0
+            self._reanchors += 1
+            self._initialize(trajectory, frame)
+            for hypothesis in self._hypotheses:
+                self._check(hypothesis, frame)
         steps, idle = 0, 0
 
         # Round-robin quanta let incomplete paths retain explicit unknown mass instead of selecting only fast landings.
@@ -335,7 +356,7 @@ class SequentialHypotheses:
         probability = (lower + upper) / 2 if lower is not None and upper is not None else None
         elapsed = max(0.0, clock() - before)
         status = (
-            "Finite uniform-area state hypotheses over the retained rolling history; "
+            f"Finite uniform-area state hypotheses from a declared {self.settings.anchor_strategy} free-flight anchor; "
             "bounds allocate unfinished sampled mass, not unsampled states or older discarded history"
         )
         if not compatible:

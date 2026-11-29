@@ -108,6 +108,9 @@ selection-only pre-close Brier and reserved calibration. Its portable artifact w
 automation. Keep finite rolling-history state support separate from continuous launch enclosures and sampling/calibration intervals.
 Use [the hybrid guide](docs/hybrid-contact.md); fresh confirmation is reserved and no default promotion follows from local MSE.
 Retain every reviewed study input and report in Git. Packages exclude `studies/`; the signed release attaches a separate complete archive.
+`hybrid-study refine` compares frozen contact laws and explicit support recovery on new recorded market announcements, with separate
+selection, calibration and confirmation cohorts. It performs no collection/orders/default mutation; use `refinement-results` for bounded
+read-only evidence queries. Require its independent count, paired Brier, accuracy, availability and timing gates before proposing default promotion.
 `index-studies` maintains the reviewed plain-language learning path from basic motion through advanced physical hypotheses.
 Keep evidence directories stable and update the catalog when adding a study; preserve manual findings and unclassified outputs.
 
