@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "hosts": [
+    {"id": "github.com", "provider": "github", "url": "https://github.com"}
+  ],
+  "nodes": [
+    {
+      "id": "lavenvale",
+      "kind": "organization",
+      "label": "Lavenvale",
+      "host": "github.com",
+      "url": "https://github.com/lavenvale"
+    },
+    {
+      "id": "bouncemarket",
+      "parent": "lavenvale",
+      "kind": "project",
+      "label": "Bounce Market",
+      "host": "github.com",
+      "path": "lavenvale/bouncemarket",
+      "url": "https://github.com/lavenvale/bouncemarket"
+    },
+    {
+      "id": "master",
+      "parent": "bouncemarket",
+      "kind": "branch",
+      "label": "master",
+      "host": "github.com",
+      "url": "https://github.com/lavenvale/bouncemarket/tree/master"
+    },
+    {
+      "id": "cpu-research-review",
+      "parent": "bouncemarket",
+      "kind": "review",
+      "label": "CPU trajectory research, PR 2",
+      "host": "github.com",
+      "number": 2,
+      "url": "https://github.com/lavenvale/bouncemarket/pull/2",
+      "state": "merged",
+      "work": "done"
+    },
+    {
+      "id": "gpu-runtime",
+      "parent": "bouncemarket",
+      "kind": "branch",
+      "label": "Metal and CUDA runtime",
+      "host": "github.com",
+      "url": "https://github.com/lavenvale/bouncemarket/tree/feat/lavenvale-gpu-runtime",
+      "state": "active",
+      "work": "active"
+    }
+  ],
+  "links": [
+    {
+      "id": "gpu-current-base",
+      "source": "gpu-runtime",
+      "target": "master",
+      "kind": "based_on",
+      "evidence": "The successor branch merges the transferred repository's current default branch."
+    },
+    {
+      "id": "gpu-predecessor-review",
+      "source": "gpu-runtime",
+      "target": "cpu-research-review",
+      "kind": "correlates",
+      "evidence": "PR 2 merged the CPU research; this successor retains that implementation and adds explicit neural accelerator execution."
+    }
+  ]
+}

@@ -113,16 +113,23 @@ Source selection is immutable, access is read-only and temporary evidence expire
 There are no PR, push or scheduled GPU triggers. A dispatch requires `cost_approved=true`; the default leaves GPU execution disabled.
 
 GitHub's [Linux T4 larger-runner price](https://docs.github.com/en/billing/reference/actions-runner-pricing) is $0.052/minute as checked
-on 2026-11-28. A 10-minute job is about $0.52; the stage's 15-minute limit is about $0.78 before billing rounding or account-specific terms.
+on 2026-11-29. A 10-minute job is about $0.52; the stage's 15-minute limit is about $0.78 before billing rounding or account-specific terms.
 Larger runners require an organization on GitHub Team or Enterprise Cloud and are billable for public repositories.
-An existing approved Nvidia runner can also supply the label. No runner, organization plan or service is provisioned here.
+An existing approved Nvidia runner can also supply the label.
+
+For a GitHub-hosted T4, open the organization's **Settings > Actions > Runners > New GitHub-hosted runner**.
+Select **Linux x64**, the partner **NVIDIA GPU-Optimized Image for AI and HPC**, and **GPU-powered: T4, 4 cores**.
+Choose the existing approved runner group, use **maximum concurrency 1**, and leave static IP addresses disabled.
+The runner group must permit the repository and public repositories when applicable.
+An idle hosted runner has no compute charge. The workflow records the actual driver and requires successful CUDA execution;
+creating the runner does not establish driver compatibility or a passing GPU check.
 
 GitHub [requires the workflow on the default branch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
 before manual dispatch is available. This new workflow must first complete review onto that branch.
 After that registration and approval of a runner and its charges, authenticate `gh` and dispatch the selected source branch from this checkout:
 
 ```bash
-gh workflow run gpu.yml --ref feat/cpu-trajectory-research \
+gh workflow run gpu.yml --repo lavenvale/bouncemarket --ref master \
     --field runner_label=YOUR_APPROVED_GPU_RUNNER --field cost_approved=true
 ```
 

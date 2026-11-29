@@ -13,7 +13,7 @@ the motion and candidate-spin views can be refreshed with their saved calibratio
 ## Provenance
 
 The two JSON files were restored byte-for-byte from the repository's earlier
-[source revision](https://github.com/emmeowzing/bouncemarket/tree/fcf9c39719384cc7241db6f77c1876de13091a4a/studies/synthetic/data/candidate-1000), before the raw synthetic cohort
+[source revision](https://github.com/lavenvale/bouncemarket/tree/fcf9c39719384cc7241db6f77c1876de13091a4a/studies/synthetic/data/candidate-1000), before the raw synthetic cohort
 was replaced during the canonical-board update. The original study's canonical input digest matches the strictly loaded restored round.
 No trajectory or calibration was reconstructed from an image or fitted again.
 

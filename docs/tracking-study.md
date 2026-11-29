@@ -12,14 +12,14 @@ Track inter-arrival gaps/jitter, simulation/render backlog in frames, age since 
 
 ## 2. Compare tracking and model families
 
-| Family | Configuration | Question |
-| --- | --- | --- |
-| Feed tracker | Matches browser frame positions; last value and linear interpolation for short gaps, no bridge over reconnects | Is sampling/rendering sufficient without an image tracker? |
-| Kinematic tracker | Constant velocity/acceleration and Kalman filter with higher process noise near pin collisions; forecast at 1, 3, 6 and 12 frames | Which gaps are predictable; where do bounces break the model? |
-| Ball-only baseline | Prior, last-x/velocity heuristic, and logistic regression on causal position/velocity/history summaries | Does a NN add signal beyond geometry? |
-| Market-only baseline | Latest implied odds, with executable costs evaluated separately | Does the model beat the available market forecast? |
-| Depth sweep | MLP with 1, 2, 4 and 8 hidden layers; same causal input window and primary training budget. Run a width-matched and then parameter-matched comparison. | Does extra depth improve calibration or mostly add latency? |
-| Sequence alternatives | Causal TCN with 2, 4 and 8 temporal blocks; GRU with 1 and 2 layers as a second-pass comparison | Do temporal convolutions or recurrence help with collisions and partial tracks? |
+| Family                | Configuration                                                                                                                                          | Question                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Feed tracker          | Matches browser frame positions; last value and linear interpolation for short gaps, no bridge over reconnects                                         | Is sampling/rendering sufficient without an image tracker?                      |
+| Kinematic tracker     | Constant velocity/acceleration and Kalman filter with higher process noise near pin collisions; forecast at 1, 3, 6 and 12 frames                      | Which gaps are predictable; where do bounces break the model?                   |
+| Ball-only baseline    | Prior, last-x/velocity heuristic, and logistic regression on causal position/velocity/history summaries                                                | Does a NN add signal beyond geometry?                                           |
+| Market-only baseline  | Latest implied odds, with executable costs evaluated separately                                                                                        | Does the model beat the available market forecast?                              |
+| Depth sweep           | MLP with 1, 2, 4 and 8 hidden layers; same causal input window and primary training budget. Run a width-matched and then parameter-matched comparison. | Does extra depth improve calibration or mostly add latency?                     |
+| Sequence alternatives | Causal TCN with 2, 4 and 8 temporal blocks; GRU with 1 and 2 layers as a second-pass comparison                                                        | Do temporal convolutions or recurrence help with collisions and partial tracks? |
 
 Predict P(Right); P(Left) is its complement for a valid binary outcome. Evaluate ball-only and ball-plus-market as separate ablations; obtain labels exclusively after settlement. Freeze train/validation/test splits by whole round and capture session in time order, with a later shift slice for changed board, stream or competition. Use the same round partitions for every configuration (including synthetic seed families) and multiple deterministic training seeds. Use validation-only temperature or isotonic calibration, with the latter only when support is adequate. Split fitting, calibration and final evaluation; never pick thresholds, horizons or depth on the test set.
 

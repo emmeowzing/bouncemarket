@@ -6,7 +6,7 @@ My independent CLI and CPU modeling studies for the [Bounce Market points game](
 Inspect the board, collect public game events, choose individual orders interactively, and run reproducible CPU experiments.
 This repository is not affiliated with the game operator.
 
-![Launch-conditioned spatial probability evolving across the board](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/historical/board-probability.gif)
+![Launch-conditioned spatial probability evolving across the board](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/historical/board-probability.gif)
 
 The nine-panel animation combines observed motion, launch-conditioned spatial maps, simulated outcomes, current-prefix likelihood,
 decision state and launch-mesh refinement at 0.75x physical speed with 10x numerical resolution. Ball-centered velocity and acceleration
@@ -231,26 +231,26 @@ The selection-only winner was a seven-layer hybrid. On 17 eligible outer drops, 
 forecasts. The direct classifier remains the default. The selected hybrid is available through an explicit `--model` artifact
 for bounded evaluation; this exploratory result does not qualify it for promotion.
 
-![Contact-network depth comparison at fixed width and exactly matched capacity](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/hybrid-contact/depth-comparison.png)
+![Contact-network depth comparison at fixed width and exactly matched capacity](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/depth-comparison.png)
 
 The following are the first three sorted test drops declared before illustration replay. They retain unsuccessful forecasts,
 support gaps and the observed result; they were selected independently of whether the model was correct.
 
-![First predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/hybrid-contact/held-out-example-01.png)
+![First predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/held-out-example-01.png)
 
-![Second predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/hybrid-contact/held-out-example-02.png)
+![Second predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/held-out-example-02.png)
 
-![Third predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/hybrid-contact/held-out-example-03.png)
+![Third predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/held-out-example-03.png)
 
 One correctly classified [held-out live drop](studies/live-comparison/data/drop-001-study.json) illustrates how position becomes velocity
 and then a candidate trajectory. Both the candidate simulation and the
 [observed result](studies/live-comparison/data/2026-11-28/round-6e43ca46e80d49aeb312107cc548311c-000001.json) finish on the right:
 
-![Observed and modeled trajectory of a correctly classified held-out live drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-001-trajectory.png)
+![Observed and modeled trajectory of a correctly classified held-out live drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/live-comparison/drop-001-trajectory.png)
 
-![Linear velocity, speed and candidate spin of the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-001-velocity.png)
+![Linear velocity, speed and candidate spin of the same drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/live-comparison/drop-001-velocity.png)
 
-![Horizontal and vertical position over time for the same drop](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/live-comparison/drop-001-position.png)
+![Horizontal and vertical position over time for the same drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/live-comparison/drop-001-position.png)
 
 The fitted candidate can diverge sharply after a slightly different contact. The separate published-step model and the neural forecasts
 retain their own scores and assumptions. These figures describe saved evidence, not a guarantee of profitable decisions.
@@ -262,7 +262,7 @@ terminal position, with a separate sampling-uncertainty row. Only visits before 
 The [endpoint study](studies/README.md#endpoint-likelihood-and-synthetic-time) retains the original support counts and landing
 distributions. These maps group visits by position alone and describe the fixed synthetic solver and launch prior.
 
-![Aligned visit frequency, right-outcome likelihood and mean endpoint with separate sampling uncertainty](https://raw.githubusercontent.com/emmeowzing/bouncemarket/feat/cpu-trajectory-research/studies/endpoint-likelihood/endpoint-summary.png)
+![Aligned visit frequency, right-outcome likelihood and mean endpoint with separate sampling uncertainty](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/endpoint-likelihood/endpoint-summary.png)
 
 ## Architecture
 

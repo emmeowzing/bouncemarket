@@ -36,10 +36,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/emmeowzing/bouncemarket"
-Repository = "https://github.com/emmeowzing/bouncemarket"
-Documentation = "https://github.com/emmeowzing/bouncemarket#readme"
-Issues = "https://github.com/emmeowzing/bouncemarket/issues"
+Homepage = "https://github.com/lavenvale/bouncemarket"
+Repository = "https://github.com/lavenvale/bouncemarket"
+Documentation = "https://github.com/lavenvale/bouncemarket#readme"
+Issues = "https://github.com/lavenvale/bouncemarket/issues"
 
 [project.optional-dependencies]
 cuda = [
