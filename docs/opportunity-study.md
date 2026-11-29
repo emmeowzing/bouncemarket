@@ -13,8 +13,8 @@ From the repository root, the original acquisition is:
 
 ```bash
 poetry run bouncemarket opportunity-study run \
-    --development build/live-learning-20261129T175731Z/rounds \
-    --confirmation build/contact-confirmation-20261129/rounds \
+    --development build/live-learning-20261129T175731Z \
+    --confirmation build/contact-confirmation-20261129 \
     --market-events build/live-learning-20261129T175731Z/automation-events.jsonl \
         build/contact-confirmation-20261129/automation-events.jsonl
 ```

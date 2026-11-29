@@ -233,6 +233,12 @@ control's 0.3012. The separate contact NN's local normal-speed MSE was 4,397 ver
 The [uncertainty guide](docs/uncertainty.md) distinguishes coordinate-rounding sensitivity, held-out calibration frequencies
 and independent-drop sampling intervals across the figures.
 
+The [conservative-edge study](studies/opportunity-edge/README.md) maps recorded prices and calibration support around the
+unchanged basic NN. Its fixed 60/30/27-drop comparison did not qualify the conservative screen: at the primary three-second
+entry only seven later drops had timely open quotes, and its two hypothetical shares returned -0.02 quoted points versus
++0.93 for the matched raw-NN edge rule. Seven plots and calibration-only information priorities remain available with
+[the method and replay commands](docs/opportunity-study.md).
+
 The [physics and contact-network depth study](studies/hybrid-contact/README.md) reuses those 80 real drops with 1-10 hidden layers,
 three seeds, separate fixed-width and exactly matched-capacity tracks, reserved calibration and causal history refinement.
 The selection-only winner was a seven-layer hybrid. On 17 eligible outer drops, its three-second Brier was **0.5294** versus
