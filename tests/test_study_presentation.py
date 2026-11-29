@@ -14,7 +14,7 @@ from attrs import evolve
 from bouncemarket.game.board import Board
 from bouncemarket.physics.server.endpoints import EndpointForecast
 from bouncemarket.physics.server.mesh import AdaptiveStartMesh
-from bouncemarket.physics.server.mesh_records import MeshConfig, MeshForecast
+from bouncemarket.physics.server.mesh_records import MeshConfig, MeshForecast, WeightedLanding
 from bouncemarket.physics.server.simulation import simulate_server_dataset
 from bouncemarket.studies.brier.alignment import time_decomposition
 from bouncemarket.studies.brier.records import ForecastSeries, ScoredForecast
@@ -24,7 +24,15 @@ from bouncemarket.studies.likelihood_rendering import replay_likelihood_study
 from bouncemarket.trajectories.records import Trajectory
 from bouncemarket.visualization.gif import TimedGifWriter
 from bouncemarket.visualization.mesh import probability_field, render_mesh_animations, spatial_cells
-from bouncemarket.visualization.mesh_dashboard import draw_decision, draw_motion_vectors, motion_frames
+from bouncemarket.visualization.mesh_dashboard import (
+    draw_decision,
+    draw_endpoint_comparison,
+    draw_endpoint_distribution,
+    draw_landing_distribution,
+    draw_motion_vectors,
+    draw_probability_history,
+    motion_frames,
+)
 from bouncemarket.visualization.mesh_history import LaunchHistoryForecast
 from bouncemarket.visualization.style import create_figure
 from matplotlib.backend_bases import RendererBase
@@ -120,6 +128,47 @@ def test_dense_dashboard_decision_and_acceleration_labels_do_not_overlap() -> No
         if lower <= location <= upper
     ]
     assert all(left.x1 + 2 <= right.x0 for left, right in zip(tick_boxes, tick_boxes[1:], strict=False))
+    figure.clear()
+
+
+def test_gif_stack_legends_keep_fixed_labels_and_raster_bounds_when_support_disappears() -> None:
+    """
+    Keep animated legend geometry unchanged when conditional endpoints appear, disappear or remain unavailable.
+
+    Returns:
+        None: Actual rendered legend positions, dimensions and labels remain identical across changing frame contents.
+    """
+    trajectory = canonical_round(start=180.123)
+    mesh = AdaptiveStartMesh(
+        trajectory.board, config=MeshConfig(initial_cells=1, new_points_per_update=4, max_points=8, max_cells=4, horizon=120)
+    )
+    forecast = mesh.update(trajectory, 92)
+    landed = EndpointForecast(92, "free-flight", 4, (WeightedLanding(10, 0.25, "left"),) * 4, 0, 0, "Finite landed fixture")
+    empty = evolve(landed, landings=(), unresolved_mass=1, probability_right=0.5)
+    figure, axes = create_figure("Stable animated legends", "Do changing supports move the explanation?", rows=2, columns=3)
+    figure.set_dpi(85)
+    geometry = []
+    labels = []
+    for endpoint in (landed, empty, None):
+        for axis in axes:
+            axis.clear()
+        history = LaunchHistoryForecast(92, 16, 0 if endpoint is None else len(endpoint.landings), (), 1, None)
+        draw_landing_distribution(axes[0], forecast, (), trajectory.board.width, history)
+        draw_endpoint_distribution(axes[1], endpoint, trajectory.board.width, active=endpoint is None)
+        draw_endpoint_comparison(axes[2], (forecast,), () if endpoint is None else (endpoint,), final_seconds=3)
+        draw_probability_history(axes[3], (forecast,), final_seconds=3)
+        figure.canvas.draw()
+        frame_geometry = []
+        frame_labels = []
+        for axis in axes[:4]:
+            legend = axis.get_legend()
+            assert legend is not None
+            frame_geometry.append(legend.get_window_extent().bounds)
+            frame_labels.append(tuple(text.get_text() for text in legend.get_texts()))
+        geometry.append(frame_geometry)
+        labels.append(frame_labels)
+    assert labels[0] == labels[1] == labels[2]
+    assert np.allclose(geometry[0], geometry[1], atol=0.01) and np.allclose(geometry[0], geometry[2], atol=0.01)
     figure.clear()
 
 

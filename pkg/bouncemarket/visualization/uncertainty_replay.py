@@ -173,7 +173,10 @@ def _models(root: Path, rounds: dict[str, Trajectory], output: Path, work: Path)
     from bouncemarket.studies.models.rendering import render_model_study
 
     artifacts = {}
-    for path in sorted(root.glob("nn-*/data/model-study.json")):
+    reports = (*root.glob("nn-*/data/model-study.json"), *root.glob("features/data/*-model-study.json"))
+    for path in sorted(reports):
+        consolidated = path.parent.parent.name == "features"
+        variant = path.name.removesuffix("-model-study.json") if consolidated else path.parent.parent.name.removeprefix("nn-")
         old = _read(path)
         identifiers = tuple(
             dict.fromkeys(
@@ -181,8 +184,8 @@ def _models(root: Path, rounds: dict[str, Trajectory], output: Path, work: Path)
             )
         )
         traces = tuple(_object(item) for item in _list(old["traces"]))
-        model, training = load_model(root / "features/data" / f"model-{path.parent.parent.name.removeprefix('nn-')}.json")
-        destination = work / path.parent.parent.name
+        model, training = load_model(root / "features/data" / f"model-{variant}.json")
+        destination = work / variant
         fresh = render_model_study(
             model,
             training,
@@ -197,7 +200,7 @@ def _models(root: Path, rounds: dict[str, Trajectory], output: Path, work: Path)
             tuple(item[key] for key in fields) for item in traces
         ]:
             raise ValueError("Uncertainty replay changed an original NN score or probability trace")
-        artifacts.update(_publish(path, destination / "model-study.json", root, output))
+        artifacts.update(_publish(path, destination / "model-study.json", root, output, prefix=f"{variant}-" if consolidated else ""))
     return artifacts
 
 

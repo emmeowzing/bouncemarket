@@ -12,7 +12,6 @@ Figures stay beside their study guide; retained inputs, weights and numerical re
   - [3. Learn to predict outcomes](#3-learn-to-predict-outcomes)
   - [4. Evaluate forecasts before decisions](#4-evaluate-forecasts-before-decisions)
   - [5. Refine physical hypotheses](#5-refine-physical-hypotheses)
-  - [Reference records](#reference-records)
 - [Regenerate from saved evidence](#regenerate-from-saved-evidence)
 - [Study scope and results](#study-scope-and-results)
 - [Mesh animation controls](#mesh-animation-controls)
@@ -25,7 +24,8 @@ Figures stay beside their study guide; retained inputs, weights and numerical re
 ## Learning path
 
 Read each group from top to bottom, or follow the question that interests you. Simulated controls and real observations remain
-clearly identified in their individual guides. Folder paths stay stable so existing figure links, commands and source receipts work.
+clearly identified in their individual guides. Position, velocity and acceleration variants share the feature comparison;
+shared board and frozen-method records live with the live comparison.
 
 <!-- study-catalog start -->
 
@@ -55,11 +55,6 @@ clearly identified in their individual guides. Folder paths stay stable so exist
 | Study                                                               | Question                                                                 |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | [Map position to landing likelihood](endpoint-likelihood/README.md) | How often does a simulated visit to a board region precede each landing? |
-| [Predict from position alone](nn-position/README.md)                | How much outcome information is present in the current position?         |
-| [Add recent velocity](nn-velocity-3/README.md)                      | Does a short motion history help the position model?                     |
-| [Use a longer velocity history](nn-velocity-9/README.md)            | Does extending the velocity window help?                                 |
-| [Add recent acceleration](nn-acceleration-3/README.md)              | Does a short acceleration estimate add useful information?               |
-| [Use a longer acceleration history](nn-acceleration-9/README.md)    | Does a longer acceleration window change outcome forecasts?              |
 | [Compare motion inputs fairly](features/README.md)                  | Which causal inputs help when whole-drop partitions are held fixed?      |
 | [Try the smallest neural models](minimal-nn/README.md)              | What can a few parameters do in classification and contact correction?   |
 
@@ -80,12 +75,6 @@ clearly identified in their individual guides. Folder paths stay stable so exist
 | [Test whether learned contacts help](nn-necessity/README.md)              | Does a shared contact correction improve decisions over simple physics?           |
 | [Combine physics, history and learned contacts](hybrid-contact/README.md) | Do native contact reconstruction and deeper networks improve pre-close forecasts? |
 
-### Reference records
-
-| Study                                         | Question                                                   |
-| --------------------------------------------- | ---------------------------------------------------------- |
-| [Research run records](run-summary/README.md) | Which source inputs and artifacts belong to the saved run? |
-
 <!-- study-catalog end -->
 
 ## Regenerate from saved evidence
@@ -103,6 +92,13 @@ poetry run bouncemarket render-studies \
 
 Use an empty output destination. This performs no acquisition, model training, or orders.
 For new evidence, use the [complete refresh](../docs/research.md#complete-local-refresh), which exports named studies after scoring.
+
+To redraw the physical-fit, neural-runtime and contact-confirmation summaries from their retained numerical reports:
+
+```bash
+poetry run bouncemarket render-studies --summaries-only --input studies --output studies
+poetry run bouncemarket index-studies --input studies
+```
 
 The [motion-only refresh](../docs/research.md#optional-studies-and-play-by-play) updates the stored velocity/speed figures with a separate
 candidate angular-velocity panel in radians per second. All 33 per-round views retain their original calibrations; two material grids
@@ -256,6 +252,7 @@ High-rate synthetic evidence does not invent missing live observations. GIF play
 Mesh GIF density now uses a logarithmic scale over five decades below the global peak. Positive low-density regions use visibly
 contrasting green/gold/orange colors; zero density remains white. `--density-decades 3` narrows the displayed dynamic range,
 while `--density-decades 7` exposes more faint tails. The actual floor and global peak are recorded alongside each animation.
+Legends use fixed locations and stable series labels across frames, including when finite sample support disappears.
 
 Numerical paths, mesh cells and timing are saved before rendering in `data/mesh-inputs.json`. To change palette presentation or contrast
 without rerunning simulations or refinement, select a new output and replay that snapshot:

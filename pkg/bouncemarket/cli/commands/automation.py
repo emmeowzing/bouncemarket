@@ -55,7 +55,13 @@ def _run(arguments: argparse.Namespace) -> int:
     if arguments.live_learn and selected_device().type != "cpu":
         raise ValueError("Use --device cpu for live coordination and --training-device mps or cuda for the isolated learner")
     method = neural_method(arguments.model, key="selected")
-    policy = PurchasePolicy(arguments.shares_per_round, arguments.bet_interval, arguments.max_share_price, arguments.min_win_probability)
+    policy = PurchasePolicy(
+        arguments.shares_per_round,
+        arguments.bet_interval,
+        arguments.max_share_price,
+        arguments.min_win_probability,
+        arguments.min_bet_points,
+    )
     arguments.output.mkdir(parents=True, exist_ok=True, mode=0o700)
     descriptor = os.open(arguments.output / "automation-events.jsonl", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     metrics = SessionMetrics(method.training_ids, method.training_fingerprints, method.source_sha256)
@@ -312,6 +318,12 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     )
     command.add_argument(
         "--max-share-price", type=float, default=1.0, help="finite nonnegative observed-quote ceiling; not a server-enforced fill-price cap"
+    )
+    command.add_argument(
+        "--min-bet-points",
+        type=float,
+        default=0.0,
+        help="minimum observed one-share cost in points; not a server-enforced minimum charge (default: 0)",
     )
     command.add_argument("--min-win-probability", type=float, default=0.0, help="minimum modeled win probability for the chosen side, 0-1")
     command.add_argument(

@@ -608,6 +608,7 @@ single-share attempts across the whole invocation. `--max-orders` and `--minimum
 | `--shares-per-round`    | `1`         | Maximum share attempts in each drop. Values above one allow repeated purchases on fresh frames.                           |
 | `--bet-interval`        | `0` seconds | Minimum cooldown after an accepted request finishes, measured with a monotonic clock after inference.                     |
 | `--max-share-price`     | `1` point   | Finite nonnegative quote ceiling without an upper limit; the chosen side's observed cost must be at or below it.          |
+| `--min-bet-points`      | `0` points  | Minimum observed point cost per one-share purchase, no greater than `--max-share-price`; equality qualifies.              |
 | `--min-win-probability` | `0`         | Selected side's modeled win probability must reach this floor. Supplied conditional bounds use the lower win probability. |
 | `--min-edge`            | `0.05`      | Selected side's modeled win probability minus its observed cost must reach this threshold.                                |
 
@@ -633,7 +634,7 @@ For example, these optional controls allow up to five qualifying shares per drop
 poetry run bouncemarket --debug auto-bet --dry-run \
   --base-url https://bouncemarket.minhanhday.com \
   --max-shares 100 --max-points 100 --shares-per-round 5 --bet-interval 1 \
-  --max-share-price 0.6 --min-win-probability 0.7 --min-edge 0.05 \
+  --min-bet-points 0.25 --max-share-price 0.6 --min-win-probability 0.7 --min-edge 0.05 \
   --plots --plot-interval 10 \
   --rounds 20 --seconds 1200 --output build/hypothetical-orders
 ```

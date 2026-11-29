@@ -216,3 +216,8 @@ that a larger contact network would improve outcomes. The numerical receipt dige
 Further contact refinement was stopped in favor of the basic NN. The follow-up forecast-only acquisition was cancelled and its
 planned eight-case work-allocation comparison was not run. The failed confirmation remains evidence; the partial follow-up capture
 does not establish a result. The packaged classifier and its weights are unchanged.
+
+The [confirmation plot](../studies/hybrid-contact/refinement-confirmation.png) and
+[complete public comparison evidence](../studies/hybrid-contact/data/refinement/) retain the result in the project.
+The export contains public motion and frame/admission projections; account and order payloads are excluded.
+Use `render-studies --summaries-only --input studies --output studies` from the locked environment to redraw it without inference.

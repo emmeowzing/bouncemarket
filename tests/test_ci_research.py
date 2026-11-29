@@ -21,7 +21,7 @@ from bouncemarket.studies.live import operations
 from bouncemarket.trajectories.records import Arrival, Trajectory
 from bouncemarket.trajectories.serialization import save_trajectory
 
-from scripts.ci.research import collect, manifest, resolve, verify_input
+from scripts.ci.research import ResearchConfig, collect, manifest, present, resolve, verify_input
 from tests.support import canonical_round
 
 
@@ -134,6 +134,39 @@ def test_canonical_pin_layout_accepts_only_the_reviewed_physical_geometry() -> N
     for changed in (evolve(board, pins=board.pins[:-1]), evolve(board, pin_r=board.pin_r + 1), evolve(board, width=401)):
         with pytest.raises(ValueError, match="reviewed game pin layout"):
             require_canonical_layout(changed)
+
+
+def test_publication_preserves_authored_guides_and_includes_complete_plot_data_navigation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Prepare a real local publication tree without replacing existing findings or omitting its plotted evidence.
+
+    Args:
+        tmp_path (Path): Isolated synthetic run and destination collection.
+        monkeypatch (pytest.MonkeyPatch): Select the isolated checkout without any provider calls.
+
+    Returns:
+        None: The new guide links the plot and data, all bytes survive and existing authored guidance remains exact.
+    """
+    monkeypatch.chdir(tmp_path)
+    manual = tmp_path / "studies/reviewed"
+    manual.mkdir(parents=True)
+    guide = b"# Actual findings\n\nPreserve this reviewed result.\n"
+    (manual / "README.md").write_bytes(guide)
+    root = tmp_path / "run"
+    (root / "study/data").mkdir(parents=True)
+    (root / "study/outcome.png").write_bytes(b"retained plot bytes")
+    (root / "study/data/result.json").write_bytes(b'{"accuracy":0.5}\n')
+    (root / "result.json").write_text('{"accuracy":0.5}\n')
+    config = ResearchConfig("live", 2, 4, 120, 1, None, None, 0.05, "", "https://game.example", "a" * 40, "example/research", "123-1")
+    result = present(root, config)
+    destination = Path(str(result["study"]))
+    assert (destination / "outcome.png").read_bytes() == b"retained plot bytes"
+    assert (destination / "data/result.json").read_bytes() == b'{"accuracy":0.5}\n'
+    assert "[outcome.png](outcome.png)" in (destination / "README.md").read_text()
+    assert "[Data](data/)" in (destination / "README.md").read_text()
+    assert (manual / "README.md").read_bytes() == guide
 
 
 @pytest.mark.parametrize("dry_run", [False, True])

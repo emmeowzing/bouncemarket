@@ -38,9 +38,20 @@ def _organize(arguments: argparse.Namespace) -> int:
 
     Returns:
         int: Zero after ownership-checked restructuring.
-    """
-    from bouncemarket.visualization.organization import organize_studies
 
+    Raises:
+        ValueError: If dataset inputs conflict with the selected consolidation or organization mode.
+    """
+    from bouncemarket.visualization.organization import consolidate_studies, organize_studies
+
+    if arguments.consolidate:
+        if arguments.dataset:
+            raise ValueError("Consolidation reuses organized evidence without campaign datasets")
+        consolidated = consolidate_studies(arguments.input)
+        print(json.dumps({"output": str(arguments.input), "moved_files": len(consolidated)}))
+        return 0
+    if not arguments.dataset:
+        raise ValueError("Flat campaign organization requires its original --dataset inputs")
     organize_studies(arguments.input, tuple(arguments.dataset))
     print(json.dumps({"output": str(arguments.input), "layout": "named studies with nested data"}))
     return 0
@@ -70,7 +81,13 @@ def _render(arguments: argparse.Namespace) -> int:
     cache.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="study-layout-", dir=cache) as temporary:
         rendered = Path(temporary) / "studies"
-        if arguments.staged_report is not None:
+        if arguments.summaries_only:
+            from bouncemarket.visualization.summaries import render_study_summaries
+
+            if arguments.dataset or arguments.staged_report or arguments.brier_report:
+                raise ValueError("Summary plots use only their retained reports")
+            report = render_study_summaries(arguments.input, rendered)
+        elif arguments.staged_report is not None:
             if arguments.output == Path("studies"):
                 raise ValueError("Staged replay requires an explicit named study directory through --output")
             if arguments.dataset or arguments.brier_report or arguments.motion_only or arguments.uncertainty_only:
@@ -131,6 +148,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
         "--corner-model", type=Path, help="original fixed model required by organized uncertainty replay of corner reports"
     )
     mode = command.add_mutually_exclusive_group()
+    mode.add_argument("--summaries-only", action="store_true", help="plot retained physical fits and neural timings without recomputation")
     mode.add_argument(
         "--motion-only",
         action="store_true",
@@ -145,7 +163,8 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     command.set_defaults(handler=_render)
     organize = commands.add_parser("organize-studies", help="restructure owned plots under named studies with nested data")
     organize.add_argument("--input", type=Path, default=Path("studies"))
-    organize.add_argument("--dataset", type=Path, action="append", required=True)
+    organize.add_argument("--dataset", type=Path, action="append")
+    organize.add_argument("--consolidate", action="store_true", help="merge organized feature variants and campaign metadata")
     organize.set_defaults(handler=_organize)
     index = commands.add_parser("index-studies", help="refresh owned study README navigation without recalculation")
     index.add_argument("--input", type=Path, default=Path("studies"))

@@ -357,6 +357,31 @@ def test_refinement_freezes_before_confirmation_and_saved_reader_rejects_missing
         len(set(report.partitions[left]).intersection(report.partitions[right])) == 0
         for left, right in (("selection", "calibration"), ("calibration", "confirmation"), ("selection", "confirmation"))
     )
+    published = tmp_path / "study"
+    exported = refinement.export_refinement(destination, source, (data,), (events,), published)
+    assert "refinement-confirmation.png" in exported
+    announcements = published / "data/refinement/market-announcements.jsonl"
+    projections = [json.loads(line) for line in announcements.read_text().splitlines()]
+    assert all(set(row["quote"]) == {"round_id", "frame", "betting_open"} for row in projections)
+    assert len(projections) == 36
+    assert all("excluded-protocol-sentinel" not in path.read_text() for path in published.rglob("*.json*"))
+    for item in _admit(source, (data,), events, max_bytes=256 * 1024**2).fresh:
+        assert load_trajectory(published / f"data/refinement/rounds/round-{item.round_id}.json") == item
+    with pytest.raises(ValueError, match="unused"):
+        refinement.export_refinement(destination, source, (data,), (events,), published)
+
+    # The original single-stream receipt used a different label, with the same bytes and every other binding intact.
+    legacy_inputs = dict(report.inputs_sha256)
+    legacy_inputs["market-events"] = legacy_inputs.pop("market-events-0")
+    legacy = evolve(report, inputs_sha256=legacy_inputs)
+    saved_report = destination / "refinement-report.json"
+    saved_report.write_text(json.dumps(cattrs.unstructure(legacy)))
+    legacy_study = tmp_path / "legacy-study"
+    refinement.export_refinement(destination, source, (data,), (events,), legacy_study)
+    receipt = json.loads((legacy_study / "data/refinement/export-index.json").read_text())
+    assert receipt["input_label_aliases"] == {"market-events": "market-events-0"}
+    assert (legacy_study / "data/refinement/refinement-report.json").read_bytes() == saved_report.read_bytes()
+    saved_report.write_text(json.dumps(cattrs.unstructure(report)))
 
     # Counterfactual confirmation labels can change the final scores, never the chosen model or calibration bytes.
     monkeypatch.setattr(refinement, "_replay", real_replay)

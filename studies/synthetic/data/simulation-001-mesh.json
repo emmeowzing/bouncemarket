@@ -1,7 +1,7 @@
 {
   "round_id": "synthetic-server-7-000000",
   "source": "synthetic",
-  "source_measurement_hz": 60.0,
+  "source_measurement_hz": 240.0,
   "mesh_observation_hz": 60,
   "parameters": {
     "gravity": 400.0,
@@ -460177,7 +460177,7 @@
   },
   "renderer_inputs": {
     "visualization/mesh.py": "b97fa82206c95ff8c3a30dd4d8988bfeff8d0c52d91cc338fb4d0f097d74491d",
-    "visualization/mesh_dashboard.py": "fca43cf86b656fddd2a088afbbe811b3b2ffb37151bf88567bc07a163ab6fa35",
+    "visualization/mesh_dashboard.py": "d2da8e9157e24f53b66cd4a90923475932781474881cb098d863dfef4ddf9a15",
     "visualization/mesh_history.py": "0bb61e73716f7fd122a0009cb4eba2f5b819985ce1651f9ce4e136b27ce9f5c4",
     "visualization/board.py": "1efc46621006ca6939cb3ebbf5486b37a4babc47a12439b21585d50de0325f74",
     "visualization/gif.py": "c5bc0263d6969305baab2b206a397b5fd2e23d4da8475fac68f7e4ea5d76d838",
@@ -460189,8 +460189,8 @@
   "background": "white",
   "interpretation": "Adaptive bounds retain unresolved mass. Spatial colors show approximate matching-probe quadrature, not certified posterior bounds. The spatial rollout is conditioned only through frame two; the hollow observed ball is a reference, never a later conditioning input. Current-state endpoint samples use the latest three causal observations with explicit contact-sensitive velocity assumptions; they supply a separately labeled fallback without replacing full-prefix interval bounds.",
   "artifacts": {
-    "../simulation-001-adaptive-mesh.gif": "85e284ddb7c02fe539005364b54a428024fce1e9d01804998b6d9512e725c667",
-    "../simulation-001-board-probability.gif": "6c8c2173a30ce67a2a94fb45823f1679ec42249c74d277482d189d1b3a444290"
+    "../simulation-001-adaptive-mesh.gif": "cb1bede83b27b072f56b5ece273a8bd463b1869483682cba7049e0ac015cf4f7",
+    "../simulation-001-board-probability.gif": "f6fdda592b1c42cbbc51c98c8796c97232964fd1fa6da1a960f72dc44194cad8"
   },
   "sampled_particle_paths": [
     {

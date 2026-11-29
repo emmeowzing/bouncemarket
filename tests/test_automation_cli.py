@@ -193,6 +193,8 @@ def test_purchase_control_names_and_legacy_aliases(share_flag: str, edge_flag: s
             "1.5",
             "--max-share-price",
             "0.6",
+            "--min-bet-points",
+            "0.25",
             "--min-win-probability",
             "0.8",
             "--output",
@@ -202,6 +204,7 @@ def test_purchase_control_names_and_legacy_aliases(share_flag: str, edge_flag: s
     assert arguments.max_shares == 10000 and arguments.min_edge == 0.1
     assert arguments.shares_per_round == 5 and arguments.bet_interval == 1.5
     assert arguments.max_share_price == 0.6 and arguments.min_win_probability == 0.8
+    assert arguments.min_bet_points == 0.25
     assert arguments.dry_run
 
 
@@ -510,6 +513,7 @@ def test_automation_streams_results_and_preserves_unknown_orders(
         "bet_interval": 1.0,
         "max_share_price": 0.6,
         "min_win_probability": 0.9,
+        "min_bet_points": 0.0,
     }
     if dry_run:
         assert summary["mode"] == "dry-run"

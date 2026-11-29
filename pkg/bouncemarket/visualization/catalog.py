@@ -103,33 +103,6 @@ _ENTRIES = (
         120,
     ),
     StudyEntry(
-        "nn-position",
-        "Predict from position alone",
-        "How much outcome information is present in the current position?",
-        "3. Learn to predict outcomes",
-        130,
-    ),
-    StudyEntry(
-        "nn-velocity-3", "Add recent velocity", "Does a short motion history help the position model?", "3. Learn to predict outcomes", 140
-    ),
-    StudyEntry(
-        "nn-velocity-9", "Use a longer velocity history", "Does extending the velocity window help?", "3. Learn to predict outcomes", 150
-    ),
-    StudyEntry(
-        "nn-acceleration-3",
-        "Add recent acceleration",
-        "Does a short acceleration estimate add useful information?",
-        "3. Learn to predict outcomes",
-        160,
-    ),
-    StudyEntry(
-        "nn-acceleration-9",
-        "Use a longer acceleration history",
-        "Does a longer acceleration window change outcome forecasts?",
-        "3. Learn to predict outcomes",
-        170,
-    ),
-    StudyEntry(
         "features",
         "Compare motion inputs fairly",
         "Which causal inputs help when whole-drop partitions are held fixed?",
@@ -191,9 +164,6 @@ _ENTRIES = (
         "Do native contact reconstruction and deeper networks improve pre-close forecasts?",
         "5. Refine physical hypotheses",
         250,
-    ),
-    StudyEntry(
-        "run-summary", "Research run records", "Which source inputs and artifacts belong to the saved run?", "Reference records", 900
     ),
 )
 _START = "<!-- study-catalog start -->"

@@ -259,6 +259,10 @@ def _refine(arguments: argparse.Namespace) -> int:
     )
     import cattrs
 
+    from bouncemarket.visualization.summaries import render_refinement_summary
+
+    figures = render_refinement_summary(report, arguments.output)
+
     print(
         json.dumps(
             {
@@ -267,6 +271,7 @@ def _refine(arguments: argparse.Namespace) -> int:
                 "default_changed": False,
                 "network_access": False,
                 "orders": 0,
+                "figures": len(figures),
             },
             allow_nan=False,
         )
@@ -308,6 +313,30 @@ def _refinement_results(arguments: argparse.Namespace) -> int:
             allow_nan=False,
         )
     )
+    return 0
+
+
+def _refinement_export(arguments: argparse.Namespace) -> int:
+    """
+    Export reviewed saved comparison evidence and its plot without private account events or another forecast run.
+
+    Args:
+        arguments (argparse.Namespace): Exact original inputs and an unused owning-study export destination.
+
+    Returns:
+        int: Zero after public evidence and exact artifact receipts are retained.
+    """
+    from bouncemarket.studies.hybrid.refinement import export_refinement
+
+    artifacts = export_refinement(
+        arguments.output,
+        arguments.prior_report,
+        tuple(arguments.data),
+        tuple(arguments.market_events),
+        arguments.destination,
+        max_bytes=arguments.dataset_byte_budget,
+    )
+    print(json.dumps({"artifacts": len(artifacts), "recomputed": False, "orders": 0}))
     return 0
 
 
@@ -383,3 +412,9 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     refinement_results.add_argument("--method-prefix", default="")
     refinement_results.add_argument("--limit", type=int, default=100)
     refinement_results.set_defaults(handler=_refinement_results)
+    export = leaves.add_parser("refinement-export", help="export completed comparison plots, public rounds and sanitized announcements")
+    export.add_argument("--prior-report", type=Path, required=True)
+    export.add_argument("--data", type=Path, nargs="+", required=True)
+    export.add_argument("--market-events", type=Path, nargs="+", required=True)
+    export.add_argument("--destination", type=Path, required=True)
+    export.set_defaults(handler=_refinement_export)

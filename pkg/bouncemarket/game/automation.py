@@ -41,12 +41,14 @@ class PurchasePolicy:
         max_share_price (float): Maximum observed one-share cost in game points; cannot constrain an execution-price change.
         min_win_probability (float): Minimum modeled probability of winning on the selected side.
             Supplied conditional forecasts use the lower win probability.
+        min_bet_points (float): Minimum observed one-share cost in game points; does not guarantee the final execution charge.
     """
 
     shares_per_round: int = 1
     bet_interval: float = 0.0
     max_share_price: float = 1.0
     min_win_probability: float = 0.0
+    min_bet_points: float = 0.0
 
     def __attrs_post_init__(self) -> None:
         """
@@ -64,6 +66,8 @@ class PurchasePolicy:
             raise ValueError("--bet-interval must be a finite number of seconds at least 0")
         if not math.isfinite(self.max_share_price) or self.max_share_price < 0:
             raise ValueError("--max-share-price must be a finite quoted price of at least 0 game points")
+        if not math.isfinite(self.min_bet_points) or self.min_bet_points < 0 or self.min_bet_points > self.max_share_price:
+            raise ValueError("--min-bet-points must be finite, at least 0 and no greater than --max-share-price")
         if not math.isfinite(self.min_win_probability) or not 0 <= self.min_win_probability <= 1:
             raise ValueError("--min-win-probability must be a finite probability between 0 and 1")
 
@@ -256,12 +260,13 @@ class AutomaticBuyer:
             raise ValueError("--bet-interval requires an explicit monotonic clock in the buyer runtime")
         _LOGGER.info(
             "Purchase controls: mode=%s max_shares=%d max_points=%g shares_per_round=%d bet_interval=%g "
-            "max_share_price=%g min_win_probability=%g min_edge=%g",
+            "min_bet_points=%g max_share_price=%g min_win_probability=%g min_edge=%g",
             "dry-run" if self.dry_run else "live",
             self.max_orders,
             self.max_points,
             self.policy.shares_per_round,
             self.policy.bet_interval,
+            self.policy.min_bet_points,
             self.policy.max_share_price,
             self.policy.min_win_probability,
             self.minimum_edge,
@@ -383,7 +388,7 @@ class AutomaticBuyer:
         _LOGGER.debug(
             "Betting metrics: round=%s frame=%d probability_right=%.6f lower=%s upper=%s "
             "left_cost=%.6f right_cost=%.6f left_edge=%.6f right_edge=%.6f minimum_edge=%.6f "
-            "max_share_price=%.6f min_win_probability=%.6f round_attempts=%d/%d",
+            "min_bet_points=%.6f max_share_price=%.6f min_win_probability=%.6f round_attempts=%d/%d",
             trajectory.round_id,
             frame,
             probability,
@@ -394,6 +399,7 @@ class AutomaticBuyer:
             left,
             right,
             self.minimum_edge,
+            self.policy.min_bet_points,
             self.policy.max_share_price,
             self.policy.min_win_probability,
             round_attempts,
@@ -402,12 +408,14 @@ class AutomaticBuyer:
         available = self._account.points if not self.dry_run and self._account is not None else None
         left_qualifies = (
             left >= self.minimum_edge
+            and costs.left >= self.policy.min_bet_points
             and costs.left <= self.policy.max_share_price
             and left_probability >= self.policy.min_win_probability
             and (available is None or costs.left <= available)
         )
         right_qualifies = (
             right >= self.minimum_edge
+            and costs.right >= self.policy.min_bet_points
             and costs.right <= self.policy.max_share_price
             and right_probability >= self.policy.min_win_probability
             and (available is None or costs.right <= available)

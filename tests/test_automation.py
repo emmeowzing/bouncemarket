@@ -23,6 +23,59 @@ from bouncemarket.trajectories.records import Arrival
 from tests.support import analytic_round
 
 
+@pytest.mark.parametrize("probability,costs,side", [(0.9, (0.1, 0.3), "right"), (0.1, (0.3, 0.1), "left"), (0.5, (0.1, 0.3), "right")])
+def test_minimum_point_quote_filters_both_sides_before_reservation(
+    probability: float, costs: tuple[float, float], side: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Apply the minimum quoted stake to either side, including equality, before consuming an attempt or calling transport.
+
+    Args:
+        probability (float): Controlled right-side model probability.
+        costs (tuple[float, float]): Exact-threshold quotes for the selected side.
+        side (str): Expected chosen side.
+        monkeypatch (pytest.MonkeyPatch): Offline model and transport spies.
+
+    Returns:
+        None: Below-threshold quotes abstain, the exact threshold qualifies and the policy is retained in the event.
+    """
+    calls: list[str] = []
+    stream = StringIO()
+    monkeypatch.setattr(automation, "predict_probability", lambda model, trajectory, frame: probability)
+    monkeypatch.setattr(automation, "buy_share", lambda config, selected: calls.append(selected))
+    buyer = AutomaticBuyer(
+        PlayerConfig("https://example.test", "00000000-0000-4000-8000-000000000001"),
+        PathClassifier(7),
+        max_orders=1,
+        max_points=1,
+        policy=PurchasePolicy(min_bet_points=0.3),
+        stream=stream,
+    )
+    trajectory = analytic_round()
+    state = GameState(True, True, MarketPrices(0.5, 0.5), costs=MarketPrices(0.1, 0.1))
+    buyer.observe(trajectory, 10, state)
+    assert calls == [] and buyer.orders == 0 and not buyer.attempted
+    buyer.observe(trajectory, 11, evolve(state, costs=MarketPrices(*costs)))
+    assert calls == [side] and buyer.orders == 1
+    event = json.loads(stream.getvalue().splitlines()[0])
+    assert event["purchase_policy"]["min_bet_points"] == 0.3
+
+
+@pytest.mark.parametrize("minimum", [-0.1, float("nan"), float("inf"), 0.61])
+def test_minimum_point_quote_rejects_invalid_or_conflicting_limits(minimum: float) -> None:
+    """
+    Reject an undefined or impossible quoted-price interval during policy construction.
+
+    Args:
+        minimum (float): Invalid minimum stake or one exceeding the selected maximum.
+
+    Returns:
+        None: Invalid settings fail before any game interaction.
+    """
+    with pytest.raises(ValueError, match="--min-bet-points"):
+        PurchasePolicy(max_share_price=0.6, min_bet_points=minimum)
+
+
 def test_automatic_buyer_reserves_worst_case_points_and_never_retries(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     Enforce closed-market abstention, one attempt per drop, shared point budgets and failure ownership.

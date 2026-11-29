@@ -1,21 +1,12 @@
 # Explore a collection of real drops
 
-[Study guide](../README.md) / 1. Start with motion
-
 What changes from one independent drop to the next?
-
-Plots are directly in this study; retained inputs and results are in `data/`.
 
 <!-- Generated study index. -->
 
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->
 
-- [Figures](#figures)
-- [Retained data](#retained-data)
-
 <!-- mdformat-toc end -->
-
-## Figures
 
 - [drop-001-acceleration.png](drop-001-acceleration.png)
 - [drop-001-residuals.png](drop-001-residuals.png)
@@ -118,6 +109,4 @@ Plots are directly in this study; retained inputs and results are in `data/`.
 - [drop-020-trajectory.png](drop-020-trajectory.png)
 - [drop-020-velocity.png](drop-020-velocity.png)
 
-## Retained data
-
-[Inputs and results](data/)
+[Data](data/) | [All studies](../README.md)

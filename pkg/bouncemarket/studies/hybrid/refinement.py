@@ -39,9 +39,98 @@ from bouncemarket.trajectories.records import Trajectory
 from bouncemarket.trajectories.serialization import load_trajectory, record_converter
 from bouncemarket.visualization.provenance import source_digests
 
-__all__ = ["refine_contact_methods", "qualify_refinement", "read_refinement_report"]
+__all__ = ["export_refinement", "refine_contact_methods", "qualify_refinement", "read_refinement_report"]
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def export_refinement(
+    output: Path,
+    source: Path,
+    directories: tuple[Path, ...],
+    events: tuple[Path, ...],
+    destination: Path,
+    *,
+    max_bytes: int = 256 * 1024**2,
+) -> dict[str, str]:
+    """
+    Export a completed comparison, public motion and minimal announcements while excluding all account and order payloads.
+
+    Args:
+        output (Path): Existing completed refinement experiment.
+        source (Path): Original frozen-law report with its retained rounds.
+        directories (tuple[Path, ...]): Exact capture directories admitted by the experiment, in original order.
+        events (tuple[Path, ...]): Exact original automation streams; only public frame/admission projections are exported.
+        destination (Path): Owning study with an unused data/refinement directory and confirmation plot filename.
+        max_bytes (int): Aggregate bounded source-byte allowance.
+
+    Returns:
+        dict[str, str]: Exact exported artifact digests relative to the owning study.
+
+    Raises:
+        ValueError: If evidence differs, sources are unsafe, or the destination already contains this export.
+    """
+    from bouncemarket.trajectories.serialization import save_trajectory
+    from bouncemarket.visualization.summaries import render_refinement_summary
+
+    report = read_refinement_report(output / "refinement-report.json")
+    inputs = _admit(source, directories, events, max_bytes=max_bytes)
+    expected = dict(report.inputs_sha256)
+    aliases = {}
+    if len(events) == 1 and "market-events" in expected and "market-events-0" not in expected:
+        expected["market-events-0"] = expected.pop("market-events")
+        aliases["market-events"] = "market-events-0"
+    if inputs.hashes != expected:
+        raise ValueError("Refinement export requires the original exact experiment inputs")
+    target = destination / "data/refinement"
+    if target.exists() or (destination / "refinement-confirmation.png").exists():
+        raise ValueError("Choose an unused refinement export destination")
+    names = ("specification.json", "selection.json", "selection-forecasts.json", "candidate.json", "refinement-report.json")
+    paths = {name: output / name for name in names}
+    hashes = _input_hashes(paths, max_bytes)
+    _LOGGER.info("Exporting completed refinement evidence for %d independent public drops", len(inputs.fresh))
+    target.mkdir(parents=True)
+    (target / "rounds").mkdir()
+    artifacts = {}
+    for name, path in paths.items():
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != hashes[name]:
+            raise ValueError("A refinement result changed during export")
+        (target / name).write_bytes(data)
+        artifacts[str((target / name).relative_to(destination))] = hashes[name]
+    for trajectory in inputs.fresh:
+        path = target / "rounds" / f"round-{trajectory.round_id}.json"
+        save_trajectory(trajectory, path)
+        artifacts[str(path.relative_to(destination))] = hashlib.sha256(path.read_bytes()).hexdigest()
+
+    # The original stream can contain private account state. Rebuild only the admitted public announcement fields.
+    announcements = target / "market-announcements.jsonl"
+    with announcements.open("x", encoding="utf-8") as stream:
+        for trajectory in inputs.fresh:
+            for frame, opened in inputs.frames[trajectory.round_id]:
+                json.dump(
+                    {"event": "quote_forecast", "quote": {"round_id": trajectory.round_id, "frame": frame, "betting_open": opened}},
+                    stream,
+                    allow_nan=False,
+                )
+                stream.write("\n")
+    artifacts[str(announcements.relative_to(destination))] = hashlib.sha256(announcements.read_bytes()).hexdigest()
+    artifacts.update(render_refinement_summary(report, destination))
+    write_record(
+        {
+            "artifacts": artifacts,
+            "original_results_sha256": hashes,
+            "source_revision": report.source_revision,
+            "public_announcements": "round_id, frame, betting_open only",
+            "input_label_aliases": aliases,
+            "recomputed": False,
+        },
+        target / "export-index.json",
+    )
+    if _input_hashes(paths, max_bytes) != hashes or _input_hashes(inputs.paths, max_bytes) != inputs.hashes:
+        raise ValueError("Refinement source bytes changed during export")
+    _LOGGER.info("Exported %d source-bound refinement artifacts without account or order payloads", len(artifacts))
+    return artifacts
 
 
 @frozen

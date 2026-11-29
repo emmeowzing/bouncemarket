@@ -53,8 +53,9 @@ Use [the default architecture and frame decision trees](docs/auto-bet.md) when e
 Use `--dry-run` for hypothetical purchase validation. Dry-run retains the same observer, model, filters and budgets but never calls
 the order transport. Keep hypothetical outcomes and quote-based net points separate from real acceptance and account profit.
 Both caps have no fixed upper ceiling; the point budget must remain finite. `--shares-per-round` defaults to one, while repeat
-purchases require a fresh frame, the configured `--bet-interval`, and all `--max-share-price`, `--min-win-probability` and `--min-edge`
-filters. The price ceiling applies to observed quotes. Keep `--max-orders` and `--minimum-edge` as compatible aliases.
+purchases require a fresh frame, the configured `--bet-interval`, and all `--min-bet-points`, `--max-share-price`, `--min-win-probability`
+and `--min-edge` filters. Both price limits apply to observed one-share quotes, not final execution charges.
+Keep `--max-orders` and `--minimum-edge` as compatible aliases.
 INFO bet actions and settled win/loss totals stream to stdout; root `--debug` adds
 causal positions and decision metrics there. Keep warnings/errors on stderr, preserve the JSONL evidence and unresolved outcomes,
 and never present decision-time quotes as actual account profit. Containers use the same streams without a TTY.
@@ -111,8 +112,10 @@ Retain every reviewed study input and report in Git. Packages exclude `studies/`
 `hybrid-study refine` compares frozen contact laws and explicit support recovery on new recorded market announcements, with separate
 selection, calibration and confirmation cohorts. It performs no collection/orders/default mutation; use `refinement-results` for bounded
 read-only evidence queries. Require its independent count, paired Brier, accuracy, availability and timing gates before proposing default promotion.
-`index-studies` maintains the reviewed plain-language learning path from basic motion through advanced physical hypotheses.
-Keep evidence directories stable and update the catalog when adding a study; preserve manual findings and unclassified outputs.
+`index-studies` maintains concise navigation and requires a plot for every generated study guide.
+`organize-studies --input studies --consolidate` combines feature variants and moves shared run metadata into the live comparison.
+`render-studies --summaries-only --input studies --output studies` plots retained physics, neural timing and contact confirmation evidence.
+Preserve source measurements, update references and generators together, and publish all reviewed study plots and data.
 
 ## Validation
 

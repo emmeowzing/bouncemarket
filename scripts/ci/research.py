@@ -449,7 +449,7 @@ def present(root: Path, config: ResearchConfig) -> dict[str, object]:
 
         load_model(root / "default-model.json")
         shutil.copyfile(root / "default-model.json", "pkg/bouncemarket/assets/default-model.json")
-    refresh_study_indexes(Path("studies"))
+    refresh_study_indexes(Path("studies"), preserve_manual=True)
     branch = "automation/research-" + config.run_id
     base = f"https://github.com/{config.repository}/blob/{branch}/{destination.as_posix()}"
     run = f"https://github.com/{config.repository}/actions/runs/{config.run_id.split('-')[0]}"

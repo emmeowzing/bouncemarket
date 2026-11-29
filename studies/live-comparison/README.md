@@ -1,21 +1,12 @@
 # Compare frozen models on fresh drops
 
-[Study guide](../README.md) / 4. Evaluate forecasts before decisions
-
 How do fixed methods perform on the same later live observations?
-
-Plots are directly in this study; retained inputs and results are in `data/`.
 
 <!-- Generated study index. -->
 
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->
 
-- [Figures](#figures)
-- [Retained data](#retained-data)
-
 <!-- mdformat-toc end -->
-
-## Figures
 
 - [acceleration-3-accuracy-depth.png](acceleration-3-accuracy-depth.png)
 - [acceleration-3-all-methods-brier-time.png](acceleration-3-all-methods-brier-time.png)
@@ -96,6 +87,4 @@ Plots are directly in this study; retained inputs and results are in `data/`.
 - [velocity-9-all-methods-brier-time.png](velocity-9-all-methods-brier-time.png)
 - [velocity-9-confidence.png](velocity-9-confidence.png)
 
-## Retained data
-
-[Inputs and results](data/)
+[Data](data/) | [All studies](../README.md)

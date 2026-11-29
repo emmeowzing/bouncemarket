@@ -5,16 +5,153 @@ Organize owned study outputs into named studies with sibling plots and nested da
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import os
 import re
 import shutil
+import tempfile
 from pathlib import Path
 
 from bouncemarket.visualization.catalog import study_entry, update_catalog_index
 from bouncemarket.visualization.saved import _read, _write
 
-__all__ = ["copy_study_inputs", "organize_studies", "refresh_study_indexes"]
+__all__ = ["consolidate_studies", "copy_study_inputs", "organize_studies", "refresh_study_indexes"]
+
+_MAX_REWRITE_BYTES = 32 * 1024**2
+
+
+def consolidate_studies(root: Path) -> dict[str, str]:
+    """
+    Consolidate feature variants and shared campaign metadata while preserving exact evidence and local references.
+
+    Args:
+        root (Path): Existing study root containing the separately organized campaign outputs.
+
+    Returns:
+        dict[str, str]: Original relative evidence paths mapped to their consolidated destinations.
+
+    Raises:
+        ValueError: If a guide is authored, a source is unsafe, a destination conflicts, or JSON exceeds the read allowance.
+    """
+    root = root.resolve()
+    mapping: dict[Path, Path] = {}
+    guides = []
+    logging.info("Consolidating retained feature studies and shared campaign metadata")
+    for directory in sorted(root.iterdir()):
+        match = re.fullmatch(r"nn-(position|velocity-[0-9]+|acceleration-[0-9]+)", directory.name)
+        if not match and directory.name != "run-summary":
+            continue
+        if directory.is_symlink() or not directory.is_dir():
+            raise ValueError("Consolidated studies must be regular directories")
+        for path in sorted(directory.rglob("*")):
+            if path.is_symlink():
+                raise ValueError("Study consolidation does not follow symbolic links")
+            if not path.is_file():
+                continue
+            relative = path.relative_to(directory)
+            if relative == Path("README.md"):
+                if "<!-- Generated study index. -->" not in path.read_text():
+                    raise ValueError("Preserve authored study guides before consolidation")
+                guides.append(path)
+                continue
+            if len(relative.parts) > 2 or (len(relative.parts) == 2 and relative.parts[0] != "data"):
+                raise ValueError("Preserve unrecognized nested study evidence before consolidation")
+            if match:
+                parent = root / "features" / ("data" if relative.parts[0] == "data" else "")
+                target = parent / f"{match[1]}-{path.name}"
+            else:
+                target = root / "live-comparison" / relative
+            mapping[path] = target
+    if not mapping:
+        logging.info("Study consolidation is already current")
+        return {}
+    if len(set(mapping.values())) != len(mapping):
+        raise ValueError("Study consolidation requires unique destinations")
+    reference_names = {path.name for path in mapping}
+
+    def rewrite(value: object, source: Path, destination: Path) -> object:
+        """
+        Remap exact known local references without interpreting unrelated strings.
+
+        Args:
+            value (object): Original decoded JSON content.
+            source (Path): Original report location.
+            destination (Path): Planned report location.
+
+        Returns:
+            object: New content with only references to moved evidence changed.
+        """
+        if isinstance(value, str):
+            if value.rsplit("/", 1)[-1] not in reference_names:
+                return value
+            target = mapping.get((source.parent / value).resolve())
+            return os.path.relpath(target, destination.parent) if target is not None else value
+        if isinstance(value, list):
+            return [rewrite(item, source, destination) for item in value]
+        if isinstance(value, dict):
+            return {str(rewrite(key, source, destination)): rewrite(item, source, destination) for key, item in value.items()}
+        return value
+
+    # Prepare and validate every write before deleting a source. Unchanged payloads retain their original bytes.
+    payloads = {path: path.read_bytes() for path in mapping}
+    writes = {mapping[path]: data for path, data in payloads.items()}
+    references = re.compile(
+        rb'"((?:[^"\\]{0,4096}/)?(?:' + b"|".join(re.escape(name.encode()) for name in sorted(reference_names)) + rb'))"'
+    )
+    for path in sorted(root.rglob("*.json")):
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Study JSON must be a regular file")
+        if path.stat().st_size > _MAX_REWRITE_BYTES:
+            # Large mesh snapshots contain dense numerical arrays. Scan bounded chunks for exact moved references;
+            # preserve unrelated bytes without decoding the entire record or silently leaving a known reference stale.
+            overlap = b""
+            with path.open("rb") as stream:
+                while chunk := stream.read(1024 * 1024):
+                    scanned = overlap + chunk
+                    if any((path.parent / match[1].decode()).resolve() in mapping for match in references.finditer(scanned)):
+                        raise ValueError("A referenced study JSON exceeds the 32-MiB rewrite allowance")
+                    overlap = scanned[-8192:]
+            logging.info("Preserved unrelated large numerical snapshot: %s", path.relative_to(root))
+            continue
+        original = payloads.get(path, path.read_bytes())
+        data = json.loads(original)
+        target = mapping.get(path, path)
+        updated = rewrite(data, path, target)
+        if updated != data:
+            payloads[path] = original
+            writes[target] = (json.dumps(updated, indent=2, allow_nan=False) + "\n").encode()
+    for target in mapping.values():
+        if any(path.is_symlink() for path in (target, *target.parents) if path.is_relative_to(root)):
+            raise ValueError("Study consolidation destinations must not cross symbolic links")
+        if target.exists() and (not target.is_file() or target.read_bytes() != writes[target]):
+            raise ValueError(f"Study consolidation has a conflicting destination: {target.relative_to(root)}")
+
+    # Recovery copies preserve local edits as well as committed inputs if a filesystem operation is interrupted.
+    identity = hashlib.sha256(
+        "\n".join(f"{path}:{hashlib.sha256(data).hexdigest()}" for path, data in payloads.items()).encode()
+    ).hexdigest()
+    backup = Path.cwd() / ".cache/studies" / identity
+    for source, data in payloads.items():
+        recovery = backup / source.relative_to(root)
+        recovery.parent.mkdir(parents=True, exist_ok=True)
+        if not recovery.exists():
+            recovery.write_bytes(data)
+        elif recovery.read_bytes() != data:
+            raise ValueError("Study recovery bytes conflict with the planned source")
+    if any(path.read_bytes() != data for path, data in payloads.items()):
+        raise ValueError("A study source changed while preparing consolidation")
+    for target, data in writes.items():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    for path in (*mapping, *guides):
+        path.unlink()
+    parents = {path.parent for path in (*mapping, *guides)}
+    parents.update(path.parent for path in tuple(parents) if path.parent != root)
+    for directory in sorted(parents, key=lambda path: len(path.parts), reverse=True):
+        directory.rmdir()
+    logging.info("Consolidated %d evidence files without recalculating measurements", len(mapping))
+    return {str(source.relative_to(root)): str(target.relative_to(root)) for source, target in mapping.items()}
 
 
 def refresh_study_indexes(root: Path, *, preserve_manual: bool = False) -> int:
@@ -46,15 +183,15 @@ def refresh_study_indexes(root: Path, *, preserve_manual: bool = False) -> int:
                     continue
                 raise ValueError(f"Preserve the manually authored study index: {study.name}")
         figures = sorted(path.name for path in study.iterdir() if path.suffix in {".png", ".gif"} and path.is_file())
+        if not figures:
+            raise ValueError(f"Every study needs a plot before indexing: {study.name}")
         content = (
-            f"# {study_entry(study.name).title}\n\n"
-            f"[Study guide](../README.md) / {study_entry(study.name).category}\n\n"
-            f"{study_entry(study.name).question}\n\n{introduction}\n\n{marker}\n\n"
+            f"# {study_entry(study.name).title}\n\n{study_entry(study.name).question}\n\n{marker}\n\n"
             "<!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->\n\n"
-            "- [Figures](#figures)\n- [Retained data](#retained-data)\n\n<!-- mdformat-toc end -->\n\n## Figures\n\n"
+            "<!-- mdformat-toc end -->\n\n"
         )
-        content += "\n".join(f"- [{name}]({name})" for name in figures) if figures else "This study retains numerical evidence only."
-        content += "\n\n## Retained data\n\n[Inputs and results](data/)\n" if (study / "data").is_dir() else "\n"
+        content += "\n".join(f"- [{name}]({name})" for name in figures)
+        content += "\n\n[Data](data/) | [All studies](../README.md)\n" if (study / "data").is_dir() else "\n"
         readme.write_text(content, encoding="utf-8")
         count += 1
     logging.info("Refreshed %d owned study indexes without recalculation", count)
@@ -108,7 +245,7 @@ def _destination(name: str, motion: dict[str, tuple[str, str]]) -> Path:
         Path: Relative named-study destination with data separated from figures.
     """
     prefix = ""
-    study = "run-summary"
+    study = "live-comparison"
     filename = name
     for candidate, (role, label) in motion.items():
         if name.startswith(candidate + "-"):
@@ -120,9 +257,9 @@ def _destination(name: str, motion: dict[str, tuple[str, str]]) -> Path:
         elif name.startswith("nn-"):
             match = re.match(r"nn-(position|velocity-[0-9]+|acceleration-[0-9]+)-(.*)", name)
             if match:
-                study, filename = f"nn-{match[1]}", match[2]
+                study, filename = "features", f"{match[1]}-{match[2]}"
         elif name.startswith("evaluation-"):
-            study, filename = "nn-" + Path(name.removeprefix("evaluation-")).stem, "evaluation.json"
+            study, filename = "features", Path(name.removeprefix("evaluation-")).stem + "-evaluation.json"
         elif name.startswith("live-"):
             study, filename = "live-comparison", name.removeprefix("live-")
             filename = filename.replace("-live-confidence", "-confidence").replace("-live-accuracy-depth", "-accuracy-depth")
@@ -249,6 +386,17 @@ def organize_studies(root: Path, datasets: tuple[Path, ...]) -> dict[str, object
         "artifacts": {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest() for path in mapping.values()},
     }
     _write(backup / "organization.json", result)
+    if (root / "physics/data/physics-fit.json").is_file():
+        from bouncemarket.visualization.summaries import render_study_summaries
+
+        with tempfile.TemporaryDirectory(prefix="study-summaries-", dir=backup) as temporary:
+            rendered = Path(temporary)
+            summary = render_study_summaries(root, rendered)
+            shutil.copytree(rendered, root, dirs_exist_ok=True)
+            artifacts = result["artifacts"]
+            if not isinstance(artifacts, dict) or not isinstance(summary["artifacts"], dict):
+                raise ValueError("Study plot receipts must retain explicit artifact mappings")
+            artifacts.update(summary["artifacts"])
     refresh_study_indexes(root)
     logging.info("Organized %d artifacts into named studies with nested data", len(mapping))
     return result
