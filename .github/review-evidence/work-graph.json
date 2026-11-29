@@ -29,41 +29,41 @@
       "url": "https://github.com/lavenvale/bouncemarket/tree/master"
     },
     {
-      "id": "cpu-research-review",
+      "id": "gpu-runtime-review",
       "parent": "bouncemarket",
       "kind": "review",
-      "label": "CPU trajectory research, PR 2",
+      "label": "Metal and CUDA runtime, PR 3",
       "host": "github.com",
-      "number": 2,
-      "url": "https://github.com/lavenvale/bouncemarket/pull/2",
+      "number": 3,
+      "url": "https://github.com/lavenvale/bouncemarket/pull/3",
       "state": "merged",
       "work": "done"
     },
     {
-      "id": "gpu-runtime",
+      "id": "python315-patches",
       "parent": "bouncemarket",
       "kind": "branch",
-      "label": "Metal and CUDA runtime",
+      "label": "Python 3.15 patch releases",
       "host": "github.com",
-      "url": "https://github.com/lavenvale/bouncemarket/tree/feat/lavenvale-gpu-runtime",
+      "url": "https://github.com/lavenvale/bouncemarket/tree/fix/python315-patch-support",
       "state": "active",
       "work": "active"
     }
   ],
   "links": [
     {
-      "id": "gpu-current-base",
-      "source": "gpu-runtime",
+      "id": "python315-current-base",
+      "source": "python315-patches",
       "target": "master",
       "kind": "based_on",
-      "evidence": "The successor branch merges the transferred repository's current default branch."
+      "evidence": "The compatibility fix starts from the default branch after PR 3 merged."
     },
     {
-      "id": "gpu-predecessor-review",
-      "source": "gpu-runtime",
-      "target": "cpu-research-review",
+      "id": "python315-predecessor-review",
+      "source": "python315-patches",
+      "target": "gpu-runtime-review",
       "kind": "correlates",
-      "evidence": "PR 2 merged the CPU research; this successor retains that implementation and adds explicit neural accelerator execution."
+      "evidence": "PR 3 merged accelerator support; this fix admits every Python 3.15 patch release for that implementation."
     }
   ]
 }

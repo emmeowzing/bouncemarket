@@ -9,13 +9,48 @@ import hashlib
 import json
 import subprocess
 import sys
+import tomllib
 from importlib.resources import files
 from pathlib import Path
 
 import pytest
 from bouncemarket.visualization.provenance import source_digests
+from packaging.specifiers import SpecifierSet
 
 from scripts.check import python_paths
+
+
+@pytest.mark.parametrize(
+    ("version", "supported"),
+    (
+        ("3.13.99", False),
+        ("3.14.0", True),
+        ("3.14.99", True),
+        ("3.15.0", True),
+        ("3.15.1", True),
+        ("3.15.2", True),
+        ("3.15.999", True),
+        ("3.16.0", False),
+    ),
+)
+def test_python_support_includes_minor_line_patch_releases(version: str, supported: bool) -> None:
+    """
+    Keep project and locked Python compatibility open through every supported minor line's patch releases.
+
+    Args:
+        version (str): Released-version candidate, including the reported Python 3.15.2 failure.
+        supported (bool): Whether the candidate belongs to the supported Python 3.14 or 3.15 lines.
+
+    Returns:
+        None: Both packaging declarations admit supported patches and reject the adjacent unsupported minor lines.
+    """
+    root = Path(__file__).resolve().parents[1]
+    project = tomllib.loads((root / "pyproject.toml").read_text())
+    lock = tomllib.loads((root / "poetry.lock").read_text())
+
+    # The lock has its own Python domain, so widening only the manifest leaves installation behavior inconsistent.
+    for requirement in (project["project"]["requires-python"], lock["metadata"]["python-versions"]):
+        assert (version in SpecifierSet(requirement)) is supported
 
 
 def test_every_command_help_stays_lightweight() -> None:
