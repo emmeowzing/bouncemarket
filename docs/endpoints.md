@@ -21,7 +21,13 @@ The origin is configurable through `--base-url`; the public instance used for th
 
 The frontend uses 60 frames/second. Stream positions can run ahead of the announced `frame`;
 `first_position` binds a received buffer to its frame indices. Live inference admits only frames at or before the current server cutoff.
-The CLI discards `me`, `leaderboard`, and `card` event payloads before capture or logging.
+Public capture and `watch` discard `me`, `leaderboard`, and `card` payloads before capture or logging.
+`auto-bet` explicitly projects only numerical account metrics from `me` and accepted `/buy` responses: `points`, integer `shares.left`
+and `shares.right`, current-round `spent` and signed previous-round `last_won`. The public client uses those fields for cash and net
+results. Their numerical wire types were checked through one bounded read-only stream on 2026-11-29 without retaining a private
+payload or submitting an order. Names, bearer identifiers and other private fields are discarded. Malformed optional account data
+does not undo an already confirmed order acceptance. See [session metrics](research.md#live-session-metrics-and-plots) for storage
+and the distinction between account cash changes and attributed bot returns.
 
 The username and UUID have separate roles. A public display name does not retrieve an existing bearer UUID.
 The configurable generated observer derives a new UUID from an origin, normalized username, and secret salt.

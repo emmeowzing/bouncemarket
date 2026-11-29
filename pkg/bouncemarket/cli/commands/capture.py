@@ -9,6 +9,11 @@ import json
 import math
 import os
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from bouncemarket.game.models import GameState
+    from bouncemarket.trajectories.records import Trajectory
 
 __all__ = ["configure"]
 
@@ -51,12 +56,27 @@ def _capture(arguments: argparse.Namespace) -> int:
             descriptor = os.open(arguments.market_output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
                 recorder = MarketRecorder(model, stream)
+
+                def record_market(trajectory: Trajectory, frame: int, state: GameState) -> None:
+                    """
+                    Adapt quote-returning recording to the capture observer's no-result contract.
+
+                    Args:
+                        trajectory (Trajectory): Current causal public prefix.
+                        frame (int): Announced server cutoff.
+                        state (GameState): Same update's public quote and admission state.
+
+                    Returns:
+                        None: Commits the quote without changing the capture callback interface.
+                    """
+                    recorder.observe(trajectory, frame, state)
+
                 count += capture_rounds(
                     player_config(arguments),
                     arguments.output,
                     rounds=remaining,
                     seconds=arguments.seconds,
-                    on_market=recorder.observe,
+                    on_market=record_market,
                     on_round=recorder.settle,
                 )
         else:

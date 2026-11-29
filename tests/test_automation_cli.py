@@ -18,6 +18,7 @@ from bouncemarket.cli.commands import automation as automation_cli
 from bouncemarket.cli.parser import build_parser
 from bouncemarket.exceptions import GameError
 from bouncemarket.game import automation, capture
+from bouncemarket.game.account import AccountState, ShareHoldings
 from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
 from bouncemarket.studies.live import predictors
 from bouncemarket.studies.live.predictors import ForecastMethod, ForecastValue
@@ -68,6 +69,156 @@ def test_purchase_control_names_and_legacy_aliases(share_flag: str, edge_flag: s
     assert arguments.dry_run
 
 
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_live_plots_and_account_metrics_flush_on_interrupt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], dry_run: bool
+) -> None:
+    """
+    Export final accuracy, cash and betting plots after interruption with one winning and one unresolved share.
+
+    Args:
+        tmp_path (Path): Exclusive synthetic session output.
+        monkeypatch (pytest.MonkeyPatch): Fixed model, synthetic account and controlled interrupted capture.
+        capsys (pytest.CaptureFixture[str]): Actual CLI stdout/stderr streams without a terminal.
+        dry_run (bool): Whether the same session must leave actual account cash and live transport untouched.
+
+    Returns:
+        None: Final plot inputs contain observed balances, correctly priced averages and unresolved status before cancellation returns.
+    """
+    released: set[str] = set()
+    method = ForecastMethod("selected", lambda path, frame: ForecastValue(0.9), (), (), "synthetic", "", "Fixed", released.add)
+    monkeypatch.setattr(predictors, "neural_method", lambda path, **kwargs: method)
+    monkeypatch.setitem(env, "BOUNCEMARKET_PLAYER_ID", "00000000-0000-4000-8000-000000000001")
+    receipts = iter((AccountState(9.35, ShareHoldings(0, 1), 0.65, 0.0), AccountState(9.55, ShareHoldings(0, 1), 0.8, 0.35)))
+    orders: list[str] = []
+
+    def buy(config: PlayerConfig, side: Literal["left", "right"], *, account_metrics: bool = False) -> AccountState:
+        """
+        Acknowledge one synthetic execution or fail immediately if hypothetical mode reaches transport.
+
+        Args:
+            config (PlayerConfig): Synthetic explicit player configuration.
+            side (Literal["left", "right"]): Fixed method's chosen side.
+            account_metrics (bool): Explicit numerical receipt request.
+
+        Returns:
+            AccountState: Next synthetic accepted execution snapshot.
+        """
+        if dry_run:
+            pytest.fail("Dry-run plotting submitted an order")
+        assert config.base_url == "https://example.test" and side == "right" and account_metrics
+        orders.append(side)
+        return next(receipts)
+
+    def collect(
+        config: PlayerConfig,
+        output: Path,
+        *,
+        rounds: int,
+        seconds: float,
+        on_market: Callable[[Trajectory, int, GameState], None],
+        on_round: Callable[[Trajectory], None],
+        on_retire: Callable[[str], None],
+        on_result: Callable[[Trajectory], None],
+        on_account: Callable[[AccountState], None],
+    ) -> int:
+        """
+        Observe a winning share and a later unsettled share before a controlled cancellation.
+
+        Args:
+            config (PlayerConfig): Synthetic selected player.
+            output (Path): Owned session destination.
+            rounds (int): Requested bounded round target.
+            seconds (float): Requested finite stream budget.
+            on_market (Callable[[Trajectory, int, GameState], None]): Real causal prediction/order callback.
+            on_round (Callable[[Trajectory], None]): Real complete public record callback.
+            on_retire (Callable[[str], None]): Real cache ownership release.
+            on_result (Callable[[Trajectory], None]): Real independent settlement callback.
+            on_account (Callable[[AccountState], None]): Real numeric account observer.
+
+        Returns:
+            int: Never returned because the controlled interruption ends collection.
+
+        Raises:
+            KeyboardInterrupt: Synthetic cancellation after both attempts and one settlement.
+        """
+        assert config.base_url == "https://example.test" and output.exists() and rounds == 2 and seconds > 0
+        on_account(AccountState(10.0, ShareHoldings(0, 0), 0.0, 0.0))
+        state = GameState(True, True, MarketPrices(0.4, 0.6), costs=MarketPrices(0.4, 0.6))
+        won = evolve(analytic_round("won"), outcome="right", arrivals=(Arrival(0.5, 10, 0, 11),))
+        on_market(evolve(won, outcome=None, complete=False, result_added=False, incomplete_reason="Synthetic prefix"), 10, state)
+        on_retire(won.round_id)
+        on_result(won)
+        on_round(won)
+        on_account(AccountState(10.0 if dry_run else 10.35, ShareHoldings(0, 0), 0.0, 0.0 if dry_run else 0.35))
+        pending = evolve(
+            analytic_round("pending"),
+            outcome=None,
+            complete=False,
+            result_added=False,
+            incomplete_reason="Synthetic interruption",
+            arrivals=(Arrival(1.5, 10, 0, 11),),
+        )
+        on_market(pending, 10, state)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(automation, "buy_share", buy)
+    monkeypatch.setattr(capture, "capture_rounds", collect)
+    output = tmp_path / "session"
+    arguments = [
+        "auto-bet",
+        "--base-url",
+        "https://example.test",
+        "--max-shares",
+        "100",
+        "--max-points",
+        "10000",
+        "--max-share-price",
+        "2.0",
+        "--rounds",
+        "2",
+        "--plots",
+        "--plot-interval",
+        "1e300",
+        "--output",
+        str(output),
+    ]
+    if dry_run:
+        arguments.append("--dry-run")
+    root = logging.getLogger()
+    with monkeypatch.context() as logging_scope:
+        logging_scope.setattr(root, "handlers", [])
+        logging_scope.setattr(root, "level", root.level)
+        try:
+            status = main(arguments)
+        finally:
+            for handler in root.handlers:
+                handler.close()
+    captured = capsys.readouterr()
+    assert status == 130 and not captured.err
+    assert "INFO Account points: start=10.000000" in captured.out
+    assert "Session forecast accuracy:" in captured.out and "average_win=" in captured.out
+    assert "Closed session plot worker after final export" in captured.out
+    assert orders == ([] if dry_run else ["right", "right"])
+    assert released == {"won", "pending"}
+    events = [json.loads(line) for line in (output / "automation-events.jsonl").read_text().splitlines()]
+    assert events[-1]["event"] == "automation_summary"
+    report = json.loads((output / "plots/session-metrics.json").read_text())
+    latest = report["session"]["samples"][-1]
+    assert latest["forecast"]["scored_rounds"] == 1 and latest["forecast"]["accuracy"] == 1.0
+    assert latest["betting"]["account"]["starting_points"] == 10.0
+    assert latest["betting"]["account"]["current_points"] == (10.0 if dry_run else 9.55)
+    assert latest["betting"]["performance"]["average_win_points"] == pytest.approx(0.4 if dry_run else 0.35)
+    if dry_run:
+        assert latest["betting"]["hypothetical"]["unsettled_shares"] == 1 and latest["betting"]["order_attempts"] == 0
+    else:
+        assert latest["betting"]["unsettled_orders"] == 1 and latest["betting"]["accepted_orders"] == 2
+    assert set(report["artifacts"]) == {"accuracy.png", "balance.png", "betting.png"}
+    assert all((output / "plots" / name).is_file() for name in report["artifacts"])
+    assert (output / "automation-events.jsonl").stat().st_mode & 0o077 == 0
+    assert (output / "plots").stat().st_mode & 0o077 == 0
+
+
 @pytest.mark.parametrize("debug", [False, True])
 @pytest.mark.parametrize("accepted", [False, True])
 @pytest.mark.parametrize("dry_run", [False, True])
@@ -96,13 +247,14 @@ def test_automation_streams_results_and_preserves_unknown_orders(
     player_id = "00000000-0000-4000-8000-000000000001"
     monkeypatch.setitem(env, "BOUNCEMARKET_PLAYER_ID", player_id)
 
-    def buy(config: PlayerConfig, side: Literal["left", "right"]) -> None:
+    def buy(config: PlayerConfig, side: Literal["left", "right"], *, account_metrics: bool = False) -> None:
         """
         Confirm one synthetic order or preserve its unknown acceptance.
 
         Args:
             config (PlayerConfig): Synthetic player used only in memory.
             side (Literal["left", "right"]): Chosen one-share side.
+            account_metrics (bool): Explicit request for a numerical accepted-order receipt.
 
         Returns:
             None: Confirms acceptance without any HTTP request.
@@ -112,7 +264,7 @@ def test_automation_streams_results_and_preserves_unknown_orders(
         """
         if dry_run:
             pytest.fail("Dry-run submitted a live order")
-        assert config.player_id == player_id and side == "right"
+        assert config.player_id == player_id and side == "right" and account_metrics
         if not accepted:
             raise GameError("Synthetic order outcome is unknown")
 
@@ -126,6 +278,7 @@ def test_automation_streams_results_and_preserves_unknown_orders(
         on_round: Callable[[Trajectory], None],
         on_retire: Callable[[str], None],
         on_result: Callable[[Trajectory], None],
+        on_account: Callable[[AccountState], None],
     ) -> int:
         """
         Issue two independent forecasts before their winning and losing settlements.
@@ -139,12 +292,14 @@ def test_automation_streams_results_and_preserves_unknown_orders(
             on_round (Callable[[Trajectory], None]): Real settlement callback.
             on_retire (Callable[[str], None]): Real inference retirement callback.
             on_result (Callable[[Trajectory], None]): Real bet-result callback, independent of complete motion.
+            on_account (Callable[[AccountState], None]): Explicit numerical account observer, separate from public trajectory records.
 
         Returns:
             int: One complete motion record; the other settled bet lacks the observed launch.
         """
         nonlocal now
         assert config.player_id == player_id and output.exists() and rounds == 2 and seconds > 0
+        on_account(AccountState(10.0, ShareHoldings(0, 0), 0.0, 0.0))
         cases: tuple[tuple[str, Literal["left", "right"]], ...] = (("won", "right"), ("lost", "left"))
         for round_id, outcome in cases:
             now = 0.0 if round_id == "won" else 2.0

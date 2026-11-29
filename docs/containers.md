@@ -109,6 +109,10 @@ Interactive `play` requires `docker run -it`; forecasts and datasets can keep st
 positions and decision metrics to that same stream. Warnings and errors remain on stderr, and the selected output directory retains
 the JSONL evidence. Standard logging handlers flush each record; both container targets also set `PYTHONUNBUFFERED=1`.
 `--dry-run` uses the same controls and stdout feed in both targets. It reports hypothetical outcomes without submitting orders.
+`auto-bet` also reports numerical starting/current balances, cash change and priced betting averages. `--plots --plot-interval 10`
+refreshes accuracy, balance and betting PNGs plus `session-metrics.json` beneath `OUTPUT/plots/`, with a final flush on normal exit
+or cancellation. The worker uses the same headless renderer in both targets. Keep the output mount writable by the runtime user;
+account report files and new plot directories have private permissions. No player name or bearer identifier is exported.
 The image acceptance probe runs a synthetic winning paper bet with an order transport that fails the check if called.
 
 ## Development

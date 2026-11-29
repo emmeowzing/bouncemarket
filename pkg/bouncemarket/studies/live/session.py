@@ -1,0 +1,238 @@
+"""
+Aggregate observed account and settled betting performance with one eligible pre-close forecast per independent drop.
+"""
+
+from __future__ import annotations
+
+import logging
+import math
+from typing import Literal
+
+from attrs import define, field, frozen
+
+from bouncemarket.game.automation import BettingSummary
+from bouncemarket.learning.fingerprints import motion_fingerprint
+from bouncemarket.studies.live.market import MarketQuote
+from bouncemarket.trajectories.records import Trajectory
+
+__all__ = ["ForecastOutcome", "ForecastSummary", "SessionMetrics", "SessionSample", "SessionSnapshot"]
+
+_LOGGER = logging.getLogger(__name__)
+
+
+@frozen
+class ForecastOutcome:
+    """
+    Bind one independently settled drop to its last observed open-market forecast.
+
+    Attributes:
+        round_id (str): Capture-owned public round identity.
+        settlement_index (int): One-based observed settlement order, including unscored drops.
+        frame (int): Announced causal frame of the selected pre-close forecast.
+        probability_right (float): Probability committed before settlement.
+        outcome_right (bool): Independently observed right-side result.
+        correct (bool): Whether the probability's half-threshold pick matched that result.
+        brier_score (float): Squared probability error for this one drop.
+    """
+
+    round_id: str
+    settlement_index: int
+    frame: int
+    probability_right: float
+    outcome_right: bool
+    correct: bool
+    brier_score: float
+
+
+@frozen
+class ForecastSummary:
+    """
+    Keep descriptive session accuracy separate from filtered betting win rate.
+
+    Attributes:
+        settled_rounds (int): Distinct observed market settlements.
+        scored_rounds (int): Complete, non-training drops with an observed open-market forecast.
+        accuracy (float | None): Correct selected forecasts divided by scored drops.
+        brier_score (float | None): Mean squared probability error, one selected forecast per scored drop.
+        incomplete_rounds (int): Settled drops whose motion cannot support training-overlap exclusion.
+        training_overlap_rounds (int): Complete drops excluded by a known training identity or motion fingerprint.
+        missing_forecast_rounds (int): Otherwise eligible drops without a committed open-market forecast.
+    """
+
+    settled_rounds: int
+    scored_rounds: int
+    accuracy: float | None
+    brier_score: float | None
+    incomplete_rounds: int
+    training_overlap_rounds: int
+    missing_forecast_rounds: int
+
+
+@frozen
+class SessionSample:
+    """
+    Freeze one changed state for numerical reports and background plot rendering.
+
+    Attributes:
+        elapsed_seconds (float): Caller-supplied monotonic session time.
+        forecast (ForecastSummary): Independent-drop model evidence available at this time.
+        betting (BettingSummary): Live or hypothetical counts, account cash and attributable settled returns.
+    """
+
+    elapsed_seconds: float
+    forecast: ForecastSummary
+    betting: BettingSummary
+
+
+@frozen
+class SessionSnapshot:
+    """
+    Own immutable plot inputs without exposing a model, client, account name or credential to the worker.
+
+    Attributes:
+        mode (Literal["live", "dry-run"]): Explicit live or dry-run execution mode.
+        model_sha256 (str): Original fixed-model artifact digest, or empty for a synthetic method.
+        samples (tuple[SessionSample, ...]): Complete changed-state history in monotonic receipt order.
+        forecasts (tuple[ForecastOutcome, ...]): One last observed open-market forecast per scored independent drop.
+    """
+
+    mode: Literal["live", "dry-run"]
+    model_sha256: str
+    samples: tuple[SessionSample, ...]
+    forecasts: tuple[ForecastOutcome, ...]
+
+
+@define
+class SessionMetrics:
+    """
+    Accumulate session evidence without I/O, refitting or retrospective prediction.
+
+    Attributes:
+        training_ids (tuple[str, ...]): Fixed method's original training identities.
+        training_fingerprints (tuple[str, ...]): Fixed method's original motion bindings.
+        model_sha256 (str): Exact original fixed-model digest.
+    """
+
+    training_ids: tuple[str, ...]
+    training_fingerprints: tuple[str, ...]
+    model_sha256: str
+    _pending: dict[str, MarketQuote] = field(factory=dict, init=False, repr=False)
+    _settled: set[str] = field(factory=set, init=False, repr=False)
+    _forecasts: list[ForecastOutcome] = field(factory=list, init=False, repr=False)
+    _samples: list[SessionSample] = field(factory=list, init=False, repr=False)
+    _incomplete: int = field(default=0, init=False)
+    _overlap: int = field(default=0, init=False)
+    _missing: int = field(default=0, init=False)
+    _last_seconds: float | None = field(default=None, init=False)
+
+    def observe(self, quote: MarketQuote) -> None:
+        """
+        Retain only a newly announced open-market forecast without consulting any outcome.
+
+        Args:
+            quote (MarketQuote): Already committed public quote from the fixed method.
+
+        Returns:
+            None: Replaces an older cutoff only while the same drop remains unsettled and its market is open.
+        """
+        previous = self._pending.get(quote.round_id)
+        if quote.betting_open and quote.round_id not in self._settled and (previous is None or quote.frame > previous.frame):
+            self._pending[quote.round_id] = quote
+
+    def settle(self, trajectory: Trajectory) -> None:
+        """
+        Score one last observed pre-close forecast after independent settlement and training-overlap exclusion.
+
+        Args:
+            trajectory (Trajectory): Newly settled public round; incomplete motion is counted but not scored.
+
+        Returns:
+            None: Adds at most one independent model observation and emits its running descriptive metrics.
+
+        Raises:
+            ValueError: If a supplied round has no independently observed new result.
+        """
+        if not trajectory.result_added or trajectory.outcome is None:
+            raise ValueError("Session accuracy requires an independently observed market result")
+        if trajectory.round_id in self._settled:
+            return
+        self._settled.add(trajectory.round_id)
+        quote = self._pending.pop(trajectory.round_id, None)
+
+        # Full motion supports the same training-overlap exclusion used by retained live studies.
+        if not trajectory.complete:
+            self._incomplete += 1
+        elif trajectory.round_id in self.training_ids or motion_fingerprint(trajectory) in self.training_fingerprints:
+            self._overlap += 1
+        elif quote is None:
+            self._missing += 1
+        else:
+            truth = trajectory.outcome == "right"
+            self._forecasts.append(
+                ForecastOutcome(
+                    trajectory.round_id,
+                    len(self._settled),
+                    quote.frame,
+                    quote.probability_right,
+                    truth,
+                    (quote.probability_right >= 0.5) == truth,
+                    (quote.probability_right - int(truth)) ** 2,
+                )
+            )
+        summary = self.summary()
+        _LOGGER.info(
+            "Session forecast accuracy: settled_drops=%d scored_drops=%d accuracy=%s brier=%s incomplete=%d training_overlap=%d "
+            "missing_open_forecast=%d selection=last_observed_open_market_forecast_per_drop",
+            summary.settled_rounds,
+            summary.scored_rounds,
+            f"{100 * summary.accuracy:.2f}%" if summary.accuracy is not None else "unavailable",
+            f"{summary.brier_score:.6f}" if summary.brier_score is not None else "unavailable",
+            summary.incomplete_rounds,
+            summary.training_overlap_rounds,
+            summary.missing_forecast_rounds,
+        )
+
+    def summary(self) -> ForecastSummary:
+        """
+        Derive descriptive accuracy from one observation per eligible independent drop.
+
+        Returns:
+            ForecastSummary: Current counts and means, with empty-cohort scores explicitly unavailable.
+        """
+        count = len(self._forecasts)
+        return ForecastSummary(
+            len(self._settled),
+            count,
+            sum(item.correct for item in self._forecasts) / count if count else None,
+            math.fsum(item.brier_score for item in self._forecasts) / count if count else None,
+            self._incomplete,
+            self._overlap,
+            self._missing,
+        )
+
+    def sample(self, betting: BettingSummary, elapsed_seconds: float) -> SessionSnapshot | None:
+        """
+        Freeze changed numerical state without creating a data point for every video frame.
+
+        Args:
+            betting (BettingSummary): Caller-owned immutable current account and betting totals.
+            elapsed_seconds (float): Explicit nonnegative monotonic time since this session began.
+
+        Returns:
+            SessionSnapshot | None: Newly owned immutable changed-state history, or None when only time advanced.
+
+        Raises:
+            ValueError: If the session time is nonfinite, negative or moves backward.
+        """
+        if (
+            not math.isfinite(elapsed_seconds)
+            or elapsed_seconds < 0
+            or (self._last_seconds is not None and elapsed_seconds < self._last_seconds)
+        ):
+            raise ValueError("Session metrics require finite nonnegative monotonic receipt times")
+        self._last_seconds = elapsed_seconds
+        forecast = self.summary()
+        if self._samples and self._samples[-1].betting == betting and self._samples[-1].forecast == forecast:
+            return None
+        self._samples.append(SessionSample(elapsed_seconds, forecast, betting))
+        return SessionSnapshot(betting.mode, self.model_sha256, tuple(self._samples), tuple(self._forecasts))

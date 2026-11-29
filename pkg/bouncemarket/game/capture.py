@@ -12,6 +12,7 @@ from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
 
+from bouncemarket.game.account import AccountState
 from bouncemarket.game.board import fetch_board
 from bouncemarket.game.client import watch_game
 from bouncemarket.game.models import GameState, PlayerConfig
@@ -35,6 +36,7 @@ def capture_rounds(
     on_market: Callable[[Trajectory, int, GameState], None] | None = None,
     on_retire: Callable[[str], None] | None = None,
     on_result: Callable[[Trajectory], None] | None = None,
+    on_account: Callable[[AccountState], None] | None = None,
 ) -> int:
     """
     Retain complete launch-to-settlement examples and preserve an interrupted final path.
@@ -51,6 +53,7 @@ def capture_rounds(
             including abandoned/interrupted rounds. Retirement does not establish settlement or successful disk publication.
         on_result (Callable[[Trajectory], None] | None): Optional observer of a newly published market result after the round is saved,
             including incomplete motion; absence of a result never produces a callback.
+        on_account (Callable[[AccountState], None] | None): Explicit numerical account observer, separate from saved motion.
 
     Returns:
         int: Number of complete examples saved by this invocation.
@@ -98,7 +101,13 @@ def capture_rounds(
 
     _LOGGER.info("Starting capture of %d complete rounds", rounds)
     try:
-        with closing(watch_game(config, events=100000, seconds=seconds)) as stream:
+        # Public capture retains its original filtering unless this caller explicitly requests account metrics.
+        updates = (
+            watch_game(config, events=100000, seconds=seconds, on_account=on_account)
+            if on_account is not None
+            else watch_game(config, events=100000, seconds=seconds)
+        )
+        with closing(updates) as stream:
             for state in stream:
                 pending = tracker.push(state, time.monotonic() - started)
 

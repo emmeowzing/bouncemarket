@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Literal
 
 from attrs import asdict, define, evolve, field, frozen, setters
 
+from bouncemarket.game.account import AccountState, AccountSummary, execution_cost
 from bouncemarket.game.client import buy_share
 from bouncemarket.learning.inference import predict_probability
 from bouncemarket.studies.live.predictors import ForecastMethod
@@ -24,7 +25,7 @@ if TYPE_CHECKING:
     from bouncemarket.learning.network import PathClassifier
     from bouncemarket.trajectories.records import Trajectory
 
-__all__ = ["AutomaticBuyer", "BettingSummary", "HypotheticalResults", "PurchasePolicy"]
+__all__ = ["AutomaticBuyer", "BettingPerformance", "BettingSummary", "HypotheticalResults", "PurchasePolicy"]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -61,8 +62,8 @@ class PurchasePolicy:
             raise ValueError("--shares-per-round must be an integer of at least 1")
         if not math.isfinite(self.bet_interval) or self.bet_interval < 0:
             raise ValueError("--bet-interval must be a finite number of seconds at least 0")
-        if not math.isfinite(self.max_share_price) or not 0 <= self.max_share_price <= 1:
-            raise ValueError("--max-share-price must be a finite quoted price between 0 and 1 game point")
+        if not math.isfinite(self.max_share_price) or self.max_share_price < 0:
+            raise ValueError("--max-share-price must be a finite quoted price of at least 0 game points")
         if not math.isfinite(self.min_win_probability) or not 0 <= self.min_win_probability <= 1:
             raise ValueError("--min-win-probability must be a finite probability between 0 and 1")
 
@@ -92,6 +93,40 @@ class HypotheticalResults:
 
 
 @frozen
+class BettingPerformance:
+    """
+    Describe settled shares with explicit cost coverage and a named pricing basis.
+
+    Attributes:
+        basis (Literal["execution", "quoted"]): Reconciled server charges for live bets or observed quotes for hypothetical shares.
+        settled_orders (int): Accepted or simulated shares with an independently observed outcome.
+        win_rate (float | None): Winning-share fraction, unavailable before the first settlement.
+        priced_settled_orders (int): Settled shares whose charge is known under this pricing basis.
+        unpriced_settled_orders (int): Settled shares without an attributable execution charge.
+        spent_points (float | None): Total settled-share costs, unavailable when any settled charge is unknown.
+        payout_points (int): One-point payouts for the invocation's known winning shares.
+        settled_net_points (float | None): Payouts minus settled costs, unavailable when any settled charge is unknown.
+        average_net_points (float | None): Net points per settled share with complete cost coverage.
+        average_win_points (float | None): Mean net gain per winning share when all winning costs are known.
+        average_loss_points (float | None): Mean signed net loss per losing share when all losing costs are known.
+        return_on_cost (float | None): Settled net divided by settled cost when costs are complete and positive.
+    """
+
+    basis: Literal["execution", "quoted"]
+    settled_orders: int
+    win_rate: float | None
+    priced_settled_orders: int
+    unpriced_settled_orders: int
+    spent_points: float | None
+    payout_points: int
+    settled_net_points: float | None
+    average_net_points: float | None
+    average_win_points: float | None
+    average_loss_points: float | None
+    return_on_cost: float | None
+
+
+@frozen
 class BettingSummary:
     """
     Separate confirmed results from attempted orders whose acceptance or settlement is unresolved.
@@ -106,6 +141,8 @@ class BettingSummary:
         worst_case_points_reserved (int): One full game point retained per live attempt; zero for dry-run.
         mode (Literal["live", "dry-run"]): Explicit execution mode for this invocation.
         hypothetical (HypotheticalResults | None): Paper share counts and quote-based outcomes, present only in dry-run mode.
+        account (AccountSummary | None): Requested numerical account observations, separate from attributable bot returns.
+        performance (BettingPerformance | None): Settled-share win rate, cost coverage and average/net returns.
     """
 
     order_attempts: int
@@ -117,6 +154,8 @@ class BettingSummary:
     worst_case_points_reserved: int
     mode: Literal["live", "dry-run"] = "live"
     hypothetical: HypotheticalResults | None = None
+    account: AccountSummary | None = None
+    performance: BettingPerformance | None = None
 
 
 @frozen
@@ -132,6 +171,7 @@ class _BetRecord:
         accepted (bool): Whether the server confirmed acceptance.
         outcome (Literal["left", "right"] | None): Newly observed market result, absent until settlement.
         simulated (bool): Whether the share is a hypothetical quote-based purchase with no server request.
+        execution_cost (float | None): Charge reconciled from one-share holdings, spending and cash changes in the accepted response.
     """
 
     attempt: int
@@ -141,6 +181,7 @@ class _BetRecord:
     accepted: bool = False
     outcome: Literal["left", "right"] | None = None
     simulated: bool = False
+    execution_cost: float | None = None
 
 
 @define
@@ -160,6 +201,7 @@ class AutomaticBuyer:
         policy (PurchasePolicy): Fixed quantity, spacing, observed-price and modeled-probability controls.
         clock (Callable[[], float] | None): Injected monotonic clock sampled after inference, required for positive bet_interval.
         dry_run (bool): Fixed invocation mode that simulates quote-based purchases and outcomes without calling the order transport.
+        require_account (bool): Wait for an initial numerical account snapshot before live orders; standalone callers may opt out.
     """
 
     config: PlayerConfig = field(repr=False)
@@ -173,11 +215,18 @@ class AutomaticBuyer:
     policy: PurchasePolicy = field(factory=PurchasePolicy, kw_only=True)
     clock: Callable[[], float] | None = field(default=None, kw_only=True, repr=False)
     dry_run: bool = field(default=False, kw_only=True, on_setattr=setters.frozen)
+    require_account: bool = field(default=False, kw_only=True)
 
     # Derive totals from immutable attempt states so interruption cannot split updates to separate counters.
     _bets: dict[str, tuple[_BetRecord, ...]] = field(factory=dict, init=False, repr=False)
     _last_purchase_finished_seconds: float | None = field(default=None, init=False, repr=False)
     _first_decision_seconds: float | None = field(default=None, init=False, repr=False)
+    _account: AccountState | None = field(default=None, init=False, repr=False)
+    _starting_points: float | None = field(default=None, init=False, repr=False)
+    _account_updates: int = field(default=0, init=False, repr=False)
+    _account_source: Literal["stream", "order_response"] = field(default="stream", init=False)
+    _receipt_account: AccountState | None = field(default=None, init=False, repr=False)
+    _receipt_round: str | None = field(default=None, init=False, repr=False)
 
     def __attrs_post_init__(self) -> None:
         """
@@ -215,6 +264,43 @@ class AutomaticBuyer:
             self.policy.min_win_probability,
             self.minimum_edge,
         )
+        if self.require_account and not self.dry_run:
+            _LOGGER.info("Waiting for the initial server account balance before live purchases")
+
+    def observe_account(self, state: AccountState, *, source: Literal["stream", "order_response"] = "stream") -> None:
+        """
+        Log requested numerical account changes without retaining identifiers or raw private events.
+
+        Args:
+            state (AccountState): Validated numeric server snapshot, independently owned by this invocation.
+            source (Literal["stream", "order_response"]): Actual transport that supplied the observation.
+
+        Returns:
+            None: Retains the first pre-order cash baseline and latest received state; identical values do not produce repeated logs.
+        """
+        if self._account == state:
+            return
+        if self._account is None and self.orders == 0:
+            self._starting_points = state.points
+        self._account = state
+        self._account_source = source
+        self._account_updates += 1
+        summary = self._account_summary()
+        assert summary is not None
+        self._record({"event": "account_update", "account": asdict(summary)})
+        _LOGGER.info(
+            "Account points: start=%s current=%.6f change=%s change_percent=%s open_left=%d open_right=%d "
+            "round_spent=%.6f last_round_net=%+.6f source=%s",
+            _number(summary.starting_points),
+            summary.current_points,
+            _number(summary.change_points, signed=True),
+            _number(summary.change_percent, signed=True),
+            summary.left_shares,
+            summary.right_shares,
+            summary.round_spent_points,
+            summary.last_round_net_points,
+            source,
+        )
 
     def observe(self, trajectory: Trajectory, frame: int, state: GameState) -> None:
         """
@@ -251,6 +337,9 @@ class AutomaticBuyer:
 
         if not state.dropping or not state.betting_open or state.costs is None:
             _LOGGER.debug("Betting decision: wait for an open dropping market with executable costs")
+            return
+        if self.require_account and not self.dry_run and self._account is None:
+            _LOGGER.debug("Betting decision: wait for the initial numerical account snapshot")
             return
         bets = self._bets.get(trajectory.round_id, ())
         if (trajectory.round_id in self.attempted and not bets) or (bets and not bets[-1].accepted and not bets[-1].simulated):
@@ -308,16 +397,21 @@ class AutomaticBuyer:
             round_attempts,
             self.policy.shares_per_round,
         )
+        available = self._account.points if not self.dry_run and self._account is not None else None
         left_qualifies = (
-            left >= self.minimum_edge and costs.left <= self.policy.max_share_price and left_probability >= self.policy.min_win_probability
+            left >= self.minimum_edge
+            and costs.left <= self.policy.max_share_price
+            and left_probability >= self.policy.min_win_probability
+            and (available is None or costs.left <= available)
         )
         right_qualifies = (
             right >= self.minimum_edge
             and costs.right <= self.policy.max_share_price
             and right_probability >= self.policy.min_win_probability
+            and (available is None or costs.right <= available)
         )
         if not left_qualifies and not right_qualifies:
-            _LOGGER.debug("Betting decision: wait; neither side meets all edge, quoted-price and win-probability filters")
+            _LOGGER.debug("Betting decision: wait; neither side meets all edge, quoted-price, win-probability and observed-funds filters")
             return
         # Inference can be slow, so spacing uses the actual attempt clock rather than the earlier observation timestamp.
         now = self.clock() if self.clock is not None else None
@@ -331,11 +425,11 @@ class AutomaticBuyer:
                 _LOGGER.debug("Betting decision: wait; next share is eligible in %.3f seconds", self.policy.bet_interval - elapsed)
                 return
         side: Literal["left", "right"] = "left" if left_qualifies and (not right_qualifies or left > right) else "right"
+        quoted_cost = costs.left if side == "left" else costs.right
 
         # A failed response may follow acceptance; reserve the attempt and full-point budget before any transport effect.
         self.attempted.add(trajectory.round_id)
         self.orders += 1
-        quoted_cost = costs.left if side == "left" else costs.right
         attempt = _BetRecord(self.orders, frame, side, quoted_cost, simulated=self.dry_run)
         self._bets[trajectory.round_id] = (*bets, attempt)
         if self._first_decision_seconds is None:
@@ -379,13 +473,22 @@ class AutomaticBuyer:
         if not self.dry_run:
             from bouncemarket.exceptions import GameError
 
+            account_metrics = self.require_account or self._account is not None
+            before = self._receipt_account if self._receipt_round == trajectory.round_id else self._account
             try:
-                buy_share(self.config, side)
+                receipt = buy_share(self.config, side, account_metrics=True) if account_metrics else buy_share(self.config, side)
             except GameError:
                 self._record(dict(event, event="order_failed_or_unknown"))
                 _LOGGER.error("Bet failed or outcome unknown: round=%s side=%s; reservation retained", trajectory.round_id, side)
                 raise
-            self._bets[trajectory.round_id] = (*bets, evolve(attempt, accepted=True))
+            charge = execution_cost(before, receipt, side) if account_metrics and receipt is not None else None
+            self._bets[trajectory.round_id] = (*bets, evolve(attempt, accepted=True, execution_cost=charge))
+            event["execution_cost"] = charge
+            if account_metrics and receipt is not None:
+                self._receipt_account = receipt
+                self._receipt_round = trajectory.round_id
+                self.observe_account(receipt, source="order_response")
+            _LOGGER.info("Bet charge: share_attempt=%d execution_cost=%s quoted_cost=%.6f", self.orders, _number(charge), quoted_cost)
         if self.clock is not None:
             # Start the cooldown after request completion, including any slow journal, logging or transport work.
             finished = self.clock()
@@ -443,6 +546,8 @@ class AutomaticBuyer:
                     "outcome": trajectory.outcome,
                     "won": won,
                     "quoted_cost": bet.quoted_cost,
+                    "execution_cost": bet.execution_cost,
+                    "execution_net_points": int(won) - bet.execution_cost if bet.execution_cost is not None else None,
                     "wins": paper.wins if paper is not None else summary.wins,
                     "losses": paper.losses if paper is not None else summary.losses,
                     "quoted_net_points": (int(won) - bet.quoted_cost) if bet.simulated else None,
@@ -466,17 +571,21 @@ class AutomaticBuyer:
                 )
                 continue
             _LOGGER.info(
-                "Bet result: round=%s share_attempt=%d side=%s outcome=%s result=%s quoted_cost=%.6f wins=%d losses=%d unsettled=%d",
+                "Bet result: round=%s share_attempt=%d side=%s outcome=%s result=%s quoted_cost=%.6f execution_cost=%s "
+                "net_points=%s wins=%d losses=%d unsettled=%d",
                 trajectory.round_id,
                 bet.attempt,
                 bet.side,
                 trajectory.outcome,
                 "WON" if won else "LOST",
                 bet.quoted_cost,
+                _number(bet.execution_cost),
+                _number(int(won) - bet.execution_cost if bet.execution_cost is not None else None, signed=True),
                 summary.wins,
                 summary.losses,
                 summary.unsettled_orders,
             )
+        self._log_performance(summary)
 
     def summary(self) -> BettingSummary:
         """
@@ -497,7 +606,9 @@ class AutomaticBuyer:
                 self.orders,
                 math.fsum(int(bet.outcome == bet.side) - bet.quoted_cost for bet in simulated if bet.outcome is not None),
             )
-            return BettingSummary(0, 0, 0, 0, 0, 0, 0, mode="dry-run", hypothetical=paper)
+            return BettingSummary(
+                0, 0, 0, 0, 0, 0, 0, mode="dry-run", hypothetical=paper, account=self._account_summary(), performance=self._performance()
+            )
         return BettingSummary(
             self.orders,
             len(accepted),
@@ -506,6 +617,112 @@ class AutomaticBuyer:
             sum(bet.outcome is not None and bet.outcome != bet.side for bet in accepted),
             sum(bet.outcome is None for bet in accepted),
             self.orders,
+            account=self._account_summary(),
+            performance=self._performance(),
+        )
+
+    def _account_summary(self) -> AccountSummary | None:
+        """
+        Derive latest observed cash and holdings without attributing all account activity to this bot.
+
+        Returns:
+            AccountSummary | None: Numerical account observations, unavailable before the first valid snapshot.
+        """
+        if self._account is None:
+            return None
+        state = self._account
+        change = state.points - self._starting_points if self._starting_points is not None else None
+        percent = change / self._starting_points * 100 if change is not None and self._starting_points else None
+        if percent is not None and not math.isfinite(percent):
+            percent = None
+        return AccountSummary(
+            self._starting_points,
+            state.points,
+            change,
+            percent,
+            state.shares.left,
+            state.shares.right,
+            state.spent,
+            state.last_won,
+            self._account_updates,
+            self._account_source,
+        )
+
+    def _performance(self) -> BettingPerformance:
+        """
+        Compute settled-share returns using reconciled charges or explicitly hypothetical quotes.
+
+        Returns:
+            BettingPerformance: Win rate and complete-coverage cost/return metrics, preserving unknown execution charges.
+        """
+        settled = tuple(bet for bets in self._bets.values() for bet in bets if (bet.accepted or bet.simulated) and bet.outcome is not None)
+        wins = tuple(bet for bet in settled if bet.outcome == bet.side)
+        losses = tuple(bet for bet in settled if bet.outcome != bet.side)
+        costs = tuple(bet.quoted_cost if bet.simulated else bet.execution_cost for bet in settled)
+        known = tuple(cost for cost in costs if cost is not None)
+        spent = math.fsum(known) if len(known) == len(settled) else None
+        net = len(wins) - spent if spent is not None else None
+        return_on_cost = net / spent if net is not None and spent else None
+        if return_on_cost is not None and not math.isfinite(return_on_cost):
+            return_on_cost = None
+
+        def average(bets: tuple[_BetRecord, ...], *, won: bool) -> float | None:
+            """
+            Average a result class only when every share in that class has a known charge.
+
+            Args:
+                bets (tuple[_BetRecord, ...]): Settled shares with the same win/loss result.
+                won (bool): Whether each share receives the one-point winning payout.
+
+            Returns:
+                float | None: Signed mean net points, or unavailable for an empty or incompletely priced class.
+            """
+            values = tuple(bet.quoted_cost if bet.simulated else bet.execution_cost for bet in bets)
+            priced = tuple(value for value in values if value is not None)
+            return int(won) - math.fsum(priced) / len(bets) if bets and len(priced) == len(bets) else None
+
+        return BettingPerformance(
+            "quoted" if self.dry_run else "execution",
+            len(settled),
+            len(wins) / len(settled) if settled else None,
+            len(known),
+            len(settled) - len(known),
+            spent,
+            len(wins),
+            net,
+            net / len(settled) if net is not None and settled else None,
+            average(wins, won=True),
+            average(losses, won=False),
+            return_on_cost,
+        )
+
+    def _log_performance(self, summary: BettingSummary) -> None:
+        """
+        Emit running win rate and attributable averages without substituting quotes for missing live charges.
+
+        Args:
+            summary (BettingSummary): Previously derived immutable totals.
+
+        Returns:
+            None: Logs numerical performance and its cost coverage on the configured progress stream.
+        """
+        performance = summary.performance
+        if performance is None:
+            return
+        _LOGGER.info(
+            "%s performance: settled=%d win_rate=%s net_points=%s average_per_bet=%s average_win=%s average_loss=%s "
+            "return_on_cost=%s priced_settled=%d/%d basis=%s",
+            "Hypothetical" if self.dry_run else "Betting",
+            performance.settled_orders,
+            _number(100 * performance.win_rate if performance.win_rate is not None else None, suffix="%"),
+            _number(performance.settled_net_points, signed=True),
+            _number(performance.average_net_points, signed=True),
+            _number(performance.average_win_points, signed=True),
+            _number(performance.average_loss_points, signed=True),
+            _number(100 * performance.return_on_cost if performance.return_on_cost is not None else None, suffix="%"),
+            performance.priced_settled_orders,
+            performance.settled_orders,
+            performance.basis,
         )
 
     def report(self) -> BettingSummary:
@@ -517,6 +734,7 @@ class AutomaticBuyer:
         """
         summary = self.summary()
         self._record({"event": "automation_summary", **asdict(summary)})
+        self._log_performance(summary)
         if summary.hypothetical is not None:
             paper = summary.hypothetical
             _LOGGER.info(
@@ -544,10 +762,10 @@ class AutomaticBuyer:
 
     def _record(self, event: dict[str, object]) -> None:
         """
-        Flush one bounded public decision event without changing caller-owned evidence.
+        Flush one bounded decision or explicitly requested numerical account event.
 
         Args:
-            event (dict[str, object]): Public quote, decision and attempt metadata only.
+            event (dict[str, object]): Decision, attempt or numeric account metrics, never names, credentials or raw private payloads.
 
         Returns:
             None: Appends and flushes the event when an explicit audit stream was supplied.
@@ -555,3 +773,20 @@ class AutomaticBuyer:
         if self.stream is not None:
             self.stream.write(json.dumps(event, allow_nan=False) + "\n")
             self.stream.flush()
+
+
+def _number(value: float | None, *, signed: bool = False, suffix: str = "") -> str:
+    """
+    Format available numerical metrics while keeping missing values explicit.
+
+    Args:
+        value (float | None): Finite metric or unavailable evidence.
+        signed (bool): Whether to include an explicit positive sign.
+        suffix (str): Fixed unit suffix supplied by this module.
+
+    Returns:
+        str: Six-decimal value with optional sign/unit, or the word unavailable.
+    """
+    if value is None:
+        return "unavailable"
+    return (f"{value:+.6f}" if signed else f"{value:.6f}") + suffix

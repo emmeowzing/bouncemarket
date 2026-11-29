@@ -56,6 +56,16 @@ filters. The price ceiling applies to observed quotes. Keep `--max-orders` and `
 INFO bet actions and settled win/loss totals stream to stdout; root `--debug` adds
 causal positions and decision metrics there. Keep warnings/errors on stderr, preserve the JSONL evidence and unresolved outcomes,
 and never present decision-time quotes as actual account profit. Containers use the same streams without a TTY.
+`auto-bet` waits for an initial numerical account snapshot before live orders and reports starting/current cash, cash change, share
+win rate and priced gain/loss averages. Its requested account projection retains only points, shares, spent and last_won; discard
+names, bearer identifiers and raw private events. Public capture/watch and default programmatic collection retain their public-only
+behavior. Attribute execution costs only when one-share holdings, cash and spending agree; preserve unknown costs and concurrent
+activity separately. Account cash change includes unresolved exposure and other account activity.
+`--max-share-price` accepts any finite nonnegative filter value, including 2.0; quotes retain the observed game contract.
+`--plots --plot-interval 10` coalesces background exports of accuracy, account cash and betting PNGs under the private session's
+`plots/` directory, then flushes and joins on exit or cancellation. Score one last observed open-market forecast per complete
+non-training drop, keep share win rate distinct, and preserve the numerical receipt and missing cost coverage. Do not open generated
+images automatically. See [live session metrics](docs/research.md#live-session-metrics-and-plots).
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.

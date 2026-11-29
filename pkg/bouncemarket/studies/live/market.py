@@ -68,7 +68,7 @@ class MarketRecorder:
     model: PathClassifier | ForecastMethod
     stream: TextIO = field(repr=False)
 
-    def observe(self, trajectory: Trajectory, frame: int, state: GameState) -> None:
+    def observe(self, trajectory: Trajectory, frame: int, state: GameState) -> MarketQuote | None:
         """
         Compare probability with executable cost only while the actual market is open.
 
@@ -78,7 +78,7 @@ class MarketRecorder:
             state (GameState): Same update's public prices, one-share costs and admission status.
 
         Returns:
-            None: Flushes a quote and conditional decision before any later settlement event.
+            MarketQuote | None: Flushed causal quote, or None for a recorded abstention; no later outcome is consulted.
         """
         if isinstance(self.model, ForecastMethod):
             value = self.model.predict(trajectory, frame)
@@ -100,7 +100,7 @@ class MarketRecorder:
                 + "\n"
             )
             self.stream.flush()
-            return
+            return None
         left_cost = state.costs.left if state.costs is not None else None
         right_cost = state.costs.right if state.costs is not None else None
         pick = None
@@ -130,6 +130,7 @@ class MarketRecorder:
             event["operational_upper_right"] = value.upper
         self.stream.write(json.dumps(event, allow_nan=False) + "\n")
         self.stream.flush()
+        return quote
 
     def settle(self, trajectory: Trajectory) -> None:
         """

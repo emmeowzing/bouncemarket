@@ -88,6 +88,8 @@ def automation_logging_check(command: list[str]) -> None:
     help_text = run([*command, "auto-bet", "--help"])
     for flag in (
         "--dry-run",
+        "--plots",
+        "--plot-interval",
         "--max-shares",
         "--shares-per-round",
         "--bet-interval",

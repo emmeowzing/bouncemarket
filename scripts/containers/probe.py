@@ -6,10 +6,12 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import logging
 import os
 import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 
@@ -21,10 +23,14 @@ def check_hypothetical_orders() -> None:
         None: Requires one simulated winning share, quote-based net points and zero live order reservations.
     """
     from attrs import evolve
+    from bouncemarket.game.account import parse_account
     from bouncemarket.game.automation import AutomaticBuyer
     from bouncemarket.game.layout import canonical_board
     from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
+    from bouncemarket.studies.live.market import MarketQuote
+    from bouncemarket.studies.live.plotting import SessionPlotter
     from bouncemarket.studies.live.predictors import ForecastMethod, ForecastValue
+    from bouncemarket.studies.live.session import SessionMetrics
     from bouncemarket.trajectories.records import Sample, Trajectory
 
     logging.info("Checking dry-run purchase and settlement without order transport")
@@ -43,9 +49,19 @@ def check_hypothetical_orders() -> None:
     method = ForecastMethod("paper", lambda path, frame: ForecastValue(0.9), (), (), "synthetic", "", "Synthetic dry-run probe")
     player = PlayerConfig("https://example.test", "00000000-0000-4000-8000-000000000001")
     buyer = AutomaticBuyer(player, method, max_orders=2, max_points=10000, dry_run=True)
+    buyer.observe_account(
+        parse_account(
+            json.dumps(
+                {"points": 10, "shares": {"left": 0, "right": 0}, "spent": 0, "last_won": 0, "name": "synthetic-private-name"}
+            ).encode()
+        )
+    )
+    metrics = SessionMetrics((), (), "synthetic")
+    metrics.observe(MarketQuote(trajectory.round_id, 1, 1 / 60, 1 / 60, 0.9, 0.4, 0.6, 0.4, 0.6, True, "right"))
     with patch("bouncemarket.game.automation.buy_share", side_effect=AssertionError("Dry-run reached order transport")) as submit:
         buyer.observe(prefix, 1, GameState(True, True, MarketPrices(0.4, 0.6), costs=MarketPrices(0.4, 0.6)))
         buyer.settle(trajectory)
+        metrics.settle(trajectory)
         result = buyer.report()
         submit.assert_not_called()
     assert result.order_attempts == result.accepted_orders == result.worst_case_points_reserved == 0
@@ -53,6 +69,18 @@ def check_hypothetical_orders() -> None:
     assert result.hypothetical.simulated_shares == result.hypothetical.wins == 1
     assert result.hypothetical.losses == result.hypothetical.unsettled_shares == 0
     assert abs(result.hypothetical.settled_net_points - 0.4) < 1e-12
+    assert result.account is not None and result.account.current_points == 10
+    assert result.performance is not None and result.performance.basis == "quoted"
+    snapshot = metrics.sample(result, 1.0)
+    assert snapshot is not None and snapshot.samples[-1].forecast.scored_rounds == 1
+    with TemporaryDirectory(prefix="bouncemarket-paper-plots-") as directory:
+        destination = Path(directory) / "plots"
+        with SessionPlotter(destination, 10.0, lambda: 0.0) as plotter:
+            plotter.request(snapshot)
+        receipt = json.loads((destination / "session-metrics.json").read_text())
+        assert set(receipt["artifacts"]) == {"accuracy.png", "balance.png", "betting.png"}
+        assert all((destination / name).is_file() for name in receipt["artifacts"])
+        assert "synthetic-private-name" not in json.dumps(receipt)
     logging.info("Verified simulated win, quoted point result and zero live order calls")
 
 

@@ -350,7 +350,7 @@ def test_share_qualification_filters_each_side(
         (lambda: PurchasePolicy(shares_per_round=0), "--shares-per-round"),
         (lambda: PurchasePolicy(bet_interval=-1), "--bet-interval"),
         (lambda: PurchasePolicy(bet_interval=float("inf")), "--bet-interval"),
-        (lambda: PurchasePolicy(max_share_price=1.1), "--max-share-price"),
+        (lambda: PurchasePolicy(max_share_price=-0.1), "--max-share-price"),
         (lambda: PurchasePolicy(max_share_price=float("nan")), "--max-share-price"),
         (lambda: PurchasePolicy(min_win_probability=-0.1), "--min-win-probability"),
         (lambda: PurchasePolicy(min_win_probability=float("inf")), "--min-win-probability"),

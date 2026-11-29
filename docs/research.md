@@ -605,12 +605,14 @@ single-share attempts across the whole invocation. `--max-orders` and `--minimum
 | `--max-points`          | Required    | Worst-case point reservation; each attempt consumes one full point.                                                       |
 | `--shares-per-round`    | `1`         | Maximum share attempts in each drop. Values above one allow repeated purchases on fresh frames.                           |
 | `--bet-interval`        | `0` seconds | Minimum cooldown after an accepted request finishes, measured with a monotonic clock after inference.                     |
-| `--max-share-price`     | `1` point   | Selected side's currently observed one-share cost must be at or below this value.                                         |
+| `--max-share-price`     | `1` point   | Finite nonnegative quote ceiling without an upper limit; the chosen side's observed cost must be at or below it.          |
 | `--min-win-probability` | `0`         | Selected side's modeled win probability must reach this floor. Supplied conditional bounds use the lower win probability. |
 | `--min-edge`            | `0.05`      | Selected side's modeled win probability minus its observed cost must reach this threshold.                                |
 
 Each purchase is one share. The bot rechecks all filters against each fresh frame; it never queues a batch against an old quote.
-It selects the highest-edge side among those meeting every filter. When a conditional interval is supplied, right uses its lower bound
+It selects the highest-edge side among those meeting every filter, including available observed cash for live orders.
+Live automation waits for its initial numerical account snapshot before placing an order.
+When a conditional interval is supplied, right uses its lower bound
 and left uses one minus its upper bound. A failed or uncertain attempt blocks further purchases in that drop, including when repeat
 purchases were configured. The run also stops as soon as a transport failure propagates.
 
@@ -619,7 +621,9 @@ qualification rules. Its INFO feed labels every purchase and settled result as h
 counts under `hypothetical`; real order attempts, accepted orders and real point reservations remain zero. `settled_net_points` sums
 one point for each winning simulated share minus the observed quote cost for every settled simulated share. Pending shares stay
 unsettled and do not contribute to that net figure. This model does not include execution-price changes, market impact or actual
-account balances. Pass the same flags shown below with `--dry-run` to explore a policy before placing orders.
+account effects. The configured point cap supplies the paper budget; actual account cash is reported separately and does not
+constrain hypothetical purchases.
+Pass the same flags shown below with `--dry-run` to explore a policy before placing orders.
 
 For example, these optional controls allow up to five qualifying shares per drop, spaced by at least one second, within a 100-share run:
 
@@ -628,16 +632,59 @@ poetry run bouncemarket --debug auto-bet --dry-run \
   --base-url https://bouncemarket.minhanhday.com \
   --max-shares 100 --max-points 100 --shares-per-round 5 --bet-interval 1 \
   --max-share-price 0.6 --min-win-probability 0.7 --min-edge 0.05 \
+  --plots --plot-interval 10 \
   --rounds 20 --seconds 1200 --output build/hypothetical-orders
 ```
 
 INFO messages on stdout report each bet attempt, server acceptance, settled win or loss, and running session totals. Warnings and
 errors use stderr. Accepted bets without an observed settlement remain unsettled; failed or unknown order outcomes are counted separately.
 An observed market result can settle a bet even when a missing launch or motion gap leaves its research trajectory incomplete.
-The same events and final totals are flushed to `automation-events.jsonl`. Quotes are decision-time costs, not confirmed execution charges
-or account-balance changes. Add root `--debug` before `auto-bet` for causal ball positions, probabilities, quote edges, budget use and
+The same events and final totals are flushed to `automation-events.jsonl`. Quotes remain decision-time costs; separately reconciled
+execution charges and observed account balances have their own fields. Add root `--debug` before `auto-bet` for causal positions,
+probabilities, quote edges, budget use and
 reasons for waiting between actions. This feed also works without a TTY in containers.
-The pinned server's one-share cost is capped below one point; execution quotes can move between observation and the request.
+The observed quote contract admits costs from zero through one game point; execution quotes can move before the request.
 The command requires actual one-share quotes, an open market and a positive model edge, and defaults to one attempt per drop.
 `--max-share-price` filters quotes rather than imposing a server-enforced fill-price limit. The command never retries a failed or
 uncertain request. Probabilities and quote edges do not establish profit or calibration.
+
+### Live session metrics and plots
+
+`--max-share-price` is a client-side filter. A value such as `2.0` is accepted and is nonbinding for quotes within the observed
+zero-through-one contract. It does not change the one-share quantity, the game's one-point winning payout or the execution price.
+
+Every `auto-bet` session reports the first observed pre-order balance, latest received balance, cash change and percentage change,
+open share holdings, round spending and the server's previous-round net result. Account updates come from the numerical projection
+of `me` events and explicitly requested accepted-order responses. `watch`, ordinary capture and default programmatic collection
+continue discarding private event payloads.
+
+For owned bets, the feed reports share win rate, average net points per settled share, average winning gain, average signed losing
+return, settled net points and return on settled cost. An execution charge is attributed only when an accepted response agrees with
+one added share, its cash deduction and its cumulative-spending increase. The next same-round purchase uses the prior order receipt,
+so a delayed account stream update cannot reprice it. Concurrent activity, missing receipts or inconsistent transitions leave the
+charge unavailable. `priced_settled_orders` exposes that coverage; missing charges are never replaced with quotes.
+
+Account cash change includes spending on unresolved positions and any other activity on the same account. It differs from the
+bot's settled net return. `last_round_net_points` is the server's whole-account round result. Hypothetical averages use quotes,
+carry `basis: quoted` and never change actual account cash.
+
+Add `--plots` to export three refreshed figures while the session runs:
+
+| File under `OUTPUT/plots/` | Evidence                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `accuracy.png`             | Cumulative model accuracy and Brier score, one last observed open-market forecast per complete non-training drop. |
+| `balance.png`              | Starting/current server cash, cash change and separately attributable settled bot net points.                     |
+| `betting.png`              | Wins, losses, pending/unknown shares, share win rate, average gains/losses and return on settled cost.            |
+| `session-metrics.json`     | Complete changed-state history, selected forecasts, account/return metrics, palette binding and figure digests.   |
+
+`--plot-interval` defaults to 10 seconds and accepts any finite interval of at least one second. One background worker coalesces
+pending snapshots, so rendering does not block inference or order transport. Normal exit or Ctrl+C flushes the latest state and joins
+the worker. Each PNG is replaced atomically; the matching numerical receipt is published last. An empty cohort is shown as awaiting
+evidence. Current score error bars use the existing per-curve sequential bounds; they do not jointly cover every metric or predict
+future-run accuracy. Multiple shares in one drop share an outcome, so betting win rate is separate from independent-drop accuracy.
+
+The command stores requested numerical account metrics in stdout, the owner-readable `automation-events.jsonl` and optional plot
+exports. It discards account names, bearer identifiers and all other private fields. New session/plot directories are owner-only;
+the CLI does not upload these outputs or automatically delete them. They remain local until their owner removes the output
+directory. Review numerical account information before sharing plots or reports. A directory named `dry-run-*` does not select
+hypothetical mode; the `--dry-run` flag does.

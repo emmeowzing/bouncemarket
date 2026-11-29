@@ -112,6 +112,8 @@ pass `--model` to select another safe JSON export. `live-test` records forecasts
 requires both `--max-shares` and `--max-points`, defaults to one share per drop and reserves a full point per attempt.
 Configure repeat purchases, spacing, quoted-price ceilings and probability/edge thresholds through the linked guide.
 Add `--dry-run` to simulate purchases and report hypothetical outcomes at observed quotes without placing orders.
+Live sessions report starting/current points, cash change, share win rate and average gains/losses from reconciled execution charges.
+Add `--plots --plot-interval 10` for refreshed accuracy, balance and betting PNGs under the session's `plots/` directory.
 See [staged learning and bounded automation](docs/research.md#staged-live-learning-and-portable-defaults) for the complete commands.
 
 Collect 100 independent drops, with optional plots rendered after collection:
