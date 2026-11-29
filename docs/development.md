@@ -57,6 +57,14 @@ and supplies synthetic event payloads. `--debug` enables its detailed audit log 
 Tests exercise malformed input, arbitrary SSE chunk boundaries, private-event filtering, timeout behavior, ownership,
 uncertain order outcomes, CPU execution, deterministic seeds, and independent generated evaluation data.
 
+The published-solver regression compares complete serialized traces with the frozen pre-refactor implementation in
+`tests/fixtures/published_solver_reference.py`. Its bytes must match the manifest's fixture hash before the comparison;
+the original source revision and hash remain recorded separately. Only import-group whitespace differs from that source.
+The reference, current solver and zero-output correction run on the same platform, preserving exact state, contact and terminal
+comparisons without numerical tolerances. Historical trace digests remain provenance: Python's
+[math functions use the platform C math library](https://docs.python.org/3.14/library/math.html), so a digest captured on macOS
+is not a portable expectation for Linux. Keep the reference fixture frozen when changing the current solver.
+
 CI pins action commits and shares the lockfile, runtime file, and check runner with local development.
 Quality/build and tests start independently. The final gate requires both producer jobs to succeed.
 No workflow publishes a package, tag, deployment, credential, or generated source commit.

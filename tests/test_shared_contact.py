@@ -25,6 +25,8 @@ from bouncemarket.trajectories.records import Sample, Trajectory
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from tests.fixtures.published_solver_reference import simulate_server as reference_simulate_server
+
 
 def _weights(*, zero: bool = False) -> ContactWeights:
     """
@@ -46,20 +48,27 @@ def _weights(*, zero: bool = False) -> ContactWeights:
 
 def test_zero_weight_control_preserves_previous_complete_trace_bytes() -> None:
     """
-    Compare every retained state, contact and terminal value with the previous committed solver's golden digests.
+    Compare every retained state, contact and terminal byte with the pinned previous solver on the executing runtime.
 
     Returns:
         None: Exact source-compatible arithmetic is preserved across four canonical-board contact paths.
     """
-    controls = json.loads((Path(__file__).parent / "fixtures/published-solver-control.json").read_bytes())
+    fixtures = Path(__file__).parent / "fixtures"
+    controls = json.loads((fixtures / "published-solver-control.json").read_bytes())
+    assert hashlib.sha256((fixtures / "published_solver_reference.py").read_bytes()).hexdigest() == controls["reference_sha256"]
     for record in controls["records"]:
         trace = simulate_server(canonical_board(), record["start_x"], frames=1800)
         data = json.dumps(cattrs.unstructure(trace), sort_keys=True, allow_nan=False).encode()
-        assert hashlib.sha256(data).hexdigest() == record["trace_sha256"]
+        reference = reference_simulate_server(canonical_board(), record["start_x"], frames=1800)
+        expected = json.dumps(cattrs.unstructure(reference), sort_keys=True, allow_nan=False).encode()
+        assert data == expected
+        assert len(trace.contacts) == record["contacts"]
+        assert trace.outcome == record["outcome"]
         corrected = simulate_server(
             canonical_board(), record["start_x"], frames=1800, correction=ContactCorrection("shared", (_weights(zero=True),))
         )
         assert corrected == trace
+        assert json.dumps(cattrs.unstructure(corrected), sort_keys=True, allow_nan=False).encode() == expected
 
 
 def test_native_and_interval_rollouts_resume_and_landing_is_absorbing() -> None:

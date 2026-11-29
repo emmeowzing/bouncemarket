@@ -1,7 +1,10 @@
 {
   "source_revision": "60f2ac3d5e26398166801673e1c68fd0eed5fa67",
   "source_sha256": "3079f2416d08a3dc9a1a69482708db7df4ba16556bcc4a3dc57901a786e306cf",
+  "reference_sha256": "bef4f6723e9c82d51d12d21b1141220a1d6accabc827c5a1424fde886ff0cd82",
+  "reference_normalization": "Import-group whitespace only; the Python AST is unchanged from source_revision.",
   "scope": "Synthetic canonical-board arithmetic regression, before contact and resumable-rollout changes",
+  "comparison": "Compare exact serialized traces against the hash-pinned reference fixture on the executing runtime; historical trace digests are provenance, not portable libm guarantees.",
   "records": [
     {
       "start_x": 40.01,
