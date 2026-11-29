@@ -474,3 +474,54 @@ def test_refinement_input_change_preserves_candidate_but_refuses_final_report(tm
         )
     assert changed and (destination / "candidate.json").is_file()
     assert not (destination / "refinement-report.json").exists()
+
+
+def test_refinement_population_grid_and_multiple_streams_preserve_coverage(tmp_path: Path) -> None:
+    """
+    Exercise explicit work/population choices and multiple recorded streams without replacing the original frozen contact laws.
+
+    Args:
+        tmp_path (Path): Isolated generated original/new evidence and separate event streams.
+
+    Returns:
+        None: Every declared method/population/history case is retained, both streams are bound, and saved results validate.
+    """
+    source, data, events = _refinement_inputs(tmp_path)
+    early, later = tmp_path / "early.jsonl", tmp_path / "later.jsonl"
+    rows: tuple[list[str], list[str]] = ([], [])
+    for line in events.read_text().splitlines():
+        event = json.loads(line)
+        group = 0 if event.get("event") != "quote_forecast" or int(event["quote"]["round_id"].rsplit("-", 1)[1]) < 3 else 1
+        rows[group].append(line + "\n")
+    early.write_text("".join(rows[0]))
+    later.write_text("".join(rows[1]))
+    settings = RefinementSettings(
+        selection_rounds=2,
+        calibration_rounds=2,
+        minimum_confirmation=2,
+        times=(0.5,),
+        primary_seconds=0.5,
+        forecast_seconds=0.001,
+        bootstrap_samples=100,
+        methods=("published-physics",),
+        candidate_counts=(8, 16),
+        history_windows=(6, 30),
+        anchor_policies=("recent-recovery",),
+    )
+    ticks = itertools.count()
+    destination = tmp_path / "population-grid"
+    report = refine_contact_methods(
+        source,
+        (data,),
+        (early, later),
+        destination,
+        settings,
+        source_revision="d" * 40,
+        timestamp=lambda: "2026-11-29T00:00:00+00:00",
+        clock=lambda: next(ticks) * 0.00001,
+    )
+    assert len(report.candidate_methods) == 4
+    assert {key for key in report.inputs_sha256 if key.startswith("market-events-")} == {"market-events-0", "market-events-1"}
+    assert read_refinement_report(destination / "refinement-report.json") == report
+    with pytest.raises(ValueError, match="bounded refinement"):
+        evolve(settings, methods=("published-physics", "native-shallow", "raw-shallow", "selected"), candidate_counts=(4, 8, 16, 64))

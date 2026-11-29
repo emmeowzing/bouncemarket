@@ -185,3 +185,30 @@ Missing/late forecasts retain the same neutral fallback for scoring and their mi
 freeze the selected artifact before confirmation; `refinement-report.json` retains every result and unmet gate. The read-only
 `refinement-results` command rechecks candidate bytes, complete cohort/method/cutoff coverage, metrics and qualification.
 An unsuccessful confirmation is retained; changing a candidate after seeing it needs a separate untouched confirmation cohort.
+
+The optional `--methods`, `--candidates`, `--history-frames`, and `--anchor-policies` flags predeclare a smaller work-allocation grid.
+Their Cartesian product is limited to 16 cases. Omitted population/history flags inherit the prior report's values.
+`--market-events` accepts multiple original streams when `--data` combines capture sessions; all bytes and chronological directory
+order are retained in the specification. Reusing an exposed confirmation cohort makes it development data for later work.
+For a work-allocation comparison, `--methods published-physics native-shallow --candidates 8 16 --history-frames 30 120 --anchor-policies recent-recovery` declares eight cases without refitting weights.
+
+## Current confirmation evidence
+
+The first continuous-announcement refinement used 90 new complete drops: 20 for selection, 10 for calibration, and 60 for
+confirmation. At the three-second cutoff, 58 confirmation drops had an actually observed open market.
+The selected native shallow law has four ReLU hidden units and 17 contact parameters, using incoming normal speed and absolute
+tangent speed. Recent-anchor recovery and point/support calibration were frozen before confirmation.
+
+| Metric at the matched three-second cutoff | Current position classifier | Refined native contact candidate |
+| ----------------------------------------- | --------------------------- | -------------------------------- |
+| Brier, including neutral fallback         | 0.224857                    | 0.242639                         |
+| Classification accuracy                   | 62.1%                       | 51.7%                            |
+| On-time available forecasts               | 58 / 58                     | 52 / 58                          |
+| Full-call 95th-percentile latency         | 1.8 ms                      | 112.5 ms                         |
+
+The paired current-minus-candidate Brier gain was `-0.017782`, with 95-percent interval `[-0.071943, 0.040961]`.
+The candidate failed the score, accuracy, availability, and latency gates, so the packaged default stayed unchanged.
+Its mean unfinished finite support was 83.4 percent. This suggests work allocation as the next test; it does not establish
+that a larger contact network would improve outcomes. The numerical receipt digest is
+`add630c74a00e70b2498fe1bf2a0dfdb112b4743a3d6621e0ed8e7ddad112565`, bound to implementation
+`b9bd352e82e35db5a348ac244bd623d372e2c021`. The account-bearing source stream remains private.

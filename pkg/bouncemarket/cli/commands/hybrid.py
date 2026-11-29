@@ -240,13 +240,17 @@ def _refine(arguments: argparse.Namespace) -> int:
     report = refine_contact_methods(
         arguments.prior_report,
         tuple(arguments.data),
-        arguments.market_events,
+        tuple(arguments.market_events),
         arguments.output,
         RefinementSettings(
             selection_rounds=arguments.selection_rounds,
             calibration_rounds=arguments.calibration_rounds,
             forecast_seconds=arguments.forecast_ms / 1000,
             total_seconds=arguments.seconds,
+            methods=tuple(arguments.methods),
+            candidate_counts=tuple(arguments.candidates or ()),
+            history_windows=tuple(arguments.history_frames or ()),
+            anchor_policies=tuple(arguments.anchor_policies),
         ),
         source_revision=revision,
         timestamp=lambda: datetime.now(UTC).isoformat(),
@@ -351,7 +355,24 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     refine = leaves.add_parser("refine", help="improve frozen contact inference on separate recorded cohorts; no collection or orders")
     refine.add_argument("--prior-report", type=Path, required=True)
     refine.add_argument("--data", type=Path, nargs="+", required=True, help="new capture directories in explicit capture order")
-    refine.add_argument("--market-events", type=Path, required=True, help="matching retained automation JSONL; only public quotes are read")
+    refine.add_argument(
+        "--market-events",
+        type=Path,
+        nargs="+",
+        required=True,
+        help="matching retained automation JSONL streams; only public quotes enter replay",
+    )
+    refine.add_argument(
+        "--methods",
+        nargs="+",
+        choices=("published-physics", "native-shallow", "raw-shallow", "selected"),
+        default=("published-physics", "native-shallow", "raw-shallow", "selected"),
+    )
+    refine.add_argument(
+        "--candidates", type=int, nargs="+", help="explicit finite state populations; otherwise retain the prior population"
+    )
+    refine.add_argument("--history-frames", type=int, nargs="+", help="explicit history limits; otherwise retain the prior history")
+    refine.add_argument("--anchor-policies", nargs="+", choices=("original", "recent-recovery"), default=("original", "recent-recovery"))
     refine.add_argument("--selection-rounds", type=int, default=20)
     refine.add_argument("--calibration-rounds", type=int, default=10)
     refine.add_argument("--forecast-ms", type=float, default=100.0)

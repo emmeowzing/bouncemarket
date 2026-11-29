@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 import re
+from typing import Literal
 
 from attrs import field, frozen
 
@@ -356,6 +357,10 @@ class RefinementSettings:
         forecast_seconds (float): Full per-method call allowance on the same machine.
         total_seconds (float): Overall bounded replay allowance.
         bootstrap_samples (int): Paired independent-drop resamples for the qualification interval.
+        methods (tuple[str, ...]): Named frozen contact laws; selected resolves the prior report's selected law.
+        candidate_counts (tuple[int, ...]): Explicit finite state populations, or empty to retain the prior population.
+        history_windows (tuple[int, ...]): Explicit history limits, or empty to retain the prior history window.
+        anchor_policies (tuple[Literal["original", "recent-recovery"], ...]): Explicit state-prior/recovery policies in the bounded grid.
     """
 
     selection_rounds: int = 20
@@ -367,6 +372,10 @@ class RefinementSettings:
     forecast_seconds: float = 0.1
     total_seconds: float = 1200.0
     bootstrap_samples: int = 2000
+    methods: tuple[str, ...] = ("published-physics", "native-shallow", "raw-shallow", "selected")
+    candidate_counts: tuple[int, ...] = ()
+    history_windows: tuple[int, ...] = ()
+    anchor_policies: tuple[Literal["original", "recent-recovery"], ...] = ("original", "recent-recovery")
 
     def __attrs_post_init__(self) -> None:
         """
@@ -400,6 +409,17 @@ class RefinementSettings:
             or not math.isfinite(self.total_seconds)
             or not 1 <= self.total_seconds <= 7200
             or not 100 <= self.bootstrap_samples <= 10000
+            or not self.methods
+            or len(set(self.methods)) != len(self.methods)
+            or not set(self.methods) <= {"published-physics", "native-shallow", "raw-shallow", "selected"}
+            or tuple(sorted(set(self.candidate_counts))) != self.candidate_counts
+            or any(type(value) is not int or not 4 <= value <= 1024 for value in self.candidate_counts)
+            or tuple(sorted(set(self.history_windows))) != self.history_windows
+            or any(type(value) is not int or not 3 <= value <= 7200 for value in self.history_windows)
+            or not self.anchor_policies
+            or len(set(self.anchor_policies)) != len(self.anchor_policies)
+            or not set(self.anchor_policies) <= {"original", "recent-recovery"}
+            or len(self.methods) * max(1, len(self.candidate_counts)) * max(1, len(self.history_windows)) * len(self.anchor_policies) > 16
         ):
             raise ValueError("Use separate bounded refinement cohorts, ordered cutoffs, finite regularization and explicit work budgets")
 

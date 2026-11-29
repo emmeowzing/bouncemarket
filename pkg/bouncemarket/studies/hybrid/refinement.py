@@ -110,14 +110,14 @@ def _input_hashes(paths: dict[str, Path], max_bytes: int) -> dict[str, str]:
     return result
 
 
-def _admit(source: Path, directories: tuple[Path, ...], events: Path, *, max_bytes: int) -> _Inputs:
+def _admit(source: Path, directories: tuple[Path, ...], events: Path | tuple[Path, ...], *, max_bytes: int) -> _Inputs:
     """
     Load exact original/new motion and only public frame/admission fields from the retained automation stream.
 
     Args:
         source (Path): Existing completed hybrid report beside its owned rounds directory.
         directories (tuple[Path, ...]): New capture directories, in explicit capture chronology.
-        events (Path): Existing automation JSONL containing public quote_forecast projections.
+        events (Path | tuple[Path, ...]): Existing automation JSONL streams containing only public quote projections for replay.
         max_bytes (int): Aggregate input-byte allowance including the report, motion and event stream.
 
     Returns:
@@ -128,9 +128,12 @@ def _admit(source: Path, directories: tuple[Path, ...], events: Path, *, max_byt
     """
     if not directories or not 1 <= max_bytes <= 2 * 1024**3:
         raise ValueError("Select new capture directories and a positive bounded refinement input allowance")
+    event_paths = (events,) if isinstance(events, Path) else events
+    if not event_paths:
+        raise ValueError("Select the recorded market event stream for every capture directory")
     prior = read_hybrid_report(source)
     original_ids = {key for values in prior.partitions.values() for key in values}
-    paths = {"prior-report": source, "market-events": events}
+    paths = {"prior-report": source, **{f"market-events-{index}": path for index, path in enumerate(event_paths)}}
     paths.update({f"prior-round:{key}": source.parent / "rounds" / f"round-{key}.json" for key in sorted(original_ids)})
     for index, directory in enumerate(directories):
         paths.update({f"capture-{index}:{path.name}": path for path in sorted(directory.glob("round-*.json"))})
@@ -150,25 +153,26 @@ def _admit(source: Path, directories: tuple[Path, ...], events: Path, *, max_byt
         if item.source not in {"live", "historical"} or not item.complete or item.fps != 60:
             raise ValueError("Refinement needs complete independent real 60 Hz trajectories")
 
-    # Account/bet events are neither interpreted nor copied. Only exact public announcement and admission fields enter replay.
+    # Discard account/bet projections after event filtering. Only public announcement and admission fields enter replay.
     frames: dict[str, list[tuple[int, bool]]] = {}
-    with events.open("rb") as stream:
-        while line := stream.readline(128 * 1024 + 1):
-            if len(line) > 128 * 1024:
-                raise ValueError("A refinement stream event exceeds its 128-KiB line allowance")
-            event = json.loads(line)
-            if not isinstance(event, dict) or event.get("event") != "quote_forecast":
-                continue
-            quote = event.get("quote")
-            if not isinstance(quote, dict):
-                raise ValueError("Recorded refinement quotes require a public object projection")
-            identity, frame, opened = (quote.get(key) for key in ("round_id", "frame", "betting_open"))
-            if not isinstance(identity, str) or type(frame) is not int or frame < 0 or type(opened) is not bool:
-                raise ValueError("Recorded refinement quotes need an identity, nonnegative frame and actual boolean admission")
-            group = frames.setdefault(identity, [])
-            if group and frame < group[-1][0]:
-                raise ValueError("Recorded refinement announcements must advance within their independent drop")
-            group.append((frame, opened))
+    for event_path in event_paths:
+        with event_path.open("rb") as stream:
+            while line := stream.readline(128 * 1024 + 1):
+                if len(line) > 128 * 1024:
+                    raise ValueError("A refinement stream event exceeds its 128-KiB line allowance")
+                event = json.loads(line)
+                if not isinstance(event, dict) or event.get("event") != "quote_forecast":
+                    continue
+                quote = event.get("quote")
+                if not isinstance(quote, dict):
+                    raise ValueError("Recorded refinement quotes require a public object projection")
+                identity, frame, opened = (quote.get(key) for key in ("round_id", "frame", "betting_open"))
+                if not isinstance(identity, str) or type(frame) is not int or frame < 0 or type(opened) is not bool:
+                    raise ValueError("Recorded refinement quotes need an identity, nonnegative frame and actual boolean admission")
+                group = frames.setdefault(identity, [])
+                if group and frame < group[-1][0]:
+                    raise ValueError("Recorded refinement announcements must advance within their independent drop")
+                group.append((frame, opened))
     if not all(item.round_id in frames for item in fresh):
         raise ValueError("Every new refinement trajectory requires recorded public market announcements")
     if _input_hashes(paths, max_bytes) != hashes:
@@ -393,7 +397,7 @@ def qualify_refinement(observations: tuple[HybridObservation, ...], settings: Re
 def refine_contact_methods(
     source: Path,
     directories: tuple[Path, ...],
-    events: Path,
+    events: Path | tuple[Path, ...],
     output: Path,
     settings: RefinementSettings,
     *,
@@ -408,7 +412,7 @@ def refine_contact_methods(
     Args:
         source (Path): Existing completed hybrid report with unchanged frozen laws and owned source motion.
         directories (tuple[Path, ...]): New real captures in explicit chronological precedence order.
-        events (Path): Matching retained public market announcements within an automation event stream.
+        events (Path | tuple[Path, ...]): Matching retained public market announcements within one or more automation event streams.
         output (Path): New exclusive local evidence destination; earlier attempts are never overwritten.
         settings (RefinementSettings): Choices fixed before selection, calibration and untouched confirmation.
         source_revision (str): Committed implementation identity selected by the CLI.
@@ -445,27 +449,39 @@ def refine_contact_methods(
     }
     output.mkdir(parents=True, mode=0o700)
     methods = {item.key: item for item in inputs.prior.methods}
-    keys = tuple(dict.fromkeys(("published-physics", "native-shallow", "raw-shallow", inputs.prior.selected)))
+    keys = tuple(dict.fromkeys(inputs.prior.selected if key == "selected" else key for key in settings.methods))
+    if not set(keys) <= set(methods):
+        raise ValueError("The prior report does not contain every selected frozen contact law")
+    populations = settings.candidate_counts or (inputs.prior.settings.hypotheses.candidates,)
+    windows = settings.history_windows or (inputs.prior.settings.hypotheses.history_frames,)
     development = (*inputs.original, *groups["selection"], *groups["calibration"])
     artifacts = {}
     for key in keys:
-        for policy in ("original", "recent-recovery"):
-            identity = f"{key}-{policy}"
-            hypotheses = inputs.prior.settings.hypotheses
-            if policy == "recent-recovery":
-                hypotheses = evolve(hypotheses, anchor_strategy="latest", recover_on_empty=True)
-            artifacts[identity] = HybridArtifact(
-                "hybrid-contact-v1",
-                identity,
-                methods[key].correction,
-                hypotheses,
-                settings.forecast_seconds,
-                1.0,
-                tuple(item.round_id for item in development),
-                tuple(motion_fingerprint(item) for item in development),
-                MOTION_FINGERPRINT_CONTRACT,
-                source_revision,
-            )
+        for population in populations:
+            for window in windows:
+                for policy in settings.anchor_policies:
+                    identity = f"{key}-{policy}"
+                    if settings.candidate_counts or settings.history_windows:
+                        identity = f"{key}-n{population}-h{window}-{policy}"
+                    hypotheses = evolve(
+                        inputs.prior.settings.hypotheses,
+                        candidates=population,
+                        history_frames=window,
+                        anchor_strategy="latest" if policy == "recent-recovery" else "earliest",
+                        recover_on_empty=policy == "recent-recovery",
+                    )
+                    artifacts[identity] = HybridArtifact(
+                        "hybrid-contact-v1",
+                        identity,
+                        methods[key].correction,
+                        hypotheses,
+                        settings.forecast_seconds,
+                        1.0,
+                        tuple(item.round_id for item in development),
+                        tuple(motion_fingerprint(item) for item in development),
+                        MOTION_FINGERPRINT_CONTRACT,
+                        source_revision,
+                    )
     write_record(
         {
             "settings": settings,
