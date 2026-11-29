@@ -7,8 +7,7 @@ and cash, retaining every sequential control vector, historical validation gate 
 
 ## Investor objective
 
-Let W0 be allocated starting shadow capital, Wt settled capital after independent drop t, rt its fractional capital
-return, and Dmax the largest settled peak-to-trough fractional drawdown. Economic loss is:
+For a nonempty replay of independent drops, the economic loss is:
 
 ```math
 L(\theta) =
@@ -16,6 +15,36 @@ L(\theta) =
 +\lambda_D D_{\max}^{2}
 +\lambda_L\frac{1}{N}\sum_{t=1}^{N}\min(r_t,0)^2.
 ```
+
+Every symbol refers to the same candidate policy and replay:
+
+| Symbol     | Meaning                                                                                                                                                                                                             | Units or default                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `L(theta)` | Economic loss to minimize; smaller values mean better growth after the risk penalties.                                                                                                                              | Dimensionless                                                         |
+| `theta`    | The five candidate purchase controls: minimum win probability, minimum edge, maximum quoted share price, bet interval and minimum quoted stake. These are policy settings; the surrogate normalizes them as inputs. | Probabilities/fractions, points per share and seconds, as appropriate |
+| `N`        | Number of assigned independent drops in the replay, including drops with no purchase.                                                                                                                               | Positive integer                                                      |
+| `t`        | Chronological drop index, from 1 through `N`.                                                                                                                                                                       | Index                                                                 |
+| `W_0`      | Allocated shadow capital before the first drop.                                                                                                                                                                     | Points; default 10                                                    |
+| `W_t`      | Shadow capital after drop `t` settles, including its purchase costs and payout.                                                                                                                                     | Points                                                                |
+| `W_(t-1)`  | Settled capital immediately before drop `t`; for the first drop this is `W_0`.                                                                                                                                      | Points                                                                |
+| `r_t`      | Fractional change in capital on drop `t`, defined below. Negative values represent losses; abstention gives zero.                                                                                                   | Dimensionless; 0.05 means a 5% gain                                   |
+| `D_max`    | Largest fractional fall from the running peak of settled capital, including `W_0` in that peak.                                                                                                                     | Dimensionless; 0.20 means a 20% drawdown                              |
+| `lambda_D` | Weight multiplying the squared maximum-drawdown penalty. Increasing it makes that risk more costly.                                                                                                                 | Nonnegative, dimensionless; default 0.1                               |
+| `lambda_L` | Weight multiplying the mean squared negative-return penalty. Increasing it makes losing drops more costly.                                                                                                          | Nonnegative, dimensionless; default 1                                 |
+
+The return and drawdown definitions are:
+
+```math
+r_t = \frac{W_t - W_{t-1}}{W_{t-1}},
+\qquad
+D_{\max} = \max_{1 \le t \le N}
+\left(1 - \frac{W_t}{\max(W_0,\ldots,W_t)}\right).
+```
+
+Here `log` is the natural logarithm, the sums include all `N` drops, and `min(r_t, 0)` keeps only negative returns.
+The formula requires positive capital at every step. For example, a fall from 10 points to 9 gives `r_t = -0.10`;
+if 10 is the running peak, its drawdown is 0.10. The first term rewards growth, the second penalizes the largest
+settled drawdown, and the third penalizes repeated losses.
 
 Lower is better. All assigned drops count, including abstentions. Cash has zero loss. Reaching zero capital makes
 log growth unavailable and rejects the candidate; the surrogate uses a finite training label of 100 for that case.
