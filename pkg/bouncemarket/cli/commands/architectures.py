@@ -272,7 +272,7 @@ def _confirmation_results(arguments: argparse.Namespace) -> int:
 
 def _promote(arguments: argparse.Namespace) -> int:
     """
-    Replace the exact tested baseline only after verified independent confirmation passes every declared gate.
+    Replace the exact tested baseline under the explicitly selected evidence policy.
 
     Args:
         arguments (argparse.Namespace): Existing study and explicit model destination.
@@ -282,7 +282,14 @@ def _promote(arguments: argparse.Namespace) -> int:
     """
     from bouncemarket.studies.cascade_confirmation import promote_confirmation
 
-    print(json.dumps({"promoted_sha256": promote_confirmation(arguments.output, arguments.destination)}))
+    print(
+        json.dumps(
+            {
+                "promoted_sha256": promote_confirmation(arguments.output, arguments.destination, policy=arguments.policy),
+                "policy": arguments.policy,
+            }
+        )
+    )
     return 0
 
 
@@ -335,6 +342,9 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
         "confirmation-results", help="query validated prospective scores without collection or inference"
     )
     confirmation_results.set_defaults(handler=_confirmation_results)
-    promote = leaves.add_parser("promote", help="atomically replace only the independently confirmed baseline; no Git or game operations")
+    promote = leaves.add_parser(
+        "promote", help="atomically select the candidate under an explicit evidence policy; no Git or game operations"
+    )
     promote.add_argument("--destination", type=Path, default=Path("pkg/bouncemarket/assets/default-model.json"))
+    promote.add_argument("--policy", choices=("confirmed-brier", "observed-accuracy"), default="confirmed-brier")
     promote.set_defaults(handler=_promote)

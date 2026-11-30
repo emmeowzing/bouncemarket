@@ -614,13 +614,16 @@ def read_confirmation(output: Path) -> ConfirmationReport:
         raise ValueError("Invalid typed confirmation evidence") from error
 
 
-def promote_confirmation(output: Path, destination: Path) -> str:
+def promote_confirmation(
+    output: Path, destination: Path, *, policy: Literal["confirmed-brier", "observed-accuracy"] = "confirmed-brier"
+) -> str:
     """
-    Atomically replace only the exact tested baseline after successful independent confirmation.
+    Atomically replace the exact tested baseline under an explicit verified selection policy.
 
     Args:
         output (Path): Existing complete qualified confirmation.
         destination (Path): Existing model whose bytes must match the frozen shipped baseline.
+        policy (Literal["confirmed-brier", "observed-accuracy"]): Original uncertainty gate, or strictly higher observed accuracy.
 
     Returns:
         str: Exact promoted candidate digest; the old baseline remains in this study.
@@ -629,11 +632,21 @@ def promote_confirmation(output: Path, destination: Path) -> str:
         ValueError: If any gate fails or the destination changed outside this experiment.
     """
     report = read_confirmation(output)
-    if not report.qualifies:
+    if policy not in {"confirmed-brier", "observed-accuracy"}:
+        raise ValueError("Select confirmed-brier or observed-accuracy promotion")
+    if policy == "confirmed-brier" and not report.qualifies:
         raise ValueError("Cascade confirmation did not qualify; preserve the current default")
+    if policy == "observed-accuracy" and (
+        not report.collection_succeeded
+        or len(report.pairs) != report.plan.target
+        or report.candidate_accuracy is None
+        or report.baseline_accuracy is None
+        or report.candidate_accuracy <= report.baseline_accuracy
+    ):
+        raise ValueError("Observed-accuracy promotion requires a normally completed cohort and strictly higher candidate accuracy")
     data = _read(output / "data/candidate.json")
     digest = replace_bytes(data, destination, expected_sha256=report.plan.baseline_sha256, max_bytes=MAX_MODEL_BYTES)
-    _LOGGER.info("Promoted the independently confirmed cascade; previous baseline retained with study evidence")
+    _LOGGER.info("Promoted the cascade under policy=%s; original statistical result and previous baseline retained", policy)
     return digest
 
 

@@ -488,7 +488,7 @@ Edit the `NETWORK_SETTINGS` dictionary near the top of [network.py](../pkg/bounc
 
 ```python
 NETWORK_SETTINGS: NetworkSettings = {
-    "hidden_layers": (32,),
+    "hidden_layers": (32, 16, 8, 2),
     "activation": "tanh",
     "optimizer": "adam",
     "learning_rate": 0.02,
@@ -504,7 +504,7 @@ Activations are `tanh`, `relu`, or `gelu`; optimizers are `adam` or `sgd`. The l
 Changing this map affects newly initialized models, not existing saved weights or frozen online scores.
 New version-three JSON artifacts save the full network contract. Legacy versions one/two explicitly retain their original 32-unit tanh shape.
 Saved models also expose `layer_widths` and `parameter_count`; final JSON bytes must fit the loader's eight-MiB budget.
-These finite limits accommodate the twelve-row widening study while preserving the packaged 2-32-1 default.
+These finite limits accommodate the twelve-row widening study and the packaged 2-32-16-8-2-1 cascade.
 
 Override one fit without editing the defaults:
 

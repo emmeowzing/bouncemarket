@@ -13,12 +13,12 @@ see [manual research CI](research-ci.md). Interactive `play` and explicit `buy` 
 
 | Component          | Packaged default                                                                                                                            |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Artifact           | [`pkg/bouncemarket/assets/default-model.json`](../pkg/bouncemarket/assets/default-model.json), portable JSON version 2.                     |
+| Artifact           | [`pkg/bouncemarket/assets/default-model.json`](../pkg/bouncemarket/assets/default-model.json), portable JSON version 3.                     |
 | Method             | Supervised binary outcome classification, using position features.                                                                          |
 | Inputs             | Two float32 values: `x / board.width`, `y / board.height` at the announced frame.                                                           |
-| Hidden layer       | 32 units with tanh activation.                                                                                                              |
+| Hidden layers      | Four tanh layers with 32, 16, 8 and 2 units.                                                                                                |
 | Output             | One linear logit, followed by sigmoid to produce `p = P(right)`; `P(left) = 1 - p`.                                                         |
-| Size               | 129 learned scalar parameters: 64 input weights, 32 hidden biases, 32 output weights, one output bias.                                      |
+| Size               | 781 learned weights and biases, including the two-input layer and one-logit head.                                                           |
 | Training           | Seed 7, 200 epochs, Adam at learning rate 0.02, binary cross entropy with logits.                                                           |
 | Retained split     | 16 training rounds and five whole-round held-out rounds. Training rows use prefixes near 10%, 25%, 50%, 75%, and 90% of each training drop. |
 | Inference device   | CPU unless root `--device` or `BOUNCEMARKET_DEVICE` explicitly selects another backend.                                                     |
@@ -30,11 +30,13 @@ For this feature kind, extraction returns x/y immediately: the window does not a
 The collector still requires three consecutive positions ending at the announced frame before invoking the prediction callback.
 Thus an early frame can be buffered without a forecast even though the NN itself only consumes the current position.
 
-The artifact's version matters. The [model loader](../pkg/bouncemarket/learning/artifacts.py) assigns version 2 artifacts the
-fixed legacy 32-unit tanh architecture. Editing the defaults used to train new networks does not change these saved weights or
-their architecture. The artifact SHA-256 is `bf78ccf7497cef5acd1e4e6ce5704d12d6e28bd102335dc36a8a6470b2bafc92`.
-Its retained five-round evaluation reports accuracy 0.80 and Brier 0.1508151293 across 25 prefixes; that is saved evaluation
-evidence, not a promised live win rate.
+The [model loader](../pkg/bouncemarket/learning/artifacts.py) reads the saved version-three network specification.
+Legacy version-one/two artifacts retain their original 32-unit tanh architecture. The default artifact SHA-256 is
+`36c154e3be944340939a70f9be00287a501b975e6fec525209bb4b46f9e8bc60`.
+Its original reused five-round evaluation reports accuracy 0.68 and Brier 0.1947994977 across 25 prefixes.
+The separate [100-drop fresh comparison](../studies/cascade-confirmation/README.md) scored one last observed-open forecast per drop:
+88% accuracy and Brier 0.091133, versus 86% and 0.097221 for the previous default. Selection uses higher observed accuracy.
+The paired Brier-gain interval crosses zero, so statistical confirmation remains inconclusive. These cutoffs and cohorts stay distinct.
 
 See [neural losses and selection criteria](model-objectives.md) for the cross-entropy training equation, Brier score,
 accuracy gate, symbol definitions and the separate physical and economic objectives.
@@ -59,7 +61,7 @@ flowchart TD
     Falling -->|Yes| Ready{"Announced frame f exists<br/>and f-2, f-1, f are present?"}
     Ready -->|No| Buffer["Retain motion; no frame forecast or purchase"]
     Ready -->|Yes| Position["Read only measured position at f<br/>Normalize x by width and y by height"]
-    Position --> Hidden["Position NN: 2 inputs<br/>32 tanh hidden units"]
+    Position --> Hidden["Position NN: 2 inputs<br/>32, 16, 8, 2 tanh hidden layers"]
     Hidden --> Probability["1 logit then sigmoid<br/>p = P(right), P(left) = 1-p"]
     Probability --> Record["Commit quote_forecast<br/>p, quotes, market status, model hash"]
     Record --> Metrics["If open and newer: retain forecast<br/>for this drop's later accuracy score"]

@@ -48,7 +48,7 @@ Alternatively select the encrypted observer with `--player-key` or `BOUNCEMARKET
 `staged-study` scores fresh batches before fitting their labels, keeps the original validation cohort fixed and exports only improved
 validation checkpoints. `--commit-best` requires a clean checkout and signs local stage checkpoints, without pushing or placing orders.
 `auto-bet` requires explicit `--max-shares` and worst-case `--max-points` limits. Live orders require explicit player-action authorization;
-the packaged default is a position-only 2-32-1 tanh outcome classifier, with no contact reconstruction or physics rollout.
+the packaged default is a position-only 2-32-16-8-2-1 tanh outcome classifier, with no contact reconstruction or physics rollout.
 Use [the default architecture and frame decision trees](docs/auto-bet.md) when explaining its model, purchase gates, and outcomes.
 Use `--dry-run` for hypothetical purchase validation. Dry-run retains the same observer, model, filters and budgets but never calls
 the order transport. Keep hypothetical outcomes and quote-based net points separate from real acceptance and account profit.
@@ -92,8 +92,10 @@ and coalesce repeated termination requests while owned workers drain. Copy growi
 pin-row-shaped classifiers. Use [the architecture study guide](docs/architecture-studies.md); preserve shared cohorts, seeds,
 depth/parameter controls and exploratory reuse labels. Those offline leaves perform no collection, account actions or default promotion.
 Its explicit `confirm` operation freezes the exact packaged baseline and one earlier-validation-selected cascade before a fixed fresh
-paired cohort, with zero orders or fitting. Require normal target completion, a strictly positive paired 95% Brier-gain interval and
-nondecreasing accuracy before `promote` can atomically replace the tested baseline. `confirmation-results` verifies retained causal
+paired cohort, with zero orders or fitting. The default `confirmed-brier` promotion policy requires normal target completion,
+a strictly positive paired 95% Brier-gain interval and nondecreasing accuracy. Explicit `observed-accuracy` selection instead requires
+normal target completion and strictly higher candidate accuracy, while preserving the original interval and statistical gate result.
+`promote` atomically replaces only the exact tested baseline. `confirmation-results` verifies retained causal
 evidence without fresh inference. Preserve partial cancellation evidence, original validation metadata and the old baseline artifact.
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.

@@ -14,7 +14,7 @@ from attrs import evolve
 from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
 from bouncemarket.learning.artifacts import load_model
 from bouncemarket.learning.features import FeatureSpec
-from bouncemarket.learning.network import PathClassifier
+from bouncemarket.learning.network import NetworkSpec, PathClassifier
 from bouncemarket.learning.training import train_model
 from bouncemarket.studies import cascade_confirmation as confirmation
 from bouncemarket.studies.architectures import run_study
@@ -43,7 +43,14 @@ def development(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
     rounds = tuple(load_trajectory(root / f"round-{item.round_id}.json") for item in rounds)
     baseline = root / "baseline.json"
     validation_ids = ("old-4", "old-5")
-    train_model(rounds, baseline, epochs=1, validation_ids=validation_ids, specification=FeatureSpec("position", 3))
+    train_model(
+        rounds,
+        baseline,
+        epochs=1,
+        validation_ids=validation_ids,
+        specification=FeatureSpec("position", 3),
+        network=NetworkSpec((32,), "tanh", "adam", 0.02),
+    )
     _, training_ids = load_model(baseline, device="cpu")
     records = {item.round_id: item for item in rounds}
     training = tuple(records[key] for key in training_ids)
@@ -94,6 +101,7 @@ def _collect(
     duplicate: bool = False,
     cancel: bool = False,
     missing_forecast: bool = False,
+    mixed: bool = False,
 ) -> confirmation.ConfirmationReport:
     """
     Exercise actual recorder, report and figure ownership with deterministic public callback stand-ins.
@@ -106,6 +114,7 @@ def _collect(
         duplicate (bool): Make the second motion equal to the first under a new identity.
         cancel (bool): Interrupt after two saved scored drops.
         missing_forecast (bool): Omit every observed-open update, testing explicit abstention.
+        mixed (bool): Produce a higher-accuracy candidate whose Brier-gain interval touches zero.
 
     Returns:
         confirmation.ConfirmationReport: Actual deterministic result from the real owner.
@@ -126,6 +135,10 @@ def _collect(
             float: Requested model-specific synthetic probability.
         """
         assert trajectory.outcome is None and frame in {10, 30}
+        if mixed:
+            index = int(trajectory.round_id.rsplit("-", 1)[1]) - 1
+            values = (0.51, 0.99, 0.9, 0.9) if model.network.hidden_layers == (32, 16, 8, 2) else (0.49, 0.9, 0.9, 0.9)
+            return values[index]
         return probabilities[int(model.network.hidden_layers == (32, 16, 8, 2))]
 
     def capture(
@@ -254,6 +267,8 @@ def test_bad_or_equal_confirmation_cannot_replace_the_default(
     original = development[1].read_bytes()
     with pytest.raises(ValueError, match="did not qualify"):
         confirmation.promote_confirmation(output, development[1])
+    with pytest.raises(ValueError, match="strictly higher"):
+        confirmation.promote_confirmation(output, development[1], policy="observed-accuracy")
     assert development[1].read_bytes() == original
 
 
@@ -288,6 +303,45 @@ def test_incomplete_confirmation_retains_evidence_and_never_qualifies(
     assert report.observed_complete == (2 if cancel else 8)
     assert len(report.pairs) == (2 if cancel else 0)
     assert (output / "cascade-confirmation.png").is_file()
+    with pytest.raises(ValueError, match="normally completed"):
+        confirmation.promote_confirmation(output, development[1], policy="observed-accuracy")
+
+
+def test_explicit_observed_accuracy_selection_preserves_the_original_uncertainty_result(
+    tmp_path: Path, development: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """
+    Allow the separately selected accuracy objective without rewriting a failed statistical gate.
+
+    Args:
+        tmp_path (Path): Isolated study and replacement destination.
+        development (tuple[Path, Path]): Earlier fixed evidence.
+        monkeypatch (pytest.MonkeyPatch): Deterministic causal forecasts with mixed paired gains.
+        capsys (pytest.CaptureFixture[str]): Explicit policy and artifact digest returned by the maintained CLI.
+
+    Returns:
+        None: Only the explicit policy promotes the more accurate candidate; its original report remains byte-identical.
+    """
+    from bouncemarket.cli.app import main
+
+    output = tmp_path / "confirmation"
+    plan = _prepare(development, output)
+    report = _collect(output, plan, monkeypatch, mixed=True)
+    assert report.candidate_accuracy == 1 and report.baseline_accuracy == 0.75
+    assert report.candidate_brier is not None and report.baseline_brier is not None
+    assert report.candidate_brier < report.baseline_brier
+    assert not report.qualifies and report.paired_interval is not None and report.paired_interval[0] == 0
+    original = (output / "data/confirmation-report.json").read_bytes()
+    destination = tmp_path / "default.json"
+    destination.write_bytes(development[1].read_bytes())
+    with pytest.raises(ValueError, match="did not qualify"):
+        confirmation.promote_confirmation(output, destination)
+    assert (
+        main(["architecture-study", "--output", str(output), "promote", "--destination", str(destination), "--policy", "observed-accuracy"])
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out) == {"promoted_sha256": plan.candidate_sha256, "policy": "observed-accuracy"}
+    assert (output / "data/confirmation-report.json").read_bytes() == original
 
 
 @pytest.mark.parametrize("changed", ["model", "report", "journal"])

@@ -108,7 +108,7 @@ docker run --rm -e BOUNCEMARKET_PLAYER_ID ghcr.io/emmeowzing/bouncemarket-dev:ed
 Orders use game points at the server's execution price. Failed or uncertain orders are never retried automatically.
 
 `live-test` and `auto-bet` load the [portable selected CPU weights](pkg/bouncemarket/assets/default-model.json) by default;
-the default is a position-only 2-32-1 tanh classifier. See the [auto-bet architecture and frame decision trees](docs/auto-bet.md)
+the default is a position-only 2-32-16-8-2-1 tanh classifier. See the [auto-bet architecture and frame decision trees](docs/auto-bet.md)
 for the model inputs, purchase gates, settlement outcomes, and explicit contact-model alternatives.
 Pass `--model` to select another safe JSON export. `live-test` records forecasts only. `auto-bet` explicitly spends game points,
 requires both `--max-shares` and `--max-points`, defaults to one share per drop and reserves a full point per attempt.
@@ -427,7 +427,8 @@ The NN learns a side probability from observed motion; it does not apply forces 
 Every component is scaled by board width or height. Derivatives use a trailing quadratic fit with
 `--derivative-window 3` by default, configurable from 3 to 121 frames. Feature studies compare windows 3 and 9.
 The static `NETWORK_SETTINGS` map at the top of [network.py](pkg/bouncemarket/learning/network.py) selects hidden-layer widths,
-activation, optimizer and learning rate. Defaults are one 32-unit tanh layer, Adam and `0.02`; the output is a sigmoid side probability.
+activation, optimizer and learning rate. Defaults are four tanh layers of 32, 16, 8 and 2 units, Adam and `0.02`;
+the output is a sigmoid side probability.
 New JSON models retain this network specification. Earlier fixed-32-unit models keep their original architecture when loaded.
 The [classifier shape studies](docs/architecture-studies.md) compare decreasing widths and a twelve-layer pin-row shape on one
 fixed cohort, with shared seeds and depth/parameter controls.

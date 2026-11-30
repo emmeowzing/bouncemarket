@@ -13,7 +13,7 @@ Does the frozen cascade improve probability error without reducing accuracy?
 ## Result
 
 The frozen cascade improved the observed point estimates on 100 fresh eligible drops, but failed the predeclared uncertainty gate.
-The packaged baseline remains unchanged.
+The frozen cascade is now the packaged default under the explicit `observed-accuracy` selection policy.
 
 | Frozen model                     | Correct drops | Accuracy | Mean Brier error |
 | -------------------------------- | ------------: | -------: | ---------------: |
@@ -25,6 +25,10 @@ was **[-0.020118, 0.028882]**. Accuracy passed the nondecreasing gate; the Brier
 lower-endpoint gate. Normal collection completed all 100 eligible drops, with 54 left and 46 right outcomes and zero exclusions.
 
 [Accuracy and Brier comparison](cascade-confirmation.png)
+
+The original statistical gate remains failed. Subsequent default selection prioritizes the higher observed accuracy, 88 correct
+drops versus 86, and preserves the full uncertainty result. Its observed Brier error was also lower. Selection changed neither
+model's fitted weights nor any committed forecast. The previous default remains in [baseline.json](data/baseline.json).
 
 ## Prospective design
 

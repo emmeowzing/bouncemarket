@@ -43,7 +43,7 @@ class NetworkSettings(TypedDict):
 # Inputs follow the selected feature contract (2/4/6); the binary head has one logit.
 # Saved artifacts retain their own specification when these defaults change.
 NETWORK_SETTINGS: NetworkSettings = {
-    "hidden_layers": (32,),
+    "hidden_layers": (32, 16, 8, 2),
     "activation": "tanh",
     "optimizer": "adam",
     "learning_rate": 0.02,

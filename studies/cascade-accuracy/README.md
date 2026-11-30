@@ -30,7 +30,8 @@ has lower mean Brier. The same five drops are reused across all seeds; seed vari
 This comparison changes no packaged default and establishes no fresh live win rate or betting return.
 
 The separate [100-drop fresh confirmation](../cascade-confirmation/README.md) subsequently measured 88% cascade accuracy versus
-86% for the exact packaged baseline. Its paired Brier-gain interval crossed zero, so the cascade failed the predeclared promotion gate.
+86% for the exact earlier packaged baseline. Its paired Brier-gain interval crossed zero and failed the original statistical gate.
+The cascade was subsequently selected as the default under the explicit observed-accuracy policy, retaining that uncertainty.
 
 ## Evidence and reproduction
 

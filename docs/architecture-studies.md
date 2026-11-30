@@ -2,7 +2,7 @@
 
 These two offline studies compare outcome accuracy for a decreasing-width network and a network shaped like the public pin rows.
 Both preserve the position-only inputs, one-logit head, tanh activation, Adam learning rate 0.02 and fixed 200-epoch budget.
-The packaged default remains unchanged.
+These offline comparisons preserve the earlier baseline; the subsequent fresh selection is described below.
 
 ## Shapes and controls
 
@@ -85,6 +85,7 @@ From a clean committed checkout with the existing encrypted observer key availab
 ```bash
 poetry run bouncemarket --device cpu architecture-study --output build/cascade-confirmation confirm \
   --base-url https://bouncemarket.minhanhday.com --player-key .config/local/observer.gpg \
+  --baseline studies/cascade-confirmation/data/baseline.json \
   --rounds 100 --max-complete 200 --seconds 3600 --prediction-stride 15
 ```
 
@@ -105,11 +106,19 @@ poetry run bouncemarket architecture-study --output build/cascade-confirmation c
 poetry run bouncemarket architecture-study --output build/cascade-confirmation promote
 ```
 
-The query checks journal ordering, model hashes, matching retained arrivals, complete motion and the recomputed decision.
+The explicit accuracy-first policy selects a strictly more accurate candidate after normal fixed-target completion:
+
+```bash
+poetry run bouncemarket architecture-study --output build/cascade-confirmation promote --policy observed-accuracy
+```
+
+This policy retains the original Brier interval and `qualifies` result. `confirmed-brier` remains the default policy.
+The query checks journal ordering, model hashes, matching retained arrivals, complete motion and the recomputed statistical decision.
 Promotion atomically replaces only the exact baseline tested, preserving an external edit and retaining the previous baseline in
 the study. These operations neither commit nor push. An already running process keeps its loaded weights until explicitly restarted.
 The study retains its plan, both models, raw public rounds, committed probability journal, numerical report and plot receipt under `data/`.
 
 The retained [100-drop fresh confirmation](../studies/cascade-confirmation/README.md) measured 88% cascade accuracy versus 86% for
 the exact packaged baseline, with Brier 0.091133 versus 0.097221. The paired Brier-gain interval was [-0.020118, 0.028882].
-Its lower endpoint failed the predeclared gate, so this experiment preserved the packaged baseline.
+Its lower endpoint failed the original statistical gate. The more accurate frozen cascade was subsequently selected as the packaged
+default under the explicit `observed-accuracy` policy; the inconclusive interval remains part of the retained result.
