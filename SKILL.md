@@ -101,7 +101,8 @@ normal target completion and strictly higher candidate accuracy, while preservin
 evidence without fresh inference. Preserve partial cancellation evidence, original validation metadata and the old baseline artifact.
 `architecture-study weights run` trains a separate CPU copy of the exact winning cascade on recorded confirmation drops in settlement
 order, pinning the original fitting cohort and excluding validation. Keep every initial/post-drop weight and bias, fixed signed scales,
-neuron order and source/data receipts. `weights results` queries bounded checkpoints and connections; `weights render` redraws only
+neuron order and source/data receipts. Keep the signed orange/white/blue scale and dashed negative connections accessible beyond color alone.
+`weights results` queries bounded checkpoints and connections; `weights render` redraws only
 saved states. Follow [the weight-training protocol](docs/architecture-studies.md#watch-the-winning-cascade-learn). This retrospective
 training replay neither changes the packaged default nor supplies new independent accuracy evidence.
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes

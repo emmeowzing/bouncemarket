@@ -25,7 +25,9 @@ Open the [animated architecture and weight matrices](cascade-weights.gif), or th
 
 The GIF contains **101 actual states**: the original winner, followed by one checkpoint after each of the 100 admitted drops.
 Its 722 connection weights appear as lines, with thickness representing logarithmic absolute magnitude and color representing signed value.
-Orange is negative, white is zero, and green is positive. Destination-neuron fills show all 59 biases on the same signed scale.
+Orange is negative, white is zero, and blue is positive. Negative connections are also dashed, while nonnegative connections are solid.
+Destination-neuron fills show all 59 biases on the same signed scale. The orange/blue pairing and redundant line styles follow
+[Color Universal Design](https://jfly.uni-koeln.de/color/) guidance, avoiding a dependence on red/green discrimination.
 Five matrix panels expose each connection without line crossings. Matrix columns are source neurons and rows are destination neurons.
 
 Every frame uses identical neuron indices and one fixed global symmetric-log color scale, linear from -0.1 to 0.1.

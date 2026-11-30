@@ -25,6 +25,7 @@ if TYPE_CHECKING:
 __all__ = ["render_weights"]
 
 _LOGGER = logging.getLogger(__name__)
+_POSITIVE_COLOR = "#0072B2"
 _SOURCES = (
     "studies/weight_training.py",
     "learning/network.py",
@@ -67,7 +68,8 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
     """
     Render every retained checkpoint without retraining, interpolating weights or changing neuron order.
 
-    Color gives sign and magnitude on one fixed symmetric-log scale; thickness uses fixed log1p magnitude.
+    Orange/white/blue gives sign and magnitude on one fixed symmetric-log scale; thickness uses fixed log1p magnitude.
+    Negative connections are also dashed so their sign does not depend on distinguishing colors.
     Biases color destination nodes, and five matrix panels retain all 722 individual connection values.
 
     Args:
@@ -101,7 +103,10 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
     from matplotlib.ticker import StrMethodFormatter
 
     palette = theme()
-    colormap = LinearSegmentedColormap.from_list("signed_project_weights", (palette.colors[0], "white", palette.colors[2]))
+    # Retain project orange but pair it with blue rather than requiring red-green discrimination.
+    signed_colors = (palette.colors[0], "#FFFFFF", _POSITIVE_COLOR)
+    # An odd lookup-table size keeps the zero midpoint exactly white.
+    colormap = LinearSegmentedColormap.from_list("signed_project_weights", signed_colors, N=257)
     widths = (len(history.snapshots[0].layers[0].weights), *(len(layer.biases) for layer in history.snapshots[0].layers))
     maximum = max(
         abs(value)
@@ -143,7 +148,7 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
     figure.text(
         0.5,
         0.315,
-        "Thickness = log magnitude; color = signed weight; node fill = bias. All 722 connections and 59 biases are retained.",
+        "Dashed = negative; solid = nonnegative; thickness = magnitude; node fill = bias. All 722 weights and 59 biases retained.",
         ha="center",
         fontsize=10,
         color=palette.foreground,
@@ -165,7 +170,7 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
     )
     bar.set_label("Signed scalar value; fixed symmetric-log scale (linear within +/-0.1)", fontsize=9)
     figure.text(0.05, 0.073, "Orange: negative", fontsize=9, color=palette.foreground)
-    figure.text(0.79, 0.073, "Green: positive", fontsize=9, color=palette.foreground)
+    figure.text(0.79, 0.073, "Blue: positive", fontsize=9, color=palette.foreground)
     figure.text(
         0.5,
         0.012,
@@ -185,6 +190,7 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
                 colors = colormap(normalization(values))
                 colors[:, 3] = 0.15 + 0.7 * magnitudes
                 connections.set_colors(colors)
+                connections.set_linestyle(["dashed" if value < 0 else "solid" for value in values])
                 connections.set_linewidth([float(value) for value in 0.12 + 1.7 * magnitudes])
                 for node, heatmap, layer in zip(nodes[1:], heatmaps, snapshot.layers, strict=True):
                     node.set_facecolor(colormap(normalization(np.asarray(layer.biases))))
@@ -211,6 +217,8 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
         "frame_durations_ms": durations,
         "signed_scale": [-scale, scale],
         "color_scale": "symmetric-log",
+        "signed_colors": {"negative": signed_colors[0], "zero": signed_colors[1], "positive": signed_colors[2]},
+        "connection_sign_styles": {"negative": "dashed", "zero_or_positive": "solid"},
         "linear_threshold": linear_threshold,
         "thickness_scale": "log1p(abs(weight) / 0.1), normalized by the global maximum",
         "connections": len(segments),
