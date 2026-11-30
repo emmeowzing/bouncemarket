@@ -52,14 +52,15 @@ shared board and frozen-method records live with the live comparison.
 
 ### 3. Learn to predict outcomes
 
-| Study                                                               | Question                                                                      |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [Map position to landing likelihood](endpoint-likelihood/README.md) | How often does a simulated visit to a board region precede each landing?      |
-| [Compare motion inputs fairly](features/README.md)                  | Which causal inputs help when whole-drop partitions are held fixed?           |
-| [Compare decreasing classifier widths](cascade-accuracy/README.md)  | Does a 32-16-8-2 classifier change accuracy on the same held-out drops?       |
-| [Compare a pin-row-shaped classifier](pin-row-accuracy/README.md)   | Does scaling hidden widths with the public pin rows change held-out accuracy? |
-| [Watch the cascade learn recorded drops](cascade-weights/README.md) | How do connection weights and neuron biases change during training?           |
-| [Try the smallest neural models](minimal-nn/README.md)              | What can a few parameters do in classification and contact correction?        |
+| Study                                                                               | Question                                                                                     |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [Map position to landing likelihood](endpoint-likelihood/README.md)                 | How often does a simulated visit to a board region precede each landing?                     |
+| [Compare motion inputs fairly](features/README.md)                                  | Which causal inputs help when whole-drop partitions are held fixed?                          |
+| [Compare decreasing classifier widths](cascade-accuracy/README.md)                  | Does a 32-16-8-2 classifier change accuracy on the same held-out drops?                      |
+| [Compare a pin-row-shaped classifier](pin-row-accuracy/README.md)                   | Does scaling hidden widths with the public pin rows change held-out accuracy?                |
+| [Watch the cascade learn recorded drops](cascade-weights/README.md)                 | How do connection weights and neuron biases change during training?                          |
+| [Compare local receptive fields with the cascade](local-receptive-fields/README.md) | Do 267 overlapping learned Gaussian fields improve forecasts on independent generated drops? |
+| [Try the smallest neural models](minimal-nn/README.md)                              | What can a few parameters do in classification and contact correction?                       |
 
 ### 4. Evaluate forecasts before decisions
 

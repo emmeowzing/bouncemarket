@@ -218,6 +218,10 @@ bootstrap replicates. These describe sampling within the generating distribution
 coverage across depths or methods. Multi-seed bands retain the separate initialization min/max interpretation.
 This experiment does not replace the packaged default or establish live betting performance.
 
+The [retained 10000-drop native Metal run](../studies/local-receptive-fields/README.md) scored 88.08% local-field accuracy and
+0.104629 Brier on 2500 outer-test drops at 90% depth, versus 88.16% and 0.104742 for the refitted cascade. Both used 200 epochs
+and seed 7. This small accuracy/Brier tradeoff does not establish an advantage for the larger model.
+
 ### Research interpretation
 
 [How does training shape the Riemannian geometry of neural network representations?](https://arxiv.org/html/2301.11375v4)

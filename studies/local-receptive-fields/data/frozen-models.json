@@ -1,0 +1,10 @@
+[
+  {
+    "model": "data/model-current-cascade-7.json",
+    "sha256": "8c1932d8e2f4b672f552c60f99161197d8a2c0e7cb622f0b7574c94272f59e3b"
+  },
+  {
+    "model": "data/model-local-receptive-fields-7.json",
+    "sha256": "83e96f5b5b0f85afa4aa8e711e961c0a012b3d566e1e7d73e9dc44a946aff1b8"
+  }
+]

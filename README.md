@@ -190,6 +190,8 @@ for the complete parameter history and replay protocol.
 The [local receptive-field comparison](docs/architecture-studies.md#local-receptive-field-comparison) trains
 `(x,y) -> 267 overlapping Gaussian fields -> 32 -> 1` on Metal against a refitted cascade, with separate whole-drop fitting,
 validation and test partitions. Its 9410 learned scalars include trainable centers and widths. The packaged default stays unchanged.
+The [retained 10000-drop Metal comparison](studies/local-receptive-fields/README.md) measured 88.08% local-field test accuracy
+versus 88.16% for the cascade at 90% depth, with Brier errors 0.10463 and 0.10474 respectively.
 
 Use one form of each step. Train on complete captured drops and evaluate the saved model's unseen partition:
 
