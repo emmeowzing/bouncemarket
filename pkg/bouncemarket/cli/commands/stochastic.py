@@ -269,6 +269,50 @@ def _verify(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def _promote(arguments: argparse.Namespace) -> int:
+    """
+    Apply an explicitly requested retained-checkpoint promotion without game or Git effects.
+
+    Args:
+        arguments (argparse.Namespace): Saved study, original dataset, expected baseline and explicit model destination.
+
+    Returns:
+        int: Zero after guarded replacement and retained model/selection receipts.
+    """
+    from datetime import UTC, datetime
+
+    import cattrs
+
+    from bouncemarket.learning.datasets import combine_datasets
+    from bouncemarket.studies.stochastic.promotion import promote_position
+
+    receipt = promote_position(
+        arguments.output,
+        arguments.destination,
+        combine_datasets(tuple(arguments.dataset), max_bytes=arguments.dataset_byte_budget),
+        expected_sha256=arguments.expected_baseline_sha256,
+        recorded_at=datetime.now(UTC).isoformat(),
+    )
+    print(json.dumps(cattrs.unstructure(receipt), allow_nan=False))
+    return 0
+
+
+def _default_plots(arguments: argparse.Namespace) -> int:
+    """
+    Render the explicitly promoted checkpoint from its retained model and prediction evidence.
+
+    Args:
+        arguments (argparse.Namespace): Completed study and new presentation destination.
+
+    Returns:
+        int: Zero after exact weights, topology and original-test plot receipts are emitted.
+    """
+    from bouncemarket.studies.stochastic.default_plots import render_default
+
+    print(json.dumps(render_default(arguments.output, arguments.destination)))
+    return 0
+
+
 def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     """
     Register one lightweight study group with independent lazy leaves.
@@ -284,6 +328,16 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     parser.add_argument("--source-cache", type=Path, default=Path(".cache/collector/upstream"))
     parser.add_argument("--cache-root", type=Path, default=Path(".cache/stochastic-replay"))
     actions = parser.add_subparsers(dest="replay_action", required=True)
+    promote = actions.add_parser("promote", help="Atomically promote the validation-selected position checkpoint, preserving prior bytes")
+    promote.add_argument("--dataset", type=Path, action="append", required=True)
+    promote.add_argument("--destination", type=Path, default=Path("pkg/bouncemarket/assets/default-model.json"))
+    promote.add_argument("--expected-baseline-sha256", required=True)
+    promote.set_defaults(handler=_promote)
+    default_plots = actions.add_parser(
+        "default-plots", help="Render exact promoted weights, topology and retained test scores without fitting"
+    )
+    default_plots.add_argument("--destination", type=Path, required=True)
+    default_plots.set_defaults(handler=_default_plots)
     verify = actions.add_parser("verify-engine", help="Check exact original and resumed native physics without fitting")
     verify.add_argument("--cases", type=int, default=8)
     verify.add_argument("--seed", type=int, default=7)

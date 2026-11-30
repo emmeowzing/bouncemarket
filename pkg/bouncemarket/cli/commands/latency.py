@@ -47,6 +47,15 @@ def _run(arguments: argparse.Namespace) -> int:
         if arguments.dataset
         else tuple(load_trajectory(path) for path in arguments.trajectory)
     )
+    if arguments.test_study is not None:
+        from bouncemarket.learning.fingerprints import dataset_fingerprint
+        from bouncemarket.studies.stochastic.storage import read_study
+
+        plan, _ = read_study(arguments.test_study)
+        if dataset_fingerprint(rounds) != plan.input_sha256:
+            raise ValueError("Latency test selection requires the exact original replay-study dataset")
+        inventory = {item.round_id: item for item in rounds}
+        rounds = tuple(inventory[parent] for parent in plan.test_ids)
     torch.set_num_threads(arguments.threads)
     report = run_latency(
         rounds,
@@ -123,6 +132,9 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     inputs.add_argument("--dataset", type=Path, action="append")
     inputs.add_argument("--trajectory", type=Path, action="append")
     run.add_argument("--model", type=Path)
+    run.add_argument(
+        "--test-study", type=Path, help="verify the original dataset and replay the named study's held-out drops in its exact order"
+    )
     run.add_argument("--devices", nargs="+", choices=("cpu", "mps", "cuda"), default=["cpu"])
     run.add_argument("--frames", type=int, default=1000)
     run.add_argument("--buffer-frames", type=int, default=120)

@@ -89,7 +89,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     train.add_argument("--output", type=Path, required=True)
     train.add_argument("--seed", type=int, default=7)
     train.add_argument("--epochs", type=int, default=200)
-    train.add_argument("--features", choices=("position", "velocity", "acceleration"), default="velocity")
+    train.add_argument("--features", choices=("position", "velocity", "acceleration"), default="position")
     train.add_argument("--derivative-window", type=int, default=3)
     train.add_argument("--hidden-layers", type=int, nargs="+", help="one neuron count per hidden layer, for example 64 32 16")
     train.add_argument("--input-basis", choices=("affine", "local-rbf"), help="first layer; local-rbf requires --features position")

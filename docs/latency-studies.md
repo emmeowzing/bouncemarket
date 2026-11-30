@@ -92,3 +92,6 @@ absolute milliseconds. Bucket means add to mean total latency; percentiles of se
 
 The raw JSONL, model bytes, input motion hashes, runtime information and source digests remain under `data/`. A rendering receipt binds
 both figures to the same exact trace digest and cached reviewed palette. Redrawing performs no inference, fitting or network work.
+
+The [executed neural operations](gpu-kernels.md) define each affine, activation, logit and sigmoid computation in code, explain its
+resident tensor shapes and distinguish PyTorch backend kernels from project-owned operations.

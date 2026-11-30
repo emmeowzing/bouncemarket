@@ -48,11 +48,9 @@ def test_packaged_live_learning_starts_without_ignored_local_captures(
     """
     from bouncemarket.cli import configuration
 
-    source = Path(__file__).resolve().parents[1] / "studies/cascade-accuracy/data"
-    retained = tmp_path / "studies/cascade-accuracy/data"
-    retained.mkdir(parents=True)
-    for path in source.glob("round-*.json"):
-        shutil.copyfile(path, retained / path.name)
+    source = Path(__file__).resolve().parents[1] / "datasets/upstream-10000"
+    retained = tmp_path / "datasets/upstream-10000"
+    shutil.copytree(source, retained)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
         configuration,
@@ -117,7 +115,7 @@ def test_packaged_live_learning_starts_without_ignored_local_captures(
                 handler.close()
     assert status == 0 and collected == [True] and not (tmp_path / "captures").exists()
     validation = json.loads((tmp_path / "session/learning/validation.json").read_bytes())
-    assert validation["original_training_rounds"] == 16 and len(validation["rounds"]) == 5
+    assert validation["original_training_rounds"] == 5625 and len(validation["rounds"]) == 1875
     result = json.loads(next(line for line in capsys.readouterr().out.splitlines() if line.startswith("{")))
     assert result["learning"]["promotions"] == 0
     assert (tmp_path / "session/plots/accuracy.png").is_file()
@@ -287,7 +285,7 @@ def test_long_run_clock_is_optional_and_account_selection_is_explicit() -> None:
     continuous = parser.parse_args([*base, "--live-learn", "--training-device", "mps", "--reuse-player"])
     timed = parser.parse_args([*base, "--seconds", "1200"])
     assert continuous.seconds is None and continuous.rounds == 200000 and continuous.reuse_player
-    assert continuous.training_device == "mps" and continuous.training_window == 512
+    assert continuous.training_device == "mps" and continuous.training_window is None
     assert timed.seconds == 1200 and timed.rounds == 200000
     with pytest.raises(SystemExit):
         parser.parse_args([*base, "--reuse-player", "--fresh-player"])
@@ -328,6 +326,7 @@ def test_live_learning_adopts_only_between_rounds_and_scores_before_training(
         completed_fits = 1
         promotions = 1
         score = ValidationScore(0.1, 1.0)
+        window = 6
 
         def poll(self) -> None:
             """

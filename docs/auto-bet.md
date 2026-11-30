@@ -11,19 +11,19 @@ see [manual research CI](research-ci.md). Interactive `play` and explicit `buy` 
 
 ## Exactly which model is the default?
 
-| Component          | Packaged default                                                                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Artifact           | [`pkg/bouncemarket/assets/default-model.json`](../pkg/bouncemarket/assets/default-model.json), portable JSON version 3.                     |
-| Method             | Supervised binary outcome classification, using position features.                                                                          |
-| Inputs             | Two float32 values: `x / board.width`, `y / board.height` at the announced frame.                                                           |
-| Hidden layers      | Four tanh layers with 32, 16, 8 and 2 units.                                                                                                |
-| Output             | One linear logit, followed by sigmoid to produce `p = P(right)`; `P(left) = 1 - p`.                                                         |
-| Size               | 781 learned weights and biases, including the two-input layer and one-logit head.                                                           |
-| Training           | Seed 7, 200 epochs, Adam at learning rate 0.02, binary cross entropy with logits.                                                           |
-| Retained split     | 16 training rounds and five whole-round held-out rounds. Training rows use prefixes near 10%, 25%, 50%, 75%, and 90% of each training drop. |
-| Inference device   | CPU unless root `--device` or `BOUNCEMARKET_DEVICE` explicitly selects another backend.                                                     |
-| Adaptation         | Frozen for the run by default. Settlements update metrics, not weights.                                                                     |
-| Probability bounds | A point probability only; no contact-support interval or calibrated confidence bound is supplied.                                           |
+| Component          | Packaged default                                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Artifact           | [`pkg/bouncemarket/assets/default-model.json`](../pkg/bouncemarket/assets/default-model.json), portable JSON version 3. |
+| Method             | Supervised binary outcome classification, using position features.                                                      |
+| Inputs             | Two float32 values: `x / board.width`, `y / board.height` at the announced frame.                                       |
+| Hidden layers      | Four tanh layers with 32, 16, 8 and 2 units.                                                                            |
+| Output             | One linear logit, followed by sigmoid to produce `p = P(right)`; `P(left) = 1 - p`.                                     |
+| Size               | 781 learned weights and biases, including the two-input layer and one-logit head.                                       |
+| Training           | Seed 19, 200 epochs on Metal in float32, Adam at learning rate 0.02, binary cross entropy with logits.                  |
+| Retained split     | 5625 synthetic training drops, 1875 fixed validation drops and 2500 outer-test drops; whole-drop partitions.            |
+| Inference device   | CPU unless root `--device` or `BOUNCEMARKET_DEVICE` explicitly selects another backend.                                 |
+| Adaptation         | Frozen for the run by default. Settlements update metrics, not weights.                                                 |
+| Probability bounds | A point probability only; no contact-support interval or calibrated confidence bound is supplied.                       |
 
 The saved feature contract is `causal-prefix-polynomial-v2` with `kind: position` and `window: 3`.
 For this feature kind, extraction returns x/y immediately: the window does not add velocity, acceleration, or smoothing.
@@ -32,11 +32,20 @@ Thus an early frame can be buffered without a forecast even though the NN itself
 
 The [model loader](../pkg/bouncemarket/learning/artifacts.py) reads the saved version-three network specification.
 Legacy version-one/two artifacts retain their original 32-unit tanh architecture. The default artifact SHA-256 is
-`36c154e3be944340939a70f9be00287a501b975e6fec525209bb4b46f9e8bc60`.
-Its original reused five-round evaluation reports accuracy 0.68 and Brier 0.1947994977 across 25 prefixes.
-The separate [100-drop fresh comparison](../studies/cascade-confirmation/README.md) scored one last observed-open forecast per drop:
-88% accuracy and Brier 0.091133, versus 86% and 0.097221 for the previous default. Selection uses higher observed accuracy.
-The paired Brier-gain interval crosses zero, so statistical confirmation remains inconclusive. These cutoffs and cohorts stay distinct.
+`19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08`.
+It retains the exact seed-19 position weights from the [future-randomness input study](../studies/stochastic-replay/README.md),
+with original validation metadata added for later live-learning compatibility. The three position seeds were ranked solely by
+mean Brier across the five declared validation depths, with seed as the tie-breaker. Seed 19 scored 0.21141752 on that criterion.
+Its own already-examined synthetic outer test scored 88.24% accuracy and Brier 0.10448506 at 90% depth.
+The 88.21% study figure averages all three position seeds.
+
+The original archive admits 10000 synthetic paths after excluding 25 generation attempts under the existing bottom-contact rule.
+The outer test had been used in earlier architecture work, and no fresh live confirmation or betting-return trial followed this
+operator-requested promotion. The prior model and selection inputs are retained in the
+[promotion receipt](../studies/stochastic-replay/data/default-promotion.json).
+The [earlier 100-drop live comparison](../studies/cascade-confirmation/README.md) belongs to the previous checkpoint.
+Training uses five prefixes near 10%, 25%, 50%, 75% and 90% of each training drop's duration; reported test depths are floor crossings.
+See the [exact current weights and plots](../studies/default-model/README.md) and [executed GPU tensor operations](gpu-kernels.md).
 
 See [neural losses and selection criteria](model-objectives.md) for the cross-entropy training equation, Brier score,
 accuracy gate, symbol definitions and the separate physical and economic objectives.
@@ -210,7 +219,11 @@ the selected existing account and skips creation and naming. Training and plotti
 the frame callback, while candidate adoption occurs inside that callback at a round boundary. Validation gates compare against the
 current incumbent; repeated use of the fixed cohort is selection evidence, not fresh future-performance evidence.
 Adopting a candidate changes the running session's model binding; it does not overwrite the packaged default artifact for future runs.
-The original training examples stay pinned inside `--training-window` (default 512); recent live examples roll through its remaining slots.
+The original examples stay pinned inside `--training-window`; recent live examples roll through its remaining slots.
+The default reserves 512 recent slots beyond the original anchors, with at least 512 total slots and a 10000-round cap.
+For this model the effective default is 6137 fitting drops, including all 5625 original anchors.
+The checkout resolves its source from `datasets/upstream-10000`; installed packages supply that archive through `--learning-data`.
+The fixed 1875-drop validation cohort remains excluded from every fit. Explicit window sizes must fit the original cohort.
 Each worker continues from copied adopted weights. `OUTPUT/learning/incumbent.json` tracks the last adopted checkpoint for explicit
 `--model` reuse in a new session; retain its sibling inputs and cumulative exclusion journal together.
 See [live learning](research.md#live-learning-during-betting) for source admission, worker cancellation, budgets, and account setup.

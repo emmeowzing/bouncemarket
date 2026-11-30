@@ -6,18 +6,72 @@ from __future__ import annotations
 
 import hashlib
 import math
+import re
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
+
+from attrs import frozen
 
 if TYPE_CHECKING:
     from bouncemarket.studies.architectures import ArchitectureReport
 
-__all__ = ["render_architecture_weights"]
+__all__ = ["WeightModel", "render_architecture_weights", "render_weight_models"]
+
+
+@frozen
+class WeightModel:
+    """
+    Bind a weight visualization to one exact portable classifier without inventing a study-family membership.
+
+    Attributes:
+        method (str): Reviewed display and filename identity.
+        seed (int): Retained initialization seed.
+        model (str): Owned root-relative portable model path.
+        sha256 (str): Exact expected artifact digest.
+        hidden_layers (tuple[int, ...]): Declared hidden widths.
+        input_basis (Literal["affine", "local-rbf"]): Declared first-layer parameter semantics.
+        training_device (str): Actual original fitting backend.
+        training_dtype (str): Actual original fitting precision.
+    """
+
+    method: str
+    seed: int
+    model: str
+    sha256: str
+    hidden_layers: tuple[int, ...]
+    input_basis: Literal["affine", "local-rbf"]
+    training_device: str
+    training_dtype: str
+
+    def __attrs_post_init__(self) -> None:
+        """
+        Keep model labels safe for filenames and preserve declared finite parameter semantics.
+
+        Returns:
+            None: Validates the immutable rendering input before filesystem effects.
+
+        Raises:
+            ValueError: If a label, digest, seed, shape or fitting metadata is unsupported.
+        """
+        if (
+            re.fullmatch(r"[a-z][a-z0-9-]{0,63}", self.method) is None
+            or type(self.seed) is not int
+            or not 0 <= self.seed <= 2**32 - 2
+            or re.fullmatch(r"[0-9a-f]{64}", self.sha256) is None
+            or not self.hidden_layers
+            or any(type(width) is not int or not 1 <= width <= 512 for width in self.hidden_layers)
+            or self.input_basis not in {"affine", "local-rbf"}
+            or self.training_device not in {"cpu", "mps", "cuda"}
+            or self.training_dtype != "torch.float32"
+        ):
+            raise ValueError("Weight views require safe labels and exact supported model metadata")
 
 
 def render_architecture_weights(report: ArchitectureReport, output: Path, *, model_source: Path | None = None) -> dict[str, str]:
     """
     Plot every retained connection and bias without fitting or sampling edges.
+
+    Invalid model or path bindings propagate from the shared weight renderer.
 
     Args:
         report (ArchitectureReport): Validated design and exact model bindings.
@@ -27,8 +81,37 @@ def render_architecture_weights(report: ArchitectureReport, output: Path, *, mod
     Returns:
         dict[str, str]: Complete matrix and layout figure bindings.
 
+    """
+    models = tuple(
+        WeightModel(
+            run.method,
+            run.seed,
+            run.model,
+            run.sha256,
+            next(method.hidden_layers for method in report.methods if method.name == run.method),
+            next(method.input_basis for method in report.methods if method.name == run.method),
+            run.training_device,
+            run.training_dtype,
+        )
+        for run in report.runs
+    )
+    return render_weight_models(models, output, model_source=model_source if model_source is not None else output)
+
+
+def render_weight_models(models: tuple[WeightModel, ...], output: Path, *, model_source: Path) -> dict[str, str]:
+    """
+    Render complete parameter matrices and neuron layouts from explicitly bound saved models.
+
+    Args:
+        models (tuple[WeightModel, ...]): Reviewed model identities and exact parameter semantics.
+        output (Path): Existing destination for new plots.
+        model_source (Path): Owned root containing each retained portable artifact.
+
+    Returns:
+        dict[str, str]: Published matrix, optional Gaussian and layout plot digests; no fitting occurs.
+
     Raises:
-        ValueError: If a model's bytes or shape differ from the saved study.
+        ValueError: If any artifact crosses its root or differs from its declared digest or shape.
     """
     import matplotlib.pyplot as plt
     import numpy as np
@@ -37,19 +120,22 @@ def render_architecture_weights(report: ArchitectureReport, output: Path, *, mod
 
     from bouncemarket.learning.artifacts import load_model
     from bouncemarket.learning.receptive_fields import LOG_WIDTH_MAX, LOG_WIDTH_MIN
+    from bouncemarket.studies.stochastic.storage import owned_path
     from bouncemarket.visualization.style import save_figure
+
+    if not models:
+        raise ValueError("Weight views require at least one retained model")
 
     # One global signed scale allows comparison across layers and methods; zero is exactly white.
     colors = LinearSegmentedColormap.from_list("accessible-signed", ("#C44A11", "#FFFFFF", "#0072B2"), N=257)
     retained = []
     artifacts = {}
-    for run in report.runs:
-        path = (model_source if model_source is not None else output) / run.model
+    for run in models:
+        path = owned_path(model_source, run.model)
         if hashlib.sha256(path.read_bytes()).hexdigest() != run.sha256:
             raise ValueError("Architecture weight model digest differs from retained evidence")
         model, _ = load_model(path, device="cpu")
-        declared = next(method for method in report.methods if method.name == run.method)
-        if model.network.hidden_layers != declared.hidden_layers or model.network.input_basis != declared.input_basis:
+        if model.network.hidden_layers != run.hidden_layers or model.network.input_basis != run.input_basis:
             raise ValueError("Architecture weight model shape differs from the declared method")
         layer_weights = [model.hidden_weight, *model.additional_weights, model.output_weight]
         biases = [model.hidden_bias, *model.additional_biases, model.output_bias]

@@ -62,19 +62,20 @@ shared board and frozen-method records live with the live comparison.
 | [Watch the cascade learn recorded drops](cascade-weights/README.md)        | How do connection weights and neuron biases change during training?              |
 | [Try the smallest neural models](minimal-nn/README.md)                     | What can a few parameters do in classification and contact correction?           |
 | [Separate model error from future randomness](stochastic-replay/README.md) | How do full-state fresh-future limits compare with causal observed-input models? |
+| [Inspect the exact current default](default-model/README.md)               | Which weights and retained scores belong to the active checkpoint?               |
 
 ### 4. Evaluate forecasts before decisions
 
-| Study                                                                                  | Question                                                                                  |
-| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [Separate calibration from useful signal](brier-replay/README.md)                      | Where does probability forecast error come from?                                          |
-| [Compare frozen models on fresh drops](live-comparison/README.md)                      | How do fixed methods perform on the same later live observations?                         |
-| [Confirm the cascade on fresh drops](cascade-confirmation/README.md)                   | Does the frozen cascade improve probability error without reducing accuracy?              |
-| [Score first, then learn between batches](staged-live-50/README.md)                    | Does updating between independent live batches improve the frozen incumbent?              |
-| [Measure neural inference on CPU and GPU](neural-runtime/README.md)                    | How long does completed neural inference take separately from physical branch search?     |
-| [Map prices, uncertainty and betting opportunity](opportunity-edge/README.md)          | Where is the basic NN's quoted edge supported by independent calibration evidence?        |
-| [Tune purchase controls from runtime starting points](runtime-tuner/README.md)         | Does a secondary NN improve whole-bankroll growth after drawdown and downside penalties?  |
-| [Trace receive-to-decision latency with preloaded weights](pipeline-latency/README.md) | Where do CPU, GPU, transfer and waiting time accumulate across the same processed frames? |
+| Study                                                                           | Question                                                                                 |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [Separate calibration from useful signal](brier-replay/README.md)               | Where does probability forecast error come from?                                         |
+| [Compare frozen models on fresh drops](live-comparison/README.md)               | How do fixed methods perform on the same later live observations?                        |
+| [Confirm the cascade on fresh drops](cascade-confirmation/README.md)            | Does the frozen cascade improve probability error without reducing accuracy?             |
+| [Score first, then learn between batches](staged-live-50/README.md)             | Does updating between independent live batches improve the frozen incumbent?             |
+| [Measure neural inference on CPU and GPU](neural-runtime/README.md)             | How long does completed neural inference take separately from physical branch search?    |
+| [Map prices, uncertainty and betting opportunity](opportunity-edge/README.md)   | Where is the basic NN's quoted edge supported by independent calibration evidence?       |
+| [Tune purchase controls from runtime starting points](runtime-tuner/README.md)  | Does a secondary NN improve whole-bankroll growth after drawdown and downside penalties? |
+| [Retain the earlier velocity-model timing](pipeline-latency-velocity/README.md) | How did the frozen four-input control process the same frames?                           |
 
 ### 5. Refine physical hypotheses
 

@@ -81,6 +81,41 @@ def test_complete_fixed_study_preserves_cohorts_freeze_and_saved_evidence(tmp_pa
         main(["replay-study", "--cache-root", str(tmp_path / "cache"), "status", "--cache-scope", report.cache_scope, "--limit", "1"]) == 0
     )
     assert len(json.loads(capsys.readouterr().out)["parents"]) == 1
+    from bouncemarket.studies.stochastic.promotion import promote_position, select_position
+    from bouncemarket.studies.stochastic.records import Forecast
+    from bouncemarket.studies.stochastic.storage import read_record
+
+    forecasts = read_record(output / "data/validation-forecasts.json", tuple[Forecast, ...])
+    with pytest.raises(ValueError, match="complete validation"):
+        select_position(plan, report.models, forecasts[1:])
+    with pytest.raises(ValueError, match="complete validation"):
+        select_position(plan, report.models, read_record(output / "data/test-forecasts.json", tuple[Forecast, ...]))
+    selected = select_position(plan, report.models, forecasts)[0]
+    default = tmp_path / "default.json"
+    old = (output / selected.model.path).read_bytes()
+    default.write_bytes(old)
+    linked = tmp_path / "linked-default.json"
+    linked.symlink_to(default)
+    with pytest.raises(ValueError, match="regular existing"):
+        promote_position(output, linked, rounds, expected_sha256=hashlib.sha256(old).hexdigest(), recorded_at="2026-11-30")
+    assert not (output / "data/prior-default.json").exists()
+    receipt = promote_position(
+        output, default, rounds, expected_sha256=hashlib.sha256(old).hexdigest(), recorded_at="2026-11-30T00:00:00+00:00"
+    )
+    assert receipt.selected_sha256 == selected.model.sha256
+    assert (output / "data/prior-default.json").read_bytes() == old
+    assert json.loads(default.read_bytes())["weights"] == json.loads(old)["weights"]
+    assert tuple(json.loads(default.read_bytes())["test_rounds"]) == plan.validation_ids
+    from bouncemarket.studies.stochastic.default_plots import render_default
+
+    default_artifacts = render_default(output, tmp_path / "default-plots")
+    assert len(default_artifacts) == 3
+    assert all(
+        hashlib.sha256((tmp_path / "default-plots" / name).read_bytes()).hexdigest() == digest for name, digest in default_artifacts.items()
+    )
+    assert not json.loads((tmp_path / "default-plots/data/default-plot-receipt.json").read_bytes())["inference_or_fitting"]
+    with pytest.raises(ValueError, match="changed before promotion"):
+        promote_position(output, default, rounds, expected_sha256=hashlib.sha256(old).hexdigest(), recorded_at="2026-11-30")
     frozen = output / report.models[0].path
     frozen.write_bytes(frozen.read_bytes() + b" ")
     with pytest.raises(ValueError, match="digest changed"):

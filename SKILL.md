@@ -77,7 +77,9 @@ exact model hashes on forecasts, attempts and settlements. Cancel and reap owned
 By default, live learning creates and names a fresh random benchmark account, preserving the existing observer and encrypting new
 recovery inputs to its verified GnuPG recipient before the single name request. `--dry-run` disables purchase transport but naming still
 occurs. `--reuse-player` explicitly keeps the selected existing account and skips creation/naming; it conflicts with `--fresh-player`.
-`--training-window` defaults to 512 and pins original training examples while rolling recent live rounds through the remaining slots.
+`--training-window` pins original examples and defaults to 512 recent slots beyond those anchors, at least 512 total and at most 10000.
+The seed-19 packaged model uses 5625 original synthetic training anchors and 1875 fixed validation drops from `datasets/upstream-10000`;
+its default window is 6137. Installed consumers supply the retained archive with `--learning-data`.
 Lifetime duplicate checks and immutable replay files survive eviction. Omit `--seconds` to run until the requested complete live-drop target;
 retain the option for an overall deadline. Auto-bet reconnects bounded public reads under the same tracker and purchase budgets, with
 bounded backoff for transient read failures. The buyer records confirmed 409 conflicts and recognized 400 market/funds refusals,
@@ -118,7 +120,9 @@ valid tar.gz shards under `datasets/`. Use [dataset operations](docs/datasets.md
 `replay-study` measures full-state fresh-future ensembles, one-contact sensitivity, deterministic noise-off controls and matched
 position/observed-velocity/temporal input models. Use [the replay protocol](docs/replay-studies.md). Preserve whole-drop uncertainty,
 finite Monte Carlo bias diagnostics, source-bound cached parents and all-model freezing before held-out scoring. Sensitivity is not
-the fraction of model errors caused by randomness; noise-off is not a live ceiling. These operations perform no orders or promotion.
+the fraction of model errors caused by randomness; noise-off is not a live ceiling. Research runs perform no orders or promotion.
+The separate explicit `replay-study promote` leaf selects a position checkpoint by complete original-validation Brier, preserves the
+previous model and atomically replaces an exact expected baseline. `default-plots` draws its exact retained weights, topology and scores.
 `latency-study` replays the actual decoder/tracker/causal inference/pure decision chain with resident preloaded weights and records
 completed CPU/GPU/transfer/wait spans. Its two saved-data views share exactly the same raw frame records. Use
 [latency operations](docs/latency-studies.md); separate weight preload, first inference, steady latency and device-event intervals.

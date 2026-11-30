@@ -8,6 +8,7 @@ import torch
 
 from bouncemarket.latency import current_trace
 from bouncemarket.learning.features import prefix_features
+from bouncemarket.learning.kernels import right_probability
 from bouncemarket.learning.network import PathClassifier
 from bouncemarket.trajectories.records import Trajectory
 
@@ -35,4 +36,4 @@ def predict_probability(model: PathClassifier, trajectory: Trajectory, frame: in
         prefix_features(trajectory, frame, model.specification)[None, :], dtype=torch.float32, device=model.output_bias.device
     )
     with torch.inference_mode():
-        return float(torch.sigmoid(model.forward(row))[0].item())
+        return float(right_probability(model.forward(row))[0].item())

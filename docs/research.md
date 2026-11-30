@@ -665,7 +665,7 @@ poetry run bouncemarket --device cpu auto-bet \
   --base-url https://bouncemarket.minhanhday.com \
   --player-key .config/local/observer.gpg \
   --live-learn --training-device mps \
-  --learning-data studies/cascade-accuracy/data \
+  --learning-data datasets/upstream-10000 \
   --train-every 1 --train-epochs 200 \
   --max-shares 100 --max-points 10000 \
   --shares-per-round 5 --bet-interval 1 \
@@ -687,9 +687,9 @@ Add `--reuse-player` to continue using the selected existing observer without cr
 with `--fresh-player`; the selected browser environment UUID still takes precedence over an encrypted player key.
 
 The model's original training and validation records must all be present in `--learning-data`. Source digests and motion bindings are
-checked before account creation. The checkout default is `studies/cascade-accuracy/data`, which retains all 21 original examples
-in committed source and requires no local captures. Installed/container workflows must supply mounted data directories.
-The packaged model retains 16 training rounds and five fixed whole-round validation rounds.
+checked before account creation. The packaged-model checkout default is `datasets/upstream-10000`, which retains the exact source
+archive in committed source. Installed/container workflows supply the archive through mounted `--learning-data` directories.
+The seed-19 default retains 5625 original synthetic training drops and 1875 fixed whole-drop validation examples.
 
 Each complete, newly settled independent round is scored from its already issued pre-close forecast before joining the training set.
 Incomplete motion and duplicate training/validation motion are excluded. The worker continues from a copy of the currently adopted
@@ -697,9 +697,11 @@ weights, using the same feature contract and architecture on pinned original exa
 starts a fresh optimizer; Adam moments remain local to that batch. The initialization seed is retained for replay, and validation
 labels remain outside fitting. Active inference tensors stay unchanged while a candidate trains.
 `--train-every` accepts 1-100 new rounds per batch; `--train-epochs` accepts 1-1000 optimizer steps. At most one worker runs, and new
-settlements coalesce into its next batch. `--training-window` accepts 4-512 retained fitting rounds and defaults to 512. Once full, the oldest
-added live round leaves the fitting cohort while original examples remain pinned. Validation stays fixed at up to 128 rounds, and each
-worker's inputs stay within 256 MiB. The window must hold the original cohort; if that cohort fills it, live admission pauses with a warning.
+settlements coalesce into its next batch. `--training-window` accepts 4-10000 retained fitting rounds. Its default reserves 512 recent
+slots beyond the original anchors, with at least 512 total and at most 10000; this default model therefore uses 6137 slots.
+Once full, the oldest added live round leaves the fitting cohort while original examples remain pinned. Validation stays fixed at
+up to 2500 drops, and each worker's inputs stay within two GiB. The window must hold the original cohort; if that cohort fills it,
+live admission pauses with a warning.
 Lifetime duplicate and conflicting-label checks remain active after eviction. Immutable input files remain available to running workers
 and later replay.
 

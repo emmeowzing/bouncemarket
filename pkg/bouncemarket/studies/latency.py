@@ -71,6 +71,7 @@ def latency_sources() -> dict[str, str]:
             "learning/inference.py",
             "learning/features.py",
             "learning/network.py",
+            "learning/kernels.py",
             "game/events.py",
             "game/tracking.py",
             "game/capture.py",

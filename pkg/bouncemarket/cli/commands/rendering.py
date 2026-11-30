@@ -23,9 +23,12 @@ def _index(arguments: argparse.Namespace) -> int:
     Returns:
         int: Zero after preserving manual guides and refreshing owned indexes.
     """
+    from bouncemarket.visualization.catalog import refresh_default_context
     from bouncemarket.visualization.organization import refresh_study_indexes
 
-    print(json.dumps({"study_indexes": refresh_study_indexes(arguments.input, preserve_manual=True)}))
+    count = refresh_study_indexes(arguments.input, preserve_manual=True)
+    context = refresh_default_context(arguments.input, include_manual=arguments.refresh_default_context)
+    print(json.dumps({"study_indexes": count, "default_context": context}))
     return 0
 
 
@@ -168,4 +171,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     organize.set_defaults(handler=_organize)
     index = commands.add_parser("index-studies", help="refresh owned study README navigation without recalculation")
     index.add_argument("--input", type=Path, default=Path("studies"))
+    index.add_argument(
+        "--refresh-default-context", action="store_true", help="add a managed current-default notice to existing manual guides"
+    )
     index.set_defaults(handler=_index)

@@ -108,7 +108,9 @@ docker run --rm -e BOUNCEMARKET_PLAYER_ID ghcr.io/emmeowzing/bouncemarket-dev:ed
 Orders use game points at the server's execution price. Failed or uncertain orders are never retried automatically.
 
 `live-test` and `auto-bet` load the [portable selected CPU weights](pkg/bouncemarket/assets/default-model.json) by default;
-the default is a position-only 2-32-16-8-2-1 tanh classifier. See the [auto-bet architecture and frame decision trees](docs/auto-bet.md)
+the default is the validation-selected seed-19 position-only 2-32-16-8-2-1 tanh classifier, fitted on 5625 synthetic drops.
+Its reused 2500-drop outer test scored 88.24% at 90% depth; fresh live performance is unmeasured.
+See the [auto-bet architecture and frame decision trees](docs/auto-bet.md)
 for the model inputs, purchase gates, settlement outcomes, and explicit contact-model alternatives.
 Pass `--model` to select another safe JSON export. `live-test` records forecasts only. `auto-bet` explicitly spends game points,
 requires both `--max-shares` and `--max-points`, defaults to one share per drop and reserves a full point per attempt.
@@ -184,12 +186,13 @@ of complete generated drops in bounded SQLite tarballs under `datasets/`. See [d
 
 ![Cascade network weights changing during training over 100 recorded drops](https://raw.githubusercontent.com/lavenvale/bouncemarket/1818bc5f328aafb86611f4d61ecc7af2d12b7c25/studies/cascade-weights/cascade-weights.gif)
 
-A research copy of the winning cascade learning the 100 recorded drops. See the [weight-training study](studies/cascade-weights/README.md)
-for the complete parameter history and replay protocol.
+A research copy of the earlier cascade checkpoint learning the 100 recorded drops. See the
+[weight-training study](studies/cascade-weights/README.md) for its complete parameter history and replay protocol.
+The [current default study](studies/default-model/README.md) shows seed 19's exact weights, topology and retained test scores.
 
 The [local receptive-field comparison](docs/architecture-studies.md#local-receptive-field-comparison) trains
 `(x,y) -> 267 overlapping Gaussian fields -> 32 -> 1` on Metal against a refitted cascade, with separate whole-drop fitting,
-validation and test partitions. Its 9410 learned scalars include trainable centers and widths. The packaged default stays unchanged.
+validation and test partitions. Its 9410 learned scalars include trainable centers and widths. This comparison retains its original frozen fits.
 The [retained 10000-drop Metal comparison](studies/local-receptive-fields/README.md) measured 88.08% local-field test accuracy
 versus 88.16% for the cascade at 90% depth, with Brier errors 0.10463 and 0.10474 respectively.
 
@@ -197,11 +200,11 @@ versus 88.16% for the cascade at 90% depth, with Brier errors 0.10463 and 0.1047
 
 The [future-randomness study](studies/stochastic-replay/README.md) compares complete mechanical snapshots with fresh future pin draws,
 one-contact interventions, noise-off controls and matched position, observed-velocity and temporal input models.
-The [latency study](studies/pipeline-latency/README.md) measures labeled receive-to-decision CPU, GPU, transfer and waiting stages with
+The [current-default latency study](studies/pipeline-latency/README.md) measures labeled receive-to-decision CPU, GPU, transfer and waiting stages with
 preloaded resident weights. Its timeline and frame-latency distributions use the same raw timing records, with first-inference
-and steady-state summaries kept separate. With the frozen four-input model resident, this local run measured steady median
-latency of 1.73 ms on CPU and 2.57 ms on Metal, with p95 values of 2.32 and 5.88 ms. Profiling synchronizes phases; these are
-instrumented local frame measurements with remote network latency excluded.
+and steady-state summaries kept separate. The [earlier four-input control](studies/pipeline-latency-velocity/README.md) remains retained
+with its own weights and timings. Profiling synchronizes phases; these are instrumented local frame measurements with remote network
+latency excluded. The [GPU operation definitions](docs/gpu-kernels.md) connect the executed affine, activation and sigmoid code to resident tensors.
 
 Use one form of each step. Train on complete captured drops and evaluate the saved model's unseen partition:
 
@@ -251,7 +254,7 @@ installable Python packages exclude that research-data archive.
 
 The [50-drop staged campaign](studies/staged-live-50/README.md) retained ten signed training checkpoints and all candidates.
 The incumbent scored 45/50 correct (90%) and Brier 0.0806 at the last observed open-market cutoff; no orders were placed.
-All candidates scored worse on the frozen five-round validation cohort, so the packaged default remains the incumbent.
+All candidates scored worse on that frozen five-round validation cohort, so the campaign retained its original incumbent.
 See the [cumulative and relative accuracy](studies/staged-live-50/accuracy.png) and [Brier progress](studies/staged-live-50/brier.png).
 
 The [minimal-NN follow-up](studies/minimal-nn/README.md) separates a five-parameter standalone classifier from a five-parameter
@@ -448,7 +451,7 @@ The public board does not expose deployed gravity or restitution, so agreement w
 ### Neural model inputs
 
 The NN learns a side probability from observed motion; it does not apply forces to the ball.
-`--features position` supplies normalized x/y; `velocity` adds vx/vy; `acceleration` also adds ax/ay.
+`--features position` is the default and supplies normalized x/y; `velocity` adds vx/vy; `acceleration` also adds ax/ay.
 Every component is scaled by board width or height. Derivatives use a trailing quadratic fit with
 `--derivative-window 3` by default, configurable from 3 to 121 frames. Feature studies compare windows 3 and 9.
 The static `NETWORK_SETTINGS` map at the top of [network.py](pkg/bouncemarket/learning/network.py) selects hidden-layer widths,

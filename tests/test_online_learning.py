@@ -271,7 +271,7 @@ def test_training_window_rejects_invalid_limits_before_initialization(tmp_path: 
     Returns:
         None: Out-of-domain limits leave no worker state behind.
     """
-    for window in (3, 513, True):
+    for window in (3, 10001, True):
         with pytest.raises(ValueError, match="training-window"):
             OnlineLearner(None, (), tmp_path / str(window), device="cpu", epochs=2, every=1, window=window)
         assert not (tmp_path / str(window)).exists()

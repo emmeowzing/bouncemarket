@@ -29,10 +29,12 @@ From the repository root with `poetry sync` complete and reviewed source committ
 
 ```bash
 poetry run bouncemarket --device cpu architecture-study --output build/cascade-accuracy run \
-  --family cascade --dataset studies/development/data/2026-11-28 --dataset captures \
+  --family cascade --dataset studies/development/data/2026-11-28 --dataset studies/cascade-accuracy/data \
+  --reference-model studies/stochastic-replay/data/prior-default.json \
   --seeds 7 19 43 --epochs 200
 poetry run bouncemarket --device cpu architecture-study --output build/pin-row-accuracy run \
-  --family pin-rows --dataset studies/development/data/2026-11-28 --dataset captures \
+  --family pin-rows --dataset studies/development/data/2026-11-28 --dataset studies/cascade-accuracy/data \
+  --reference-model studies/stochastic-replay/data/prior-default.json \
   --seeds 7 19 43 --epochs 200
 ```
 
@@ -76,7 +78,9 @@ The shared [objective reference](model-objectives.md) defines fitting cross-entr
 
 ## Fresh cascade confirmation
 
-`confirm` freezes the exact packaged baseline and selects one cascade seed solely by the earlier validation Brier at 90% depth.
+`confirm` freezes the exact selected baseline and chooses one cascade seed solely by the earlier validation Brier at 90% depth.
+The historical reproduction below selects its original baseline explicitly. A new experiment against today's packaged model must
+supply its complete matching original training and validation archive; historical confirmation scores do not transfer to new weights.
 It copies both models and writes an immutable plan before opening the existing observer's public stream. Every tensor stays fixed.
 The candidate carries the original validation membership so a qualified promoted model remains usable by live learning.
 

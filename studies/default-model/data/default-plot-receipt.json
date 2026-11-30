@@ -1,0 +1,24 @@
+{
+  "model_sha256": "19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08",
+  "fitted_checkpoint_sha256": "4fd4d985b4ec55c3a3d698cf866f742afd823f56e8592238f198fd703eed0eff",
+  "test_forecasts_sha256": "52ff2a25cfea3d4a67ebd70fdaf1a5fe122336f2697a0712e72ff7f4312b2f8c",
+  "measurement_revision": "e0a7ea8fa567367201fdcec85708464ee618d156",
+  "renderer_source_sha256": {
+    "studies/stochastic/default_plots.py": "3200c65c0d77a711c87002a8c154e7a7c5b6bbe35d23df8304b37bcd3ab3a5ba",
+    "studies/stochastic/plots.py": "893a3b37b28a814082d0047f833b5632ee0760af6e941af143003f21d296dc04",
+    "studies/stochastic/statistics.py": "d94b4660dbaf443def66fc35ffbf792936795a9fe0c5dabf44623209e786cbaa",
+    "visualization/architecture_weights.py": "3544c2e892b053a3749667aa8256e67e109a2ff3b76693b3fe690a4212ff9932",
+    "visualization/style.py": "677ff813aaab16298be19d9bb00d066b97375502bc7f06ac6ceff6e1fda2f4d2",
+    "learning/artifacts.py": "19cdf26aff658f02d0ae4e321dbf28449258a0e95e8cbb89f3197c4d57e7ab74",
+    "learning/network.py": "18302f791d349b6a778bcfef6420a9ae818523ce01668684536b3310fe135e5b",
+    "learning/kernels.py": "5b5e8bf7700fde51ec83b3ee5a23ea54c0bee962cbed2880eb2ff2463ffe50e6",
+    "learning/features.py": "b8ebefd40985571b4ba2e9c73883932e783104b1f557596d3c1537943ef388bf"
+  },
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "inference_or_fitting": false,
+  "artifacts": {
+    "weights-default-position-19.png": "45af4198659c33f2df3530a603ed7e9350b5a4e8fa397418f4c7becde95ad399",
+    "architecture-layout.png": "d9bb1f80cc40ee00262559c62815a5f59085c27b4a7570c6a46c3834525b5a4d",
+    "default-test-performance.png": "3bcc85108f00d6b17cf8d8ecb6c5806be27419c332657f87037066c4365841b2"
+  }
+}

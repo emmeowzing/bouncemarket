@@ -17,7 +17,7 @@ poetry run bouncemarket --device mps replay-study --output build/stochastic-repl
 
 Metal must be available with CPU fallback disabled. CPU remains the native mechanics backend. Select `--device cpu` and omit
 `--latency` for a CPU-only study, or explicitly select available latency devices. No command fetches source, opens a game stream,
-places an order, changes the packaged default or promotes a fitted model.
+places an order. These research-run leaves do not change the packaged default.
 
 The plan is saved before fitting. It fixes the original generation settings, source digests, whole-drop split, model definitions,
 initializations, five checkpoints and all budgets. Selection of the 128 replay parents uses a hash of the independent test-drop

@@ -1,5 +1,13 @@
 # Watch the cascade learn recorded drops
 
+<!-- default-model-context start -->
+
+Current default: position MLP, seed 19, SHA-256 `19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08`.
+See the [current checkpoint and plots](../default-model/README.md) and [operational model contract](../../docs/auto-bet.md).
+Earlier figures retain their original frozen models, cohorts and measurement dates.
+
+<!-- default-model-context end -->
+
 How do connection weights and neuron biases change during training?
 
 This retrospective study trains a research copy of the winning `2-32-16-8-2-1` cascade on the 100 recorded confirmation drops.

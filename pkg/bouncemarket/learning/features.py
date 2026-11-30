@@ -55,7 +55,8 @@ class FeatureSpec:
         return {"position": 2, "velocity": 4, "acceleration": 6}[self.kind]
 
 
-DEFAULT_FEATURE_SPEC = FeatureSpec()
+# The active training default follows the packaged position model; FeatureSpec() retains the legacy velocity contract.
+DEFAULT_FEATURE_SPEC = FeatureSpec("position", 3)
 
 
 def prefix_features(trajectory: Trajectory, frame: int, specification: FeatureSpec) -> NDArray[np.float32]:

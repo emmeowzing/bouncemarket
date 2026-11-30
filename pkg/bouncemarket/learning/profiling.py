@@ -11,6 +11,7 @@ import torch
 from bouncemarket.latency import Bucket, FrameTrace
 from bouncemarket.learning.devices import synchronize
 from bouncemarket.learning.features import prefix_features
+from bouncemarket.learning.kernels import right_probability
 from bouncemarket.learning.network import PathClassifier
 from bouncemarket.trajectories.records import Trajectory
 
@@ -77,7 +78,7 @@ def profiled_probability(model: PathClassifier, trajectory: Trajectory, frame: i
     with torch.inference_mode():
         if device.type == "cpu":
             with trace.stage("CPU neural forward and sigmoid", "cpu"):
-                probability = torch.sigmoid(model.forward(host))
+                probability = right_probability(model.forward(host))
             with trace.stage("Extract completed scalar probability", "cpu"):
                 return float(probability[0].item())
 
@@ -85,7 +86,7 @@ def profiled_probability(model: PathClassifier, trajectory: Trajectory, frame: i
         with trace.stage("Drain prior GPU work", "wait"):
             synchronize(device)
         resident = _completed(trace, "Input transfer: CPU to GPU", "transfer", device, lambda: host.to(device))
-        predicted = _completed(trace, "GPU neural forward and sigmoid", "gpu", device, lambda: torch.sigmoid(model.forward(resident)))
+        predicted = _completed(trace, "GPU neural forward and sigmoid", "gpu", device, lambda: right_probability(model.forward(resident)))
         output = _completed(trace, "Output transfer: GPU to CPU", "transfer", device, predicted.cpu)
         with trace.stage("Extract completed scalar probability", "cpu"):
             return float(output[0].item())

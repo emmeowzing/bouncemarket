@@ -1,5 +1,13 @@
 # Compare local receptive fields with the cascade
 
+<!-- default-model-context start -->
+
+Current default: position MLP, seed 19, SHA-256 `19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08`.
+See the [current checkpoint and plots](../default-model/README.md) and [operational model contract](../../docs/auto-bet.md).
+Earlier figures retain their original frozen models, cohorts and measurement dates.
+
+<!-- default-model-context end -->
+
 Do 267 overlapping learned Gaussian fields improve forecasts on independent generated drops?
 
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->
@@ -43,7 +51,7 @@ The local-field model classified two fewer test drops correctly and had 0.000113
 does not establish an advantage for its larger capacity. Exact pointwise 95% accuracy intervals are 86.83-89.40% for the cascade
 and 86.75-89.32% for the local-field model. Seeded 1000-replicate whole-drop bootstrap Brier intervals are 0.09673-0.11367 and
 0.09637-0.11372 respectively. These are individual-model intervals, without a paired superiority test or joint coverage across
-depths and methods. One seed does not measure initialization variability. The packaged default is unchanged.
+depths and methods. One seed does not measure initialization variability. These historical model bytes remain frozen.
 
 ## Saved evidence
 

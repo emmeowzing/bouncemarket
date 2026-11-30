@@ -84,7 +84,7 @@ help_arguments.extend(
 help_arguments.extend([["architecture-study", "weights", leaf, "--help"] for leaf in ("run", "results", "render")])
 help_arguments.extend([
     ["replay-study", leaf, "--help"]
-    for leaf in ("run", "verify-engine", "results", "snapshots", "parameters", "status", "render")
+    for leaf in ("run", "verify-engine", "results", "snapshots", "parameters", "status", "render", "promote", "default-plots")
 ])
 help_arguments.extend([["latency-study", leaf, "--help"] for leaf in ("run", "results", "frames", "render")])
 help_arguments.extend([

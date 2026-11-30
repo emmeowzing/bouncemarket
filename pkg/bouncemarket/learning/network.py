@@ -1,5 +1,5 @@
 """
-Initialize and fit the small explicitly seeded CPU neural network.
+Initialize private CPU-seeded parameters and fit the declared neural network on an explicit backend.
 """
 
 from __future__ import annotations
@@ -16,8 +16,9 @@ from torch import nn
 
 from bouncemarket.learning.devices import resolve_device, selected_device
 from bouncemarket.learning.features import DEFAULT_FEATURE_SPEC, FeatureSpec
+from bouncemarket.learning.kernels import affine_activation, binary_logits, gaussian_fields
 from bouncemarket.learning.limits import MAX_HIDDEN_LAYERS, MAX_NETWORK_PARAMETERS
-from bouncemarket.learning.receptive_fields import LOG_WIDTH_MAX, LOG_WIDTH_MIN, receptive_initialization
+from bouncemarket.learning.receptive_fields import receptive_initialization
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
@@ -173,14 +174,12 @@ class PathClassifier(nn.Module):
         activation = {"tanh": torch.tanh, "relu": torch.relu, "gelu": nn.functional.gelu}[self.network.activation]
         if self.network.input_basis == "local-rbf":
             # The portable first-layer slots hold centers and log widths for this explicitly tagged basis.
-            squared = torch.sum((features.unsqueeze(2) - self.hidden_weight.unsqueeze(0)) ** 2, dim=1)
-            inverse_variance = torch.exp(-2 * self.hidden_bias.clamp(LOG_WIDTH_MIN, LOG_WIDTH_MAX))
-            hidden = torch.exp(-0.5 * squared * inverse_variance)
+            hidden = gaussian_fields(features, self.hidden_weight, self.hidden_bias)
         else:
-            hidden = activation(features @ self.hidden_weight + self.hidden_bias)
+            hidden = affine_activation(features, self.hidden_weight, self.hidden_bias, activation)
         for weight, bias in zip(self.additional_weights, self.additional_biases, strict=True):
-            hidden = activation(hidden @ weight + bias)
-        return (hidden @ self.output_weight + self.output_bias).squeeze(1)
+            hidden = affine_activation(hidden, weight, bias, activation)
+        return binary_logits(hidden, self.output_weight, self.output_bias)
 
 
 def train_classifier(

@@ -26,6 +26,7 @@ def study_sources() -> dict[str, str]:
             "learning/examples.py",
             "learning/features.py",
             "learning/network.py",
+            "learning/kernels.py",
             "learning/training.py",
             "learning/devices.py",
             "learning/artifacts.py",

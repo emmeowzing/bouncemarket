@@ -81,7 +81,7 @@ CPU decisions, concurrent Metal fitting, fixed-cohort gating and real orders. Se
 
 The subsequent staged live campaign completed 50 eligible independent drops in ten signed local checkpoints, with 26 right and 24 left
 outcomes. The incumbent scored 45/50 correct (90%) and Brier 0.0805883 at the last observed-open cutoff. No candidate improved its frozen
-five-round validation Brier of 0.1508151; the best new candidate scored 0.1760615, so the incumbent remains the packaged default.
+five-round validation Brier of 0.1508151; the best candidate scored 0.1760615, so that campaign retained its original incumbent.
 All candidate weights and raw observations are retained. Saved-stage replay regenerates every score prefix and records exact input,
 source, palette and artifact digests without repeating acquisition, inference or training.
 
