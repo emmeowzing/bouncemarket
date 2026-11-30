@@ -122,3 +122,47 @@ The retained [100-drop fresh confirmation](../studies/cascade-confirmation/READM
 the exact packaged baseline, with Brier 0.091133 versus 0.097221. The paired Brier-gain interval was [-0.020118, 0.028882].
 Its lower endpoint failed the original statistical gate. The more accurate frozen cascade was subsequently selected as the packaged
 default under the explicit `observed-accuracy` policy; the inconclusive interval remains part of the retained result.
+
+## Watch the winning cascade learn
+
+The [weight-training study](../studies/cascade-weights/README.md) animates all 722 connection weights and 59 biases in the
+`2-32-16-8-2-1` cascade. The original comparison kept both models frozen and did not record training updates. This separate
+experiment starts a research copy from the exact winning checkpoint and trains on the same 100 recorded drops in settlement order.
+
+From a clean committed checkout after `poetry sync`, use an unused output directory:
+
+```bash
+poetry run bouncemarket architecture-study --output build/cascade-weights weights run \
+  --source-study studies/cascade-confirmation --development studies/cascade-accuracy/data \
+  --rounds 100 --epochs 200 --frame-ms 160
+```
+
+After each complete drop, the growing training cohort contains the original 16 training drops and every replay drop admitted so far.
+Each update copies the preceding weights and starts fresh Adam state at the saved learning rate, using 200 full-cohort epochs.
+Five causal position prefixes per trajectory supply the training examples. The original five validation drops remain excluded.
+The GIF contains 101 actual checkpoints: the initial weights and one state after each admitted drop. Training runs on CPU with one
+thread. This command uses saved public data and performs local training and rendering.
+
+Line thickness represents absolute connection weight. Line color represents signed weight, and neuron fill represents bias.
+Five matrix panels expose every connection without line crossings. All frames retain the same neuron order and one global symmetric
+color scale; no weights or frames are interpolated. Playback pauses at the initial and final states. The numerical history retains
+every scalar, cohort membership, input/model digests, controls and source revision. The plot receipt binds that history, renderer,
+palette, frame timing and output hashes. The final PNG provides a static architecture view.
+
+Query an exact connection, or redraw saved checkpoints without repeating training:
+
+```bash
+poetry run bouncemarket architecture-study --output studies/cascade-weights weights results \
+  --drop 50 --connection 0 1 2
+poetry run bouncemarket architecture-study --output studies/cascade-weights weights render \
+  --destination build/cascade-weights-rerender --frame-ms 160
+```
+
+Indices are zero-based: the example queries the weight from input neuron 1 to hidden neuron 2 in affine layer 0.
+Drop zero selects the untouched winner. Omit `--drop` to query the final state. Root `--debug` adds fitting diagnostics on stderr;
+the normal command emits INFO progress there and JSON results on stdout.
+
+Training cross-entropy describes the growing fitting cohort, whose membership changes each frame. It is not held-out accuracy.
+These 100 drops already informed selection of the winning architecture, so this retrospective replay provides no new independent
+generalization or betting-return evidence. It preserves the original comparison and packaged default. Interrupted training may
+leave the exclusive output directory and starting-model copy; complete numerical history is published only after every fit finishes.

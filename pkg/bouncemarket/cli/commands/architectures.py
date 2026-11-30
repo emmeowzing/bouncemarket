@@ -9,6 +9,8 @@ import json
 import logging
 from pathlib import Path
 
+from bouncemarket.cli.commands import weights
+
 __all__ = ["configure"]
 
 
@@ -306,6 +308,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     command = commands.add_parser("architecture-study", help="compare cascade or pin-row-shaped classifiers on retained fixed cohorts")
     command.add_argument("--output", type=Path, default=Path("studies/architecture-study"), help="study root; place before the subcommand")
     leaves = command.add_subparsers(dest="architecture_command", required=True)
+    weights.configure(leaves)
     shapes = leaves.add_parser("shapes", help="query requested architectures and controls without fitting")
     shapes.add_argument("--family", choices=("cascade", "pin-rows"), required=True)
     shapes.set_defaults(handler=_shapes)

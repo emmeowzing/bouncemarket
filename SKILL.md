@@ -97,6 +97,11 @@ a strictly positive paired 95% Brier-gain interval and nondecreasing accuracy. E
 normal target completion and strictly higher candidate accuracy, while preserving the original interval and statistical gate result.
 `promote` atomically replaces only the exact tested baseline. `confirmation-results` verifies retained causal
 evidence without fresh inference. Preserve partial cancellation evidence, original validation metadata and the old baseline artifact.
+`architecture-study weights run` trains a separate CPU copy of the exact winning cascade on recorded confirmation drops in settlement
+order, pinning the original fitting cohort and excluding validation. Keep every initial/post-drop weight and bias, fixed signed scales,
+neuron order and source/data receipts. `weights results` queries bounded checkpoints and connections; `weights render` redraws only
+saved states. Follow [the weight-training protocol](docs/architecture-studies.md#watch-the-winning-cascade-learn). This retrospective
+training replay neither changes the packaged default nor supplies new independent accuracy evidence.
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.

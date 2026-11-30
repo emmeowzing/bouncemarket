@@ -194,6 +194,13 @@ _ENTRIES = (
         215,
     ),
     StudyEntry(
+        "cascade-weights",
+        "Watch the cascade learn recorded drops",
+        "How do connection weights and neuron biases change during training?",
+        "3. Learn to predict outcomes",
+        185,
+    ),
+    StudyEntry(
         "pin-row-accuracy",
         "Compare a pin-row-shaped classifier",
         "Does scaling hidden widths with the public pin rows change held-out accuracy?",

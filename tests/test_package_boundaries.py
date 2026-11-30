@@ -81,6 +81,7 @@ help_arguments.extend(
     ["architecture-study", leaf, "--help"]
     for leaf in ("run", "shapes", "results", "render", "confirm", "confirmation-results", "promote")
 )
+help_arguments.extend([["architecture-study", "weights", leaf, "--help"] for leaf in ("run", "results", "render")])
 help_arguments.extend([
     ["hybrid-study", leaf, "--help"]
     for leaf in ("run", "status", "results", "render", "architectures", "finish", "refine", "refinement-results")
