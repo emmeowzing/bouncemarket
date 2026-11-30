@@ -18,6 +18,7 @@ from bouncemarket.exceptions import GameError, OrderError
 from bouncemarket.game.account import AccountState, AccountSummary, execution_cost
 from bouncemarket.game.client import buy_share
 from bouncemarket.game.purchase import PurchasePolicy, choose_purchase
+from bouncemarket.latency import processing_stage
 from bouncemarket.learning.inference import predict_probability
 from bouncemarket.studies.live.predictors import ForecastMethod
 
@@ -378,7 +379,10 @@ class AutomaticBuyer:
             self.policy.shares_per_round,
         )
         available = self._account.points if not self.dry_run and self._account is not None else None
-        choice = choose_purchase(left_probability, right_probability, costs.left, costs.right, self.policy, self.minimum_edge, available)
+        with processing_stage("Policy: probability, edge, price and funds filters"):
+            choice = choose_purchase(
+                left_probability, right_probability, costs.left, costs.right, self.policy, self.minimum_edge, available
+            )
         if choice is None:
             _LOGGER.debug("Betting decision: wait; neither side meets all edge, quoted-price, win-probability and observed-funds filters")
             return
@@ -457,7 +461,8 @@ class AutomaticBuyer:
             account_metrics = self.require_account or self._account is not None
             before = self._receipt_account if self._receipt_round == trajectory.round_id else self._account
             try:
-                receipt = buy_share(self.config, side, account_metrics=True) if account_metrics else buy_share(self.config, side)
+                with processing_stage("Order transport and response completion", "wait"):
+                    receipt = buy_share(self.config, side, account_metrics=True) if account_metrics else buy_share(self.config, side)
             except GameError as error:
                 if isinstance(error, OrderError) and error.rejected:
                     # A refusal cannot settle as a purchased share. Hold the entire drop, retaining both budget reservations.

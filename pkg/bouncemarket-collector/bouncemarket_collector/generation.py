@@ -23,7 +23,7 @@ from bouncemarket.trajectories.serialization import record_converter
 
 from bouncemarket_collector.upstream import SourceLock, load_engine, source_lock, verify_source
 
-__all__ = ["GenerationSettings", "generate_drop", "generate_history"]
+__all__ = ["GenerationSettings", "GeneratedLaunch", "generation_namespace", "launch_inputs", "generate_drop", "generate_history"]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -66,7 +66,23 @@ class GenerationSettings:
             raise ValueError("Use a 32-bit seed and bounded finite gravity, restitution and nudge settings")
 
 
-def _identity(settings: GenerationSettings, source_revision: str) -> str:
+@frozen
+class GeneratedLaunch:
+    """
+    Retain the exact independent launch inputs used by a generated drop.
+
+    Attributes:
+        index (int): Nonnegative candidate identity, including candidates excluded by admission.
+        start_x (float): Fifteen-significant-digit launch coordinate in pixels.
+        nudge_seed (int): Independent local 63-bit pin-turn seed.
+    """
+
+    index: int
+    start_x: float
+    nudge_seed: int
+
+
+def generation_namespace(settings: GenerationSettings, source_revision: str) -> str:
     """
     Bind source and generation settings into a stable round-identity prefix.
 
@@ -81,6 +97,30 @@ def _identity(settings: GenerationSettings, source_revision: str) -> str:
 
     payload = {"source": source_revision, "settings": cattrs.unstructure(settings)}
     return f"generated-{hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:24]}"
+
+
+def launch_inputs(settings: GenerationSettings, index: int, board_width: float) -> GeneratedLaunch:
+    """
+    Resolve one launch without running physics or reading ambient randomness.
+
+    Args:
+        settings (GenerationSettings): Explicit dataset seed and physical settings.
+        index (int): Nonnegative independent candidate identity below 2**63.
+        board_width (float): Positive finite width of the verified board in pixels.
+
+    Returns:
+        GeneratedLaunch: Exact inputs shared by collection and counterfactual replay.
+
+    Raises:
+        ValueError: If the candidate identity or board width is invalid.
+    """
+    if type(index) is not int or not 0 <= index < 2**63 or not math.isfinite(board_width) or board_width <= 0:
+        raise ValueError("Use a nonnegative independent-drop index below 2**63 and a positive finite board width")
+
+    # Preserve the original stream, draw order and decimal conversion so archived paths replay exactly.
+    generator = random.Random(f"bouncemarket-collector-v1:{settings.seed}:{index}")
+    start = float(f"{generator.uniform(board_width / 6, board_width * 5 / 6):.15g}")
+    return GeneratedLaunch(index, start, generator.getrandbits(63))
 
 
 def generate_drop(source: Path, settings: GenerationSettings, index: int, definition: SourceLock | None = None) -> Trajectory:
@@ -99,20 +139,15 @@ def generate_drop(source: Path, settings: GenerationSettings, index: int, defini
     Raises:
         ValueError: If upstream functions, board geometry or returned motion violate their pinned contracts.
     """
-    if type(index) is not int or not 0 <= index < 2**63:
-        raise ValueError("Use a nonnegative independent-drop index below 2**63")
     lock = definition if definition is not None else source_lock()
     engine = load_engine(source, lock)
     board = canonical_board()
-    # Match the remote loop's uniform launch, fifteen-digit precision and independent 63-bit nudge seed.
-    generator = random.Random(f"bouncemarket-collector-v1:{settings.seed}:{index}")
-    start = float(f"{generator.uniform(board.width / 6, board.width * 5 / 6):.15g}")
-    nudge_seed = generator.getrandbits(63)
+    launch = launch_inputs(settings, index, board.width)
     simulate: object = getattr(engine, "simulate_drop", None)
     positions: object = getattr(engine, "positions", None)
     if not callable(simulate) or not callable(positions):
         raise ValueError("Pinned upstream drop and position functions are missing")
-    returned: object = simulate(start, settings.gravity, settings.bounce, settings.nudge, nudge_seed)
+    returned: object = simulate(launch.start_x, settings.gravity, settings.bounce, settings.nudge, launch.nudge_seed)
     states, outcome = record_converter().structure(returned, tuple[list[tuple[float, float, float, float]], Literal["left", "right"]])
     values: object = positions(states)
     path = record_converter().structure(values, tuple[tuple[float, float], ...])
@@ -121,7 +156,7 @@ def generate_drop(source: Path, settings: GenerationSettings, index: int, defini
     samples = tuple(Sample(frame, x, y) for frame, (x, y) in enumerate(path))
     complete = bottom_contact(samples, board) != "unobserved"
     return Trajectory(
-        f"{_identity(settings, lock.revision)}-{index:09d}",
+        f"{generation_namespace(settings, lock.revision)}-{index:09d}",
         "synthetic",
         board,
         samples,
@@ -164,7 +199,7 @@ def generate_history(
     lock = verify_source(source, definition=definition)
     if not 1 <= records <= 2**31 - 1 or not 1 <= workers <= 32:
         raise ValueError("Use bounded physical settings, a 32-bit seed, a positive drop target and 1-32 CPU workers")
-    prefix = _identity(settings, lock.revision)
+    prefix = generation_namespace(settings, lock.revision)
     store.bind_scope(prefix)
     count, _ = store.inventory()
     if count:

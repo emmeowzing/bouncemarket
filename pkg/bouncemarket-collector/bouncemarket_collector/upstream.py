@@ -193,7 +193,7 @@ def load_engine(directory: Path, definition: SourceLock) -> ModuleType:
         ValueError: If the reviewed import cannot be isolated from the prediction package.
     """
     verify_source(directory, definition=definition)
-    name = "bouncemarket_collector._upstream_board"
+    name = "_bouncemarket_upstream_board"
     specification = importlib.util.spec_from_file_location(name, directory / "board.py")
     if specification is None or specification.loader is None:
         raise ValueError("Cannot load the verified upstream board")
@@ -223,6 +223,6 @@ def load_engine(directory: Path, definition: SourceLock) -> ModuleType:
         raise ValueError("Upstream physics no longer has the reviewed isolated board import")
     # Only namespace routing changes. Arithmetic, randomness, timestep and rounding remain upstream code.
     imports[0].module = name
-    module = ModuleType("bouncemarket_collector._upstream_physics")
+    module = ModuleType("_bouncemarket_upstream_physics")
     exec(compile(source, str(directory / "physics.py"), "exec"), module.__dict__)
     return module

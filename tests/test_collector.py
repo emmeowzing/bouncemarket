@@ -53,7 +53,7 @@ def test_upstream_namespace_seeded_generation_and_process_resume(tmp_path: Path)
     definition = _source(tmp_path)
     assert verify_source(tmp_path, definition=definition) == definition
     engine = load_engine(tmp_path, definition)
-    assert engine.Board.__module__ == "bouncemarket_collector._upstream_board"
+    assert engine.Board.__module__ == "_bouncemarket_upstream_board"
     settings = GenerationSettings()
     first = generate_drop(tmp_path, settings, 0, definition)
     assert first == generate_drop(tmp_path, settings, 0, definition)

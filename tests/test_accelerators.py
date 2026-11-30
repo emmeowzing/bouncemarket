@@ -35,6 +35,69 @@ from bouncemarket.trajectories.serialization import load_trajectory, save_trajec
 from tests.support import analytic_round
 
 
+def test_completed_frame_latency_on_required_backend(backend: str, tmp_path: Path) -> None:
+    """
+    Verify real accelerator event, transfer and completion timing against CPU probability parity.
+
+    Args:
+        backend (str): Required available runtime backend.
+        tmp_path (Path): Exclusive synthetic measurement destination.
+
+    Returns:
+        None: Real device measurements retain completed phases, preloaded weights and exact wall accounting.
+    """
+    from time import perf_counter_ns
+
+    from bouncemarket.latency import exclusive_buckets
+    from bouncemarket.studies.latency import read_timings, run_latency
+
+    devices = ("cpu",) if backend == "cpu" else ("cpu", backend)
+    run_latency(
+        (analytic_round(),),
+        tmp_path / "study",
+        model_path=None,
+        devices=devices,
+        frames=8,
+        clock=perf_counter_ns,
+        recorded_at="2026-11-30T00:00:00+00:00",
+        source_revision="a" * 40,
+    )
+    timings = read_timings(tmp_path / "study/data/frame-latency.jsonl")
+    selected = tuple(item for item in timings if item.device == backend and item.values)
+    assert len(selected) == 6
+    assert all(sum(exclusive_buckets(item).values()) == item.total_ns for item in selected)
+    if backend != "cpu":
+        assert all(sum(span.device_ms is not None for span in item.spans) == 3 for item in selected)
+        assert all(exclusive_buckets(item)["transfer"] > 0 and exclusive_buckets(item)["gpu"] > 0 for item in selected)
+
+
+def test_temporal_convolution_fits_on_required_backend(backend: str, tmp_path: Path) -> None:
+    """
+    Exercise real temporal convolutions, optimizer steps and portable predictions on the explicitly required accelerator.
+
+    Args:
+        backend (str): CPU or the exact required Metal/CUDA backend from the existing hardware fixture.
+        tmp_path (Path): Exclusive synthetic fitting and portable model destination.
+
+    Returns:
+        None: Actual fit placement is retained and loaded CPU probabilities agree with resident-device inference.
+    """
+    from bouncemarket.studies.stochastic.inputs import cutoffs, input_matrix
+    from bouncemarket.studies.stochastic.temporal import fit_temporal, load_temporal, temporal_probabilities
+
+    rounds = tuple(analytic_round(f"temporal-device-{index}", x=20 + index * 40) for index in range(4))
+    path = tmp_path / "temporal.json"
+    artifact = fit_temporal(rounds, path, seed=7, epochs=2, history_frames=16, device=backend)
+    assert artifact.training_device == backend and artifact.training_dtype == "torch.float32"
+    model, _ = load_temporal(path)
+    features = input_matrix("temporal", rounds, cutoffs(rounds, (0.5,)), 16)
+    portable = temporal_probabilities(model, features)
+    with torch.inference_mode():
+        resident = torch.sigmoid(model.to(backend).forward(torch.tensor(features, device=backend, dtype=torch.float32)))
+    devices.synchronize(torch.device(backend))
+    np.testing.assert_allclose(portable, resident.cpu().numpy(), rtol=1e-5, atol=2e-6)
+
+
 def test_isolated_live_trainer_on_required_backend(backend: str, tmp_path: Path) -> None:
     """
     Complete a real one-shot settled-round fit on the explicitly required device while CPU inference remains available.

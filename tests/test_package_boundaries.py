@@ -83,6 +83,11 @@ help_arguments.extend(
 )
 help_arguments.extend([["architecture-study", "weights", leaf, "--help"] for leaf in ("run", "results", "render")])
 help_arguments.extend([
+    ["replay-study", leaf, "--help"]
+    for leaf in ("run", "verify-engine", "results", "snapshots", "parameters", "status", "render")
+])
+help_arguments.extend([["latency-study", leaf, "--help"] for leaf in ("run", "results", "frames", "render")])
+help_arguments.extend([
     ["hybrid-study", leaf, "--help"]
     for leaf in ("run", "status", "results", "render", "architectures", "finish", "refine", "refinement-results")
 ])
@@ -122,6 +127,8 @@ print(json.dumps(commands))
         "model-study",
         "feature-study",
         "architecture-study",
+        "replay-study",
+        "latency-study",
         "matrix-study",
         "necessity-study",
         "minimal-study",

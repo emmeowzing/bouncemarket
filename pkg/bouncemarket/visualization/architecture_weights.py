@@ -57,7 +57,8 @@ def render_architecture_weights(report: ArchitectureReport, output: Path, *, mod
             # Gaussian centers and radii are spatial parameters, not signed dense connections.
             centers = model.hidden_weight.detach().numpy().T
             radii = np.exp(np.clip(model.hidden_bias.detach().numpy(), LOG_WIDTH_MIN, LOG_WIDTH_MAX))
-            field_figure, field_axis = plt.subplots(figsize=(8, 8), layout="constrained")
+            field_figure, field_axis = plt.subplots(figsize=(8, 9.5))
+            field_figure.subplots_adjust(left=0.12, right=0.88, bottom=0.24, top=0.88)
             field_figure.suptitle(
                 "Learned local receptive fields\nWhere do the 267 overlapping Gaussian fields respond to position?", fontsize=14
             )
@@ -71,7 +72,11 @@ def render_architecture_weights(report: ArchitectureReport, output: Path, *, mod
                 ylim=(max(1, float(centers[:, 1].max())) + 0.02, min(0, float(centers[:, 1].min())) - 0.02),
                 aspect="equal",
             )
-            field_figure.colorbar(points, ax=field_axis, label="Gaussian radius in normalized feature coordinates")
+            # An inset is measured against the actual square axes, keeping the centered legend exactly half its width.
+            field_legend = field_axis.inset_axes((0.25, -0.19, 0.5, 0.03))
+            colorbar = field_figure.colorbar(points, cax=field_legend, orientation="horizontal")
+            colorbar.set_label("Gaussian radius (normalized coordinates)", fontsize=9)
+            colorbar.ax.tick_params(labelsize=8)
             name = f"receptive-fields-{run.seed}.png"
             artifacts[name] = save_figure(field_figure, output / name)
             layer_weights, biases = layer_weights[1:], biases[1:]
@@ -89,17 +94,20 @@ def render_architecture_weights(report: ArchitectureReport, output: Path, *, mod
     norm = SymLogNorm(linthresh=max(maximum / 100, 1e-6), vmin=-max(maximum, 1e-6), vmax=max(maximum, 1e-6))
     for run, model, matrices in retained:
         widths = model.layer_widths[1:] if model.network.input_basis == "local-rbf" else model.layer_widths
-        rows = math.ceil(len(matrices) / 3)
-        figure, axes = plt.subplots(rows, 3, figsize=(15, 3.5 * rows + 1.5), squeeze=False, layout="constrained")
+        columns = min(3, len(matrices))
+        rows = math.ceil(len(matrices) / columns)
+        figure = plt.figure(figsize=(5 * columns, 3.5 * rows + 2))
+        grid = figure.add_gridspec(rows, columns * 2, left=0.08, right=0.92, bottom=0.23, top=0.80, hspace=0.65, wspace=0.8)
         figure.suptitle(
             f"{run.method}: every learned connection and bias\nHow are signed weights distributed across the retained layers?",
             fontsize=15,
         )
-        for index, axis in enumerate(axes.flat):
-            if index >= len(matrices):
-                axis.set_visible(False)
-                continue
-            matrix = matrices[index]
+        for index, matrix in enumerate(matrices):
+            row, column = divmod(index, columns)
+            row_size = min(columns, len(matrices) - row * columns)
+            # Half-column grid units center incomplete rows without reserving an invisible trailing panel.
+            start = 2 * column + columns - row_size
+            axis = figure.add_subplot(grid[row, start : start + 2])
             artist = axis.imshow(matrix, cmap=colors, norm=norm, aspect="auto", interpolation="nearest")
             axis.axvline(matrix.shape[1] - 1.5, color="#333333", linestyle="--", linewidth=0.8)
             axis.set(
@@ -108,12 +116,12 @@ def render_architecture_weights(report: ArchitectureReport, output: Path, *, mod
                 ylabel="Destination neuron index",
             )
             axis.set_xticks([0, matrix.shape[1] - 1], ["0", "bias"])
-        figure.colorbar(
-            artist,
-            ax=[axis for axis in axes.flat if axis.get_visible()],
-            label="Signed value: orange negative, white zero, blue positive",
-            shrink=0.7,
-        )
+            if matrix.shape[0] == 1:
+                axis.set_yticks([0])
+        legend_axis = figure.add_axes((0.29, 0.08, 0.42, 0.025))
+        colorbar = figure.colorbar(artist, cax=legend_axis, orientation="horizontal")
+        colorbar.set_label("Signed value: orange negative, white zero, blue positive", fontsize=9)
+        colorbar.ax.tick_params(labelsize=8)
         name = f"weights-{run.method}-{run.seed}.png"
         artifacts[name] = save_figure(figure, output / name)
     figure, axes = plt.subplots(len(retained), 1, figsize=(15, 3 * len(retained) + 1), squeeze=False, layout="constrained")

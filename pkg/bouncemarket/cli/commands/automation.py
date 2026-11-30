@@ -16,6 +16,8 @@ from typing import TYPE_CHECKING
 
 from attrs import asdict, frozen
 
+from bouncemarket.latency import processing_stage
+
 if TYPE_CHECKING:
     from typing import TextIO
 
@@ -79,6 +81,15 @@ def _run(arguments: argparse.Namespace) -> int:
             # Finish imports and initial plot ownership before forwarding an early startup signal.
             with defer_cancellation():
                 session = _prepare(arguments, owners)
+            if getattr(arguments, "latency_trace", False):
+                from time import perf_counter_ns
+
+                from bouncemarket.latency import LatencyRecorder, recording_scope
+
+                descriptor = os.open(arguments.output / "frame-latency.jsonl", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                timing_stream = owners.enter_context(os.fdopen(descriptor, "w", encoding="utf-8"))
+                with recording_scope(LatencyRecorder(timing_stream, perf_counter_ns, arguments.latency_max_frames)):
+                    return _run_session(arguments, session, cancellation)
             return _run_session(arguments, session, cancellation)
         finally:
             if cancellation is not None:
@@ -318,13 +329,16 @@ def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cance
                     buyer.policy_sha256 = digest
             active_round = trajectory.round_id
             seen.add(trajectory.round_id)
-            quote = recorder.observe(trajectory, frame, state)
+            with processing_stage("Commit causal forecast and quote evidence"):
+                quote = recorder.observe(trajectory, frame, state)
             if quote is not None:
                 metrics.observe(quote)
                 if tuner is not None:
                     tuner.observe(quote)
-            buyer.observe(trajectory, frame, state)
-            publish_metrics()
+            with processing_stage("Order admission and decision filters"):
+                buyer.observe(trajectory, frame, state)
+            with processing_stage("Publish numerical session metrics"):
+                publish_metrics()
 
         def retire(round_id: str) -> None:
             """
@@ -445,6 +459,8 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     command.add_argument("--player-key", type=Path)
     command.add_argument("--model", type=Path, help="portable neural or hybrid JSON model; defaults to the packaged selected model")
     command.add_argument("--dry-run", action="store_true", help="simulate quote-based purchases and outcomes without submitting orders")
+    command.add_argument("--latency-trace", action="store_true", help="record bounded per-frame receipt, CPU, GPU and transfer spans")
+    command.add_argument("--latency-max-frames", type=int, default=10000, help="retain at most this many public-event timing records")
     command.add_argument(
         "--tune-policy",
         action="store_true",

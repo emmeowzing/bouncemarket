@@ -115,6 +115,15 @@ directly in bounded CPU workers, without a server, countdown or HTTP during gene
 60 Hz tenth-pixel observations and explicit synthetic labels. Keep full drops in resumable SQLite and publish only bounded independently
 valid tar.gz shards under `datasets/`. Use [dataset operations](docs/datasets.md), `scripts/local/collect-drops`, and the separate known-ID
 `scripts/local/pull-history` wrapper. Never turn source generation into a claim of observed live data or private history access.
+`replay-study` measures full-state fresh-future ensembles, one-contact sensitivity, deterministic noise-off controls and matched
+position/observed-velocity/temporal input models. Use [the replay protocol](docs/replay-studies.md). Preserve whole-drop uncertainty,
+finite Monte Carlo bias diagnostics, source-bound cached parents and all-model freezing before held-out scoring. Sensitivity is not
+the fraction of model errors caused by randomness; noise-off is not a live ceiling. These operations perform no orders or promotion.
+`latency-study` replays the actual decoder/tracker/causal inference/pure decision chain with resident preloaded weights and records
+completed CPU/GPU/transfer/wait spans. Its two saved-data views share exactly the same raw frame records. Use
+[latency operations](docs/latency-studies.md); separate weight preload, first inference, steady latency and device-event intervals.
+Optional `auto-bet --latency-trace` instruments an already authorized session and never grants player-action authority or restarts it.
+Keep local stored replay separate from live transport evidence, account for nested stages once and preserve incomplete traces.
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.
