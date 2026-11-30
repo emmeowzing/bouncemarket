@@ -67,6 +67,10 @@ The [latency distribution](latency-distribution.png) presents the total and buck
 in absolute milliseconds. Both views bind to the exact same raw trace. GPU phase synchronization adds measurement overhead and
 serializes possible overlap; these results are not untouched production throughput or GPU utilization.
 
+![Current-default absolute latency and exclusive-bucket distributions from the same completed CPU and Metal frames](https://raw.githubusercontent.com/lavenvale/bouncemarket/add0ed12ceeaaaaabac67959c800342789f301be/studies/pipeline-latency/latency-distribution.png)
+
+![Labeled receive-to-decision CPU, GPU, placement and waiting stages for actual median and p95 frames](https://raw.githubusercontent.com/lavenvale/bouncemarket/add0ed12ceeaaaaabac67959c800342789f301be/studies/pipeline-latency/frame-timeline.png)
+
 ## Model, process and reproduction
 
 The [retained model](data/model.json) is the packaged default with SHA-256

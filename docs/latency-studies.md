@@ -11,11 +11,13 @@ From a clean committed repository with `poetry sync` complete and the requested 
 
 ```bash
 poetry run bouncemarket --dataset-byte-budget 2147483648 latency-study --output build/pipeline-latency run \
-  --dataset datasets/upstream-10000 --devices cpu mps --frames 1000
+  --dataset datasets/upstream-10000 --test-study studies/stochastic-replay --devices cpu mps --frames 1000
 ```
 
 `--model PATH` selects an existing portable classifier. For four-input processing, select the velocity model from `replay-study`;
 the packaged default uses position only. A saved individual path can instead be selected with `--trajectory PATH`.
+`--test-study PATH` verifies the complete original dataset fingerprint and selects that study's held-out drops in their exact order.
+Omit it to use the selected dataset's stable complete-drop order.
 The same ordered frames and fixed weights run on each backend, with explicit CPU/device probability parity checks. There is no fitting,
 game connection or order transport. No GPU is silently substituted for an unavailable request. CUDA is supported when explicitly
 available; local Metal evidence does not establish measured CUDA latency.

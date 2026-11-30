@@ -123,11 +123,14 @@ finite Monte Carlo bias diagnostics, source-bound cached parents and all-model f
 the fraction of model errors caused by randomness; noise-off is not a live ceiling. Research runs perform no orders or promotion.
 The separate explicit `replay-study promote` leaf selects a position checkpoint by complete original-validation Brier, preserves the
 previous model and atomically replaces an exact expected baseline. `default-plots` draws its exact retained weights, topology and scores.
+An optional `--latency` stage preloads the packaged current default; `--latency-model PATH` selects an explicit frozen timing control.
 `latency-study` replays the actual decoder/tracker/causal inference/pure decision chain with resident preloaded weights and records
 completed CPU/GPU/transfer/wait spans. Its two saved-data views share exactly the same raw frame records. Use
 [latency operations](docs/latency-studies.md); separate weight preload, first inference, steady latency and device-event intervals.
 Optional `auto-bet --latency-trace` instruments an already authorized session and never grants player-action authority or restarts it.
 Keep local stored replay separate from live transport evidence, account for nested stages once and preserve incomplete traces.
+Use [the executed tensor operations](docs/gpu-kernels.md) for the default's named affine, activation, logit and sigmoid programs;
+PyTorch owns backend Metal/CUDA kernels and dispatch.
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.

@@ -26,12 +26,12 @@ def _train(arguments: argparse.Namespace) -> int:
     import torch
 
     from bouncemarket.learning.datasets import combine_datasets
-    from bouncemarket.learning.features import FeatureSpec
+    from bouncemarket.learning.features import DEFAULT_FEATURE_SPEC, FeatureSpec
     from bouncemarket.learning.network import NETWORK_SETTINGS, NetworkSpec
     from bouncemarket.learning.training import train_model
 
     torch.set_num_threads(1)
-    specification = FeatureSpec(arguments.features, arguments.derivative_window)
+    specification = FeatureSpec(arguments.features or DEFAULT_FEATURE_SPEC.kind, arguments.derivative_window)
     report = train_model(
         combine_datasets(tuple(arguments.dataset), max_bytes=arguments.dataset_byte_budget),
         arguments.output,
@@ -89,7 +89,9 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     train.add_argument("--output", type=Path, required=True)
     train.add_argument("--seed", type=int, default=7)
     train.add_argument("--epochs", type=int, default=200)
-    train.add_argument("--features", choices=("position", "velocity", "acceleration"), default="position")
+    train.add_argument(
+        "--features", choices=("position", "velocity", "acceleration"), help="causal inputs (default: central position contract)"
+    )
     train.add_argument("--derivative-window", type=int, default=3)
     train.add_argument("--hidden-layers", type=int, nargs="+", help="one neuron count per hidden layer, for example 64 32 16")
     train.add_argument("--input-basis", choices=("affine", "local-rbf"), help="first layer; local-rbf requires --features position")

@@ -25,6 +25,12 @@ The optional local-field research model calls `gaussian_fields` for its first la
 `inverse_variance = exp(-2 * clamp(log_widths, log(0.005), log(2)))`, then
 `exp(-0.5 * squared * inverse_variance)`. Later layers use the same affine operations. It is a separate retained model.
 
+The [temporal study model](../pkg/bouncemarket/studies/stochastic/temporal.py) defines its own forward pass in
+`TemporalClassifier.forward`: left padding, two kernel-three `conv1d`/tanh stages, valid-frame masked mean pooling and an affine
+logit head. The optional [contact model](../pkg/bouncemarket/learning/contact.py) owns its speed normalization, ReLU layers,
+material selection and clamped restitution output. These research paths retain their own input/output contracts and do not
+participate in the current default's frame prediction.
+
 ## Backend ownership and measurement
 
 PyTorch's [MPS backend](https://docs.pytorch.org/docs/2.15/notes/mps.html) maps tensor computations onto Metal Performance Shaders

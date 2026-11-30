@@ -20,6 +20,9 @@ actual quotes and calibrated live probabilities are unavailable.
 - [Game workflows](#game-workflows)
 - [Offline study](#offline-study)
 - [Train and use a model](#train-and-use-a-model)
+  - [Current default](#current-default)
+  - [Processing latency](#processing-latency)
+  - [Train and evaluate](#train-and-evaluate)
 - [Saved studies](#saved-studies)
 - [Architecture](#architecture)
 - [Inputs](#inputs)
@@ -184,11 +187,14 @@ of complete generated drops in bounded SQLite tarballs under `datasets/`. See [d
 
 ## Train and use a model
 
-![Cascade network weights changing during training over 100 recorded drops](https://raw.githubusercontent.com/lavenvale/bouncemarket/1818bc5f328aafb86611f4d61ecc7af2d12b7c25/studies/cascade-weights/cascade-weights.gif)
+### Current default
 
-A research copy of the earlier cascade checkpoint learning the 100 recorded drops. See the
-[weight-training study](studies/cascade-weights/README.md) for its complete parameter history and replay protocol.
 The [current default study](studies/default-model/README.md) shows seed 19's exact weights, topology and retained test scores.
+This validation-selected position checkpoint scored 88.24% accuracy and Brier 0.104485 at 90% depth on the reused synthetic test.
+
+![Exact seed-19 default accuracy and Brier across the retained synthetic held-out drops](https://raw.githubusercontent.com/lavenvale/bouncemarket/0f7f9bf2cc7d93e39ab43393b0ee0b909917e046/studies/default-model/default-test-performance.png)
+
+The earlier [100-drop weight-training animation](studies/cascade-weights/README.md) retains its own historical model and complete parameter history.
 
 The [local receptive-field comparison](docs/architecture-studies.md#local-receptive-field-comparison) trains
 `(x,y) -> 267 overlapping Gaussian fields -> 32 -> 1` on Metal against a refitted cascade, with separate whole-drop fitting,
@@ -200,11 +206,22 @@ versus 88.16% for the cascade at 90% depth, with Brier errors 0.10463 and 0.1047
 
 The [future-randomness study](studies/stochastic-replay/README.md) compares complete mechanical snapshots with fresh future pin draws,
 one-contact interventions, noise-off controls and matched position, observed-velocity and temporal input models.
+
+### Processing latency
+
 The [current-default latency study](studies/pipeline-latency/README.md) measures labeled receive-to-decision CPU, GPU, transfer and waiting stages with
 preloaded resident weights. Its timeline and frame-latency distributions use the same raw timing records, with first-inference
-and steady-state summaries kept separate. The [earlier four-input control](studies/pipeline-latency-velocity/README.md) remains retained
-with its own weights and timings. Profiling synchronizes phases; these are instrumented local frame measurements with remote network
-latency excluded. The [GPU operation definitions](docs/gpu-kernels.md) connect the executed affine, activation and sigmoid code to resident tensors.
+and steady-state summaries kept separate. For the promoted two-input default, steady median latency was 1.75 ms on CPU and 3.09 ms
+on Metal, with p95 values of 3.08 and 5.80 ms. Metal's first measured decision took 660.90 ms after completed weight preload;
+all first calls remain in the plots. Profiling synchronizes phases, and remote network latency is excluded.
+
+![Current-default receive-to-decision latency distributions and exclusive processing buckets on CPU and Metal](https://raw.githubusercontent.com/lavenvale/bouncemarket/add0ed12ceeaaaaabac67959c800342789f301be/studies/pipeline-latency/latency-distribution.png)
+
+The [labeled processing timeline](studies/pipeline-latency/frame-timeline.png) shows actual median and p95 frames.
+The [earlier four-input control](studies/pipeline-latency-velocity/README.md) remains retained with its original weights and process state.
+The [GPU operation definitions](docs/gpu-kernels.md) connect the executed affine, activation and sigmoid code to resident tensors.
+
+### Train and evaluate
 
 Use one form of each step. Train on complete captured drops and evaluate the saved model's unseen partition:
 

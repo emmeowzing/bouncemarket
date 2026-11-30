@@ -51,5 +51,9 @@ attempts under the original bottom-contact criterion. Fresh live accuracy and be
 - [Retained numerical scores](data/test-scores.json) and [source/model/artifact receipt](data/default-plot-receipt.json).
 - [Current-default processing latency](../pipeline-latency/README.md) and [earlier velocity-model timing](../pipeline-latency-velocity/README.md).
 
+![Exact current-default neuron layout and connection counts](https://raw.githubusercontent.com/lavenvale/bouncemarket/0f7f9bf2cc7d93e39ab43393b0ee0b909917e046/studies/default-model/architecture-layout.png)
+
+![Every learned weight and bias in the promoted position model](https://raw.githubusercontent.com/lavenvale/bouncemarket/0f7f9bf2cc7d93e39ab43393b0ee0b909917e046/studies/default-model/weights-default-position-19.png)
+
 Earlier studies keep their original model hashes, cohorts, forecasts and dates. Historical uses of "default" describe the checkpoint
 that existed when those measurements were made. The current-default context in every study guide links here.

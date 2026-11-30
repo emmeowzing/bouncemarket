@@ -101,4 +101,17 @@ arrays have separate bounded access paths; routine results contain summaries.
 The six figures cover matched-future predictability, observed-input ablation, one-contact sensitivity, replay-budget convergence,
 noise-off controls and causal velocity reconstruction. Raw outcomes, snapshots, contact eligibility/alignment, fixed models and
 uncertainty summaries live under `data/`. Saved-only rendering produces `figures/` and a source/palette/artifact receipt.
-The optional [latency study](latency-studies.md) uses the already frozen velocity model and the same retained test observations.
+The optional [latency study](latency-studies.md) preloads the packaged current default and uses the retained test observations.
+`--latency-model PATH` selects an explicit alternative timing control. The original measured four-input control remains in
+[its historical study](../studies/pipeline-latency-velocity/README.md); its original source selected velocity seed seven.
+
+## Explicit default selection
+
+Research runs freeze and compare every declared model without changing the default. The separate `promote` leaf selects a position
+checkpoint solely by complete original-validation Brier across the declared depths, breaking exact ties by seed. It verifies original
+training motion, preserves the prior model and a selection receipt, adds original fixed-validation metadata without changing tensors,
+then atomically replaces only the expected baseline digest. It performs no fitting, collection or orders.
+
+The [current promotion receipt](../studies/stochastic-replay/data/default-promotion.json) records the operator-requested seed-19 choice.
+The reused synthetic outer test and absence of fresh live confirmation remain explicit. Use `replay-study promote --help` for its
+required source and guard inputs. `default-plots` draws exact promoted weights, topology and original-test scores from saved evidence.

@@ -90,12 +90,11 @@ def _run(arguments: argparse.Namespace) -> int:
 
         inventory = {item.round_id: item for item in rounds}
         testing = tuple(inventory[parent] for parent in plan.test_ids)
-        velocity = next(item for item in report.models if item.method == "velocity" and item.seed == plan.settings.seeds[0])
         latency_output = arguments.output / "latency"
         run_latency(
             testing,
             latency_output,
-            model_path=arguments.output / velocity.path,
+            model_path=arguments.latency_model,
             devices=tuple(arguments.latency_devices),
             frames=arguments.latency_frames,
             clock=perf_counter_ns,
@@ -353,8 +352,9 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     run.add_argument("--seed", type=int, default=43)
     run.add_argument("--workers", type=int, default=4)
     run.add_argument("--bootstrap-samples", type=int, default=1000)
-    run.add_argument("--latency", action="store_true", help="also trace preloaded velocity MLP receive-to-decision stages")
+    run.add_argument("--latency", action="store_true", help="also trace preloaded current-default receive-to-decision stages")
     run.add_argument("--latency-devices", nargs="+", choices=("cpu", "mps", "cuda"), default=["cpu", "mps"])
+    run.add_argument("--latency-model", type=Path, help="explicit timing control; omit to preload the packaged current default")
     run.add_argument("--latency-frames", type=int, default=1000)
     run.set_defaults(handler=_run)
     for name in ("results", "snapshots", "parameters", "status"):
