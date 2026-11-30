@@ -1,0 +1,14 @@
+{
+  "implementation_revision": "506d8da86eabc56e0825718da05ae92f863f9cff",
+  "upstream_revision": "358d740e0eda35a06c280d2407e7735265223e81",
+  "attempted_seeded_drops": 10025,
+  "accepted_unique_complete_drops": 10000,
+  "complete_aliases": 10000,
+  "duplicate_complete_paths": 0,
+  "excluded_bottom_contact_evidence": 25,
+  "criterion": "Trajectory.complete requires start, contiguous served frames, a new result and observed or bracketed bottom contact.",
+  "scope": "The upstream function returned a landing outcome; exclusion concerns the retained 60 Hz positional evidence, not failure of the physical simulation to land.",
+  "generation_receipt_sha256": "248b8d136e2f805b066d8c30de4eb78a59a2b3a52dce94594cece0e1b00e9990",
+  "archive_manifest_sha256": "753c2fb712ef7988184be5699d279d0472332b5c94afd4dce3dc35be35350f5b",
+  "count_evidence": "Generation result reported 10025 attempted new drops. The completed SQLite cache contains 10000 trajectory rows and 10000 complete alias rows."
+}

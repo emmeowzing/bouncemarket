@@ -17,6 +17,7 @@ from attrs import evolve
 from bouncemarket.learning.datasets import combine_datasets, dataset_rounds
 from bouncemarket.trajectories.history_archives import pack_history, pack_store, read_history, read_manifest
 from bouncemarket.trajectories.history_store import HistoryStore, decode_record
+from bouncemarket.trajectories.serialization import record_converter
 
 from tests.support import analytic_round
 
@@ -122,3 +123,42 @@ def test_tarball_shards_are_independent_deterministic_and_budgeted(tmp_path: Pat
     manifest_path.write_text(json.dumps(cattrs.unstructure(evolve(first, parts=(part, *first.parts[1:])))))
     with pytest.raises(ValueError, match="expanded container"):
         read_history(manifest_path)
+
+
+def test_reader_validation_setup_is_amortized_across_records(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Prevent repeated converter compilation without using a platform-dependent wall-clock threshold.
+
+    Args:
+        tmp_path (Path): New synthetic cache.
+        monkeypatch (pytest.MonkeyPatch): Counts strict converter construction at its ownership boundary.
+
+    Returns:
+        None: Multiple complete-record pages preserve values with one setup per connection.
+    """
+    import bouncemarket.trajectories.history_store as storage
+
+    original = record_converter
+    calls = []
+
+    def converter() -> cattrs.Converter:
+        """
+        Count strict validation setup without changing its hooks.
+
+        Returns:
+            cattrs.Converter: Original strict record converter.
+        """
+        calls.append(1)
+        return original()
+
+    monkeypatch.setattr(storage, "record_converter", converter)
+    store = HistoryStore(tmp_path / "amortized.sqlite3")
+    expected = tuple(analytic_round(f"amortized-{index}", x=20 + index) for index in range(8))
+    try:
+        for record in expected:
+            store.add(record)
+        assert tuple(store.records()) == expected
+        assert tuple(store.records(limit=2, offset=2)) == expected[2:4]
+        assert len(calls) == 1
+    finally:
+        store.close()

@@ -64,6 +64,8 @@ def decode_record(payload: bytes, *, expected_bytes: int) -> Trajectory:
     """
     Validate a bounded stored trajectory before admitting it to learning.
 
+    Malformed, incomplete or oversized records propagate ValueError from the strict decoder.
+
     Args:
         payload (bytes): Zlib-compressed numerical trajectory JSON.
         expected_bytes (int): Recorded expanded length, at most eight MiB.
@@ -71,8 +73,24 @@ def decode_record(payload: bytes, *, expected_bytes: int) -> Trajectory:
     Returns:
         Trajectory: Strictly validated complete record.
 
+    """
+    return _decode_record(payload, expected_bytes=expected_bytes, converter=record_converter())
+
+
+def _decode_record(payload: bytes, *, expected_bytes: int, converter: cattrs.Converter) -> Trajectory:
+    """
+    Decode through the owning reader's strict converter without recompiling it per record.
+
+    Args:
+        payload (bytes): Compressed numerical trajectory JSON.
+        expected_bytes (int): Recorded bounded expanded length.
+        converter (cattrs.Converter): Reader-owned strict record converter, never shared across SQLite connections.
+
+    Returns:
+        Trajectory: Validated complete record with its original numerical precision.
+
     Raises:
-        ValueError: If the payload is malformed, incomplete or oversized.
+        ValueError: If compression, JSON, numerical or completion evidence is invalid.
     """
     if len(payload) > _MAX_RECORD or not 1 <= expected_bytes <= _MAX_RECORD:
         raise ValueError("History record exceeds eight MiB")
@@ -81,7 +99,7 @@ def decode_record(payload: bytes, *, expected_bytes: int) -> Trajectory:
         raw = decoder.decompress(payload, _MAX_RECORD + 1)
         if len(raw) != expected_bytes or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
             raise ValueError("History record compression or expanded length mismatch")
-        record = record_converter().structure(json.loads(raw), Trajectory)
+        record = converter.structure(json.loads(raw), Trajectory)
     except (ValueError, TypeError, zlib.error, cattrs.ClassValidationError) as error:
         raise ValueError("Invalid history trajectory") from error
     if not record.complete:
@@ -110,6 +128,7 @@ class HistoryStore:
         self.connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro" if readonly else path, uri=readonly, timeout=5)
         initialized = False
         try:
+            self._converter = record_converter()
             self.connection.execute("PRAGMA trusted_schema = OFF")
             version = self.connection.execute("PRAGMA user_version").fetchone()[0]
             if version == 0 and not readonly:
@@ -250,7 +269,7 @@ class HistoryStore:
             (len(prefix), prefix, limit, offset),
         )
         for fingerprint, identity, outcome, expanded, payload in rows:
-            record = decode_record(payload, expected_bytes=expanded)
+            record = _decode_record(payload, expected_bytes=expanded, converter=self._converter)
             if motion_fingerprint(record) != fingerprint or record.round_id != identity or record.outcome != outcome:
                 raise ValueError("History motion digest, identity or settlement mismatch")
             yield record

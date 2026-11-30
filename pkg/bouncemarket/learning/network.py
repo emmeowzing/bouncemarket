@@ -60,7 +60,7 @@ class NetworkSpec:
 
     Attributes:
         hidden_layers (tuple[int, ...]): One through sixteen hidden widths, each one through 512.
-        activation (Literal["tanh", "relu", "gelu"]): Hidden-layer nonlinear function.
+        activation (Literal["tanh", "relu", "gelu"]): Affine hidden-layer nonlinearity; a local-RBF first layer always uses Gaussians.
         optimizer (Literal["adam", "sgd"]): Training update algorithm.
         learning_rate (float): Finite positive learning rate, at most one.
         input_basis (Literal["affine", "local-rbf"]): First affine activation or overlapping Gaussian fields with trainable centers/widths.

@@ -1,0 +1,89 @@
+{
+  "parts": [
+    {
+      "name": "history-0001.tar.gz",
+      "sha256": "459aa395ce26f35eb10f7d623075e2ad77f4caf4012da838c2969b1e8f28efd5",
+      "bytes": 4908203,
+      "database_bytes": 5861376,
+      "records": 1000,
+      "record_bytes": 19003527
+    },
+    {
+      "name": "history-0002.tar.gz",
+      "sha256": "070500b0382a13b2fdfb54c90137ebefee8ccf7b454f60733afda82727ccadf6",
+      "bytes": 4951281,
+      "database_bytes": 5955584,
+      "records": 1000,
+      "record_bytes": 19178709
+    },
+    {
+      "name": "history-0003.tar.gz",
+      "sha256": "03cee185ed2e790fe33cf8f50fda322e888faa8164d406d75d68673a3975731a",
+      "bytes": 4942770,
+      "database_bytes": 5963776,
+      "records": 1000,
+      "record_bytes": 19145101
+    },
+    {
+      "name": "history-0004.tar.gz",
+      "sha256": "d2a325bf7b4d4a222810cdc581f206e98857411f9a005c9568eb5646d0635ab2",
+      "bytes": 4883123,
+      "database_bytes": 5885952,
+      "records": 1000,
+      "record_bytes": 18884172
+    },
+    {
+      "name": "history-0005.tar.gz",
+      "sha256": "255b4b669fb0a40e2c0e409ac9dd2943fd9902e406ffb7d1066509209af1ceb4",
+      "bytes": 4832831,
+      "database_bytes": 5853184,
+      "records": 1000,
+      "record_bytes": 18665435
+    },
+    {
+      "name": "history-0006.tar.gz",
+      "sha256": "6f9111ee642945ab0f96c2a4ee902212bbb6c75667f0d3f4533bfcafbe99e4d7",
+      "bytes": 4854068,
+      "database_bytes": 5861376,
+      "records": 1000,
+      "record_bytes": 18759209
+    },
+    {
+      "name": "history-0007.tar.gz",
+      "sha256": "88efa7359851297b8ecc474cb4beef48cbf2153d8b6a84fc0f3e6392309d9673",
+      "bytes": 4817954,
+      "database_bytes": 5791744,
+      "records": 1000,
+      "record_bytes": 18598142
+    },
+    {
+      "name": "history-0008.tar.gz",
+      "sha256": "d5eca05f59065b5a116425573817e39df549deed16a101b4cc8a813e2201a1a6",
+      "bytes": 4868090,
+      "database_bytes": 5820416,
+      "records": 1000,
+      "record_bytes": 18843977
+    },
+    {
+      "name": "history-0009.tar.gz",
+      "sha256": "60f31c45b197811486022db5b95c6697f2ababc01a09dfd1d5334d38f7cc6ad2",
+      "bytes": 4824658,
+      "database_bytes": 5832704,
+      "records": 1000,
+      "record_bytes": 18632424
+    },
+    {
+      "name": "history-0010.tar.gz",
+      "sha256": "0e4ec697b62019c0d6f4ec7b6dea434f4ad438e1cb667ce29c3ca2da10d659c1",
+      "bytes": 4973346,
+      "database_bytes": 5947392,
+      "records": 1000,
+      "record_bytes": 19287389
+    }
+  ],
+  "records": 10000,
+  "requested_records": 10000,
+  "source_exhausted": false,
+  "sqlite_version": "3.54.0",
+  "version": 1
+}

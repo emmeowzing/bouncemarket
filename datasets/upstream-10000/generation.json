@@ -1,0 +1,153 @@
+{
+  "source": "synthetic",
+  "upstream": {
+    "repository": "Minh-Anh/bouncemarket",
+    "revision": "358d740e0eda35a06c280d2407e7735265223e81",
+    "files": [
+      {
+        "name": "board.py",
+        "path": "bouncemarket/game/board.py",
+        "sha256": "4ad44cd9bc403f5a546c6f1013dd92a2172a435304e0c6548a42a3c047452dc3"
+      },
+      {
+        "name": "physics.py",
+        "path": "bouncemarket/game/physics.py",
+        "sha256": "0a2bf166c9b0818d0e60552293fd7017cbfb6d1b4d143e559372d23dc53c300a"
+      }
+    ],
+    "configuration_blob": "035068f5899789d8426fcd7fdd6152d35f4d002c",
+    "gravity": 400.0,
+    "bounce": 0.85,
+    "nudge": 0.003,
+    "physics_hz": 240,
+    "served_hz": 60,
+    "position_decimals": 1
+  },
+  "settings": {
+    "seed": 7,
+    "gravity": 400.0,
+    "bounce": 0.85,
+    "nudge": 0.003
+  },
+  "implementation_revision": "506d8da86eabc56e0825718da05ae92f863f9cff",
+  "implementation_source_sha256": {
+    "bouncemarket_collector/cli.py": "5b6677c8426bdb5ab32f5159eec10211f52ac8a752bcdaa1a4290447dc414453",
+    "bouncemarket_collector/generation.py": "5e05b8cfc0d97684a0be512c6ffff8093f0745de338ce151349cb16c8a1a9284",
+    "bouncemarket_collector/upstream.py": "5f34f71c50cce92ed7e00e7b8815ea8a5bdd773a91bb59617f14b3b847130cfd",
+    "bouncemarket_collector/upstream-lock.json": "18e68e54f68bc7686a3c4edcf775e7c1721d7e7c9c0cadb59e59f31404833e1e",
+    "bouncemarket/trajectories/history_store.py": "c0733eef4cfcd9cf1add67288d2e2de12cd5c0ce44eeec80b9aade9b758d7de6",
+    "bouncemarket/trajectories/history_archives.py": "e758ad954448ceef678f59939972f6e179b0e4d7a947b3e22001dc73d60a17f3",
+    "bouncemarket/trajectories/history_schema.sql": "c5ea045945ce143f2499488a2ea13b2d135899dbcd3ae7971199a571af4967d1",
+    "bouncemarket/trajectories/history_queries.sql": "42d9eb791355f22ef7637a3d9a4004b654a0e95045141529a7fb47b15a403931",
+    "bouncemarket/trajectories/records.py": "dd01444f842ce0ab2f5fe9e302a60671b9a4dff4c24a48f9dadfd484d6678e4b",
+    "bouncemarket/trajectories/serialization.py": "cb954e56c9aaa6d20ea301b8dea6f90d74e29eca2498b7aa90579d7cd2b528dd",
+    "bouncemarket/learning/fingerprints.py": "1e052c06163da166cdaea578d20de9128fb8914a3ab5ff64582f4252eb727fe7",
+    "bouncemarket/game/board.py": "a710b8ee696fcf219b5bab0852e2bbea58247b9c430c51e23f6a81351563df83",
+    "bouncemarket/game/layout.py": "777d53284d49f37215f9d61f0ab181e67e2099f4fbeaf3f0a5a4f1cff5d8b971",
+    "bouncemarket/assets/game-board.json": "6d1e97187e17447a88dd2a70112c3f48e64364778954cc0fcc54c04007e7ea78",
+    "bouncemarket/assets/board-provenance.json": "5700c41f6c0b526aee66aee37f60c3cd3f3b9eeefd3193c30eb6716288678500",
+    "bouncemarket/storage.py": "0f79a0584424029f40cd6f7aff1d69902cae6e546f793efd3c002f0a9766b78c"
+  },
+  "workers": 4,
+  "generation_wall_seconds": 164.31184562499402,
+  "new_motion_seconds": 80832.86666666667,
+  "result": {
+    "records": 10000,
+    "requested_records": 10000,
+    "attempted_new_drops": 10025,
+    "new_frames": 4849972,
+    "upstream_revision": "358d740e0eda35a06c280d2407e7735265223e81"
+  },
+  "archive": {
+    "parts": [
+      {
+        "name": "history-0001.tar.gz",
+        "sha256": "459aa395ce26f35eb10f7d623075e2ad77f4caf4012da838c2969b1e8f28efd5",
+        "bytes": 4908203,
+        "database_bytes": 5861376,
+        "records": 1000,
+        "record_bytes": 19003527
+      },
+      {
+        "name": "history-0002.tar.gz",
+        "sha256": "070500b0382a13b2fdfb54c90137ebefee8ccf7b454f60733afda82727ccadf6",
+        "bytes": 4951281,
+        "database_bytes": 5955584,
+        "records": 1000,
+        "record_bytes": 19178709
+      },
+      {
+        "name": "history-0003.tar.gz",
+        "sha256": "03cee185ed2e790fe33cf8f50fda322e888faa8164d406d75d68673a3975731a",
+        "bytes": 4942770,
+        "database_bytes": 5963776,
+        "records": 1000,
+        "record_bytes": 19145101
+      },
+      {
+        "name": "history-0004.tar.gz",
+        "sha256": "d2a325bf7b4d4a222810cdc581f206e98857411f9a005c9568eb5646d0635ab2",
+        "bytes": 4883123,
+        "database_bytes": 5885952,
+        "records": 1000,
+        "record_bytes": 18884172
+      },
+      {
+        "name": "history-0005.tar.gz",
+        "sha256": "255b4b669fb0a40e2c0e409ac9dd2943fd9902e406ffb7d1066509209af1ceb4",
+        "bytes": 4832831,
+        "database_bytes": 5853184,
+        "records": 1000,
+        "record_bytes": 18665435
+      },
+      {
+        "name": "history-0006.tar.gz",
+        "sha256": "6f9111ee642945ab0f96c2a4ee902212bbb6c75667f0d3f4533bfcafbe99e4d7",
+        "bytes": 4854068,
+        "database_bytes": 5861376,
+        "records": 1000,
+        "record_bytes": 18759209
+      },
+      {
+        "name": "history-0007.tar.gz",
+        "sha256": "88efa7359851297b8ecc474cb4beef48cbf2153d8b6a84fc0f3e6392309d9673",
+        "bytes": 4817954,
+        "database_bytes": 5791744,
+        "records": 1000,
+        "record_bytes": 18598142
+      },
+      {
+        "name": "history-0008.tar.gz",
+        "sha256": "d5eca05f59065b5a116425573817e39df549deed16a101b4cc8a813e2201a1a6",
+        "bytes": 4868090,
+        "database_bytes": 5820416,
+        "records": 1000,
+        "record_bytes": 18843977
+      },
+      {
+        "name": "history-0009.tar.gz",
+        "sha256": "60f31c45b197811486022db5b95c6697f2ababc01a09dfd1d5334d38f7cc6ad2",
+        "bytes": 4824658,
+        "database_bytes": 5832704,
+        "records": 1000,
+        "record_bytes": 18632424
+      },
+      {
+        "name": "history-0010.tar.gz",
+        "sha256": "0e4ec697b62019c0d6f4ec7b6dea434f4ad438e1cb667ce29c3ca2da10d659c1",
+        "bytes": 4973346,
+        "database_bytes": 5947392,
+        "records": 1000,
+        "record_bytes": 19287389
+      }
+    ],
+    "records": 10000,
+    "requested_records": 10000,
+    "source_exhausted": false,
+    "sqlite_version": "3.54.0",
+    "version": 1
+  },
+  "network_during_generation": false,
+  "namespace_adapter": "Only the upstream board import is redirected; upstream arithmetic and rounding are unchanged.",
+  "deployment_scope": "Pinned public upstream defaults; this does not establish the deployed server's current configuration."
+}
