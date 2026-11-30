@@ -17,13 +17,16 @@ from typing import TYPE_CHECKING
 from attrs import asdict, frozen
 
 from bouncemarket import env
+from bouncemarket.interruptions import defer_cancellation
 from bouncemarket.learning.artifacts import load_model
 from bouncemarket.learning.datasets import combine_datasets
 from bouncemarket.learning.devices import resolve_device
 from bouncemarket.learning.evaluation import evaluate_model
 from bouncemarket.learning.fingerprints import dataset_fingerprint, motion_fingerprint
+from bouncemarket.learning.limits import MAX_MODEL_BYTES
+from bouncemarket.learning.lineage import LineageJournal, checkpoint_metadata, checkpoint_rounds, entry_from_round
 from bouncemarket.learning.online_worker import TrainingRequest
-from bouncemarket.storage import publish_bytes
+from bouncemarket.storage import publish_bytes, replace_bytes
 from bouncemarket.studies.live.predictors import ForecastMethod, neural_method
 from bouncemarket.trajectories.serialization import load_trajectory, save_trajectory
 
@@ -87,6 +90,7 @@ class OnlineLearner:
         window (int): Maximum retained fitting cohort, preserving original training anchors before recent live rounds.
         completed_fits (int): Number of successful numerical worker receipts.
         promotions (int): Number of admitted round-boundary model replacements.
+        checkpoint (Path): Stable latest adopted weights, with sibling inputs and cumulative lineage for explicit restart.
     """
 
     score: ValidationScore
@@ -94,6 +98,7 @@ class OnlineLearner:
     window: int
     completed_fits: int
     promotions: int
+    checkpoint: Path
 
     def __init__(
         self, model: Path | None, directories: tuple[Path, ...], output: Path, *, device: str, epochs: int, every: int, window: int = 512
@@ -129,17 +134,26 @@ class OnlineLearner:
         validation_ids = payload.get("test_rounds")
         if not isinstance(validation_ids, list) or not validation_ids or any(not isinstance(item, str) for item in validation_ids):
             raise ValueError("Live learning requires a neural model with a recorded nonempty fixed validation partition")
-        records = {item.round_id: item for item in combine_datasets(directories)}
-        if not set((*identities, *validation_ids)) <= set(records):
+        checkpoint = checkpoint_metadata(payload.get("online")) if payload.get("version") == 4 else None
+        fitting_ids = tuple(payload["training_rounds"])
+        expected_fingerprints = payload.get("training_motion_sha256")
+        if not isinstance(expected_fingerprints, list):
+            raise ValueError("Live learning requires recorded numeric training-motion bindings")
+        records = (
+            checkpoint_rounds(model.parent, checkpoint)
+            if checkpoint is not None and model is not None
+            else {item.round_id: item for item in combine_datasets(directories)}
+        )
+        if not set((*fitting_ids, *validation_ids)) <= set(records):
             raise ValueError("Supply --learning-data containing every original training and fixed validation round")
-        training = tuple(records[key] for key in identities)
+        training = tuple(records[key] for key in fitting_ids)
         self._validation = tuple(records[key] for key in validation_ids)
         if (
             not 4 <= len(training) <= 512
             or len(training) > window
             or not 1 <= len(self._validation) <= 128
             or set(identities).intersection(validation_ids)
-            or tuple(motion_fingerprint(item) for item in training) != original.training_fingerprints
+            or tuple(motion_fingerprint(item) for item in training) != tuple(expected_fingerprints)
             or len({motion_fingerprint(item) for item in (*training, *self._validation)}) != len(training) + len(self._validation)
             or payload.get("input_sha256") != dataset_fingerprint((*training, *self._validation))
         ):
@@ -148,20 +162,32 @@ class OnlineLearner:
         self.score = _score(evaluation)
         self._output = output.resolve()
         self._output.mkdir(parents=True, exist_ok=False, mode=0o700)
-        self._active_path = self._output / "incumbent.json"
-        publish_bytes(data, self._active_path)
         self._training = list(training)
-        self._original_count = len(training)
+        self._anchors = checkpoint.anchors if checkpoint is not None else fitting_ids
+        self._original_count = len(self._anchors)
         self._window_notice = False
-        # Retain compact lifetime identity/label evidence while full trajectories stay inside the fitting window.
-        self._known: dict[str, str | None] = {motion_fingerprint(item): item.outcome for item in (*training, *self._validation)}
-        self._known_ids = {item.round_id for item in (*training, *self._validation)}
         self._paths: list[str] = []
         self._validation_paths: list[str] = []
+        names = tuple(item.file for item in (*checkpoint.training, *checkpoint.validation)) if checkpoint is not None else ()
         for index, item in enumerate((*training, *self._validation)):
-            path = self._output / f"round-{index:06d}.json"
+            path = self._output / (names[index] if names else f"round-{index:06d}.json")
             save_trajectory(item, path)
             (self._paths if index < len(training) else self._validation_paths).append(str(path))
+        prior_lineage = original.training_lineage
+        self._lineage = LineageJournal(
+            self._output / "training-lineage.jsonl",
+            prior_lineage.entries if prior_lineage is not None else tuple(entry_from_round(item) for item in training),
+            previous=(model.parent, prior_lineage) if model is not None and prior_lineage is not None else None,
+        )
+        # Historical exclusions stay compact and survive both fitting-window eviction and explicit run-over-run restart.
+        snapshot = self._lineage.snapshot()
+        self._known: dict[str, str | None] = {entry.motion_sha256: entry.outcome for entry in snapshot.entries}
+        self._known.update({motion_fingerprint(item): item.outcome for item in self._validation})
+        self._known_ids = {*snapshot.identities, *(item.round_id for item in self._validation)}
+        self._active_path = self._output / "initial.json"
+        publish_bytes(data, self._active_path)
+        self.checkpoint = self._output / "incumbent.json"
+        self._checkpoint_sha = publish_bytes(data, self.checkpoint)
         self._validation_sha = dataset_fingerprint(self._validation)
         self._submitted_sha = ""
         self._process: subprocess.Popen[bytes] | None = None
@@ -179,7 +205,8 @@ class OnlineLearner:
                 "rounds": validation_ids,
                 "score": asdict(self.score),
                 "training_window": window,
-                "original_training_rounds": len(training),
+                "original_training_rounds": self._original_count,
+                "original_training_ids": self._anchors,
             },
         )
         _LOGGER.info(
@@ -206,14 +233,30 @@ class OnlineLearner:
         """
         Admit a newly settled whole round only after its live prediction was scored.
 
+        Conflicting labels or changed motion for a known identity propagate ValueError from admission.
+
         Args:
             trajectory (Trajectory): Collector-owned settled record; incomplete and duplicate motion never enter fitting.
 
         Returns:
             None: Coalesces new independent data while at most one worker runs.
 
+        """
+        with defer_cancellation():
+            self._admit_settlement(trajectory)
+
+    def _admit_settlement(self, trajectory: Trajectory) -> None:
+        """
+        Publish one admitted trajectory and its lineage before updating the rolling fitting state.
+
+        Args:
+            trajectory (Trajectory): Independently settled immutable public motion.
+
+        Returns:
+            None: Preserves one logical admission through deferred cancellation.
+
         Raises:
-            ValueError: If previously observed motion changes its outcome or an identity changes its motion.
+            ValueError: If a lifetime identity or settlement label conflicts with earlier admission.
         """
         if self._closed or not trajectory.complete or not trajectory.result_added or trajectory.outcome is None:
             return
@@ -233,6 +276,7 @@ class OnlineLearner:
         save_trajectory(trajectory, path)
         # Bind the worker request to the exact typed snapshot it will load, including JSON float normalization.
         admitted = load_trajectory(path)
+        self._lineage.append(entry_from_round(admitted))
         if len(self._training) >= self.window:
             # Evict only a recent live input; immutable files remain available to any in-flight worker and later replay.
             self._training.pop(self._original_count)
@@ -279,11 +323,15 @@ class OnlineLearner:
                     raise ValueError("Live training receipt exceeds 64 KiB")
                 receipt = json.loads(data)
                 candidate = Path(request.candidate)
+                if candidate.is_symlink() or not candidate.is_file() or candidate.stat().st_size > MAX_MODEL_BYTES:
+                    raise ValueError("Live candidate must be an owned bounded weight file")
                 if (
                     receipt.get("validation_sha256") != self._validation_sha
                     or receipt.get("training_sha256") != self._submitted_sha
                     or receipt.get("validation_rounds") != len(self._validation)
                     or receipt.get("candidate_sha256") != hashlib.sha256(candidate.read_bytes()).hexdigest()
+                    or request.lineage is not None
+                    and receipt.get("lineage_count") != request.lineage.count
                 ):
                     raise ValueError("Live candidate or fixed validation receipt changed")
                 score = _score(receipt)
@@ -319,6 +367,8 @@ class OnlineLearner:
             str(self._output / f"result-{self._version:04d}.json"),
             self.device,
             self.epochs,
+            anchors=self._anchors,
+            lineage=self._lineage.reference(),
         )
         request_path = self._output / f"request-{self._version:04d}.json"
         self._write(request_path.name, asdict(self._request))
@@ -331,12 +381,14 @@ class OnlineLearner:
         arguments = [sys.executable, "-m", "bouncemarket.cli.online_worker", "--request", str(request_path)]
         if _LOGGER.isEnabledFor(logging.DEBUG):
             arguments.append("--debug")
-        self._process = subprocess.Popen(
-            arguments,
-            stdout=self._log,
-            stderr=subprocess.STDOUT,
-            env=child_env,
-        )
+        # The parent must own the returned handle before an early signal can unwind this invocation.
+        with defer_cancellation():
+            self._process = subprocess.Popen(
+                arguments,
+                stdout=self._log,
+                stderr=subprocess.STDOUT,
+                env=child_env,
+            )
         self._new_rounds = 0
         _LOGGER.info(
             "Started background %s training: version=%d training_rounds=%d CPU betting continues",
@@ -365,13 +417,28 @@ class OnlineLearner:
         if self._pending is None:
             return None
         path, score = self._pending
-        method = neural_method(path, key="selected")
-        self._active_path, self.score, self._pending = path, score, None
-        self.promotions += 1
-        self._write(
-            f"promotion-{self.promotions:04d}.json",
-            {"model_sha256": method.source_sha256, "score": asdict(score), "validation_sha256": self._validation_sha},
+        data = path.read_bytes()
+        payload = json.loads(data)
+        checkpoint = checkpoint_metadata(payload.get("online")) if payload.get("version") == 4 else None
+        method = (
+            neural_method(path, key="selected", lineage=self._lineage.snapshot(checkpoint.lineage))
+            if checkpoint is not None
+            else neural_method(path, key="selected")
         )
+        with defer_cancellation():
+            self._checkpoint_sha = replace_bytes(data, self.checkpoint, expected_sha256=self._checkpoint_sha, max_bytes=MAX_MODEL_BYTES)
+            self._active_path, self.score, self._pending = path, score, None
+            self.promotions += 1
+            self._write(
+                f"promotion-{self.promotions:04d}.json",
+                {
+                    "model_sha256": method.source_sha256,
+                    "score": asdict(score),
+                    "validation_sha256": self._validation_sha,
+                    "candidate": path.name,
+                    "checkpoint": self.checkpoint.name,
+                },
+            )
         _LOGGER.info(
             "Adopted improved CPU model between rounds: promotion=%d brier=%.6f accuracy=%.4f model=%s",
             self.promotions,
@@ -387,6 +454,16 @@ class OnlineLearner:
 
         Returns:
             None: Retains completed candidates and cancellation evidence; never promotes work during shutdown.
+        """
+        with defer_cancellation():
+            self._close_owned()
+
+    def _close_owned(self) -> None:
+        """
+        Collect the process and persist its outcome while signal delivery is deferred.
+
+        Returns:
+            None: Completes the owned drain before cancellation can leave this invocation.
         """
         if self._closed:
             return
@@ -413,6 +490,9 @@ class OnlineLearner:
                 "forced_termination": forced,
                 "training_window": self.window,
                 "retained_training_rounds": len(self._training),
+                "checkpoint": self.checkpoint.name,
+                "model_sha256": self._checkpoint_sha,
+                "admitted_lineage": asdict(self._lineage.reference()),
             },
         )
         _LOGGER.log(

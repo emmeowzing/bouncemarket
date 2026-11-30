@@ -57,7 +57,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         from bouncemarket.cli.lifecycle import cancellation_scope
 
-        with cancellation_scope():
+        with cancellation_scope() as cancellation:
+            arguments.cancellation = cancellation
             status = handler(arguments)
     except KeyboardInterrupt, EOFError:
         logging.info("Cancelled %s command", arguments.command)

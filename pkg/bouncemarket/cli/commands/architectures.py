@@ -1,0 +1,209 @@
+"""
+Expose offline architecture fits, saved-result lookup and rendering beneath one lightweight command group.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+from pathlib import Path
+
+__all__ = ["configure"]
+
+
+def _shapes(arguments: argparse.Namespace) -> int:
+    """
+    Query requested shapes and parameter counts without fitting or importing tensor runtimes.
+
+    Args:
+        arguments (argparse.Namespace): Selected architecture family.
+
+    Returns:
+        int: Zero after deterministic architecture declarations are emitted.
+    """
+    import cattrs
+
+    from bouncemarket.studies.architectures import architectures, parameter_count
+
+    logging.info("Reading predeclared classifier architecture controls")
+    print(
+        json.dumps(
+            [
+                {**cattrs.unstructure(method), "parameters": parameter_count(method.hidden_layers)}
+                for method in architectures(arguments.family)
+            ]
+        )
+    )
+    return 0
+
+
+def _run(arguments: argparse.Namespace) -> int:
+    """
+    Resolve one fixed reference-model partition and execute the declared offline comparison.
+
+    Args:
+        arguments (argparse.Namespace): Retained datasets, reference model, new output and fitting budget.
+
+    Returns:
+        int: Zero after completed saved-data fits, scores and plots.
+
+    Raises:
+        ValueError: If the checkout is dirty or retained inputs disagree with the frozen reference partition.
+    """
+    import subprocess
+    from datetime import UTC, datetime
+    from importlib.resources import files
+    from time import perf_counter
+
+    import torch
+
+    from bouncemarket.learning.artifacts import load_model
+    from bouncemarket.learning.datasets import combine_datasets
+    from bouncemarket.learning.fingerprints import dataset_fingerprint
+    from bouncemarket.studies.architectures import render_report, run_study
+
+    if subprocess.run(["git", "status", "--porcelain"], check=True, capture_output=True, text=True).stdout:
+        raise ValueError("Commit reviewed experiment source before running the architecture study")
+    revision = subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    load_model(arguments.reference_model, device="cpu")
+    payload = json.loads(
+        arguments.reference_model.read_bytes()
+        if arguments.reference_model is not None
+        else files("bouncemarket").joinpath("assets/default-model.json").read_bytes()
+    )
+    training_ids = tuple(payload["training_rounds"])
+    validation_ids = payload.get("test_rounds")
+    records = {item.round_id: item for item in combine_datasets(tuple(arguments.dataset), max_bytes=arguments.dataset_byte_budget)}
+    if (
+        not isinstance(validation_ids, list)
+        or not validation_ids
+        or any(type(item) is not str for item in validation_ids)
+        or not set((*training_ids, *validation_ids)) <= records.keys()
+    ):
+        raise ValueError("Supply every original fitting and fixed validation drop from the reference model")
+    training = tuple(records[key] for key in training_ids)
+    validation = tuple(records[key] for key in validation_ids)
+    if payload.get("input_sha256") != dataset_fingerprint((*training, *validation)):
+        raise ValueError("Retained architecture-study motion differs from the frozen reference cohort")
+    torch.set_num_threads(1)
+    report = run_study(
+        training,
+        validation,
+        arguments.output,
+        family=arguments.family,
+        seeds=tuple(arguments.seeds),
+        epochs=arguments.epochs,
+        source_revision=revision,
+        recorded_at=datetime.now(UTC).isoformat(),
+        clock=perf_counter,
+    )
+    render_report(report, arguments.output)
+    print(
+        json.dumps(
+            {
+                "fits": len(report.runs),
+                "training_drops": len(training),
+                "validation_drops": len(validation),
+                "source_revision": revision,
+                "default_promoted": False,
+                "orders": 0,
+            }
+        )
+    )
+    return 0
+
+
+def _results(arguments: argparse.Namespace) -> int:
+    """
+    Query bounded saved method/seed results without refitting or recomputing forecasts.
+
+    Args:
+        arguments (argparse.Namespace): Existing study, method prefix and maximum matching runs.
+
+    Returns:
+        int: Zero after structured retained results are emitted.
+
+    Raises:
+        ValueError: If the row limit is outside the supported domain.
+    """
+    import cattrs
+
+    from bouncemarket.studies.architectures import read_report, scores
+
+    if not 1 <= arguments.limit <= 100:
+        raise ValueError("Select one through 100 saved runs")
+    report = read_report(arguments.output / "data/architecture-report.json")
+    selected = tuple(run for run in report.runs if run.method.startswith(arguments.method_prefix))
+    metrics = tuple(
+        score
+        for score in scores(report)
+        if score.method.startswith(arguments.method_prefix) and (arguments.depth is None or abs(score.depth - arguments.depth) < 1e-9)
+    )
+    logging.info("Read %d/%d matching saved architecture runs", min(len(selected), arguments.limit), len(selected))
+    print(
+        json.dumps(
+            {
+                "scope": report.scope,
+                "training_drops": len(report.training_ids),
+                "validation_drops": len(report.validation_ids),
+                "matching_runs": len(selected),
+                "runs": cattrs.unstructure(selected[: arguments.limit]),
+                "scores": cattrs.unstructure(metrics),
+            },
+            allow_nan=False,
+        )
+    )
+    return 0
+
+
+def _render(arguments: argparse.Namespace) -> int:
+    """
+    Render retained forecasts at a new destination without fitting, acquisition or inference.
+
+    Args:
+        arguments (argparse.Namespace): Existing study and exclusive rendering destination.
+
+    Returns:
+        int: Zero after figures and source/palette receipts are written.
+    """
+    from bouncemarket.studies.architectures import read_report, render_report
+
+    report = read_report(arguments.output / "data/architecture-report.json")
+    print(json.dumps({"artifacts": render_report(report, arguments.destination), "refitted": False}))
+    return 0
+
+
+def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    """
+    Register lazy deterministic study operations with shared options owned by their parent.
+
+    Args:
+        commands (argparse._SubParsersAction[argparse.ArgumentParser]): Root command registry.
+
+    Returns:
+        None: Adds run, shape lookup, saved-result filtering and saved-data rendering.
+    """
+    command = commands.add_parser("architecture-study", help="compare cascade or pin-row-shaped classifiers on retained fixed cohorts")
+    command.add_argument("--output", type=Path, default=Path("studies/architecture-study"), help="study root; place before the subcommand")
+    leaves = command.add_subparsers(dest="architecture_command", required=True)
+    shapes = leaves.add_parser("shapes", help="query requested architectures and controls without fitting")
+    shapes.add_argument("--family", choices=("cascade", "pin-rows"), required=True)
+    shapes.set_defaults(handler=_shapes)
+    run = leaves.add_parser("run", help="fit matched retained-data models and save held-out forecasts; no collection or orders")
+    run.add_argument("--family", choices=("cascade", "pin-rows"), required=True)
+    run.add_argument("--dataset", type=Path, action="append", required=True)
+    run.add_argument("--reference-model", type=Path, help="freeze its exact original partitions; defaults to packaged model")
+    run.add_argument("--seeds", type=int, nargs="+", default=(7, 19, 43))
+    run.add_argument("--epochs", type=int, default=200)
+    run.set_defaults(handler=_run)
+    results = leaves.add_parser("results", help="query saved forecasts without fitting or source refresh")
+    results.add_argument("--method-prefix", default="")
+    results.add_argument("--limit", type=int, default=12)
+    results.add_argument(
+        "--depth", type=float, choices=tuple(index / 10 for index in range(1, 10)), help="filter score summaries to a depth cutoff"
+    )
+    results.set_defaults(handler=_results)
+    render = leaves.add_parser("render", help="render only saved numerical evidence")
+    render.add_argument("--destination", type=Path, required=True)
+    render.set_defaults(handler=_render)

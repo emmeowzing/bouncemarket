@@ -119,6 +119,8 @@ Add `--plots --plot-interval 10` for refreshed accuracy, balance and betting PNG
 For [learning during play](docs/research.md#live-learning-during-betting), keep `--device cpu` and add `--live-learn --training-device mps`
 on a Mac, or `--training-device cuda` with the CUDA environment. Settled rounds train in a separate process; improving fixed-validation
 weights are adopted between drops. Each learning run uses a fresh random account with encrypted recovery inputs.
+Add `--reuse-player` to retain the selected account. Each fit continues from the adopted weights with fresh optimizer state;
+reuse `OUTPUT/learning/incumbent.json` through `--model` to continue those weights in a later run, keeping its sibling inputs.
 See [staged learning and bounded automation](docs/research.md#staged-live-learning-and-portable-defaults) for the complete commands.
 
 Collect 100 independent drops, with optional plots rendered after collection:

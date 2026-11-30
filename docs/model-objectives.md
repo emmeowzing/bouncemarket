@@ -120,6 +120,9 @@ Here `B_c` and `B_b` are candidate and incumbent Brier scores; `A_c` and `A_b` a
 Subscripts `c` and `b` identify the candidate and current incumbent. The dimensionless margin `epsilon` is an
 absolute Brier difference of 0.000001. Brier improvement must exceed that margin; equal accuracy passes its condition.
 An eligible candidate becomes active at a new drop boundary, preserving the issuing weights throughout the current drop.
+Each live fit begins from a copy of the adopted weights with a fresh optimizer. Rolling-window eviction bounds the current fitting
+cohort while earlier admitted labels remain in cumulative training exclusions. The adopted checkpoint retains its own immutable
+lineage prefix, preserving which later drops were still unseen when its forecasts were issued.
 
 The batch `staged-study` route selects strictly lower Brier on its fixed validation cohort, using its own selection rule.
 Its rule and the live gate above are distinct contracts. Repeated use of a frozen cohort supplies model-selection evidence;

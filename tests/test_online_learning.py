@@ -5,7 +5,9 @@ Verify settled-only fitting, frozen validation, versioned promotion and owned tr
 from __future__ import annotations
 
 import json
+import signal
 import subprocess
+import sys
 from pathlib import Path
 from threading import Event
 from typing import TYPE_CHECKING, Literal
@@ -13,6 +15,7 @@ from typing import TYPE_CHECKING, Literal
 import pytest
 from attrs import evolve
 from bouncemarket import env
+from bouncemarket.cli.lifecycle import cancellation_scope
 from bouncemarket.learning.online import OnlineLearner, ValidationScore
 from bouncemarket.learning.online_worker import TrainingRequest, run_request
 from bouncemarket.learning.training import train_model
@@ -22,6 +25,191 @@ from bouncemarket.studies.live.session import SessionMetrics
 from bouncemarket.trajectories.serialization import load_trajectory, save_trajectory
 
 from tests.support import analytic_round
+
+
+def test_adopted_checkpoint_restarts_after_window_eviction_with_frozen_exclusions(tmp_path: Path) -> None:
+    """
+    Restart the actual worker artifact while retaining historical exclusions beyond its bounded fitting window.
+
+    Args:
+        tmp_path (Path): Synthetic original, first-run and restarted learning directories.
+
+    Returns:
+        None: Stable adopted weights, pinned anchors, fixed validation and immutable historical prefixes survive restart.
+    """
+    from bouncemarket.learning.artifacts import load_model
+    from bouncemarket.learning.fingerprints import motion_fingerprint
+
+    model, data, _ = _source(tmp_path)
+    live = tuple(analytic_round(f"checkpoint-{index}", x=70 + index * 3) for index in range(5))
+    with OnlineLearner(model, (data,), tmp_path / "first", device="cpu", epochs=2, every=100, window=6) as learner:
+        original = learner.checkpoint.read_bytes()
+        anchors = learner._anchors
+        for item in live[:4]:
+            learner.observe_settlement(item)
+        learner.every = 1
+        learner.poll()
+        assert learner._process is not None and learner._process.wait(timeout=45) == 0
+        learner.every = 100
+        learner.poll()
+        candidate = tmp_path / "first/candidate-0001.json"
+        payload = json.loads(candidate.read_bytes())
+        assert payload["initialization"] == "copied checkpoint weights; fresh optimizer"
+        assert payload["online"]["lineage"]["count"] == 8
+
+        # A later admission must never extend an already completed model's exclusion prefix.
+        learner.observe_settlement(live[4])
+        learner._pending = candidate, ValidationScore(0, 1)
+        adopted = learner.adopt()
+        assert adopted is not None and live[0].round_id in adopted.training_ids
+        assert live[4].round_id not in adopted.training_ids
+        assert motion_fingerprint(live[0]) in adopted.training_fingerprints
+        assert learner.checkpoint.read_bytes() == candidate.read_bytes() != original
+        assert (tmp_path / "first/initial.json").read_bytes() == original
+        checkpoint = learner.checkpoint
+        _, exclusions = load_model(checkpoint, device="cpu")
+        assert exclusions == adopted.training_ids
+
+    with OnlineLearner(checkpoint, (), tmp_path / "second", device="cpu", epochs=2, every=100, window=6) as resumed:
+        assert resumed.checkpoint.read_bytes() == checkpoint.read_bytes()
+        assert resumed._anchors == anchors and resumed._original_count == 4
+        assert tuple(item.round_id for item in resumed._training) == (*anchors, live[2].round_id, live[3].round_id)
+        assert tuple(Path(path).name for path in resumed._paths) == tuple(item["file"] for item in payload["online"]["training"])
+        resumed.observe_settlement(live[0])
+        assert len(resumed._known) == 10
+        with pytest.raises(ValueError, match="conflicting settlement"):
+            resumed.observe_settlement(evolve(live[0], outcome="left" if live[0].outcome == "right" else "right"))
+        resumed.observe_settlement(live[4])
+        resumed.every = 1
+        resumed.poll()
+        assert resumed._process is not None and resumed._process.wait(timeout=45) == 0
+        resumed.every = 100
+        resumed.poll()
+        assert json.loads((tmp_path / "second/result-0001.json").read_text())["lineage_count"] == 9
+
+    # Modifying a bound prefix invalidates every checkpoint that depends on those bytes.
+    journal = checkpoint.parent / "training-lineage.jsonl"
+    content = journal.read_bytes()
+    journal.write_bytes(content.replace(b"checkpoint-0", b"checkpoint-X", 1))
+    with pytest.raises(ValueError, match="prefix changed"):
+        load_model(checkpoint, device="cpu")
+
+
+def test_warm_initialization_copies_weights_and_preserves_random_state(tmp_path: Path) -> None:
+    """
+    Compare continued fitting against an independent fresh fit without mutating caller-owned tensors or random state.
+
+    Args:
+        tmp_path (Path): Synthetic model and training-source directory.
+
+    Returns:
+        None: Continued fitting depends on adopted tensors, preserves the caller and leaves the global RNG untouched.
+    """
+    import torch
+    from bouncemarket.learning.artifacts import load_model
+    from bouncemarket.learning.examples import _rows
+    from bouncemarket.learning.network import train_classifier
+
+    source, _, rounds = _source(tmp_path)
+    incumbent, _ = load_model(source, device="cpu")
+    state = {name: value.clone() for name, value in incumbent.state_dict().items()}
+    random = torch.get_rng_state().clone()
+    features, labels = _rows(rounds, incumbent.specification)
+    continued = train_classifier(
+        features,
+        labels,
+        seed=91,
+        epochs=2,
+        specification=incumbent.specification,
+        network=incumbent.network,
+        device="cpu",
+        initial_model=incumbent,
+    )
+    fresh = train_classifier(
+        features, labels, seed=91, epochs=2, specification=incumbent.specification, network=incumbent.network, device="cpu"
+    )
+    assert torch.equal(random, torch.get_rng_state())
+    assert all(torch.equal(value, incumbent.state_dict()[name]) for name, value in state.items())
+    assert any(not torch.equal(value, fresh.state_dict()[name]) for name, value in continued.state_dict().items())
+
+
+def test_first_signal_during_spawn_and_repeated_signals_during_join_reap_the_owned_child(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """
+    Establish child ownership before propagating a real early SIGINT and finish cleanup through repeated requests.
+
+    Args:
+        tmp_path (Path): Synthetic model/cohort and worker diagnostics.
+        monkeypatch (pytest.MonkeyPatch): Controlled actual child creation and real cleanup signals.
+        capfd (pytest.CaptureFixture[str]): Direct signal-safe stderr waiting notices.
+
+    Returns:
+        None: All three signals are issued, the child is collected, and cooperative shutdown is retained.
+    """
+    model, data, _ = _source(tmp_path)
+    original_popen = subprocess.Popen
+    created: list[subprocess.Popen[bytes]] = []
+    original_waits: list[Callable[[float | None], int]] = []
+    pulses: list[str] = []
+    fixture = Path(__file__).parent / "fixtures/owned_cancel_worker.py"
+
+    def launch(arguments: list[str], *, stdout: TextIO, stderr: int, env: dict[str, str]) -> subprocess.Popen[bytes]:
+        """
+        Deliver the first signal after OS creation and before the caller receives its process handle.
+
+        Args:
+            arguments (list[str]): Real learner request command, replaced only by the bounded owned fixture.
+            stdout (TextIO): Caller-owned private diagnostic sink.
+            stderr (int): Requested combined diagnostic routing.
+            env (dict[str, str]): Existing sanitized worker environment.
+
+        Returns:
+            subprocess.Popen[bytes]: Live owned child after the deferred signal has been recorded.
+        """
+        child = original_popen([sys.executable, str(fixture)], stdout=subprocess.PIPE, stderr=stdout, env=env)
+        created.append(child)
+        original_wait = child.wait
+        original_waits.append(original_wait)
+        assert child.stdout is not None and child.stdout.readline() == b"READY\n"
+
+        def wait(timeout: float | None = None) -> int:
+            """
+            Deliver repeated real requests while the owner is collecting its child.
+
+            Args:
+                timeout (float | None): Existing bounded shutdown allowance.
+
+            Returns:
+                int: Actual collected child exit status.
+            """
+            for _ in range(2):
+                pulses.append("cleanup")
+                signal.raise_signal(signal.SIGINT)
+            return original_wait(timeout)
+
+        monkeypatch.setattr(child, "wait", wait)
+        pulses.append("startup")
+        signal.raise_signal(signal.SIGINT)
+        return child
+
+    monkeypatch.setattr("bouncemarket.learning.online.subprocess.Popen", launch)
+    learner = OnlineLearner(model, (data,), tmp_path / "interrupted", device="cpu", epochs=2, every=1)
+    try:
+        with cancellation_scope(), pytest.raises(KeyboardInterrupt), learner:
+            learner.observe_settlement(analytic_round("fresh-signal", x=70))
+        assert pulses == ["startup", "cleanup", "cleanup"]
+        assert len(created) == 1 and created[0].poll() == 0 and learner._process is None
+        assert not json.loads((tmp_path / "interrupted/shutdown.json").read_text())["forced_termination"]
+        assert "Waiting for" in capfd.readouterr().err
+    finally:
+        # A failing regression must still collect its own fixture, independently of the behavior under test.
+        for child, original_wait in zip(created, original_waits, strict=True):
+            if child.poll() is None:
+                child.terminate()
+            original_wait(5)
+            if child.stdout is not None:
+                child.stdout.close()
 
 
 def test_live_training_rolls_recent_inputs_and_preserves_original_bindings(tmp_path: Path) -> None:
@@ -90,6 +278,7 @@ def test_training_window_rejects_invalid_limits_before_initialization(tmp_path: 
 
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from typing import TextIO
 
     from bouncemarket.trajectories.records import Trajectory

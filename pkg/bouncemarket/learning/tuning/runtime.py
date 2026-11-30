@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 import cattrs
 
+from bouncemarket.interruptions import defer_cancellation
 from bouncemarket.learning.fingerprints import motion_fingerprint
 from bouncemarket.learning.tuning.neural import LossSurrogate, propose_controls
 from bouncemarket.learning.tuning.records import PolicyParameters, QuoteRound, TunerSettings, TuningQuote
@@ -348,21 +349,22 @@ class RuntimePolicyTuner:
             return
         self._generation += 1
         self._submitted = self._admitted
-        self._future = self._executor.submit(
-            propose_controls,
-            tuple(self._history),
-            self.current,
-            self._start,
-            self._settings,
-            self._weights,
-            generation=self._generation,
-            shares_per_round=self._shares_per_round,
-            max_shares=self._max_shares,
-            max_points=self._max_points,
-            cancelled=self._stop.is_set,
-            previous_center=self._center,
-            previous_scale=self._scale,
-        )
+        with defer_cancellation():
+            self._future = self._executor.submit(
+                propose_controls,
+                tuple(self._history),
+                self.current,
+                self._start,
+                self._settings,
+                self._weights,
+                generation=self._generation,
+                shares_per_round=self._shares_per_round,
+                max_shares=self._max_shares,
+                max_points=self._max_points,
+                cancelled=self._stop.is_set,
+                previous_center=self._center,
+                previous_scale=self._scale,
+            )
         _LOGGER.info("Started policy NN fit: generation=%d independent_drops=%d", self._generation, len(self._history))
 
     def close(self) -> None:
@@ -371,6 +373,16 @@ class RuntimePolicyTuner:
 
         Returns:
             None: Repeated closure is safe and no worker remains after return.
+        """
+        with defer_cancellation():
+            self._close_owned()
+
+    def _close_owned(self) -> None:
+        """
+        Join the policy worker and retain its issued controls inside the cancellation boundary.
+
+        Returns:
+            None: Completes the numerical shutdown receipt after all owned work stops.
         """
         if self._executor is None:
             return

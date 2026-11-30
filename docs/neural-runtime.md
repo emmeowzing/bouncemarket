@@ -94,6 +94,8 @@ No live game credentials or requests are used by hardware tests, and adding lear
 For long runs, `--training-window 512` pins original training examples and rolls recent live rounds through the remaining slots.
 `--train-every 20 --train-epochs 200` batches fitting work while CPU inference continues. Add `--reuse-player` to preserve the selected
 existing account and omit `--seconds` to collect the requested complete-drop target without an overall deadline.
+Each fit copies the adopted weights and starts fresh optimizer state. `OUTPUT/learning/incumbent.json` tracks the last adopted model;
+reuse it with `--model` and keep its sibling round and lineage files to continue in a new output directory.
 
 ## Prepare Nvidia CI
 

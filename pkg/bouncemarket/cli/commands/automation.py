@@ -9,17 +9,53 @@ import json
 import math
 import os
 import secrets
-from contextlib import nullcontext
+from contextlib import ExitStack, nullcontext
 from pathlib import Path
 from time import monotonic
 from typing import TYPE_CHECKING
 
+from attrs import asdict, frozen
+
 if TYPE_CHECKING:
+    from typing import TextIO
+
+    from bouncemarket.cli.lifecycle import CancellationState
     from bouncemarket.game.account import AccountState
+    from bouncemarket.game.automation import PurchasePolicy
     from bouncemarket.game.models import GameState
+    from bouncemarket.learning.tuning.records import PolicyParameters, TunerSettings
+    from bouncemarket.studies.live.plotting import SessionPlotter
+    from bouncemarket.studies.live.predictors import ForecastMethod
+    from bouncemarket.studies.live.session import SessionMetrics, SessionSnapshot
     from bouncemarket.trajectories.records import Trajectory
 
 __all__ = ["configure", "configure_policy_filters"]
+
+
+@frozen
+class _PreparedSession:
+    """
+    Retain startup ownership and a truthful plot baseline before learner or account initialization.
+
+    Attributes:
+        method (ForecastMethod): Selected initial outcome model.
+        policy (PurchasePolicy): Validated starting purchase controls.
+        parameters (PolicyParameters): Equivalent initial tuner coordinates.
+        tuner_settings (TunerSettings | None): Explicit optional secondary-worker settings.
+        metrics (SessionMetrics): Session-owned independent forecasting evidence.
+        plotter (SessionPlotter | None): Entered plot worker owned by the outer resource stack.
+        stream (TextIO): Entered private numerical evidence sink.
+        started (float): Monotonic baseline resolved at the command boundary.
+    """
+
+    method: ForecastMethod
+    policy: PurchasePolicy
+    parameters: PolicyParameters
+    tuner_settings: TunerSettings | None
+    metrics: SessionMetrics
+    plotter: SessionPlotter | None
+    stream: TextIO
+    started: float
 
 
 def _run(arguments: argparse.Namespace) -> int:
@@ -32,23 +68,60 @@ def _run(arguments: argparse.Namespace) -> int:
     Returns:
         int: Zero after the bounded session; unknown order outcomes propagate without retry.
 
+    """
+    from bouncemarket.cli.lifecycle import CancellationState
+    from bouncemarket.interruptions import defer_cancellation
+
+    candidate = getattr(arguments, "cancellation", None)
+    cancellation = candidate if isinstance(candidate, CancellationState) else None
+    with ExitStack() as owners:
+        try:
+            # Finish imports and initial plot ownership before forwarding an early startup signal.
+            with defer_cancellation():
+                session = _prepare(arguments, owners)
+            return _run_session(arguments, session, cancellation)
+        finally:
+            if cancellation is not None:
+                cancellation.begin_cleanup()
+
+
+def _record_sample(stream: TextIO, snapshot: SessionSnapshot) -> None:
+    """
+    Flush one already sampled numerical state without copying its retained history into JSONL.
+
+    Args:
+        stream (TextIO): Owned private evidence sink.
+        snapshot (SessionSnapshot): Immutable snapshot with a newly committed latest sample.
+
+    Returns:
+        None: Writes and flushes one finite JSONL record.
+    """
+    stream.write(json.dumps({"event": "session_metrics", "sample": asdict(snapshot.samples[-1])}, allow_nan=False) + "\n")
+    stream.flush()
+
+
+def _prepare(arguments: argparse.Namespace, owners: ExitStack) -> _PreparedSession:
+    """
+    Validate local inputs and queue initial plots before starting account or training admission.
+
+    Args:
+        arguments (argparse.Namespace): Explicit model, policy and output choices.
+        owners (ExitStack): Outer owner that drains plots and closes evidence even if later startup fails.
+
+    Returns:
+        _PreparedSession: Entered local sinks and zero-observation evidence without account requests.
+
     Raises:
-        ValueError: If the plot refresh interval is nonfinite or below one second.
+        ValueError: If timing, adaptive device selection or tuner selection is invalid.
     """
     if not math.isfinite(arguments.plot_interval) or arguments.plot_interval < 1:
         raise ValueError("--plot-interval must be a finite number of seconds of at least 1")
     import torch
-    from attrs import asdict
 
-    from bouncemarket.cli.configuration import player_config
-    from bouncemarket.game.automation import AutomaticBuyer, PurchasePolicy
-    from bouncemarket.game.benchmark_player import fresh_player
-    from bouncemarket.game.capture import capture_rounds
+    from bouncemarket.game.automation import BettingSummary, PurchasePolicy
     from bouncemarket.learning.devices import selected_device
-    from bouncemarket.learning.online import OnlineLearner
     from bouncemarket.learning.tuning.records import PolicyParameters
-    from bouncemarket.learning.tuning.runtime import RuntimePolicyTuner, load_tuner_settings, parameters_digest
-    from bouncemarket.studies.live.market import MarketRecorder
+    from bouncemarket.learning.tuning.runtime import load_tuner_settings
     from bouncemarket.studies.live.plotting import SessionPlotter
     from bouncemarket.studies.live.predictors import neural_method
     from bouncemarket.studies.live.session import SessionMetrics
@@ -72,11 +145,50 @@ def _run(arguments: argparse.Namespace) -> int:
     )
     arguments.output.mkdir(parents=True, exist_ok=True, mode=0o700)
     descriptor = os.open(arguments.output / "automation-events.jsonl", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    stream = owners.enter_context(os.fdopen(descriptor, "w", encoding="utf-8"))
     metrics = SessionMetrics(method.training_ids, method.training_fingerprints, method.source_sha256, retain_history=arguments.plots)
     metrics.register_model(method)
     started = monotonic()
+    plotter = (
+        owners.enter_context(SessionPlotter(arguments.output / "plots", arguments.plot_interval, monotonic)) if arguments.plots else None
+    )
+    initial = metrics.sample(BettingSummary(0, 0, 0, 0, 0, 0, 0, mode="dry-run" if arguments.dry_run else "live"), 0)
+    if initial is not None:
+        _record_sample(stream, initial)
+        if plotter is not None:
+            plotter.request(initial)
+    return _PreparedSession(method, policy, starting_parameters, tuner_settings, metrics, plotter, stream, started)
+
+
+def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cancellation: CancellationState | None) -> int:
+    """
+    Run live observations after local plot and evidence ownership is established.
+
+    Args:
+        arguments (argparse.Namespace): Explicit account, workload and optional training choices.
+        session (_PreparedSession): Validated local sinks and model prepared before cancellable account initialization.
+        cancellation (CancellationState | None): CLI phase owner used to protect final publication and resource drainage.
+
+    Returns:
+        int: Zero after normal collection and complete owned-resource cleanup.
+
+    Raises:
+        ValueError: If fresh-account recovery is unavailable.
+    """
+    from bouncemarket.cli.configuration import player_config
+    from bouncemarket.cli.lifecycle import cleanup_scope
+    from bouncemarket.game.automation import AutomaticBuyer
+    from bouncemarket.game.benchmark_player import fresh_player
+    from bouncemarket.game.capture import capture_rounds
+    from bouncemarket.interruptions import defer_cancellation
+    from bouncemarket.learning.online import OnlineLearner
+    from bouncemarket.learning.tuning.runtime import RuntimePolicyTuner, parameters_digest
+    from bouncemarket.studies.live.market import MarketRecorder
+
+    method, policy, metrics, started = session.method, session.policy, session.metrics, session.started
+    tuner_settings, starting_parameters = session.tuner_settings, session.parameters
     with (
-        os.fdopen(descriptor, "w", encoding="utf-8") as stream,
+        nullcontext(session.stream) as stream,
         OnlineLearner(
             arguments.model,
             tuple(arguments.learning_data or (Path("studies/development/data/2026-11-28"), Path("captures"))),
@@ -88,7 +200,7 @@ def _run(arguments: argparse.Namespace) -> int:
         )
         if arguments.live_learn
         else nullcontext(None) as learner,
-        SessionPlotter(arguments.output / "plots", arguments.plot_interval, monotonic) if arguments.plots else nullcontext(None) as plotter,
+        nullcontext(session.plotter) as plotter,
         RuntimePolicyTuner(
             starting_parameters,
             tuner_settings,
@@ -100,6 +212,7 @@ def _run(arguments: argparse.Namespace) -> int:
         )
         if tuner_settings is not None
         else nullcontext(None) as tuner,
+        cleanup_scope(cancellation),
     ):
         config = player_config(arguments)
         buyer = AutomaticBuyer(
@@ -127,20 +240,30 @@ def _run(arguments: argparse.Namespace) -> int:
         recorder = MarketRecorder(method, stream)
         seen: set[str] = set()
         active_round: str | None = None
+        last_plot = started
 
-        def publish_metrics() -> None:
+        def publish_metrics(*, force_plot: bool = False) -> None:
             """
             Commit changed numerical session state and coalesce an optional background export.
+
+            Args:
+                force_plot (bool): Flush the complete latest retained history during final cleanup, regardless of cadence.
 
             Returns:
                 None: Flushes data without waiting for rendering; unchanged video frames create no duplicate metrics sample.
             """
-            snapshot = metrics.sample(buyer.summary(), monotonic() - started)
-            if snapshot is not None:
-                stream.write(json.dumps({"event": "session_metrics", "sample": asdict(snapshot.samples[-1])}, allow_nan=False) + "\n")
-                stream.flush()
-                if plotter is not None:
-                    plotter.request(snapshot)
+            nonlocal last_plot
+            with defer_cancellation():
+                now = monotonic()
+                snapshot = metrics.sample(buyer.summary(), now - started, include_history=False)
+                if snapshot is not None:
+                    _record_sample(stream, snapshot)
+                if plotter is not None and (force_plot or now - last_plot >= arguments.plot_interval):
+                    # Retain exact per-change evidence while copying growing plot history only at export cadence.
+                    full = metrics.snapshot()
+                    if full is not None:
+                        plotter.request(full)
+                        last_plot = now
 
         def account(state: AccountState) -> None:
             """
@@ -263,9 +386,11 @@ def _run(arguments: argparse.Namespace) -> int:
                 on_account=account,
             )
         finally:
+            if cancellation is not None:
+                cancellation.begin_cleanup()
             try:
                 try:
-                    publish_metrics()
+                    publish_metrics(force_plot=True)
                 finally:
                     summary = buyer.report()
             finally:

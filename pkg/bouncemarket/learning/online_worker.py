@@ -13,6 +13,8 @@ from time import monotonic
 
 from attrs import frozen
 
+from bouncemarket.learning.limits import MAX_COHORT_BYTES, MAX_MODEL_BYTES
+from bouncemarket.learning.lineage import LineageReference, OnlineCheckpoint, RoundInput, read_lineage
 from bouncemarket.storage import publish_bytes
 
 __all__ = ["TrainingRequest", "run_request"]
@@ -34,6 +36,8 @@ class TrainingRequest:
         device (str): Explicit cpu, mps or cuda backend; admission resolves auto before launch.
         epochs (int): Bounded optimizer iterations.
         seed (int): Explicit parameter initialization seed.
+        anchors (tuple[str, ...]): Original pinned training identities, preserved across restarts.
+        lineage (LineageReference | None): Exact cumulative exclusion prefix for this fit; absent for legacy direct callers.
     """
 
     training: tuple[str, ...]
@@ -44,6 +48,8 @@ class TrainingRequest:
     device: str
     epochs: int
     seed: int = 7
+    anchors: tuple[str, ...] = ()
+    lineage: LineageReference | None = None
 
 
 def run_request(request: TrainingRequest, cancelled: Event) -> None:
@@ -80,7 +86,7 @@ def run_request(request: TrainingRequest, cancelled: Event) -> None:
     ):
         raise ValueError("Use bounded independent training/validation cohorts and an explicit supported device")
     paths = (*request.training, *request.validation)
-    if sum(Path(path).stat().st_size for path in paths) > 256 * 1024 * 1024:
+    if sum(Path(path).stat().st_size for path in paths) > MAX_COHORT_BYTES:
         raise ValueError("Online training inputs exceed 256 MiB")
     training = tuple(load_trajectory(Path(path)) for path in request.training)
     validation = tuple(load_trajectory(Path(path)) for path in request.validation)
@@ -91,7 +97,31 @@ def run_request(request: TrainingRequest, cancelled: Event) -> None:
         or len({item.round_id for item in (*training, *validation)}) != len(fingerprints)
     ):
         raise ValueError("Online fitting requires unique settled motion and disjoint whole-round validation")
-    incumbent, _ = load_model(Path(request.incumbent), device="cpu")
+    lineage = read_lineage(Path(request.candidate).parent, request.lineage) if request.lineage is not None else None
+    if lineage is not None and (
+        any(
+            (entry := lineage.entry(item.round_id)) is None
+            or entry.motion_sha256 != motion_fingerprint(item)
+            or entry.outcome != item.outcome
+            for item in training
+        )
+        or any(lineage.entry(item.round_id) is not None for item in validation)
+        or set(motion_fingerprint(item) for item in validation).intersection(lineage.fingerprints)
+    ):
+        raise ValueError("Online fit or fixed validation disagrees with its cumulative admission lineage")
+    incumbent, parent_ids = load_model(Path(request.incumbent), device="cpu")
+    if len(incumbent.training_fingerprints) != len(parent_ids):
+        raise ValueError("Warm initialization requires complete parent training-motion provenance")
+    if lineage is not None:
+        if any(
+            (entry := lineage.entry(identity)) is None or entry.motion_sha256 != fingerprint
+            for identity, fingerprint in zip(parent_ids, incumbent.training_fingerprints, strict=True)
+        ):
+            raise ValueError("Online lineage does not retain the adopted parent's training exclusions")
+    elif not set(parent_ids) <= {item.round_id for item in training} or not set(incumbent.training_fingerprints) <= {
+        motion_fingerprint(item) for item in training
+    }:
+        raise ValueError("Warm initialization outside the fitting cohort requires cumulative lineage")
     _LOGGER.info("Starting isolated %s fit: training_rounds=%d validation_rounds=%d", request.device, len(training), len(validation))
     fit_path = Path(request.candidate).with_suffix(".fit.json")
     started = monotonic()
@@ -104,6 +134,7 @@ def run_request(request: TrainingRequest, cancelled: Event) -> None:
         network=incumbent.network,
         device=request.device,
         cancelled=cancelled.is_set,
+        initial_model=incumbent,
     )
     candidate, identities = load_model(fit_path, device="cpu")
     fitted = monotonic()
@@ -118,9 +149,24 @@ def run_request(request: TrainingRequest, cancelled: Event) -> None:
     report["evaluation_scope"] = "reused fixed whole-round validation; future live rounds are prequential evidence"
     report["fixed_validation_partition"] = True
     report["input_sha256"] = dataset_fingerprint((*training, *validation))
+    if lineage is not None:
+        if any(Path(path).parent.resolve() != Path(request.candidate).parent.resolve() for path in paths):
+            raise ValueError("Restartable online inputs must remain in the candidate's owned learning directory")
+        checkpoint = OnlineCheckpoint(
+            request.anchors,
+            tuple(RoundInput(item.round_id, Path(path).name) for item, path in zip(training, request.training, strict=True)),
+            tuple(RoundInput(item.round_id, Path(path).name) for item, path in zip(validation, request.validation, strict=True)),
+            lineage.reference,
+            hashlib.sha256(Path(request.incumbent).read_bytes()).hexdigest(),
+        )
+        from attrs import asdict
+
+        report["version"] = 4
+        report["online"] = asdict(checkpoint)
+        report["training_exclusion_scope"] = "all independent admissions through the frozen fit prefix; conservative after rejected fits"
     data = (json.dumps(report, indent=2, allow_nan=False) + "\n").encode()
-    if len(data) > 1024 * 1024:
-        raise ValueError("Online candidate exceeds the one-MiB portable model budget")
+    if len(data) > MAX_MODEL_BYTES:
+        raise ValueError("Online candidate exceeds the portable model byte budget")
     if cancelled.is_set():
         raise InterruptedError("Online candidate publication cancelled")
     publish_bytes(data, Path(request.candidate))
@@ -129,6 +175,8 @@ def run_request(request: TrainingRequest, cancelled: Event) -> None:
         "training_sha256": dataset_fingerprint(training),
         "validation_sha256": dataset_fingerprint(validation),
         "training_rounds": len(training),
+        "lineage_count": lineage.reference.count if lineage is not None else len(training),
+        "parent_model_sha256": hashlib.sha256(Path(request.incumbent).read_bytes()).hexdigest(),
         "validation_rounds": len(validation),
         "brier_score": evaluation["brier_score"],
         "accuracy": evaluation["accuracy"],

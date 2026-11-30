@@ -239,13 +239,14 @@ class SessionMetrics:
             )
         return self._summary_cache
 
-    def sample(self, betting: BettingSummary, elapsed_seconds: float) -> SessionSnapshot | None:
+    def sample(self, betting: BettingSummary, elapsed_seconds: float, *, include_history: bool = True) -> SessionSnapshot | None:
         """
         Freeze changed numerical state without creating a data point for every video frame.
 
         Args:
             betting (BettingSummary): Caller-owned immutable current account and betting totals.
             elapsed_seconds (float): Explicit nonnegative monotonic time since this session began.
+            include_history (bool): Copy retained plot history for this return value; False returns only its latest sample.
 
         Returns:
             SessionSnapshot | None: Newly owned changed-state snapshot under the configured history policy, or None when only time advanced.
@@ -268,4 +269,20 @@ class SessionMetrics:
             self._samples.append(sample)
         else:
             self._samples[:] = [sample]
-        return SessionSnapshot(betting.mode, self.model_sha256, tuple(self._samples), tuple(self._forecasts) if self.retain_history else ())
+        return self.snapshot(include_history=include_history)
+
+    def snapshot(self, *, include_history: bool = True) -> SessionSnapshot | None:
+        """
+        Copy retained plot inputs only when the caller is ready to publish them.
+
+        Args:
+            include_history (bool): Include retained samples and forecasts; False projects only the latest numerical sample.
+
+        Returns:
+            SessionSnapshot | None: Immutable retained state, or None before the first sample.
+        """
+        if not self._samples:
+            return None
+        full = include_history and self.retain_history
+        samples = tuple(self._samples) if full else (self._samples[-1],)
+        return SessionSnapshot(samples[-1].betting.mode, self.model_sha256, samples, tuple(self._forecasts) if full else ())

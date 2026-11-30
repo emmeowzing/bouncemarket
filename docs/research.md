@@ -495,7 +495,7 @@ NETWORK_SETTINGS: NetworkSettings = {
 }
 ```
 
-`hidden_layers` accepts one through ten widths, each 1-512, within a total 32000-parameter JSON model budget.
+`hidden_layers` accepts one through sixteen widths, each 1-512, within a total 262144-parameter JSON model budget.
 Every tuple entry selects the neurons in that hidden layer: `(64, 32, 16)` means three hidden layers with 64, 32 and 16 neurons.
 The first and last hidden widths are configurable in the same tuple. The input layer has two position, four velocity or six acceleration
 features; the output head has one logit, converted to P(right) for the binary outcome. These endpoints follow the feature and target contracts.
@@ -503,7 +503,8 @@ For velocity inputs, the complete example shape is therefore `(4, 64, 32, 16, 1)
 Activations are `tanh`, `relu`, or `gelu`; optimizers are `adam` or `sgd`. The learning rate must be finite, positive and at most one.
 Changing this map affects newly initialized models, not existing saved weights or frozen online scores.
 New version-three JSON artifacts save the full network contract. Legacy versions one/two explicitly retain their original 32-unit tanh shape.
-Saved models also expose `layer_widths` and `parameter_count`; final JSON bytes must fit the loader's one-MiB budget.
+Saved models also expose `layer_widths` and `parameter_count`; final JSON bytes must fit the loader's eight-MiB budget.
+These finite limits accommodate the twelve-row widening study while preserving the packaged 2-32-1 default.
 
 Override one fit without editing the defaults:
 
@@ -689,8 +690,10 @@ checked before account creation. Checkout defaults use the two directories above
 data directories. The packaged model retains 16 training rounds and five fixed whole-round validation rounds.
 
 Each complete, newly settled independent round is scored from its already issued pre-close forecast before joining the training set.
-Incomplete motion and duplicate training/validation motion are excluded. The worker refits the same feature contract and architecture
-from pinned original training examples plus recent newly settled rounds, with a fixed initialization seed. It never fits validation data.
+Incomplete motion and duplicate training/validation motion are excluded. The worker continues from a copy of the currently adopted
+weights, using the same feature contract and architecture on pinned original examples plus recent newly settled rounds. Each batch
+starts a fresh optimizer; Adam moments remain local to that batch. The initialization seed is retained for replay, and validation
+labels remain outside fitting. Active inference tensors stay unchanged while a candidate trains.
 `--train-every` accepts 1-100 new rounds per batch; `--train-epochs` accepts 1-1000 optimizer steps. At most one worker runs, and new
 settlements coalesce into its next batch. `--training-window` accepts 4-512 retained fitting rounds and defaults to 512. Once full, the oldest
 added live round leaves the fitting cohort while original examples remain pinned. Validation stays fixed at up to 128 rounds, and each
@@ -711,6 +714,21 @@ termination between optimizer steps and reaps the child, with a bounded forced f
 `OUTPUT/learning/` retains the frozen validation receipt, immutable requests, private worker logs, portable candidate weights,
 fit/validation timings, numerical gate results, promotions and shutdown outcome. Forecasts, attempts, results and model-adoption events
 retain exact model hashes. Settled results keep the issuing model's training exclusions even after later models learn from that round.
+`initial.json` preserves the starting artifact. `incumbent.json` is atomically updated only when a candidate is adopted, so it always
+names the latest accepted weights. Immutable candidates continue serving any in-flight worker requests.
+Version-four online checkpoints bind an exact checksum-verified prefix of sibling `training-lineage.jsonl`, with current fitting
+inputs, original anchors and fixed validation files. Cumulative admitted-motion exclusions survive rolling-window eviction and
+restart; they conservatively include admitted labels from rejected fits. Each earlier model retains its own earlier prefix.
+Keep the complete learning directory for restart, including sibling round files and the lineage journal.
+
+To continue explicitly from the last adopted checkpoint, use the same betting options with a new output directory and add:
+
+```bash
+--model build/previous-session/learning/incumbent.json --live-learn --reuse-player
+```
+
+The previous checkpoint supplies its own retained fitting and validation inputs, so `--learning-data` is unnecessary for this restart.
+Omitting `--model` starts from the packaged default; output directories are never searched for a newer model automatically.
 These local files contain public trajectories and model evidence; account balances in the adjacent session reports remain plaintext
 private observations. The encrypted recovery file covers the account's derivation inputs, not these numerical reports.
 
@@ -759,9 +777,12 @@ Add `--plots` to export three refreshed figures while the session runs:
 | `betting.png`              | Wins, losses, pending/unknown shares, share win rate, average gains/losses and return on settled cost.            |
 | `session-metrics.json`     | Complete changed-state history, selected forecasts, account/return metrics, palette binding and figure digests.   |
 
-`--plot-interval` defaults to 10 seconds and accepts any finite interval of at least one second. One background worker coalesces
-pending snapshots, so rendering does not block inference or order transport. Normal exit or Ctrl+C flushes the latest state and joins
-the worker. Each PNG is replaced atomically; the matching numerical receipt is published last. An empty cohort is shown as awaiting
+`--plot-interval` defaults to 10 seconds and accepts any finite interval of at least one second. Full retained-history copies occur
+at export cadence and final cleanup; changed-state numerical events flush independently. One background worker coalesces pending
+snapshots, so rendering runs separately from inference and order transport. Normal exit or Ctrl+C flushes the latest state and joins
+the worker. Early cancellation during account or learner initialization still exports an awaiting-evidence plot set; repeated
+Ctrl+C requests coalesce while owned children and threads drain. Each PNG is replaced atomically; the matching numerical receipt
+is published last. An empty cohort is shown as awaiting
 evidence. Current score error bars use the existing per-curve sequential bounds; they do not jointly cover every metric or predict
 future-run accuracy. Multiple shares in one drop share an outcome, so betting win rate is separate from independent-drop accuracy.
 

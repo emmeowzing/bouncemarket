@@ -176,7 +176,7 @@ for `P(right)`, purchase qualification uses `qR = lower` and `qL = 1 - upper`. T
 flowchart TD
     Settled["New complete settled drop<br/>Live score already committed"] --> Admit{"Unique motion outside<br/>fixed validation cohort?"}
     Admit -->|No| Exclude["Exclude from training"]
-    Admit -->|Yes| Worker["One background worker<br/>Refit selected feature contract and network"]
+    Admit -->|Yes| Worker["One background worker<br/>Copy adopted weights; fresh optimizer<br/>Fit selected feature contract and network"]
     Worker --> Validate["Score original frozen validation cohort"]
     Validate --> Gate{"Brier improves by more than 0.000001<br/>and accuracy does not decrease?"}
     Gate -->|No| Keep["Keep current live weights"]
@@ -191,6 +191,8 @@ the frame callback, while candidate adoption occurs inside that callback at a ro
 current incumbent; repeated use of the fixed cohort is selection evidence, not fresh future-performance evidence.
 Adopting a candidate changes the running session's model binding; it does not overwrite the packaged default artifact for future runs.
 The original training examples stay pinned inside `--training-window` (default 512); recent live examples roll through its remaining slots.
+Each worker continues from copied adopted weights. `OUTPUT/learning/incumbent.json` tracks the last adopted checkpoint for explicit
+`--model` reuse in a new session; retain its sibling inputs and cumulative exclusion journal together.
 See [live learning](research.md#live-learning-during-betting) for source admission, worker cancellation, budgets, and account setup.
 
 Contact models reach the default only after [separate selection, calibration and independent confirmation](hybrid-contact.md#refine-and-qualify-a-candidate).

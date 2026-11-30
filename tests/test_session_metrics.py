@@ -5,6 +5,9 @@ Verify independent session scoring, immutable background exports and final plot 
 from __future__ import annotations
 
 import json
+import signal
+from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from threading import Event
 from typing import TYPE_CHECKING
@@ -12,6 +15,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pytest
 from attrs import evolve
+from bouncemarket.cli.lifecycle import cancellation_scope
 from bouncemarket.exceptions import GameError
 from bouncemarket.game.account import AccountSummary
 from bouncemarket.game.automation import BettingPerformance, BettingSummary
@@ -67,6 +71,27 @@ def test_session_accuracy_uses_one_preclose_prediction_per_drop() -> None:
     snapshot = metrics.sample(BettingSummary(0, 0, 0, 0, 0, 0, 0), 1.0)
     assert snapshot is not None and len(snapshot.forecasts) == 2
     assert snapshot.forecasts[0].frame == 3 and snapshot.forecasts[0].probability_right == 0.9
+
+
+def test_plot_history_is_retained_without_copying_it_on_every_numerical_change() -> None:
+    """
+    Project compact per-change samples while preserving full plot history for an explicit export cadence.
+
+    Returns:
+        None: Thin snapshots stay fixed in size and a later full snapshot contains each collected independent result.
+    """
+    metrics = SessionMetrics((), (), "synthetic")
+    assert metrics.snapshot() is None
+    betting = BettingSummary(0, 0, 0, 0, 0, 0, 0)
+    for index in range(3):
+        identity = f"plot-history-{index}"
+        metrics.observe(_quote(identity, 3, 0.9))
+        metrics.settle(evolve(analytic_round(identity), outcome="right"))
+        thin = metrics.sample(betting, index, include_history=False)
+        assert thin is not None and len(thin.samples) == 1 and thin.forecasts == ()
+    full = metrics.snapshot()
+    assert full is not None and len(full.samples) == len(full.forecasts) == 3
+    assert full.samples[-1].forecast.scored_rounds == 3
 
 
 def test_long_session_snapshots_keep_latest_sample_and_reuse_exact_score_totals() -> None:
@@ -287,6 +312,44 @@ def test_plot_worker_coalesces_and_flushes_latest_state_on_close(tmp_path: Path,
     owner.close()
     with pytest.raises(ValueError, match="new plot owner"):
         owner.__enter__()
+
+
+def test_early_signal_during_plot_worker_startup_collects_the_entering_owner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Close a real executor when SIGINT arrives before its future reaches the caller's ownership field.
+
+    Args:
+        tmp_path (Path): Owned empty plot destination.
+        monkeypatch (pytest.MonkeyPatch): Controlled submit boundary and actual main-thread signal.
+
+    Returns:
+        None: Entry propagates cancellation only after the worker has been joined and its executor released.
+    """
+    original_submit = ThreadPoolExecutor.submit
+
+    def submit(executor: ThreadPoolExecutor, function: Callable[[], None]) -> Future[None]:
+        """
+        Create the real worker and interrupt its owner before returning the future.
+
+        Args:
+            executor (ThreadPoolExecutor): Real one-thread owner.
+            function (Callable[[], None]): Existing plotting loop.
+
+        Returns:
+            Future[None]: Owned worker after the deferred startup signal.
+        """
+        future = original_submit(executor, function)
+        signal.raise_signal(signal.SIGINT)
+        return future
+
+    monkeypatch.setattr(ThreadPoolExecutor, "submit", submit)
+    owner = SessionPlotter(tmp_path / "early-plots", 10, lambda: 0)
+    try:
+        with cancellation_scope(), pytest.raises(KeyboardInterrupt):
+            owner.__enter__()
+        assert owner._executor is None
+    finally:
+        owner.close()
 
 
 def test_plot_worker_failure_propagates_and_existing_files_are_preserved(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

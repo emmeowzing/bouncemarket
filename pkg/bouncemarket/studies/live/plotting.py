@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING
 
 from attrs import define, field
 
+from bouncemarket.interruptions import defer_cancellation
+
 if TYPE_CHECKING:
     from types import TracebackType
 
@@ -55,12 +57,19 @@ class SessionPlotter:
 
         Raises:
             ValueError: If refresh timing is invalid or this owner has already been started.
+            BaseException: If startup fails or cancellation arrives; any created worker is joined before propagation.
         """
         if not math.isfinite(self.interval) or self.interval < 1 or self._task is not None:
             raise ValueError("Use a new plot owner with a finite --plot-interval of at least 1 second")
         self.output.mkdir(mode=0o700)
-        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="bouncemarket-plots")
-        self._task = self._executor.submit(self._run)
+        try:
+            with defer_cancellation():
+                self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="bouncemarket-plots")
+                self._task = self._executor.submit(self._run)
+        except BaseException:
+            # A failing __enter__ has no caller-owned __exit__; collect any resources created before cancellation.
+            self.close()
+            raise
         _LOGGER.info("Started background session plots: refresh_interval=%g seconds", self.interval)
         return self
 
@@ -144,15 +153,16 @@ class SessionPlotter:
         """
         if self._executor is None:
             return
-        with self._condition:
-            self._closing = True
-            self._condition.notify_all()
-        try:
-            if self._task is not None:
-                self._task.result()
-        finally:
-            self._executor.shutdown(wait=True, cancel_futures=True)
-            self._executor = None
+        with defer_cancellation():
+            with self._condition:
+                self._closing = True
+                self._condition.notify_all()
+            try:
+                if self._task is not None:
+                    self._task.result()
+            finally:
+                self._executor.shutdown(wait=True, cancel_futures=True)
+                self._executor = None
         _LOGGER.info("Closed session plot worker after final export")
 
     def __exit__(self, kind: type[BaseException] | None, error: BaseException | None, traceback: TracebackType | None) -> None:

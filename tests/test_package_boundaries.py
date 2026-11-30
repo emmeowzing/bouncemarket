@@ -77,6 +77,7 @@ help_arguments.extend([["necessity-study", "--output", "unused", leaf, "--help"]
 help_arguments.extend([["boundary-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
 help_arguments.extend([["opportunity-study", leaf, "--help"] for leaf in ("run", "status", "results", "priorities", "render")])
 help_arguments.extend([["tuner-study", leaf, "--help"] for leaf in ("run", "status", "results", "render", "settings")])
+help_arguments.extend([["architecture-study", leaf, "--help"] for leaf in ("run", "shapes", "results", "render")])
 help_arguments.extend([
     ["hybrid-study", leaf, "--help"]
     for leaf in ("run", "status", "results", "render", "architectures", "finish", "refine", "refinement-results")
@@ -115,6 +116,7 @@ print(json.dumps(commands))
         "compare",
         "model-study",
         "feature-study",
+        "architecture-study",
         "matrix-study",
         "necessity-study",
         "minimal-study",

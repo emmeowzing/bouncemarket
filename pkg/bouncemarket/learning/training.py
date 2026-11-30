@@ -18,12 +18,13 @@ from bouncemarket.learning.evaluation import evaluate_model
 from bouncemarket.learning.examples import _rows
 from bouncemarket.learning.features import DEFAULT_FEATURE_SPEC, FeatureSpec
 from bouncemarket.learning.fingerprints import MOTION_FINGERPRINT_CONTRACT, dataset_fingerprint, motion_fingerprint
+from bouncemarket.learning.limits import MAX_MODEL_BYTES
 from bouncemarket.learning.network import train_classifier
 from bouncemarket.storage import publish_bytes
 from bouncemarket.trajectories.records import Trajectory
 
 if TYPE_CHECKING:
-    from bouncemarket.learning.network import NetworkSpec
+    from bouncemarket.learning.network import NetworkSpec, PathClassifier
 
 __all__ = ["train_model", "fit_model"]
 
@@ -89,6 +90,7 @@ def fit_model(
     network: NetworkSpec | None = None,
     device: str | None = None,
     cancelled: Callable[[], bool] | None = None,
+    initial_model: PathClassifier | None = None,
 ) -> dict[str, object]:
     """
     Fit every selected training round for an explicitly separate future evaluation.
@@ -104,6 +106,7 @@ def fit_model(
         network (NetworkSpec | None): Explicit architecture and optimizer; None snapshots the static defaults.
         device (str | None): Explicit training backend, or None for the central process selection.
         cancelled (Callable[[], bool] | None): Optional cooperative cancellation between optimizer steps.
+        initial_model (PathClassifier | None): Matching adopted weights copied before fitting; optimizer state starts fresh.
 
     Returns:
         dict[str, object]: Frozen model metadata with every input in training and evaluation explicitly unavailable.
@@ -129,6 +132,7 @@ def fit_model(
         network=network,
         device=device,
         cancelled=cancelled,
+        initial_model=initial_model,
     )
 
 
@@ -146,6 +150,7 @@ def _fit_partition(
     fixed_validation: bool = False,
     device: str | None = None,
     cancelled: Callable[[], bool] | None = None,
+    initial_model: PathClassifier | None = None,
 ) -> dict[str, object]:
     """
     Fit and exclusively retain one already admitted whole-round partition.
@@ -163,18 +168,27 @@ def _fit_partition(
         fixed_validation (bool): Whether validation membership was explicitly frozen.
         device (str | None): Explicit training backend override.
         cancelled (Callable[[], bool] | None): Optional runtime cancellation check.
+        initial_model (PathClassifier | None): Optional matching checkpoint whose tensors remain caller-owned and unchanged.
 
     Returns:
         dict[str, object]: Model weights, source bindings, architecture and available validation evidence.
 
     Raises:
-        ValueError: If the fitted weights exceed the portable model's one-MiB byte budget.
+        ValueError: If the fitted weights exceed the portable model's bounded byte budget.
         InterruptedError: If cancellation prevents publication of the completed fit.
     """
     features, labels = _rows(training, specification)
     _LOGGER.info("Training classifier: %d rounds; holding out %d entire rounds", len(training), len(testing))
     model = train_classifier(
-        features, labels, seed=seed, epochs=epochs, specification=specification, network=network, device=device, cancelled=cancelled
+        features,
+        labels,
+        seed=seed,
+        epochs=epochs,
+        specification=specification,
+        network=network,
+        device=device,
+        cancelled=cancelled,
+        initial_model=initial_model,
     )
     ids = tuple(trajectory.round_id for trajectory in training)
     model.training_fingerprints = tuple(motion_fingerprint(trajectory) for trajectory in training)
@@ -186,6 +200,7 @@ def _fit_partition(
         "training_dtype": str(model.output_bias.dtype),
         "seed": seed,
         "epochs": epochs,
+        "initialization": "copied checkpoint weights; fresh optimizer" if initial_model is not None else "private seeded weights",
         "feature_contract": "causal-prefix-polynomial-v2",
         "features": cattrs.unstructure(specification),
         "network": cattrs.unstructure(model.network),
@@ -208,8 +223,8 @@ def _fit_partition(
     data = json.dumps(report, indent=2, allow_nan=False).encode() + b"\n"
     if cancelled is not None and cancelled():
         raise InterruptedError("Classifier publication cancelled")
-    if len(data) > 1024 * 1024:
-        raise ValueError("Trained model exceeds the one-MiB portable JSON budget")
+    if len(data) > MAX_MODEL_BYTES:
+        raise ValueError("Trained model exceeds the portable JSON byte budget")
     publish_bytes(data, output)
     _LOGGER.info("Saved portable model with whole-round held-out evidence")
     return report

@@ -83,6 +83,14 @@ retain the option for an overall deadline. Auto-bet reconnects bounded public re
 bounded backoff for transient failures. Callback, protocol, permanent HTTP and order failures remain terminal. Never retry purchases.
 Without plots, reuse unchanged aggregates and retain only the latest metric snapshot; numerical evidence and lifetime identities still grow.
 Offline hardware acceptance uses synthetic inputs only. See [live learning](docs/research.md#live-learning-during-betting).
+Live fits copy the adopted weights into a separate model and start fresh optimizer state. Atomically updated `learning/incumbent.json`
+is the explicit run-over-run `--model` checkpoint; retain its sibling inputs and checksum-bound cumulative lineage journal.
+Preserve earlier models' frozen exclusion prefixes even after further admissions and fitting-window eviction.
+Queue an initial awaiting-evidence plot before account/learner initialization, defer cancellation through resource ownership,
+and coalesce repeated termination requests while owned workers drain. Copy growing plot history at export cadence and final cleanup.
+`architecture-study` provides offline `run`, `shapes`, `results`, and saved-data `render` operations for decreasing-width and public
+pin-row-shaped classifiers. Use [the architecture study guide](docs/architecture-studies.md); preserve shared cohorts, seeds,
+depth/parameter controls and exploratory reuse labels. Collection, account actions and default promotion stay outside that command.
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.

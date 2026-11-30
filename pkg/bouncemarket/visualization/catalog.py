@@ -179,6 +179,20 @@ _ENTRIES = (
         "5. Refine physical hypotheses",
         250,
     ),
+    StudyEntry(
+        "cascade-accuracy",
+        "Compare decreasing classifier widths",
+        "Does a 32-16-8-2 classifier change accuracy on the same held-out drops?",
+        "3. Learn to predict outcomes",
+        183,
+    ),
+    StudyEntry(
+        "pin-row-accuracy",
+        "Compare a pin-row-shaped classifier",
+        "Does scaling hidden widths with the public pin rows change held-out accuracy?",
+        "3. Learn to predict outcomes",
+        184,
+    ),
 )
 _START = "<!-- study-catalog start -->"
 _END = "<!-- study-catalog end -->"

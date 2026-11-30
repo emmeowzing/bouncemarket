@@ -16,9 +16,12 @@ from torch import nn
 
 from bouncemarket.learning.devices import resolve_device, selected_device
 from bouncemarket.learning.features import DEFAULT_FEATURE_SPEC, FeatureSpec
+from bouncemarket.learning.limits import MAX_HIDDEN_LAYERS, MAX_NETWORK_PARAMETERS
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
+
+    from bouncemarket.learning.lineage import LineageSnapshot
 
 __all__ = ["NETWORK_SETTINGS", "LEGACY_NETWORK", "NetworkSettings", "NetworkSpec", "PathClassifier", "train_classifier"]
 
@@ -53,7 +56,7 @@ class NetworkSpec:
     Freeze the architecture and optimizer selected for one portable model.
 
     Attributes:
-        hidden_layers (tuple[int, ...]): One through ten hidden widths, each one through 512.
+        hidden_layers (tuple[int, ...]): One through sixteen hidden widths, each one through 512.
         activation (Literal["tanh", "relu", "gelu"]): Hidden-layer nonlinear function.
         optimizer (Literal["adam", "sgd"]): Training update algorithm.
         learning_rate (float): Finite positive learning rate, at most one.
@@ -75,7 +78,7 @@ class NetworkSpec:
             ValueError: If any layer or algorithm is outside the supported domain.
         """
         if (
-            not 1 <= len(self.hidden_layers) <= 10
+            not 1 <= len(self.hidden_layers) <= MAX_HIDDEN_LAYERS
             or any(type(width) is not int or not 1 <= width <= 512 for width in self.hidden_layers)
             or self.activation not in {"tanh", "relu", "gelu"}
             or self.optimizer not in {"adam", "sgd"}
@@ -97,12 +100,14 @@ class PathClassifier(nn.Module):
         network (NetworkSpec): Frozen layer widths, activation and training algorithm.
         training_fingerprints (tuple[str, ...]): Recorded training-motion digests for overlap exclusion.
         training_fingerprint_contract (str): Numeric normalization contract, legacy binding, or unavailable provenance.
+        training_lineage (LineageSnapshot | None): Verified cumulative online exclusions, absent for standalone legacy artifacts.
     """
 
     specification: FeatureSpec
     network: NetworkSpec
     training_fingerprints: tuple[str, ...]
     training_fingerprint_contract: str
+    training_lineage: LineageSnapshot | None
 
     def __init__(self, seed: int, specification: FeatureSpec = DEFAULT_FEATURE_SPEC, network: NetworkSpec | None = None) -> None:
         """
@@ -121,10 +126,11 @@ class PathClassifier(nn.Module):
         self.specification = specification
         self.network = network if network is not None else NetworkSpec(**NETWORK_SETTINGS)
         widths = (specification.dimensions, *self.network.hidden_layers, 1)
-        if sum(left * right + right for left, right in zip(widths, widths[1:], strict=False)) > 32000:
-            raise ValueError("Network exceeds the 32000-parameter JSON model budget")
+        if sum(left * right + right for left, right in zip(widths, widths[1:], strict=False)) > MAX_NETWORK_PARAMETERS:
+            raise ValueError(f"Network exceeds the {MAX_NETWORK_PARAMETERS}-parameter JSON model budget")
         self.training_fingerprints = ()
         self.training_fingerprint_contract = "unavailable"
+        self.training_lineage = None
         generator = torch.Generator(device="cpu").manual_seed(seed)
         self.hidden_weight = nn.Parameter(torch.randn(specification.dimensions, widths[1], generator=generator, device="cpu") * 0.25)
         self.hidden_bias = nn.Parameter(torch.zeros(widths[1], device="cpu"))
@@ -173,6 +179,7 @@ def train_classifier(
     network: NetworkSpec | None = None,
     device: str | None = None,
     cancelled: Callable[[], bool] | None = None,
+    initial_model: PathClassifier | None = None,
 ) -> PathClassifier:
     """
     Fit a classifier on the selected backend without accessing evaluation data.
@@ -186,6 +193,7 @@ def train_classifier(
         network (NetworkSpec | None): Explicit architecture and optimizer; None snapshots the static defaults.
         device (str | None): Explicit backend, or None for the central process selection.
         cancelled (Callable[[], bool] | None): Cooperative cancellation checked before every optimizer iteration.
+        initial_model (PathClassifier | None): Matching adopted weights copied into a new owned model; None uses the private seed.
 
     Returns:
         PathClassifier: Trained model on the selected backend, owned by the caller.
@@ -206,10 +214,21 @@ def train_classifier(
         or not 0 <= seed <= 2**32 - 2
     ):
         raise ValueError("Use finite feature rows of the declared width, binary labels, and bounded seed/epochs")
+    selected_network = network if network is not None else NetworkSpec(**NETWORK_SETTINGS)
+    if initial_model is not None and (
+        initial_model.specification != specification
+        or initial_model.network != selected_network
+        or any(not bool(torch.isfinite(parameter).all()) for parameter in initial_model.parameters())
+    ):
+        raise ValueError("Initial classifier weights must be finite and match the declared features and network")
+    model = PathClassifier(seed, specification, selected_network)
+    if initial_model is not None:
+        # Copy parameter tensors so fitting never changes caller-owned inference weights or optimizer state.
+        model.load_state_dict({key: value.detach().to("cpu").clone() for key, value in initial_model.state_dict().items()}, strict=True)
     execution = resolve_device(device) if device is not None else selected_device()
     x_train = torch.tensor(features, dtype=torch.float32, device=execution)
     y_train = torch.tensor(labels, dtype=torch.float32, device=execution)
-    model = PathClassifier(seed, specification, network).to(execution)
+    model.to(execution)
     _LOGGER.info("Fitting classifier on %s with float32 tensors", execution.type)
     optimizer = (
         torch.optim.Adam(model.parameters(), lr=model.network.learning_rate)

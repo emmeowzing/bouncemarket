@@ -6,8 +6,10 @@ from __future__ import annotations
 
 import json
 import logging
+import signal
 from collections.abc import Callable
 from pathlib import Path
+from types import TracebackType
 from typing import Literal
 
 import pytest
@@ -26,6 +28,146 @@ from bouncemarket.studies.live.predictors import ForecastMethod, ForecastValue
 from bouncemarket.trajectories.records import Arrival, Trajectory
 
 from tests.support import analytic_round
+
+
+def test_first_signal_during_normal_cleanup_finishes_the_drain_and_returns_cancellation(capfd: pytest.CaptureFixture[str]) -> None:
+    """
+    Preserve normal closure when its first and repeated cancellation signals arrive after active work finished.
+
+    Args:
+        capfd (pytest.CaptureFixture[str]): Direct stderr waiting notices from actual signal delivery.
+
+    Returns:
+        None: Cleanup reaches completion before cancellation propagates, with waiting notices and restored signal ownership.
+    """
+    from bouncemarket.cli.lifecycle import cancellation_scope
+
+    drained = []
+    previous = signal.getsignal(signal.SIGINT)
+    with pytest.raises(KeyboardInterrupt), cancellation_scope() as cancellation:
+        cancellation.begin_cleanup()
+        for _ in range(3):
+            signal.raise_signal(signal.SIGINT)
+        drained.append(True)
+    assert drained == [True] and signal.getsignal(signal.SIGINT) == previous
+    assert capfd.readouterr().err.count("Waiting for owned command cleanup") == 3
+
+
+@pytest.mark.parametrize("phase", ["learner", "account"])
+def test_early_real_cancellation_keeps_truthful_initial_plots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, phase: str) -> None:
+    """
+    Retain plots when the first real Ctrl-C arrives before training or account initialization completes.
+
+    Args:
+        tmp_path (Path): Owned empty session outputs.
+        monkeypatch (pytest.MonkeyPatch): Synthetic model, account boundary and interrupted learner entry.
+        phase (str): Selected early startup boundary.
+
+    Returns:
+        None: Cancellation returns 130, all requested figures exist, and zero observed outcomes remain explicit.
+    """
+    method = ForecastMethod("selected", lambda item, frame: ForecastValue(0.9), (), (), "synthetic", "initial", "Initial")
+    monkeypatch.setattr(predictors, "neural_method", lambda path, **kwargs: method)
+
+    class Learner:
+        """
+        Interrupt owned startup without creating a worker or contacting the game.
+        """
+
+        def __init__(
+            self, model: Path | None, directories: tuple[Path, ...], output: Path, *, device: str, epochs: int, every: int, window: int
+        ) -> None:
+            """
+            Deliver the selected early cancellation while source admission is starting.
+
+            Args:
+                model (Path | None): Selected synthetic model input.
+                directories (tuple[Path, ...]): Selected source directories, never read by this fixture.
+                output (Path): Owned learner output.
+                device (str): Explicit training backend.
+                epochs (int): Requested training budget.
+                every (int): Requested training cadence.
+                window (int): Requested fitting capacity.
+
+            """
+            if phase == "learner":
+                signal.raise_signal(signal.SIGINT)
+
+        def __enter__(self) -> Learner:
+            """
+            Enter the fixture after successful startup.
+
+            Returns:
+                Learner: This resource-free synthetic owner.
+            """
+            return self
+
+        def __exit__(self, kind: type[BaseException] | None, error: BaseException | None, traceback: TracebackType | None) -> None:
+            """
+            Deliver repeated requests during owned cleanup.
+
+            Args:
+                kind (type[BaseException] | None): Original cancellation type.
+                error (BaseException | None): Original cancellation instance.
+                traceback (TracebackType | None): Original traceback, never retained.
+
+            Returns:
+                None: Keeps the first cancellation in progress through repeated signals.
+            """
+            signal.raise_signal(signal.SIGINT)
+            signal.raise_signal(signal.SIGINT)
+
+    def account(arguments: object) -> PlayerConfig:
+        """
+        Cancel before obtaining any account snapshot or opening a game connection.
+
+        Args:
+            arguments (object): Parsed CLI state, never inspected by this fixture.
+
+        Returns:
+            PlayerConfig: Unreachable synthetic value if cancellation were incorrectly ignored.
+        """
+        signal.raise_signal(signal.SIGINT)
+        pytest.fail("Early account cancellation was ignored")
+
+    monkeypatch.setattr("bouncemarket.learning.online.OnlineLearner", Learner)
+    monkeypatch.setattr("bouncemarket.cli.configuration.player_config", account)
+    output = tmp_path / phase
+    root = logging.getLogger()
+    with monkeypatch.context() as logging_scope:
+        logging_scope.setattr(root, "handlers", [])
+        logging_scope.setattr(root, "level", root.level)
+        try:
+            status = main(
+                [
+                    "--device",
+                    "cpu",
+                    "auto-bet",
+                    "--base-url",
+                    "https://example.test",
+                    "--max-shares",
+                    "1",
+                    "--max-points",
+                    "1",
+                    "--live-learn",
+                    "--reuse-player",
+                    "--training-device",
+                    "cpu",
+                    "--dry-run",
+                    "--plots",
+                    "--output",
+                    str(output),
+                ]
+            )
+        finally:
+            for handler in root.handlers:
+                handler.close()
+    assert status == 130
+    for name in ("accuracy.png", "balance.png", "betting.png"):
+        assert (output / "plots" / name).is_file()
+    receipt = json.loads((output / "plots/session-metrics.json").read_text())
+    assert receipt["session"]["samples"][-1]["forecast"]["settled_rounds"] == 0
+    assert not receipt["session"]["forecasts"]
 
 
 def test_long_run_clock_is_optional_and_account_selection_is_explicit() -> None:
