@@ -4,6 +4,16 @@ Local automation, CPU/Metal execution and source validation refreshed on 2026-11
 Retained physics and acquisition studies keep their 2026-11-28 evidence; unchanged host observations retain their earlier dates.
 Hosted CI and local checks have separate status.
 
+The 2026-11-30 collector and local-field source at `506d8da86eabc56e0825718da05ae92f863f9cff` passed all native pre-push checks,
+including 625 tests with synthetic pull-request context and 86.54% combined statement/branch coverage. The root badge reflects
+that measured source revision. Subsequent reader-reuse checks passed three focused archive cases with resource warnings treated
+as errors and strict typing for both changed files. Final branch checks are separate from hosted CI, which was not monitored.
+
+The [retained local-field study](../studies/local-receptive-fields/README.md) binds 10000 generated records, disjoint whole-drop
+partitions, both native MPS float32 fits, frozen model hashes, all depth forecasts and six figures. All ten dataset shard digests,
+record schemas and aggregate expansion limits were verified before fitting. The completed local job's twelve output digests and
+the 5625/1875/2500 partition membership were checked before copying the saved study. No generated images were opened for this run.
+
 | Contract                  | Evidence                                                                                                                                                                                              | Status                                                                                                                                  |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | CPU study                 | Independent synthetic trajectories; explicit CPU parameters/tensors; deterministic seeds.                                                                                                             | Local tests and packaged CLI pass.                                                                                                      |

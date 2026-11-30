@@ -29,6 +29,8 @@ These results do not establish live accuracy or performance on excluded paths.
 
 ## Results
 
+![Frozen cascade and local-field test accuracy and Brier over board depth](https://raw.githubusercontent.com/lavenvale/bouncemarket/5e622927061aee77f762688392d088bef5632b71/studies/local-receptive-fields/architecture-test.png)
+
 At each predeclared depth from 10% through 90%, each model makes one forecast from the first observed downward crossing per drop.
 The 90%-depth results are:
 
@@ -50,6 +52,10 @@ The [complete neuron layout](architecture-layout.png), [learned field centers an
 [cascade connection matrices](weights-current-cascade-7.png) and [local-field connection matrices](weights-local-receptive-fields-7.png)
 expose all retained parameters. Signed connection colors use orange, exact white zero and blue. Gaussian centers/radii are
 shown separately from affine connection weights and biases.
+
+![Every neuron in the refitted cascade and local receptive-field model](https://raw.githubusercontent.com/lavenvale/bouncemarket/5e622927061aee77f762688392d088bef5632b71/studies/local-receptive-fields/architecture-layout.png)
+
+![All 267 learned Gaussian field centers and radii](https://raw.githubusercontent.com/lavenvale/bouncemarket/5e622927061aee77f762688392d088bef5632b71/studies/local-receptive-fields/receptive-fields-7.png)
 
 The [design](data/architecture-design.json), [frozen model digests](data/frozen-models.json),
 [full report and per-drop forecasts](data/architecture-report.json), [portable models](data/), and

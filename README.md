@@ -1,6 +1,6 @@
 # Bounce Market Prediction
 
-[![Combined statement and branch coverage (macOS host): 88.41%](https://img.shields.io/badge/local%20coverage-88.41%25-2F6B2E?labelColor=241A15)](docs/verification.md)
+[![Combined statement and branch coverage (macOS host): 86.54%](https://img.shields.io/badge/local%20coverage-86.54%25-2F6B2E?labelColor=241A15)](docs/verification.md)
 
 My independent CLI and CPU modeling studies for the [Bounce Market points game](https://bouncemarket.minhanhday.com/).
 Inspect the board, collect public game events, choose individual orders interactively, and run reproducible CPU experiments.
@@ -192,6 +192,8 @@ The [local receptive-field comparison](docs/architecture-studies.md#local-recept
 validation and test partitions. Its 9410 learned scalars include trainable centers and widths. The packaged default stays unchanged.
 The [retained 10000-drop Metal comparison](studies/local-receptive-fields/README.md) measured 88.08% local-field test accuracy
 versus 88.16% for the cascade at 90% depth, with Brier errors 0.10463 and 0.10474 respectively.
+
+![Frozen cascade and local-field test accuracy and Brier over board depth](https://raw.githubusercontent.com/lavenvale/bouncemarket/5e622927061aee77f762688392d088bef5632b71/studies/local-receptive-fields/architecture-test.png)
 
 Use one form of each step. Train on complete captured drops and evaluate the saved model's unseen partition:
 
