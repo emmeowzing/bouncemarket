@@ -62,13 +62,13 @@ def matrix_rounds() -> tuple[Trajectory, ...]:
     )
 
 
-@pytest.mark.parametrize("depth", range(1, 11))
-def test_each_hidden_width_and_ten_layer_boundary(depth: int) -> None:
+@pytest.mark.parametrize("depth", range(1, 17))
+def test_each_hidden_width_and_sixteen_layer_boundary(depth: int) -> None:
     """
     Configure every hidden width while retaining feature-derived inputs and one binary logit.
 
     Args:
-        depth (int): Requested hidden-layer count, including the former unsupported nine and ten.
+        depth (int): Requested hidden-layer count through the expanded sixteen-layer portable contract.
 
     Returns:
         None: Exact shapes, private RNG ownership and finite CPU forward results are asserted.
@@ -84,7 +84,20 @@ def test_each_hidden_width_and_ten_layer_boundary(depth: int) -> None:
     assert model.forward(torch.zeros((2, 6), device="cpu")).shape == (2,)
     assert torch.isfinite(model.forward(torch.zeros((2, 6), device="cpu"))).all()
     with pytest.raises(ValueError, match="widths"):
-        NetworkSpec((4,) * 11, "tanh", "adam", 0.02)
+        NetworkSpec((4,) * 17, "tanh", "adam", 0.02)
+
+
+def test_parameter_budget_preserves_a_finite_boundary_for_the_expanded_shapes() -> None:
+    """
+    Admit a near-limit position classifier while rejecting the next larger second hidden width.
+
+    Returns:
+        None: Both networks have valid widths, but only the model below 262144 fitted scalars can allocate parameters.
+    """
+    model = PathClassifier(7, FeatureSpec("position", 3), NetworkSpec((512, 507), "tanh", "adam", 0.02))
+    assert sum(parameter.numel() for parameter in model.parameters()) == 262135
+    with pytest.raises(ValueError, match="262144-parameter"):
+        PathClassifier(7, FeatureSpec("position", 3), NetworkSpec((512, 508), "tanh", "adam", 0.02))
 
 
 def test_full_fit_keeps_every_round_and_exact_architecture(tmp_path: Path, matrix_rounds: tuple[Trajectory, ...]) -> None:
@@ -116,7 +129,7 @@ def test_full_fit_keeps_every_round_and_exact_architecture(tmp_path: Path, matri
         fit_model((rounds[0],) * 4, tmp_path / "invalid.json", epochs=1)
 
 
-def test_portable_byte_budget_includes_thousand_round_provenance(tmp_path: Path) -> None:
+def test_portable_byte_budget_includes_five_thousand_round_provenance(tmp_path: Path) -> None:
     """
     Reject a parameter-bounded model whose legitimate full-corpus provenance exceeds its loader's byte limit.
 
@@ -142,14 +155,19 @@ def test_portable_byte_budget_includes_thousand_round_provenance(tmp_path: Path)
             outcome="left",
             complete=True,
         )
-        for index in range(1000)
+        for index in range(5000)
     )
     path = tmp_path / "oversized.json"
-    with pytest.raises(ValueError, match="one-MiB"):
+    with pytest.raises(ValueError, match="portable JSON byte budget"):
         fit_model(
-            rounds, path, epochs=1, specification=FeatureSpec("acceleration", 3), network=NetworkSpec((174, 174), "tanh", "adam", 0.02)
+            rounds, path, epochs=1, specification=FeatureSpec("acceleration", 3), network=NetworkSpec((512, 503), "tanh", "adam", 0.02)
         )
     assert not path.exists() and not tuple(tmp_path.glob(".publish-*"))
+
+    # Loading applies the independent eight-MiB byte boundary before attempting to parse untrusted JSON.
+    path.write_bytes(b" " * (8 * 1024 * 1024 + 1))
+    with pytest.raises(ValueError, match="JSON byte budget"):
+        load_model(path)
 
 
 def test_train_cli_accepts_unequal_widths_without_mutating_defaults(
