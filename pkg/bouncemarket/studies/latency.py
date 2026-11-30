@@ -36,13 +36,22 @@ from bouncemarket.learning.devices import resolve_device, synchronize
 from bouncemarket.learning.fingerprints import motion_fingerprint
 from bouncemarket.learning.inference import predict_probability
 from bouncemarket.storage import publish_bytes
+from bouncemarket.studies.latency_records import (
+    DeviceLatency,
+    LatencyDistribution,
+    LatencyMetadata,
+    LatencyQuantiles,
+    LatencyReport,
+    LatencyRuntime,
+    LatencySummary,
+)
 from bouncemarket.trajectories.serialization import record_converter
 from bouncemarket.visualization.provenance import source_digests
 
 if TYPE_CHECKING:
     from bouncemarket.trajectories.records import Trajectory
 
-__all__ = ["latency_sources", "read_timings", "timing_summary", "run_latency"]
+__all__ = ["latency_sources", "read_timings", "read_latency_report", "timing_summary", "run_latency"]
 
 _LOGGER = logging.getLogger(__name__)
 _MAX_TRACE_BYTES = 256 * 1024 * 1024
@@ -70,6 +79,7 @@ def latency_sources() -> dict[str, str]:
             "game/automation.py",
             "cli/commands/automation.py",
             "studies/latency.py",
+            "studies/latency_records.py",
             "visualization/latency.py",
             "visualization/style.py",
             "cli/commands/latency.py",
@@ -106,7 +116,34 @@ def read_timings(path: Path) -> tuple[FrameTiming, ...]:
     return tuple(result)
 
 
-def timing_summary(timings: tuple[FrameTiming, ...]) -> dict[str, object]:
+def read_latency_report(path: Path) -> LatencyReport:
+    """
+    Read the original flat report into composed contracts and verify its sibling raw timing binding.
+
+    Args:
+        path (Path): Existing measurement report beside its exact frame-latency.jsonl source.
+
+    Returns:
+        LatencyReport: Strictly structured source, preload and statistical evidence without new inference.
+
+    Raises:
+        ValueError: If the report is oversized, linked, malformed or bound to different raw timing bytes.
+    """
+    if not path.is_file() or path.is_symlink() or path.stat().st_size > 8 * 1024 * 1024:
+        raise ValueError("Use an existing regular latency report below eight MiB")
+    payload: object = json.loads(path.read_bytes())
+    if not isinstance(payload, dict):
+        raise ValueError("A latency report requires its complete named object contract")
+    report = LatencyReport.from_wire(payload)
+    raw = path.with_name("frame-latency.jsonl")
+    if not raw.is_file() or raw.is_symlink() or raw.stat().st_size > _MAX_TRACE_BYTES:
+        raise ValueError("The bound raw timing file is unavailable or oversized")
+    if hashlib.sha256(raw.read_bytes()).hexdigest() != report.metadata.raw_sha256:
+        raise ValueError("Latency report raw timing digest differs from the retained evidence")
+    return report
+
+
+def timing_summary(timings: tuple[FrameTiming, ...]) -> LatencySummary:
     """
     Report absolute latency and exclusive wall buckets from identical completed decision frames.
 
@@ -114,7 +151,7 @@ def timing_summary(timings: tuple[FrameTiming, ...]) -> dict[str, object]:
         timings (tuple[FrameTiming, ...]): Validated retained frame measurements.
 
     Returns:
-        dict[str, object]: Per-device counts, end-to-end percentiles, absolute bucket means and device-event stage percentiles.
+        LatencySummary: Per-device counts, end-to-end percentiles, absolute bucket means and separate device-event percentiles.
     """
     rows = []
     for device in sorted({item.device for item in timings if item.values and item.complete}):
@@ -123,26 +160,26 @@ def timing_summary(timings: tuple[FrameTiming, ...]) -> dict[str, object]:
         buckets = [exclusive_buckets(item) for item in selected]
         device_stages = sorted({span.stage for item in selected for span in item.spans if span.device_ms is not None})
         rows.append(
-            {
-                "device": device,
-                "frames": len(selected),
-                "first_decision_ms_after_preload": float(total[0]),
-                "steady_excluded_initial_decisions": min(20, len(selected)),
-                "steady_frames": max(0, len(selected) - 20),
-                "steady_end_to_end_ms": (
-                    {"p50": float(np.median(total[20:])), "p95": float(np.percentile(total[20:], 95))} if len(selected) > 20 else None
+            DeviceLatency(
+                device=device,
+                frames=len(selected),
+                first_decision_ms_after_preload=float(total[0]),
+                steady_excluded_initial_decisions=min(20, len(selected)),
+                steady_frames=max(0, len(selected) - 20),
+                steady_end_to_end_ms=(
+                    LatencyQuantiles(float(np.median(total[20:])), float(np.percentile(total[20:], 95))) if len(selected) > 20 else None
                 ),
-                "end_to_end_ms": {
-                    "min": float(total.min()),
-                    "p50": float(np.median(total)),
-                    "p95": float(np.percentile(total, 95)),
-                    "p99": float(np.percentile(total, 99)),
-                    "max": float(total.max()),
-                    "mean": float(total.mean()),
-                },
-                "exclusive_bucket_mean_ms": {bucket: float(np.mean([value[bucket] / 1e6 for value in buckets])) for bucket in buckets[0]},
-                "device_event_ms": {
-                    stage: {"p50": float(np.median(values)), "p95": float(np.percentile(values, 95))}
+                end_to_end_ms=LatencyDistribution(
+                    min=float(total.min()),
+                    p50=float(np.median(total)),
+                    p95=float(np.percentile(total, 95)),
+                    p99=float(np.percentile(total, 99)),
+                    max=float(total.max()),
+                    mean=float(total.mean()),
+                ),
+                exclusive_bucket_mean_ms={bucket: float(np.mean([value[bucket] / 1e6 for value in buckets])) for bucket in buckets[0]},
+                device_event_ms={
+                    stage: LatencyQuantiles(float(np.median(values)), float(np.percentile(values, 95)))
                     for stage in device_stages
                     if (
                         values := [
@@ -150,14 +187,14 @@ def timing_summary(timings: tuple[FrameTiming, ...]) -> dict[str, object]:
                         ]
                     )
                 },
-            }
+            )
         )
-    return {
-        "records": len(timings),
-        "decision_frames": sum(bool(item.values) and item.complete for item in timings),
-        "incomplete_records": sum(not item.complete for item in timings),
-        "devices": rows,
-        "scope": (
+    return LatencySummary(
+        records=len(timings),
+        decision_frames=sum(bool(item.values) and item.complete for item in timings),
+        incomplete_records=sum(not item.complete for item in timings),
+        devices=tuple(rows),
+        scope=(
             "Local receipt to processing completion. Exclusive deepest-stage wall buckets sum to total; "
             "GPU/transfer buckets include host dispatch and synchronization. Device events are separate stream intervals, "
             "not kernel utilization. CPU spans are wall time, not CPU core utilization. Trace serialization is excluded; "
@@ -165,7 +202,7 @@ def timing_summary(timings: tuple[FrameTiming, ...]) -> dict[str, object]:
             "round trip or training-worker timing. All frames remain in the plots; steady summaries exclude the first 20 "
             "decisions per device. Model preload completes before the first local frame receipt."
         ),
-    }
+    )
 
 
 def _payloads(trajectory: Trajectory, count: int, buffer_frames: int) -> tuple[bytes, ...]:
@@ -210,7 +247,7 @@ def run_latency(
     recorded_at: str,
     source_revision: str,
     buffer_frames: int = 120,
-) -> dict[str, object]:
+) -> LatencyReport:
     """
     Measure the same causal public-frame sequence on explicit frozen-model backends without any orders or network access.
 
@@ -226,7 +263,7 @@ def run_latency(
         buffer_frames (int): Explicit three through 4096 trailing positions per public projection.
 
     Returns:
-        dict[str, object]: Absolute timing summary and source/model/input provenance, with raw JSONL retained separately.
+        LatencyReport: Composed absolute timing summary and source/model/input provenance, with raw JSONL retained separately.
 
     Raises:
         ValueError: If workload, backend, trajectory or source stability violates the declared measurement contract.
@@ -310,29 +347,24 @@ def run_latency(
     if latency_sources() != before:
         raise ValueError("Latency implementation changed while measuring")
     summary = timing_summary(read_timings(path))
-    report = {
-        "version": 1,
-        "source_revision": source_revision,
-        "recorded_at": recorded_at,
-        "runtime": {
-            "python": platform.python_version(),
-            "torch": torch.__version__,
-            "architecture": platform.machine(),
-            "threads": torch.get_num_threads(),
-        },
-        "source_sha256": before,
-        "model_sha256": hashlib.sha256(model_bytes).hexdigest(),
-        "input_motion_sha256": [motion_fingerprint(item) for item, _ in source_rows],
-        "buffer_frames": buffer_frames,
-        "frames_per_device": frames,
-        "raw_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-        "first_call_included": True,
-        "preload_ms_excluded_from_frame_latency": preload_ms,
-        "warmup": 0,
-        "synthetic_quotes": {"left": 0.5, "right": 0.5},
-        "orders": 0,
-        **summary,
-    }
-    publish_bytes((json.dumps(report, indent=2, allow_nan=False) + "\n").encode(), output / "data/latency-report.json")
+    metadata = LatencyMetadata(
+        version=1,
+        source_revision=source_revision,
+        recorded_at=recorded_at,
+        runtime=LatencyRuntime(platform.python_version(), str(torch.__version__), platform.machine(), torch.get_num_threads()),
+        source_sha256=before,
+        model_sha256=hashlib.sha256(model_bytes).hexdigest(),
+        input_motion_sha256=tuple(motion_fingerprint(item) for item, _ in source_rows),
+        buffer_frames=buffer_frames,
+        frames_per_device=frames,
+        raw_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+        first_call_included=True,
+        preload_ms_excluded_from_frame_latency=preload_ms,
+        warmup=0,
+        synthetic_quotes=_PRICES,
+        orders=0,
+    )
+    report = LatencyReport(metadata, summary)
+    publish_bytes((json.dumps(report.to_wire(), indent=2, allow_nan=False) + "\n").encode(), output / "data/latency-report.json")
     _LOGGER.info("Completed per-frame latency evidence with device probability parity and exact wall accounting")
     return report

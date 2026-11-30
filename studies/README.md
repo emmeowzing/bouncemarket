@@ -12,6 +12,7 @@ Figures stay beside their study guide; retained inputs, weights and numerical re
   - [3. Learn to predict outcomes](#3-learn-to-predict-outcomes)
   - [4. Evaluate forecasts before decisions](#4-evaluate-forecasts-before-decisions)
   - [5. Refine physical hypotheses](#5-refine-physical-hypotheses)
+  - [Other retained studies](#other-retained-studies)
 - [Regenerate from saved evidence](#regenerate-from-saved-evidence)
 - [Study scope and results](#study-scope-and-results)
 - [Mesh animation controls](#mesh-animation-controls)
@@ -52,27 +53,28 @@ shared board and frozen-method records live with the live comparison.
 
 ### 3. Learn to predict outcomes
 
-| Study                                                                               | Question                                                                                     |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [Map position to landing likelihood](endpoint-likelihood/README.md)                 | How often does a simulated visit to a board region precede each landing?                     |
-| [Compare motion inputs fairly](features/README.md)                                  | Which causal inputs help when whole-drop partitions are held fixed?                          |
-| [Compare decreasing classifier widths](cascade-accuracy/README.md)                  | Does a 32-16-8-2 classifier change accuracy on the same held-out drops?                      |
-| [Compare a pin-row-shaped classifier](pin-row-accuracy/README.md)                   | Does scaling hidden widths with the public pin rows change held-out accuracy?                |
-| [Watch the cascade learn recorded drops](cascade-weights/README.md)                 | How do connection weights and neuron biases change during training?                          |
-| [Compare local receptive fields with the cascade](local-receptive-fields/README.md) | Do 267 overlapping learned Gaussian fields improve forecasts on independent generated drops? |
-| [Try the smallest neural models](minimal-nn/README.md)                              | What can a few parameters do in classification and contact correction?                       |
+| Study                                                                      | Question                                                                         |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [Map position to landing likelihood](endpoint-likelihood/README.md)        | How often does a simulated visit to a board region precede each landing?         |
+| [Compare motion inputs fairly](features/README.md)                         | Which causal inputs help when whole-drop partitions are held fixed?              |
+| [Compare decreasing classifier widths](cascade-accuracy/README.md)         | Does a 32-16-8-2 classifier change accuracy on the same held-out drops?          |
+| [Compare a pin-row-shaped classifier](pin-row-accuracy/README.md)          | Does scaling hidden widths with the public pin rows change held-out accuracy?    |
+| [Watch the cascade learn recorded drops](cascade-weights/README.md)        | How do connection weights and neuron biases change during training?              |
+| [Try the smallest neural models](minimal-nn/README.md)                     | What can a few parameters do in classification and contact correction?           |
+| [Separate model error from future randomness](stochastic-replay/README.md) | How do full-state fresh-future limits compare with causal observed-input models? |
 
 ### 4. Evaluate forecasts before decisions
 
-| Study                                                                          | Question                                                                                 |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| [Separate calibration from useful signal](brier-replay/README.md)              | Where does probability forecast error come from?                                         |
-| [Compare frozen models on fresh drops](live-comparison/README.md)              | How do fixed methods perform on the same later live observations?                        |
-| [Confirm the cascade on fresh drops](cascade-confirmation/README.md)           | Does the frozen cascade improve probability error without reducing accuracy?             |
-| [Score first, then learn between batches](staged-live-50/README.md)            | Does updating between independent live batches improve the frozen incumbent?             |
-| [Measure neural inference on CPU and GPU](neural-runtime/README.md)            | How long does completed neural inference take separately from physical branch search?    |
-| [Map prices, uncertainty and betting opportunity](opportunity-edge/README.md)  | Where is the basic NN's quoted edge supported by independent calibration evidence?       |
-| [Tune purchase controls from runtime starting points](runtime-tuner/README.md) | Does a secondary NN improve whole-bankroll growth after drawdown and downside penalties? |
+| Study                                                                                  | Question                                                                                  |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [Separate calibration from useful signal](brier-replay/README.md)                      | Where does probability forecast error come from?                                          |
+| [Compare frozen models on fresh drops](live-comparison/README.md)                      | How do fixed methods perform on the same later live observations?                         |
+| [Confirm the cascade on fresh drops](cascade-confirmation/README.md)                   | Does the frozen cascade improve probability error without reducing accuracy?              |
+| [Score first, then learn between batches](staged-live-50/README.md)                    | Does updating between independent live batches improve the frozen incumbent?              |
+| [Measure neural inference on CPU and GPU](neural-runtime/README.md)                    | How long does completed neural inference take separately from physical branch search?     |
+| [Map prices, uncertainty and betting opportunity](opportunity-edge/README.md)          | Where is the basic NN's quoted edge supported by independent calibration evidence?        |
+| [Tune purchase controls from runtime starting points](runtime-tuner/README.md)         | Does a secondary NN improve whole-bankroll growth after drawdown and downside penalties?  |
+| [Trace receive-to-decision latency with preloaded weights](pipeline-latency/README.md) | Where do CPU, GPU, transfer and waiting time accumulate across the same processed frames? |
 
 ### 5. Refine physical hypotheses
 
@@ -81,6 +83,12 @@ shared board and frozen-method records live with the live comparison.
 | [Explore tiny launch differences](boundary-sensitivity/README.md)         | How much can nearby initial states change outcomes and finite-time forecasts?     |
 | [Test whether learned contacts help](nn-necessity/README.md)              | Does a shared contact correction improve decisions over simple physics?           |
 | [Combine physics, history and learned contacts](hybrid-contact/README.md) | Do native contact reconstruction and deeper networks improve pre-close forecasts? |
+
+### Other retained studies
+
+| Study                                                      | Question                                                         |
+| ---------------------------------------------------------- | ---------------------------------------------------------------- |
+| [Local receptive fields](local-receptive-fields/README.md) | Retained evidence awaiting a reviewed learning-path description. |
 
 <!-- study-catalog end -->
 

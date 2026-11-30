@@ -8,6 +8,7 @@ import io
 import itertools
 import json
 from collections.abc import Iterator
+from copy import deepcopy
 from pathlib import Path
 from time import perf_counter_ns
 
@@ -28,7 +29,8 @@ from bouncemarket.latency import (
 )
 from bouncemarket.learning.artifacts import load_model
 from bouncemarket.learning.inference import predict_probability
-from bouncemarket.studies.latency import read_timings, run_latency, timing_summary
+from bouncemarket.studies.latency import read_latency_report, read_timings, run_latency, timing_summary
+from bouncemarket.studies.latency_records import LatencyReport
 from bouncemarket.visualization.latency import render_latency
 
 from tests.support import analytic_round
@@ -112,6 +114,8 @@ def test_exclusive_wall_accounting_obeys_nesting_and_complete_partition() -> Non
         exclusive_buckets(evolve(timing, spans=(*timing.spans, TimingSpan("Peer", "cpu", 20, 50, 1))))
     with pytest.raises(ValueError, match="invalid"):
         exclusive_buckets(evolve(timing, total_ns=10))
+    with pytest.raises(ValueError, match="invalid"):
+        exclusive_buckets(evolve(timing, spans=(TimingSpan("GPU", "gpu", 10, 40, 0, float("nan")),)))
 
 
 def test_optional_trace_cleans_up_failures_and_respects_recording_cap(tmp_path: Path) -> None:
@@ -140,7 +144,7 @@ def test_optional_trace_cleans_up_failures_and_respects_recording_cap(tmp_path: 
     path.write_text(sink.getvalue())
     retained = read_timings(path)
     assert len(retained) == 1 and retained[0].complete is False
-    assert timing_summary(retained)["incomplete_records"] == 1
+    assert timing_summary(retained).incomplete_records == 1
     assert sum(exclusive_buckets(retained[0]).values()) == retained[0].total_ns
 
 
@@ -195,7 +199,16 @@ def test_stored_pipeline_uses_real_decoder_and_generates_both_views(tmp_path: Pa
     assert len(decision) == 28 and all(item.complete for item in timings)
     assert all(sum(exclusive_buckets(item).values()) == item.total_ns for item in timings)
     assert all(any("Decode and validate" in span.stage for span in item.spans) for item in decision)
-    assert report["preload_ms_excluded_from_frame_latency"]
+    assert report.metadata.preload_ms_excluded_from_frame_latency
+    assert read_latency_report(output / "data/latency-report.json") == report
+    wire = report.to_wire()
+    before = deepcopy(wire)
+    assert LatencyReport.from_wire(wire) == report and wire == before
+    with pytest.raises(ValueError, match="version-one"):
+        LatencyReport.from_wire(wire | {"version": 2})
+    device = report.summary.devices[0]
+    with pytest.raises(ValueError, match="wall accounting"):
+        evolve(device, exclusive_bucket_mean_ms=device.exclusive_bucket_mean_ms | {"cpu": -1.0})
     artifacts = render_latency(trace, tmp_path / "figures")
     assert set(artifacts) == {"frame-timeline.png", "latency-distribution.png"}
     receipt = json.loads((tmp_path / "figures/latency-plot-receipt.json").read_bytes())
@@ -204,3 +217,6 @@ def test_stored_pipeline_uses_real_decoder_and_generates_both_views(tmp_path: Pa
     assert len(json.loads(capsys.readouterr().out)["frames"]) == 1
     assert main(["latency-study", "results", "--trace", str(trace)]) == 0
     assert json.loads(capsys.readouterr().out)["decision_frames"] == 28
+    trace.write_bytes(trace.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="digest differs"):
+        read_latency_report(output / "data/latency-report.json")

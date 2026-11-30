@@ -9,6 +9,7 @@ import json
 import logging
 from pathlib import Path
 
+import cattrs
 import numpy as np
 from matplotlib.patches import Patch
 
@@ -157,7 +158,7 @@ def _distribution(rows: tuple[FrameTiming, ...], devices: tuple[str, ...], outpu
         right.stackplot(np.arange(len(selected)), *values, labels=_LABELS, colors=_colors(), alpha=0.85)
         right.plot(np.arange(len(selected)), total, color=theme().foreground, lw=0.7, label="End-to-end")
         right.set(
-            xlabel="Measured decision-frame order (cold first call included)",
+            xlabel="Measured decision-frame order (first measured call included)",
             ylabel="Absolute latency (ms)",
             title=f"{device.upper()}: mean {total.mean():.3f}, maximum {total.max():.3f} ms",
         )
@@ -206,7 +207,7 @@ def render_latency(trace: Path, output: Path) -> dict[str, str]:
         "rendering_sources": latency_sources(),
         "palette_sha256": theme().sha256,
         "artifacts": artifacts,
-        "summary": timing_summary(timings),
+        "summary": cattrs.unstructure(timing_summary(timings)),
         "same_rows_in_both_views": True,
         "inference_during_render": False,
         "canvas_bounds_checked": True,

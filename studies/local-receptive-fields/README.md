@@ -55,7 +55,7 @@ shown separately from affine connection weights and biases.
 
 ![Every neuron in the refitted cascade and local receptive-field model](https://raw.githubusercontent.com/lavenvale/bouncemarket/5e622927061aee77f762688392d088bef5632b71/studies/local-receptive-fields/architecture-layout.png)
 
-![All 267 learned Gaussian field centers and radii](https://raw.githubusercontent.com/lavenvale/bouncemarket/5e622927061aee77f762688392d088bef5632b71/studies/local-receptive-fields/receptive-fields-7.png)
+![All 267 learned Gaussian field centers and radii](https://raw.githubusercontent.com/lavenvale/bouncemarket/e0a7ea8fa567367201fdcec85708464ee618d156/studies/local-receptive-fields/receptive-fields-7.png)
 
 The [design](data/architecture-design.json), [frozen model digests](data/frozen-models.json),
 [full report and per-drop forecasts](data/architecture-report.json), [portable models](data/), and

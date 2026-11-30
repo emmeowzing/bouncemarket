@@ -195,11 +195,13 @@ versus 88.16% for the cascade at 90% depth, with Brier errors 0.10463 and 0.1047
 
 ![Frozen cascade and local-field test accuracy and Brier over board depth](https://raw.githubusercontent.com/lavenvale/bouncemarket/5e622927061aee77f762688392d088bef5632b71/studies/local-receptive-fields/architecture-test.png)
 
-The [future-randomness study](docs/replay-studies.md) compares complete mechanical snapshots with fresh future pin draws,
+The [future-randomness study](studies/stochastic-replay/README.md) compares complete mechanical snapshots with fresh future pin draws,
 one-contact interventions, noise-off controls and matched position, observed-velocity and temporal input models.
-The [latency study](docs/latency-studies.md) measures labeled receive-to-decision CPU, GPU, transfer and waiting stages with
+The [latency study](studies/pipeline-latency/README.md) measures labeled receive-to-decision CPU, GPU, transfer and waiting stages with
 preloaded resident weights. Its timeline and frame-latency distributions use the same raw timing records, with first-inference
-and steady-state summaries kept separate.
+and steady-state summaries kept separate. With the frozen four-input model resident, this local run measured steady median
+latency of 1.73 ms on CPU and 2.57 ms on Metal, with p95 values of 2.32 and 5.88 ms. Profiling synchronizes phases; these are
+instrumented local frame measurements with remote network latency excluded.
 
 Use one form of each step. Train on complete captured drops and evaluate the saved model's unseen partition:
 

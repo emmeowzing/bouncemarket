@@ -117,6 +117,20 @@ _ENTRIES = (
         190,
     ),
     StudyEntry(
+        "stochastic-replay",
+        "Separate model error from future randomness",
+        "How do full-state fresh-future limits compare with causal observed-input models?",
+        "3. Learn to predict outcomes",
+        195,
+    ),
+    StudyEntry(
+        "pipeline-latency",
+        "Trace receive-to-decision latency with preloaded weights",
+        "Where do CPU, GPU, transfer and waiting time accumulate across the same processed frames?",
+        "4. Evaluate forecasts before decisions",
+        228,
+    ),
+    StudyEntry(
         "brier-replay",
         "Separate calibration from useful signal",
         "Where does probability forecast error come from?",

@@ -342,8 +342,17 @@ def exclusive_buckets(timing: FrameTiming) -> dict[Bucket, int]:
         type(timing.total_ns) is not int
         or timing.total_ns < 0
         or len(timing.spans) > 256
+        or len(timing.values) not in {0, 2, 4, 6}
         or any(not math.isfinite(value) for value in timing.values)
-        or any(not 0 <= span.start_ns <= span.end_ns <= timing.total_ns or not 0 <= span.depth < 16 for span in timing.spans)
+        or any(
+            not 0 <= span.start_ns <= span.end_ns <= timing.total_ns
+            or not 0 <= span.depth < 16
+            or not span.stage
+            or len(span.stage) > 96
+            or span.device_ms is not None
+            and (not math.isfinite(span.device_ms) or span.device_ms < 0)
+            for span in timing.spans
+        )
     ):
         raise ValueError("Frame timing contains invalid monotonic intervals or features")
     boundaries = sorted({0, timing.total_ns, *(span.start_ns for span in timing.spans), *(span.end_ns for span in timing.spans)})

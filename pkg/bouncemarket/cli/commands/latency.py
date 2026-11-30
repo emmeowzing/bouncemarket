@@ -29,6 +29,7 @@ def _run(arguments: argparse.Namespace) -> int:
     from datetime import UTC, datetime
     from time import perf_counter_ns
 
+    import cattrs
     import torch
 
     from bouncemarket.learning.datasets import combine_datasets
@@ -59,7 +60,9 @@ def _run(arguments: argparse.Namespace) -> int:
         buffer_frames=arguments.buffer_frames,
     )
     artifacts = render_latency(arguments.output / "data/frame-latency.jsonl", arguments.output / "figures")
-    print(json.dumps({"devices": report["devices"], "figures": artifacts, "source_revision": revision, "orders": 0}))
+    print(
+        json.dumps({"devices": cattrs.unstructure(report.summary.devices), "figures": artifacts, "source_revision": revision, "orders": 0})
+    )
     return 0
 
 
@@ -78,7 +81,7 @@ def _read(arguments: argparse.Namespace) -> int:
     """
     import cattrs
 
-    from bouncemarket.studies.latency import read_timings, timing_summary
+    from bouncemarket.studies.latency import read_latency_report, read_timings, timing_summary
 
     if arguments.latency_action == "render":
         from bouncemarket.visualization.latency import render_latency
@@ -95,9 +98,10 @@ def _read(arguments: argparse.Namespace) -> int:
                 "frames": cattrs.unstructure(selected[arguments.offset : arguments.offset + arguments.limit]),
             }
         else:
-            payload = timing_summary(timings)
+            report_path = arguments.trace.with_name("latency-report.json")
+            payload = read_latency_report(report_path).to_wire() if report_path.exists() else timing_summary(timings)
     logging.info("Read saved latency %s without inference or network work", arguments.latency_action)
-    print(json.dumps(payload, allow_nan=False))
+    print(json.dumps(cattrs.unstructure(payload), allow_nan=False))
     return 0
 
 
