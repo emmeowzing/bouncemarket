@@ -191,7 +191,7 @@ def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cance
         nullcontext(session.stream) as stream,
         OnlineLearner(
             arguments.model,
-            tuple(arguments.learning_data or (Path("studies/development/data/2026-11-28"), Path("captures"))),
+            tuple(arguments.learning_data or (Path("studies/cascade-accuracy/data"),)),
             arguments.output / "learning",
             device=arguments.training_device,
             epochs=arguments.train_epochs,
@@ -470,7 +470,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
         "--learning-data",
         nargs="+",
         type=Path,
-        help="directories containing every original training/validation round; checkout defaults use retained development and captures",
+        help="directories containing every original training/validation round; checkout default: studies/cascade-accuracy/data",
     )
     command.add_argument("--train-epochs", type=int, default=200, help="optimizer steps per settled-round batch, 1-1000 (default: 200)")
     command.add_argument("--train-every", type=int, default=1, help="new independent settled rounds per coalesced fit, 1-100 (default: 1)")

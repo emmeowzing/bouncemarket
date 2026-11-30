@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import logging
+import shutil
 import signal
 from collections.abc import Callable
 from pathlib import Path
@@ -28,6 +29,97 @@ from bouncemarket.studies.live.predictors import ForecastMethod, ForecastValue
 from bouncemarket.trajectories.records import Arrival, Trajectory
 
 from tests.support import analytic_round
+
+
+def test_packaged_live_learning_starts_without_ignored_local_captures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """
+    Initialize the actual packaged cascade and learner from committed source data through the real CLI.
+
+    Args:
+        tmp_path (Path): Clean checkout-shaped source and session directories, with no local captures or player key.
+        monkeypatch (pytest.MonkeyPatch): Replace only account configuration and public collection boundaries.
+        capsys (pytest.CaptureFixture[str]): Final machine-readable session result.
+
+    Returns:
+        None: Real source validation, tuner startup and plot cleanup succeed without ignored runtime training inputs.
+    """
+    from bouncemarket.cli import configuration
+
+    source = Path(__file__).resolve().parents[1] / "studies/cascade-accuracy/data"
+    retained = tmp_path / "studies/cascade-accuracy/data"
+    retained.mkdir(parents=True)
+    for path in source.glob("round-*.json"):
+        shutil.copyfile(path, retained / path.name)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        configuration,
+        "player_config",
+        lambda arguments: PlayerConfig("https://example.test", "00000000-0000-4000-8000-000000000001"),
+    )
+    collected = []
+
+    def collect(config: PlayerConfig, output: Path, **callbacks: object) -> int:
+        """
+        Stop after actual local startup without any game connection or settled training admission.
+
+        Args:
+            config (PlayerConfig): Synthetic observer, never contacted.
+            output (Path): Real locally owned session output.
+            **callbacks (object): CLI-owned collection limits and callbacks.
+
+        Returns:
+            int: Zero complete drops; initialization and cleanup still execute.
+        """
+        assert config.base_url == "https://example.test" and output.exists()
+        assert callbacks["reconnect"] is True
+        collected.append(True)
+        return 0
+
+    monkeypatch.setattr(capture, "capture_rounds", collect)
+    root = logging.getLogger()
+    with monkeypatch.context() as scope:
+        scope.setattr(root, "handlers", [])
+        scope.setattr(root, "level", root.level)
+        try:
+            status = main(
+                [
+                    "--device",
+                    "cpu",
+                    "auto-bet",
+                    "--base-url",
+                    "https://example.test",
+                    "--max-shares",
+                    "2",
+                    "--max-points",
+                    "2",
+                    "--dry-run",
+                    "--live-learn",
+                    "--training-device",
+                    "cpu",
+                    "--reuse-player",
+                    "--train-every",
+                    "10",
+                    "--train-epochs",
+                    "200",
+                    "--plots",
+                    "--plot-interval",
+                    "10",
+                    "--tune-policy",
+                    "--output",
+                    str(tmp_path / "session"),
+                ]
+            )
+        finally:
+            for handler in root.handlers:
+                handler.close()
+    assert status == 0 and collected == [True] and not (tmp_path / "captures").exists()
+    validation = json.loads((tmp_path / "session/learning/validation.json").read_bytes())
+    assert validation["original_training_rounds"] == 16 and len(validation["rounds"]) == 5
+    result = json.loads(next(line for line in capsys.readouterr().out.splitlines() if line.startswith("{")))
+    assert result["learning"]["promotions"] == 0
+    assert (tmp_path / "session/plots/accuracy.png").is_file()
 
 
 def test_first_signal_during_normal_cleanup_finishes_the_drain_and_returns_cancellation(capfd: pytest.CaptureFixture[str]) -> None:

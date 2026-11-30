@@ -664,7 +664,7 @@ poetry run bouncemarket --device cpu auto-bet \
   --base-url https://bouncemarket.minhanhday.com \
   --player-key .config/local/observer.gpg \
   --live-learn --training-device mps \
-  --learning-data studies/development/data/2026-11-28 captures \
+  --learning-data studies/cascade-accuracy/data \
   --train-every 1 --train-epochs 200 \
   --max-shares 100 --max-points 10000 \
   --shares-per-round 5 --bet-interval 1 \
@@ -686,8 +686,9 @@ Add `--reuse-player` to continue using the selected existing observer without cr
 with `--fresh-player`; the selected browser environment UUID still takes precedence over an encrypted player key.
 
 The model's original training and validation records must all be present in `--learning-data`. Source digests and motion bindings are
-checked before account creation. Checkout defaults use the two directories above; installed/container workflows must supply mounted
-data directories. The packaged model retains 16 training rounds and five fixed whole-round validation rounds.
+checked before account creation. The checkout default is `studies/cascade-accuracy/data`, which retains all 21 original examples
+in committed source and requires no local captures. Installed/container workflows must supply mounted data directories.
+The packaged model retains 16 training rounds and five fixed whole-round validation rounds.
 
 Each complete, newly settled independent round is scored from its already issued pre-close forecast before joining the training set.
 Incomplete motion and duplicate training/validation motion are excluded. The worker continues from a copy of the currently adopted
