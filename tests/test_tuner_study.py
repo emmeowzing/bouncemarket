@@ -197,6 +197,7 @@ def test_original_public_clocks_and_causal_probabilities_are_projected(
 
     monkeypatch.setattr(data_module, "predict_probability", predict)
     projected = prepare_tuner_input(source, (events,))
+    assert "learning/kernels.py" in projected.forecast_source_sha256
     assert len(seen) == 48 and set(seen) == {5, 29, 35, 65}
     assert len(projected.development) == 8 and len(projected.confirmation) == 4
     assert all(quote.right_probability == 0.66 for row in projected.development for quote in row.quotes)

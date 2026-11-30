@@ -62,6 +62,7 @@ _RUNTIME = (
     "learning/features.py",
     "learning/inference.py",
     "learning/network.py",
+    "learning/kernels.py",
     "learning/uncertainty.py",
     "learning/fingerprints.py",
     "trajectories/serialization.py",

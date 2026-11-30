@@ -261,7 +261,10 @@ def benchmark_neural(
         },
         weights,
         source_digests(
-            tuple(f"learning/{name}.py" for name in ("benchmark", "devices", "contact", "network", "artifacts", "inference", "features"))
+            tuple(
+                f"learning/{name}.py"
+                for name in ("benchmark", "devices", "contact", "network", "kernels", "artifacts", "inference", "features")
+            )
             + ("physics/server/contact.py", "trajectories/kinematics.py", "visualization/provenance.py")
         ),
         iterations,

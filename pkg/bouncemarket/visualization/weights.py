@@ -29,6 +29,7 @@ _POSITIVE_COLOR = "#0072B2"
 _SOURCES = (
     "studies/weight_training.py",
     "learning/network.py",
+    "learning/kernels.py",
     "learning/examples.py",
     "learning/features.py",
     "visualization/weights.py",
