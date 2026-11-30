@@ -200,7 +200,13 @@ def _fit_partition(
         "training_dtype": str(model.output_bias.dtype),
         "seed": seed,
         "epochs": epochs,
-        "initialization": "copied checkpoint weights; fresh optimizer" if initial_model is not None else "private seeded weights",
+        "initialization": (
+            "copied checkpoint weights; fresh optimizer"
+            if initial_model is not None
+            else "training-only farthest-point local centers and overlapping widths; privately seeded affine weights"
+            if model.network.input_basis == "local-rbf"
+            else "private seeded weights"
+        ),
         "feature_contract": "causal-prefix-polynomial-v2",
         "features": cattrs.unstructure(specification),
         "network": cattrs.unstructure(model.network),

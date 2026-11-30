@@ -58,7 +58,7 @@ See [container development and image access](docs/containers.md) for builds, reg
 
 The command prints JSON with held-out accuracy, Brier score, seeds, package versions, and `"device": "cpu"`.
 INFO audit logs go to stderr. Add `--debug` before the subcommand for training diagnostics.
-Linux installs the explicitly selected CPU PyTorch wheel. All model parameters and tensors use CPU on every platform.
+Linux installs the explicitly selected CPU PyTorch wheel. CPU is the default; explicit Metal or CUDA selection uses the supported GPU runtime.
 
 For macOS system prerequisites:
 
@@ -176,12 +176,20 @@ or betting-return claims. Reports use JSON rather than executable model serializ
 For manually dispatched collection, staged learning, and explicitly bounded betting in GitHub Actions,
 see [manual research CI](docs/research-ci.md). Collection, fitting, offline rendering, and a results PR have separate stages.
 
+The separate [offline collector](pkg/bouncemarket-collector/README.md) calls pinned upstream game functions directly, preserving
+60 Hz tenth-pixel positions and seeded pin-bounce nudges while skipping real-time waits. It produces arbitrary requested counts
+of complete generated drops in bounded SQLite tarballs under `datasets/`. See [dataset generation and resume](docs/datasets.md).
+
 ## Train and use a model
 
 ![Cascade network weights changing during training over 100 recorded drops](https://raw.githubusercontent.com/lavenvale/bouncemarket/1818bc5f328aafb86611f4d61ecc7af2d12b7c25/studies/cascade-weights/cascade-weights.gif)
 
 A research copy of the winning cascade learning the 100 recorded drops. See the [weight-training study](studies/cascade-weights/README.md)
 for the complete parameter history and replay protocol.
+
+The [local receptive-field comparison](docs/architecture-studies.md#local-receptive-field-comparison) trains
+`(x,y) -> 267 overlapping Gaussian fields -> 32 -> 1` on Metal against a refitted cascade, with separate whole-drop fitting,
+validation and test partitions. Its 9410 learned scalars include trainable centers and widths. The packaged default stays unchanged.
 
 Use one form of each step. Train on complete captured drops and evaluate the saved model's unseen partition:
 

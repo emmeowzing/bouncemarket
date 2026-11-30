@@ -16,7 +16,7 @@ from rich.logging import RichHandler
 from bouncemarket import env
 from bouncemarket.cli.parser import build_parser
 
-__all__ = ["main"]
+__all__ = ["main", "run"]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -29,7 +29,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     Returns:
         int: Zero on success or two for a reported input or transport failure.
     """
-    parser = build_parser()
+    return run(build_parser(), argv)
+
+
+def run(parser: argparse.ArgumentParser, argv: Sequence[str] | None = None) -> int:
+    """
+    Execute any shared command-tree mount with the same logging and lifecycle.
+
+    Args:
+        parser (argparse.ArgumentParser): Fresh parser containing shared globals and lazy handlers.
+        argv (Sequence[str] | None): Explicit arguments, or None for process arguments.
+
+    Returns:
+        int: Selected command status, 130 on cancellation or two on input/transport failure.
+    """
     arguments = parser.parse_args(argv)
 
     error_handler = RichHandler(console=Console(stderr=True), show_path=False)

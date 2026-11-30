@@ -169,3 +169,59 @@ Training cross-entropy describes the growing fitting cohort, whose membership ch
 These 100 drops already informed selection of the winning architecture, so this retrospective replay provides no new independent
 generalization or betting-return evidence. It preserves the original comparison and packaged default. Interrupted training may
 leave the exclusive output directory and starting-model copy; complete numerical history is published only after every fit finishes.
+
+## Local receptive-field comparison
+
+The separate `board-resolution` study compares the refitted current cascade with the position-only
+`2 -> 267 local Gaussian fields -> 32 tanh units -> 1 logit` candidate. Its first layer learns 267 centers in normalized x/y
+coordinates and one positive radius per center. Fields overlap; subsequent connections are dense. The model contains 9410
+learned scalars: 534 center coordinates, 267 log radii, 8544 field-to-hidden weights, 32 hidden biases, 32 output weights and one
+output bias.
+
+Initialization uses only fitting coordinates: deterministic farthest-point coverage selects distinct centers, and local neighbor
+distances set overlapping initial radii. Optimization then learns centers, radii and dense weights together with binary cross-entropy.
+The normalized Gaussian radius is constrained to 0.005-2.0 during evaluation. The affine layers use tanh, Adam 0.02 and the same
+predeclared epoch budget as the refitted cascade. A 267-field fit requires at least 267 distinct fitting coordinates.
+
+From a clean committed checkout with an MPS-enabled PyTorch environment and a retained collector archive:
+
+```bash
+poetry run bouncemarket --device mps --dataset-byte-budget 2147483648 architecture-study \
+  --output build/local-receptive-fields run --family board-resolution \
+  --dataset datasets/upstream-10000 --seeds 7 --epochs 200
+```
+
+The split precedes feature extraction. A SHA-256 ordering with seed 7 reserves one quarter of complete unique drops for outer test;
+seed 19 reserves one quarter of the remaining development drops for validation. At 10000 drops this produces 5625 fitting,
+1875 validation and 2500 test drops. Every method uses identical partitions. A design file records the full plan before fitting;
+all portable models and their digest list freeze before any outer-test forecast. GPU requests refuse unavailable hardware or enabled
+Metal CPU fallback. Artifact metadata records actual fitting device and float32 precision; portable inference remains available on CPU.
+
+Query separate partitions and inspect exact parameters without fitting or acquisition:
+
+```bash
+poetry run bouncemarket architecture-study --output build/local-receptive-fields results --partition test --depth 0.9
+poetry run bouncemarket architecture-study --output build/local-receptive-fields parameters \
+  --method local-receptive-fields --seed 7 --tensor hidden_weight --limit 20
+```
+
+Portable artifacts explicitly tag `network.input_basis=local-rbf`. In that basis the legacy state slots `hidden_weight` and
+`hidden_bias` hold normalized centers and log radii. `additional_weights.0` and `additional_biases.0` hold the 267-to-32 affine
+layer. A missing basis field retains the established affine interpretation. Fixed-model coordinate-rounding bounds include the
+Gaussian stage. The old cascade weight-animation contract remains affine-only.
+
+Plots retain every neuron, dense weight and bias, plus a separate center/radius map for the local fields. Signed connection matrices
+use orange/white/blue with an exact white zero. Study data retains complete numerical weights and one forecast per drop at each
+predeclared depth; dataset records stay in their original `datasets/` tarballs. Generated data remains distinct from live observations.
+For one-seed comparisons, accuracy bands are pointwise exact 95% binomial intervals; Brier bands use 1000 seeded whole-drop
+bootstrap replicates. These describe sampling within the generating distribution, conditional on the frozen model, without joint
+coverage across depths or methods. Multi-seed bands retain the separate initialization min/max interpretation.
+This experiment does not replace the packaged default or establish live betting performance.
+
+### Research interpretation
+
+[How does training shape the Riemannian geometry of neural network representations?](https://arxiv.org/html/2301.11375v4)
+studies how learned feature maps expand local areas near classification boundaries, including shallow two-dimensional examples.
+It does not prescribe 267 fields, 32 later units or a particular classifier topology. The local-field candidate is an experimental
+design choice. Its usefulness is decided by held-out Brier and accuracy against the refitted cascade; geometric diagnostics could
+explain a result but would not substitute for independent outcome evaluation.

@@ -93,6 +93,10 @@ and coalesce repeated termination requests while owned workers drain. Copy growi
 `architecture-study` provides offline `run`, `shapes`, `results`, and saved-data `render` operations for decreasing-width and public
 pin-row-shaped classifiers. Use [the architecture study guide](docs/architecture-studies.md); preserve shared cohorts, seeds,
 depth/parameter controls and exploratory reuse labels. Those offline leaves perform no collection, account actions or default promotion.
+The separate `board-resolution` run compares the current cascade with
+`2-267-local-Gaussian-32-1` using whole-drop fitting, validation and outer-test partitions. Require all models frozen before test
+forecasts and actual fitting-device metadata. Local centers and widths initialize from training coordinates only; tagged portable
+models retain their Gaussian basis and fixed-model rounding bounds. Use the guide's parameter queries for exact retained values.
 Its explicit `confirm` operation freezes the exact packaged baseline and one earlier-validation-selected cascade before a fixed fresh
 paired cohort, with zero orders or fitting. The default `confirmed-brier` promotion policy requires normal target completion,
 a strictly positive paired 95% Brier-gain interval and nondecreasing accuracy. Explicit `observed-accuracy` selection instead requires
@@ -105,6 +109,12 @@ neuron order and source/data receipts. Keep the signed orange/white/blue scale a
 `weights results` queries bounded checkpoints and connections; `weights render` redraws only
 saved states. Follow [the weight-training protocol](docs/architecture-studies.md#watch-the-winning-cascade-learn). This retrospective
 training replay neither changes the packaged default nor supplies new independent accuracy evidence.
+The separate `bouncemarket-collector` Python package lives under `pkg/bouncemarket-collector/`. Its `source fetch` operation downloads
+only two reviewed hash-pinned pure game modules into ignored cache. `generate` invokes those upstream drop and rounding functions
+directly in bounded CPU workers, without a server, countdown or HTTP during generation. Preserve seeded pin nudges, 240 Hz integration,
+60 Hz tenth-pixel observations and explicit synthetic labels. Keep full drops in resumable SQLite and publish only bounded independently
+valid tar.gz shards under `datasets/`. Use [dataset operations](docs/datasets.md), `scripts/local/collect-drops`, and the separate known-ID
+`scripts/local/pull-history` wrapper. Never turn source generation into a claim of observed live data or private history access.
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.

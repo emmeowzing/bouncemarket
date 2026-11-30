@@ -51,11 +51,16 @@ cuda = [
 ]
 
 [tool.poetry]
-packages = [{ include = "bouncemarket", from = "pkg" }]
-exclude = ["studies/**", "captures/**", "build/**"]
+packages = [
+    { include = "bouncemarket", from = "pkg" },
+    { include = "bouncemarket_collector", from = "pkg/bouncemarket-collector" },
+]
+exclude = ["studies/**", "datasets/**", "captures/**", "build/**"]
 include = [
     { path = "pkg/bouncemarket/schemas/*.json", format = ["sdist", "wheel"] },
     { path = "pkg/bouncemarket/assets/*.json", format = ["sdist", "wheel"] },
+    { path = "pkg/bouncemarket/trajectories/*.sql", format = ["sdist", "wheel"] },
+    { path = "pkg/bouncemarket-collector/bouncemarket_collector/*.json", format = ["sdist", "wheel"] },
 ]
 
 [tool.poetry.dependencies]
@@ -89,6 +94,8 @@ twine = "7.0.0"
 
 [project.scripts]
 bouncemarket = "bouncemarket.cli:main"
+bouncemarket-history = "bouncemarket.cli.history:main"
+bouncemarket-collector = "bouncemarket_collector.cli:main"
 
 [[tool.poetry.source]]
 name = "pytorch-cpu"
@@ -134,11 +141,11 @@ require-return-section-when-returning-nothing = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers --strict-config --cov=bouncemarket --cov-report=term-missing --cov-report=xml:build/coverage.xml"
+addopts = "--strict-markers --strict-config --cov=bouncemarket --cov=bouncemarket_collector --cov-report=term-missing --cov-report=xml:build/coverage.xml"
 
 [tool.coverage.run]
 branch = true
-source = ["bouncemarket"]
+source = ["bouncemarket", "bouncemarket_collector"]
 
 [tool.coverage.report]
 fail_under = 85

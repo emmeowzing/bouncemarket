@@ -45,6 +45,7 @@ def _train(arguments: argparse.Namespace) -> int:
             arguments.activation or NETWORK_SETTINGS["activation"],
             arguments.optimizer or NETWORK_SETTINGS["optimizer"],
             arguments.learning_rate if arguments.learning_rate is not None else NETWORK_SETTINGS["learning_rate"],
+            arguments.input_basis or NETWORK_SETTINGS["input_basis"],
         ),
     )
     print(json.dumps(report["evaluation"], indent=2, allow_nan=False))
@@ -91,6 +92,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     train.add_argument("--features", choices=("position", "velocity", "acceleration"), default="velocity")
     train.add_argument("--derivative-window", type=int, default=3)
     train.add_argument("--hidden-layers", type=int, nargs="+", help="one neuron count per hidden layer, for example 64 32 16")
+    train.add_argument("--input-basis", choices=("affine", "local-rbf"), help="first layer; local-rbf requires --features position")
     train.add_argument("--activation", choices=("tanh", "relu", "gelu"), help="hidden activation; defaults to NETWORK_SETTINGS")
     train.add_argument("--optimizer", choices=("adam", "sgd"), help="optimizer; defaults to NETWORK_SETTINGS")
     train.add_argument("--learning-rate", type=float, help="optimizer step size; defaults to NETWORK_SETTINGS")

@@ -14,6 +14,7 @@ from scipy.special import expit
 
 from bouncemarket.learning.features import prefix_features
 from bouncemarket.learning.inference import predict_probability
+from bouncemarket.learning.receptive_fields import LOG_WIDTH_MAX, LOG_WIDTH_MIN
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
@@ -129,6 +130,18 @@ def rounding_probability_bounds(
         *tuple(zip(model.additional_weights, model.additional_biases, strict=True)),
         (model.output_weight, model.output_bias),
     )
+    if model.network.input_basis == "local-rbf":
+        centers = np.asarray(model.hidden_weight.detach().tolist(), dtype=np.float64)
+        logs = np.clip(np.asarray(model.hidden_bias.detach().tolist(), dtype=np.float64), LOG_WIDTH_MIN, LOG_WIDTH_MAX)
+        low_delta, high_delta = lower[:, None] - centers, upper[:, None] - centers
+        nearest = np.where((low_delta <= 0) & (high_delta >= 0), 0.0, np.minimum(low_delta**2, high_delta**2))
+        farthest = np.maximum(low_delta**2, high_delta**2)
+        inverse_variance = np.exp(-2 * logs)
+        lower = np.exp(-0.5 * np.sum(farthest, axis=0) * inverse_variance)
+        upper = np.exp(-0.5 * np.sum(nearest, axis=0) * inverse_variance)
+        widening = 16 * np.finfo(np.float32).eps * (upper + 1)
+        lower, upper = np.maximum(0, lower - widening), np.minimum(1, upper + widening)
+        layers = layers[1:]
 
     # Frozen weights are read into local arrays. No RNG, model mutation or future observation enters the propagation.
     for index, (weight, bias) in enumerate(layers):

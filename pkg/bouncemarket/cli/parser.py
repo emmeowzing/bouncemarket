@@ -17,6 +17,7 @@ from bouncemarket.cli.commands import (
     corners,
     game,
     history,
+    history_cache,
     hybrid,
     live,
     matrix,
@@ -38,7 +39,7 @@ from bouncemarket.cli.commands import (
     watch,
 )
 
-__all__ = ["build_parser"]
+__all__ = ["build_parser", "configure_globals"]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -49,14 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
         argparse.ArgumentParser: A fresh root parser with the existing commands and option ownership.
     """
     parser = argparse.ArgumentParser(description="Bounce Market Prediction: trajectory studies and explicit public-game workflows.")
-    parser.set_defaults(progress_stdout=False)
-    parser.add_argument("--debug", action="store_true", help="emit diagnostic logs; auto-bet progress uses stdout, other commands stderr")
-    parser.add_argument(
-        "--device", choices=("cpu", "mps", "cuda", "auto"), help="neural backend; overrides BOUNCEMARKET_DEVICE (CPU default)"
-    )
-    parser.add_argument(
-        "--dataset-byte-budget", type=int, default=256 * 1024 * 1024, help="aggregate source-byte budget for stored datasets"
-    )
+    configure_globals(parser)
     commands = parser.add_subparsers(dest="command", required=True)
 
     # Each family owns its declarations and selected handlers; root options are resolved once.
@@ -69,6 +63,7 @@ def build_parser() -> argparse.ArgumentParser:
         brier.configure_brier,
         capture.configure,
         history.configure,
+        history_cache.configure,
         player_key.configure,
         analysis.configure,
         prediction.configure,
@@ -94,3 +89,23 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         configure(commands)
     return parser
+
+
+def configure_globals(parser: argparse.ArgumentParser) -> None:
+    """
+    Declare process-owned options once for root and standalone mounts.
+
+    Args:
+        parser (argparse.ArgumentParser): Fresh owning parser.
+
+    Returns:
+        None: Adds logging, backend and source-budget declarations.
+    """
+    parser.set_defaults(progress_stdout=False)
+    parser.add_argument("--debug", action="store_true", help="emit diagnostic logs; auto-bet progress uses stdout, other commands stderr")
+    parser.add_argument(
+        "--device", choices=("cpu", "mps", "cuda", "auto"), help="neural backend; overrides BOUNCEMARKET_DEVICE (CPU default)"
+    )
+    parser.add_argument(
+        "--dataset-byte-budget", type=int, default=256 * 1024 * 1024, help="aggregate source-byte budget for stored datasets"
+    )

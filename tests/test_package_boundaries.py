@@ -110,6 +110,7 @@ print(json.dumps(commands))
         "capture",
         "import-replay",
         "import-history",
+        "history",
         "player-key",
         "analyze",
         "fit",
