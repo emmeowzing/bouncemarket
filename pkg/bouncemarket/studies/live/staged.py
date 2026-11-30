@@ -51,6 +51,7 @@ class StageRecorder:
         stride (int): Minimum frame interval between shared predictions.
         latest (dict[str, dict[str, object]]): Last actually observed-open shared forecast for each drop.
         scores (list[dict[str, object]]): One explicit score or abstention per independently settled drop.
+        exclusion_reason (str): Caller-owned explanation for motion in the excluded set.
     """
 
     baseline: PathClassifier
@@ -61,6 +62,7 @@ class StageRecorder:
     stride: int = 15
     latest: dict[str, dict[str, object]] = field(factory=dict)
     scores: list[dict[str, object]] = field(factory=list)
+    exclusion_reason: str = "repeated training motion"
 
     def observe(self, trajectory: Trajectory, frame: int, state: GameState) -> None:
         """
@@ -115,13 +117,13 @@ class StageRecorder:
             "round_id": trajectory.round_id,
             "outcome": trajectory.outcome,
             "eligible": prediction is not None and not repeated,
-            "abstention": "repeated training motion" if repeated else "no observed-open forecast" if prediction is None else "",
+            "abstention": self.exclusion_reason if repeated else "no observed-open forecast" if prediction is None else "",
             "forecast": prediction,
         }
         self.scores.append(score)
         self.stream.write(json.dumps(score, allow_nan=False) + "\n")
         self.stream.flush()
-        _LOGGER.info("Scored fresh drop %d before admitting its label to later training", score["drop_number"])
+        _LOGGER.info("Scored independent drop %d from committed observed-open forecasts", score["drop_number"])
 
 
 def _write_progress(output: Path, report: dict[str, object]) -> None:

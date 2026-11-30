@@ -239,7 +239,7 @@ def draw_probability_history(axis: Axes, forecasts: tuple[MeshForecast, ...], *,
         ylabel="Probability / mass",
         title="Current outcome likelihood",
     )
-    axis.legend(fontsize=6, loc="best")
+    axis.legend(fontsize=6, loc="upper right")
 
 
 def draw_landing_distribution(
@@ -262,6 +262,8 @@ def draw_landing_distribution(
     Returns:
         None: Adds explicitly weighted outcome histograms and keeps missing conditional support visible.
     """
+    from matplotlib.lines import Line2D
+
     palette = theme()
     prior = [(path.floor_x, path.weight) for path in paths if path.floor_x is not None]
     bins = np.linspace(0, width, 21)
@@ -273,7 +275,6 @@ def draw_landing_distribution(
             histtype="step",
             color=palette.colors[2],
             linewidth=1.3,
-            label=f"Initial launch endpoints; n={len(prior)}",
         )
     current = history.landings if history is not None else forecast.landing_distribution
     matching = history.matching if history is not None else forecast.consistent_starts
@@ -285,7 +286,6 @@ def draw_landing_distribution(
             histtype="step",
             color=palette.colors[0],
             linewidth=1.6,
-            label=f"Full-prefix launch endpoints; n={matching}",
         )
     else:
         missing = "0 matching launch samples" if matching == 0 else f"{matching} matching launch samples; no terminal landings"
@@ -306,7 +306,15 @@ def draw_landing_distribution(
         ylabel="Sampled weight",
         title="Finer launch-history endpoint likelihood" if history is not None else "Launch-history endpoint likelihood",
     )
-    axis.legend(fontsize=6)
+    # Fixed handles, labels and placement keep the legend stable when sampled support disappears between frames.
+    axis.legend(
+        handles=[
+            Line2D([], [], color=palette.colors[2], linewidth=1.3, label="Initial launch endpoints"),
+            Line2D([], [], color=palette.colors[0], linewidth=1.6, label="Full-prefix launch endpoints"),
+        ],
+        fontsize=6,
+        loc="upper right",
+    )
 
 
 def draw_endpoint_distribution(axis: Axes, endpoint: EndpointForecast | None, width: float, *, active: bool) -> None:
@@ -322,6 +330,8 @@ def draw_endpoint_distribution(axis: Axes, endpoint: EndpointForecast | None, wi
     Returns:
         None: Draws independent finite endpoint weights and an explicit fallback/source label.
     """
+    from matplotlib.lines import Line2D
+
     palette = theme()
     if endpoint is not None:
         if endpoint.landings:
@@ -332,13 +342,12 @@ def draw_endpoint_distribution(axis: Axes, endpoint: EndpointForecast | None, wi
                 histtype="step",
                 linewidth=1.7,
                 color=palette.colors[0],
-                label=f"Current-state endpoints; {len(endpoint.landings)}/{endpoint.samples} landed",
             )
-            axis.legend(fontsize=6)
         axis.text(
             0.02,
             0.95,
-            f"State: {endpoint.state_method}\nUnresolved finite mass: {endpoint.unresolved_mass:.3f}",
+            f"State: {endpoint.state_method}\nLanded: {len(endpoint.landings)}/{endpoint.samples}"
+            f"\nUnresolved finite mass: {endpoint.unresolved_mass:.3f}",
             transform=axis.transAxes,
             va="top",
             fontsize=7,
@@ -359,6 +368,11 @@ def draw_endpoint_distribution(axis: Axes, endpoint: EndpointForecast | None, wi
         xlabel="Simulated terminal x (pixels)",
         ylabel="Finite sample mass",
         title="Current-state endpoint fallback" if active else "Current-state endpoint comparison",
+    )
+    axis.legend(
+        handles=[Line2D([], [], color=palette.colors[0], linewidth=1.7, label="Current-state endpoints")],
+        fontsize=6,
+        loc="lower right",
     )
 
 
@@ -392,13 +406,12 @@ def draw_endpoint_comparison(
         color=palette.colors[2],
         label="Finer launch-history grid" if launch_history else "Launch-history sample",
     )
-    if endpoints:
-        axis.plot(
-            [item.frame / 60 for item in endpoints],
-            [item.probability_right for item in endpoints],
-            color=palette.colors[0],
-            label="Current-state endpoints",
-        )
+    axis.plot(
+        [item.frame / 60 for item in endpoints],
+        [item.probability_right for item in endpoints],
+        color=palette.colors[0],
+        label="Current-state endpoints",
+    )
     axis.axhline(0.5, color=palette.grid, linestyle=":")
     axis.set(
         xlim=(0, max(1, final_seconds)),
@@ -407,7 +420,7 @@ def draw_endpoint_comparison(
         ylabel="Approximate P(right)",
         title="Launch history versus current state",
     )
-    axis.legend(fontsize=6)
+    axis.legend(fontsize=6, loc="upper right")
 
 
 def draw_sample_support(axis: Axes, forecast: MeshForecast, point_limit: int, history: LaunchHistoryForecast | None = None) -> None:

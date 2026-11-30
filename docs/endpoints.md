@@ -21,7 +21,13 @@ The origin is configurable through `--base-url`; the public instance used for th
 
 The frontend uses 60 frames/second. Stream positions can run ahead of the announced `frame`;
 `first_position` binds a received buffer to its frame indices. Live inference admits only frames at or before the current server cutoff.
-The CLI discards `me`, `leaderboard`, and `card` event payloads before capture or logging.
+Public capture and `watch` discard `me`, `leaderboard`, and `card` payloads before capture or logging.
+`auto-bet` explicitly projects only numerical account metrics from `me` and accepted `/buy` responses: `points`, integer `shares.left`
+and `shares.right`, current-round `spent` and signed previous-round `last_won`. The public client uses those fields for cash and net
+results. Their numerical wire types were checked through one bounded read-only stream on 2026-11-29 without retaining a private
+payload or submitting an order. Names, bearer identifiers and other private fields are discarded. Malformed optional account data
+does not undo an already confirmed order acceptance. See [session metrics](research.md#live-session-metrics-and-plots) for storage
+and the distinction between account cash changes and attributed bot returns.
 
 The username and UUID have separate roles. A public display name does not retrieve an existing bearer UUID.
 The configurable generated observer derives a new UUID from an origin, normalized username, and secret salt.
@@ -29,17 +35,23 @@ It does not claim or rename an existing named account.
 
 ## Player action endpoints
 
-These routes were observed in the frontend. I did not execute them against the live service while testing this project.
+These routes were observed in the frontend. Live mutations require an explicitly selected player-action workflow.
 
-| Method and path    | JSON inputs observed                                                     | Effect                                                                                                           | CLI support                                                                   |
-| ------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `POST /buy`        | `player`, `side` (`left` or `right`), `frame` (displayed frame or null). | Buys one share using game points at the execution price.                                                         | Explicit `buy` or an individually prompted `play` action. No automatic retry. |
-| `POST /reset`      | `player`                                                                 | Resets the player's game state/points.                                                                           | Not implemented.                                                              |
-| `POST /name`       | `player`, `name`                                                         | Claims or changes a display name when the server permits it.                                                     | Not implemented; observer-key generation does not call it.                    |
-| `POST /card/clear` | `player`                                                                 | Clears the player's current best-card selection. The frontend states that previously shared links remain usable. | Not implemented.                                                              |
+| Method and path    | JSON inputs observed                                                     | Effect                                                                                                           | CLI support                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `POST /buy`        | `player`, `side` (`left` or `right`), `frame` (displayed frame or null). | Buys one share using game points at the execution price.                                                         | Explicit `buy`, prompted `play` or bounded `auto-bet`. No automatic retry.                                     |
+| `POST /reset`      | `player`                                                                 | Resets the player's game state/points.                                                                           | Not implemented.                                                                                               |
+| `POST /name`       | `player`, `name`                                                         | Claims or changes a display name when the server permits it.                                                     | `auto-bet --fresh-player` or `--live-learn` claims a new random benchmark name once, after encrypted recovery. |
+| `POST /card/clear` | `player`                                                                 | Clears the player's current best-card selection. The frontend states that previously shared links remain usable. | Not implemented.                                                                                               |
 
 The player UUID functions as a bearer identifier for this observed protocol. Keep it and its derivation salt out of source,
 fixtures, diagnostics, command arguments, and captures. A lost order response leaves an unknown outcome.
+
+On 2026-11-29, the [published purchase handler](https://bouncemarket.minhanhday.com/game.js) still submitted one share with `player`,
+`side` and `frame`. Its comments specify that `frame` is retained for analysis rather than locking the price. No quantity or limit-price
+field appears in that handler. `auto-bet` therefore buys one share per qualified fresh frame and applies `--max-share-price` to the
+observed quote. This does not assert an execution-price ceiling. The inspected `game.js` SHA-256 was
+`e5d9b2513b5875a4d4725095f3dd8cf8d70c0d9fe77439258120d0ae26c8e34d`.
 
 ## Static frontend resources
 

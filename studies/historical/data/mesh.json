@@ -349502,7 +349502,7 @@
   },
   "renderer_inputs": {
     "visualization/mesh.py": "b97fa82206c95ff8c3a30dd4d8988bfeff8d0c52d91cc338fb4d0f097d74491d",
-    "visualization/mesh_dashboard.py": "fca43cf86b656fddd2a088afbbe811b3b2ffb37151bf88567bc07a163ab6fa35",
+    "visualization/mesh_dashboard.py": "d2da8e9157e24f53b66cd4a90923475932781474881cb098d863dfef4ddf9a15",
     "visualization/mesh_history.py": "0bb61e73716f7fd122a0009cb4eba2f5b819985ce1651f9ce4e136b27ce9f5c4",
     "visualization/board.py": "1efc46621006ca6939cb3ebbf5486b37a4babc47a12439b21585d50de0325f74",
     "visualization/gif.py": "c5bc0263d6969305baab2b206a397b5fd2e23d4da8475fac68f7e4ea5d76d838",
@@ -349514,8 +349514,8 @@
   "background": "white",
   "interpretation": "Adaptive bounds retain unresolved mass. Spatial colors show approximate matching-probe quadrature, not certified posterior bounds. The spatial rollout is conditioned only through frame two; the hollow observed ball is a reference, never a later conditioning input. Current-state endpoint samples use the latest three causal observations with explicit contact-sensitive velocity assumptions; they supply a separately labeled fallback without replacing full-prefix interval bounds.",
   "artifacts": {
-    "../adaptive-mesh.gif": "eeb2e27297b2d658330484583fdfceb7808a6dfe4408739bb007b16a5c336b1b",
-    "../board-probability.gif": "1b1c5f09ce049c17371e24758adcc0affe9556104094407bec20d34562c9f561"
+    "../adaptive-mesh.gif": "48557e533f5bd863a8f45dd8689ea1cfb0e8f4b4ce2062eb37501dcfc4e1017f",
+    "../board-probability.gif": "3a4842edbfd49c68724d817ed435c6986099034b7a755109f20f5ad6796ddc76"
   },
   "sampled_particle_paths": [
     {

@@ -197,3 +197,15 @@ def test_container_workflow_preserves_independent_checks_and_writer_boundaries()
     assert set(maintenance["on"]) == {"schedule", "workflow_dispatch"}
     compose = yaml.safe_load((root / "services/cli-compose.yaml").read_text())
     assert all(entry.split(":", 1)[0].startswith("/") for entry in compose["services"]["cli"]["tmpfs"])
+
+
+def test_installed_image_dry_run_probe_uses_no_order_transport() -> None:
+    """
+    Exercise the same paper purchase and settlement probe mounted into both container targets.
+
+    Returns:
+        None: The probe requires a hypothetical win and zero live order calls without container-only dependencies.
+    """
+    from scripts.containers.probe import check_hypothetical_orders
+
+    check_hypothetical_orders()

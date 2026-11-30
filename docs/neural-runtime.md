@@ -83,6 +83,20 @@ BOUNCEMARKET_TEST_DEVICE=mps poetry run python scripts/check.py --suite gpu --ev
 
 The CPU suite also exercises missing-device refusal, routing, clipping and benchmark bounds under a synthetic PR event.
 
+## Train while the CPU handles play
+
+The [live-learning command](research.md#live-learning-during-betting) separates root `--device cpu` from `--training-device mps`, `cuda`
+or `auto`. One owned subprocess fits completed, settled rounds while CPU capture, inference, orders, metrics and plot requests continue.
+Portable checkpoints return to CPU for fixed-cohort validation; only improving candidates are adopted at the next drop boundary.
+The same hardware acceptance suite above exercises the isolated trainer with synthetic data, actual selected-device optimizer steps,
+portable CPU inference and explicit worker receipts. The Nvidia stage uses that test through its existing `BOUNCEMARKET_TEST_DEVICE`.
+No live game credentials or requests are used by hardware tests, and adding learner support does not dispatch a paid job.
+For long runs, `--training-window 512` pins original training examples and rolls recent live rounds through the remaining slots.
+`--train-every 20 --train-epochs 200` batches fitting work while CPU inference continues. Add `--reuse-player` to preserve the selected
+existing account and omit `--seconds` to collect the requested complete-drop target without an overall deadline.
+Each fit copies the adopted weights and starts fresh optimizer state. `OUTPUT/learning/incumbent.json` tracks the last adopted model;
+reuse it with `--model` and keep its sibling round and lineage files to continue in a new output directory.
+
 ## Prepare Nvidia CI
 
 The optional CUDA extra selects the pinned official CUDA wheel and its locked dependencies on Linux x64:

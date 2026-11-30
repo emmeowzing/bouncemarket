@@ -47,12 +47,77 @@ Alternatively select the encrypted observer with `--player-key` or `BOUNCEMARKET
 `live-test`, `evaluate`, and explicit `auto-bet` default to `assets/default-model.json`; preserve its portable JSON provenance.
 `staged-study` scores fresh batches before fitting their labels, keeps the original validation cohort fixed and exports only improved
 validation checkpoints. `--commit-best` requires a clean checkout and signs local stage checkpoints, without pushing or placing orders.
-`auto-bet` requires explicit order and worst-case game-point limits; never invoke it as a study or validation step.
+`auto-bet` requires explicit `--max-shares` and worst-case `--max-points` limits. Live orders require explicit player-action authorization;
+the packaged default is a position-only 2-32-16-8-2-1 tanh outcome classifier, with no contact reconstruction or physics rollout.
+Use [the default architecture and frame decision trees](docs/auto-bet.md) when explaining its model, purchase gates, and outcomes.
+Use `--dry-run` for hypothetical purchase validation. Dry-run retains the same observer, model, filters and budgets but never calls
+the order transport. Keep hypothetical outcomes and quote-based net points separate from real acceptance and account profit.
+Both caps have no fixed upper ceiling; the point budget must remain finite. `--shares-per-round` defaults to one, while repeat
+purchases require a fresh frame, the configured `--bet-interval`, and all `--min-bet-points`, `--max-share-price`, `--min-win-probability`
+and `--min-edge` filters. Both price limits apply to observed one-share quotes, not final execution charges.
+Keep `--max-orders` and `--minimum-edge` as compatible aliases.
+INFO bet actions and settled win/loss totals stream to stdout; root `--debug` adds
+causal positions and decision metrics there. Keep warnings/errors on stderr, preserve the JSONL evidence and unresolved outcomes,
+and never present decision-time quotes as actual account profit. Containers use the same streams without a TTY.
+`auto-bet` waits for an initial numerical account snapshot before live orders and reports starting/current cash, cash change, share
+win rate and priced gain/loss averages. Its requested account projection retains only points, shares, spent and last_won; discard
+names, bearer identifiers and raw private events. Public capture/watch and default programmatic collection retain their public-only
+behavior. Attribute execution costs only when one-share holdings, cash and spending agree; preserve unknown costs and concurrent
+activity separately. Account cash change includes unresolved exposure and other account activity.
+`--max-share-price` accepts any finite nonnegative filter value, including 2.0; quotes retain the observed game contract.
+`--plots --plot-interval 10` coalesces background exports of accuracy, account cash and betting PNGs under the private session's
+`plots/` directory, then flushes and joins on exit or cancellation. Score one last observed open-market forecast per complete
+non-training drop, keep share win rate distinct, and preserve the numerical receipt and missing cost coverage. Do not open generated
+images automatically. See [live session metrics](docs/research.md#live-session-metrics-and-plots).
+`auto-bet --live-learn` keeps coordination/inference on CPU and owns one separate `--training-device` worker. Score a settled complete
+round before admitting it to training; exclude partial and duplicate motion, freeze the original validation cohort, and retain original
+source digests. Require strictly improved fixed-cohort Brier with nondecreasing accuracy before round-boundary adoption. Never change
+weights inside a drop or replace committed probabilities with retrospective predictions. Preserve per-model training exclusions and
+exact model hashes on forecasts, attempts and settlements. Cancel and reap owned workers before exit.
+By default, live learning creates and names a fresh random benchmark account, preserving the existing observer and encrypting new
+recovery inputs to its verified GnuPG recipient before the single name request. `--dry-run` disables purchase transport but naming still
+occurs. `--reuse-player` explicitly keeps the selected existing account and skips creation/naming; it conflicts with `--fresh-player`.
+`--training-window` defaults to 512 and pins original training examples while rolling recent live rounds through the remaining slots.
+Lifetime duplicate checks and immutable replay files survive eviction. Omit `--seconds` to run until the requested complete live-drop target;
+retain the option for an overall deadline. Auto-bet reconnects bounded public reads under the same tracker and purchase budgets, with
+bounded backoff for transient read failures. The buyer records confirmed 409 conflicts and recognized 400 market/funds refusals,
+retains their reservations and holds that drop while collection continues. Keep rejection and unknown-acceptance counts distinct.
+Callback, protocol, permanent read failures, unhandled order refusals and uncertain order effects remain terminal. Never retry a purchase.
+Without plots, reuse unchanged aggregates and retain only the latest metric snapshot; numerical evidence and lifetime identities still grow.
+Offline hardware acceptance uses synthetic inputs only. See [live learning](docs/research.md#live-learning-during-betting).
+Live fits copy the adopted weights into a separate model and start fresh optimizer state. Atomically updated `learning/incumbent.json`
+is the explicit run-over-run `--model` checkpoint; retain its sibling inputs and checksum-bound cumulative lineage journal.
+Preserve earlier models' frozen exclusion prefixes even after further admissions and fitting-window eviction.
+Queue an initial awaiting-evidence plot before account/learner initialization, defer cancellation through resource ownership,
+and coalesce repeated termination requests while owned workers drain. Copy growing plot history at export cadence and final cleanup.
+`architecture-study` provides offline `run`, `shapes`, `results`, and saved-data `render` operations for decreasing-width and public
+pin-row-shaped classifiers. Use [the architecture study guide](docs/architecture-studies.md); preserve shared cohorts, seeds,
+depth/parameter controls and exploratory reuse labels. Those offline leaves perform no collection, account actions or default promotion.
+Its explicit `confirm` operation freezes the exact packaged baseline and one earlier-validation-selected cascade before a fixed fresh
+paired cohort, with zero orders or fitting. The default `confirmed-brier` promotion policy requires normal target completion,
+a strictly positive paired 95% Brier-gain interval and nondecreasing accuracy. Explicit `observed-accuracy` selection instead requires
+normal target completion and strictly higher candidate accuracy, while preserving the original interval and statistical gate result.
+`promote` atomically replaces only the exact tested baseline. `confirmation-results` verifies retained causal
+evidence without fresh inference. Preserve partial cancellation evidence, original validation metadata and the old baseline artifact.
+`architecture-study weights run` trains a separate CPU copy of the exact winning cascade on recorded confirmation drops in settlement
+order, pinning the original fitting cohort and excluding validation. Keep every initial/post-drop weight and bias, fixed signed scales,
+neuron order and source/data receipts. `weights results` queries bounded checkpoints and connections; `weights render` redraws only
+saved states. Follow [the weight-training protocol](docs/architecture-studies.md#watch-the-winning-cascade-learn). This retrospective
+training replay neither changes the packaged default nor supplies new independent accuracy evidence.
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.
 `brier-study` plots reliability, resolution, and uncertainty versus motion time from stored online forecasts or matched fixed-model replays.
 Keep one forecast per independent drop at each cutoff; explicit probability rounding changes the decomposed score.
+The opportunity-study command evaluates the unchanged basic NN against public executable quotes with separate calibration,
+selection and later whole-drop cohorts. It exports price, edge and support maps, advisory calibration-only priorities and
+one-share paper exposure comparisons. Use [the opportunity guide](docs/opportunity-study.md); cohort-frequency intervals are
+not per-frame bounds and paper returns are not fills or account profit. Run requires clean committed source; queries do not collect.
+The explicit --tune-policy option initializes a separate loss-surrogate NN from the command's five purchase filters.
+It optimizes stressed shadow-bankroll growth with drawdown/downside penalties, checks historical validation and adopts
+at a new drop. Run share/point caps and the per-drop cap stay fixed. Its cancellable CPU worker admits only unique complete
+current-model motion. Use [runtime tuning](docs/runtime-tuner.md) and the separate tuner-study comparison; no actual execution
+ROI or globally optimal controls are established. Changed outcome-model scope resets tuner starts and warmup.
 
 `refresh` re-fetches explicitly selected historical segments, fits CPU methods on real development rounds,
 and commits all fixed methods' left/right forecasts during one later live collection before rendering local studies.
@@ -80,8 +145,13 @@ selection-only pre-close Brier and reserved calibration. Its portable artifact w
 automation. Keep finite rolling-history state support separate from continuous launch enclosures and sampling/calibration intervals.
 Use [the hybrid guide](docs/hybrid-contact.md); fresh confirmation is reserved and no default promotion follows from local MSE.
 Retain every reviewed study input and report in Git. Packages exclude `studies/`; the signed release attaches a separate complete archive.
-`index-studies` maintains the reviewed plain-language learning path from basic motion through advanced physical hypotheses.
-Keep evidence directories stable and update the catalog when adding a study; preserve manual findings and unclassified outputs.
+`hybrid-study refine` compares frozen contact laws and explicit support recovery on new recorded market announcements, with separate
+selection, calibration and confirmation cohorts. It performs no collection/orders/default mutation; use `refinement-results` for bounded
+read-only evidence queries. Require its independent count, paired Brier, accuracy, availability and timing gates before proposing default promotion.
+`index-studies` maintains concise navigation and requires a plot for every generated study guide.
+`organize-studies --input studies --consolidate` combines feature variants and moves shared run metadata into the live comparison.
+`render-studies --summaries-only --input studies --output studies` plots retained physics, neural timing and contact confirmation evidence.
+Preserve source measurements, update references and generators together, and publish all reviewed study plots and data.
 
 ## Validation
 
@@ -94,7 +164,7 @@ poetry run pre-commit run --all-files
 ```
 
 Preserve explicit neural device placement, independent held-out trajectories, strict types, bounded streams,
-sanitized diagnostics, explicit client ownership, and machine-readable stdout.
+sanitized diagnostics, explicit client ownership, and machine-readable report outputs.
 CPU remains the default; root `--device` or `BOUNCEMARKET_DEVICE` selects Metal/CUDA for classifiers and contact fitting.
 Require physical devices without Metal CPU fallback, and preserve the CUDA toolkit's matching native library pins.
 Native physical rollouts and certified interval bounds remain CPU arithmetic. Use `benchmark-neural` to time completed
@@ -106,6 +176,7 @@ Review packaged schemas and exclude tests and runtime captures from distribution
 This is an unreleased research checkout. Builds are local artifacts; publishing packages, tags, or releases requires explicit authorization.
 Signed version tags use the [PyPI pipeline](docs/publishing.md); branch pushes do not upload packages.
 Standalone outcome-classifier architecture and optimizer defaults live in the static `NETWORK_SETTINGS` map in `learning/network.py`.
+Use [the objective reference](docs/model-objectives.md) for training losses, observation units, contact reconstruction and selection gates.
 Preserve saved network contracts and legacy loading when changing those defaults.
 `train --hidden-layers` overrides each hidden width for one fit; feature inputs and the one-logit binary head remain contract-derived.
 `matrix-study` collects the full real training target before any fitting, freezes every method, then acquires a separate shared live test.

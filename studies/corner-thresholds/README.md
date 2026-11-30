@@ -1,21 +1,12 @@
 # Define a corner carefully
 
-[Study guide](../README.md) / 2. Understand the physics
-
 How do location thresholds change reversal counts and decisions?
-
-Plots are directly in this study; retained inputs and results are in `data/`.
 
 <!-- Generated study index. -->
 
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->
 
-- [Figures](#figures)
-- [Retained data](#retained-data)
-
 <!-- mdformat-toc end -->
-
-## Figures
 
 - [case-001.png](case-001.png)
 - [case-002.png](case-002.png)
@@ -34,6 +25,4 @@ Plots are directly in this study; retained inputs and results are in `data/`.
 - [corner-sensitivity.png](corner-sensitivity.png)
 - [live-decision-edges.png](live-decision-edges.png)
 
-## Retained data
-
-[Inputs and results](data/)
+[Data](data/) | [All studies](../README.md)

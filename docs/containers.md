@@ -105,6 +105,19 @@ Production does not include GnuPG. Resolve an encrypted observer through the est
 the environment. Development includes GnuPG but never copies host keyrings into the image. Signed Git checkpointing remains a host
 operation unless a separately authorized signing environment is provided. Containerizing does not bypass `--commit-best` signing checks.
 Interactive `play` requires `docker run -it`; forecasts and datasets can keep stdout machine-readable without a TTY.
+`auto-bet` streams INFO bet attempts, acceptance, settled wins/losses and session totals to stdout without a TTY. Root `--debug` adds
+positions and decision metrics to that same stream. Warnings and errors remain on stderr, and the selected output directory retains
+the JSONL evidence. Standard logging handlers flush each record; both container targets also set `PYTHONUNBUFFERED=1`.
+`--dry-run` uses the same controls and stdout feed in both targets. It reports hypothetical outcomes without submitting orders.
+`auto-bet` also reports numerical starting/current balances, cash change and priced betting averages. `--plots --plot-interval 10`
+refreshes accuracy, balance and betting PNGs plus `session-metrics.json` beneath `OUTPUT/plots/`, with a final flush on normal exit
+or cancellation. The worker uses the same headless renderer in both targets. Keep the output mount writable by the runtime user;
+account report files and new plot directories have private permissions. No player name or bearer identifier is exported.
+The image acceptance probe runs a synthetic winning paper bet with an order transport that fails the check if called.
+For [live learning](research.md#live-learning-during-betting) in the development target, select `--device cpu` and
+`--training-device cpu`, mount the original training/validation data read-only and use the documented GnuPG recovery access.
+The CPU image contract supplies CPU workers; local Metal runs use the macOS host, and CUDA uses the locked Nvidia environment
+described in [GPU execution](neural-runtime.md).
 
 ## Development
 

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 import re
+from typing import Literal
 
 from attrs import field, frozen
 
@@ -20,6 +21,10 @@ __all__ = [
     "HybridMetric",
     "HybridContinuation",
     "HybridReport",
+    "RefinementSettings",
+    "RefinementCutoff",
+    "RefinementDecision",
+    "RefinementReport",
 ]
 
 ILLUSTRATION_TIMES = tuple(index / 10 for index in range(5, 101))
@@ -335,3 +340,165 @@ class HybridReport:
     default_promoted: bool
     conclusion: str
     continuations: tuple[HybridContinuation, ...] = ()
+
+
+@frozen
+class RefinementSettings:
+    """
+    Predeclare a bounded refinement of existing contact laws using separate fresh whole-drop cohorts.
+
+    Attributes:
+        selection_rounds (int): First chronological fresh drops used to choose the frozen law and anchor policy.
+        calibration_rounds (int): Following fresh drops used only for point-estimate calibration.
+        minimum_confirmation (int): Required final eligible independent drops at the primary cutoff.
+        times (tuple[float, ...]): Common nominal motion cutoffs, mapped to the last actually announced frame.
+        primary_seconds (float): Sole selection and qualification cutoff.
+        support_pseudocounts (tuple[float, ...]): Predeclared neutral regularization strengths for finite support.
+        forecast_seconds (float): Full per-method call allowance on the same machine.
+        total_seconds (float): Overall bounded replay allowance.
+        bootstrap_samples (int): Paired independent-drop resamples for the qualification interval.
+        methods (tuple[str, ...]): Named frozen contact laws; selected resolves the prior report's selected law.
+        candidate_counts (tuple[int, ...]): Explicit finite state populations, or empty to retain the prior population.
+        history_windows (tuple[int, ...]): Explicit history limits, or empty to retain the prior history window.
+        anchor_policies (tuple[Literal["original", "recent-recovery"], ...]): Explicit state-prior/recovery policies in the bounded grid.
+    """
+
+    selection_rounds: int = 20
+    calibration_rounds: int = 10
+    minimum_confirmation: int = 40
+    times: tuple[float, ...] = (1.0, 2.0, 3.0, 4.0)
+    primary_seconds: float = 3.0
+    support_pseudocounts: tuple[float, ...] = (0.0, 4.0, 16.0, 64.0)
+    forecast_seconds: float = 0.1
+    total_seconds: float = 1200.0
+    bootstrap_samples: int = 2000
+    methods: tuple[str, ...] = ("published-physics", "native-shallow", "raw-shallow", "selected")
+    candidate_counts: tuple[int, ...] = ()
+    history_windows: tuple[int, ...] = ()
+    anchor_policies: tuple[Literal["original", "recent-recovery"], ...] = ("original", "recent-recovery")
+
+    def __attrs_post_init__(self) -> None:
+        """
+        Reject overlapping/empty cohort budgets and unsupported numerical choices before reading outcomes.
+
+        Returns:
+            None: Validates positive independent partitions and finite bounded execution inputs.
+
+        Raises:
+            ValueError: If a cohort, cutoff, calibration grid or work allowance is invalid.
+        """
+        if (
+            any(
+                type(value) is not int
+                for value in (self.selection_rounds, self.calibration_rounds, self.minimum_confirmation, self.bootstrap_samples)
+            )
+            or not 2 <= self.selection_rounds <= 1000
+            or not 2 <= self.calibration_rounds <= 1000
+            or not 2 <= self.minimum_confirmation <= 1000
+            or not self.times
+            or len(self.times) > 12
+            or tuple(sorted(set(self.times))) != self.times
+            or any(not math.isfinite(value) or not 0.05 <= value <= 120 for value in self.times)
+            or self.primary_seconds not in self.times
+            or not self.support_pseudocounts
+            or len(self.support_pseudocounts) > 12
+            or tuple(sorted(set(self.support_pseudocounts))) != self.support_pseudocounts
+            or any(not math.isfinite(value) or not 0 <= value <= 1024 for value in self.support_pseudocounts)
+            or not math.isfinite(self.forecast_seconds)
+            or not 0.001 <= self.forecast_seconds <= 2
+            or not math.isfinite(self.total_seconds)
+            or not 1 <= self.total_seconds <= 7200
+            or not 100 <= self.bootstrap_samples <= 10000
+            or not self.methods
+            or len(set(self.methods)) != len(self.methods)
+            or not set(self.methods) <= {"published-physics", "native-shallow", "raw-shallow", "selected"}
+            or tuple(sorted(set(self.candidate_counts))) != self.candidate_counts
+            or any(type(value) is not int or not 4 <= value <= 1024 for value in self.candidate_counts)
+            or tuple(sorted(set(self.history_windows))) != self.history_windows
+            or any(type(value) is not int or not 3 <= value <= 7200 for value in self.history_windows)
+            or not self.anchor_policies
+            or len(set(self.anchor_policies)) != len(self.anchor_policies)
+            or not set(self.anchor_policies) <= {"original", "recent-recovery"}
+            or len(self.methods) * max(1, len(self.candidate_counts)) * max(1, len(self.history_windows)) * len(self.anchor_policies) > 16
+        ):
+            raise ValueError("Use separate bounded refinement cohorts, ordered cutoffs, finite regularization and explicit work budgets")
+
+
+@frozen
+class RefinementCutoff:
+    """
+    Bind a comparison to one actual stream announcement rather than buffered future motion.
+
+    Attributes:
+        round_id (str): Independent public capture identity.
+        seconds (float): Nominal comparison time, in motion seconds.
+        frame (int | None): Latest actual announcement at or before the nominal cutoff, absent without one.
+        betting_open (bool): Actual retained server admission flag at that announcement.
+    """
+
+    round_id: str
+    seconds: float
+    frame: int | None
+    betting_open: bool
+
+
+@frozen
+class RefinementDecision:
+    """
+    Separate a measured fresh comparison from authorization or mutation of the packaged default.
+
+    Attributes:
+        eligible (int): Same-cutoff independent confirmation drops.
+        brier_gain (float | None): Current-default Brier minus candidate Brier.
+        gain_interval (tuple[float, float] | None): Paired 95-percent bootstrap interval for that gain.
+        qualifies (bool): Whether every predeclared count, score, accuracy, availability and timing gate passes.
+        reasons (tuple[str, ...]): Concrete unmet gates, empty only for a qualified candidate.
+    """
+
+    eligible: int
+    brier_gain: float | None
+    gain_interval: tuple[float, float] | None
+    qualifies: bool
+    reasons: tuple[str, ...]
+
+
+@frozen
+class RefinementReport:
+    """
+    Retain source-bound selection, calibration and untouched confirmation without changing any default.
+
+    Attributes:
+        settings (RefinementSettings): Choices frozen before replay.
+        source_revision (str): Committed implementation selected before execution.
+        runtime_sha256 (dict[str, str]): Exact source and packaged-control bindings.
+        runtime_versions (dict[str, str]): Actual numerical libraries, interpreter, architecture and thread configuration.
+        inputs_sha256 (dict[str, str]): Source report, stream and whole-round input byte identities.
+        partitions (dict[str, tuple[str, ...]]): Disjoint chronological selection, calibration and confirmation identities.
+        cutoffs (tuple[RefinementCutoff, ...]): Actual observed market admission and causal frame for every requested case.
+        selected (str): Frozen contact law and anchor policy chosen before calibration and confirmation.
+        candidate_methods (tuple[str, ...]): Complete predeclared selection grid, including every attempted contact policy.
+        calibration_scale (float): Reserved-calibration shrinkage toward one-half.
+        support_pseudocount (float): Reserved-calibration support regularization, separate from physical support mass.
+        selected_utc (str): Actual freeze time before confirmation outcomes are evaluated.
+        candidate_sha256 (str): Exact portable candidate bytes frozen before confirmation.
+        observations (tuple[HybridObservation, ...]): Same-cutoff probabilities, missing/late evidence and later truth.
+        metrics (tuple[HybridMetric, ...]): Recomputable independent-drop summaries.
+        decision (RefinementDecision): Predeclared promotion qualification result, not a default-file mutation.
+    """
+
+    settings: RefinementSettings
+    source_revision: str
+    runtime_sha256: dict[str, str]
+    runtime_versions: dict[str, str]
+    inputs_sha256: dict[str, str]
+    partitions: dict[str, tuple[str, ...]]
+    cutoffs: tuple[RefinementCutoff, ...]
+    selected: str
+    candidate_methods: tuple[str, ...]
+    calibration_scale: float
+    support_pseudocount: float
+    selected_utc: str
+    candidate_sha256: str
+    observations: tuple[HybridObservation, ...]
+    metrics: tuple[HybridMetric, ...]
+    decision: RefinementDecision

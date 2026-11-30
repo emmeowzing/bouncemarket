@@ -37,8 +37,10 @@ HTTP clients use a ten-second timeout, refuse redirects, and ignore ambient prox
 Injected clients remain caller-owned. Owned clients and responses close on failure, cancellation, or normal completion.
 Only the game endpoint selected by the caller receives the player credential.
 
-An order is a single POST. A rejected response returns an error. A lost response leaves an unknown outcome,
-which requires checking the game before another action. The command never automatically resubmits a points-spending action.
+An order is a single POST. Non-timeout 4xx responses retain a typed refusal with the HTTP status and a fixed safe reason category.
+Auto-bet can hold the current drop and continue observing after a 409 conflict or a recognized 400 market/funds refusal.
+Other refusals remain terminal. A timeout, redirect, 5xx or lost response leaves an unknown outcome,
+which requires checking the game before another action. No command automatically resubmits a points-spending action.
 Interactive play refreshes a public update before each prompt. The server price can move before execution.
 
 ## Reproduce checks

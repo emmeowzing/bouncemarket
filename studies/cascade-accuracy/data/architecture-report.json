@@ -1,0 +1,3424 @@
+{
+  "family": "cascade",
+  "methods": [
+    {
+      "name": "baseline",
+      "hidden_layers": [
+        32
+      ],
+      "role": "current one-hidden-layer shape; independently refitted"
+    },
+    {
+      "name": "cascade",
+      "hidden_layers": [
+        32,
+        16,
+        8,
+        2
+      ],
+      "role": "requested decreasing widths"
+    },
+    {
+      "name": "same-depth",
+      "hidden_layers": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "role": "equal-depth constant-width control"
+    },
+    {
+      "name": "same-parameters",
+      "hidden_layers": [
+        195
+      ],
+      "role": "exact scalar-count shallow control"
+    }
+  ],
+  "seeds": [
+    7,
+    19,
+    43
+  ],
+  "epochs": 200,
+  "training_ids": [
+    "09080714700041fda2f51f9c647f31c1-000004",
+    "09080714700041fda2f51f9c647f31c1-000017",
+    "replay-FYv-qiLU",
+    "09080714700041fda2f51f9c647f31c1-000005",
+    "09080714700041fda2f51f9c647f31c1-000018",
+    "09080714700041fda2f51f9c647f31c1-000008",
+    "09080714700041fda2f51f9c647f31c1-000014",
+    "09080714700041fda2f51f9c647f31c1-000021",
+    "09080714700041fda2f51f9c647f31c1-000016",
+    "09080714700041fda2f51f9c647f31c1-000010",
+    "09080714700041fda2f51f9c647f31c1-000002",
+    "09080714700041fda2f51f9c647f31c1-000020",
+    "09080714700041fda2f51f9c647f31c1-000009",
+    "09080714700041fda2f51f9c647f31c1-000007",
+    "09080714700041fda2f51f9c647f31c1-000012",
+    "09080714700041fda2f51f9c647f31c1-000011"
+  ],
+  "validation_ids": [
+    "09080714700041fda2f51f9c647f31c1-000003",
+    "09080714700041fda2f51f9c647f31c1-000015",
+    "09080714700041fda2f51f9c647f31c1-000019",
+    "09080714700041fda2f51f9c647f31c1-000013",
+    "09080714700041fda2f51f9c647f31c1-000006"
+  ],
+  "input_sha256": "6c00fa6adbafdcf4a3ed09117ed9f9043f314c4253336becbfa3628c330b16f1",
+  "source_revision": "bd27b81063a424368d737e353c0a8e451efb3fd0",
+  "recorded_at": "2026-11-30T01:25:46.903190+00:00",
+  "scope": "Exploratory reuse of an existing whole-drop validation cohort; seed spread measures initialization variability, not population uncertainty. Position-only input, tanh, Adam 0.02, fixed epochs; no tuning, collection, orders or default promotion.",
+  "runs": [
+    {
+      "method": "baseline",
+      "seed": 7,
+      "model": "data/model-baseline-7.json",
+      "sha256": "39e4c815a4638e0e962bf69b20d1e2004e82972214ca2552f0d938ec6e4e5e94",
+      "fit_seconds": 1.0109804589883424,
+      "predictions": [
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.1,
+          "probability_right": 0.4756244421005249,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.1,
+          "probability_right": 0.3579535186290741,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.1,
+          "probability_right": 0.3570210635662079,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.1,
+          "probability_right": 0.3840199112892151,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.1,
+          "probability_right": 0.4557833969593048,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.2,
+          "probability_right": 0.3075713813304901,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.2,
+          "probability_right": 0.34206560254096985,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.2,
+          "probability_right": 0.34151142835617065,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.2,
+          "probability_right": 0.3568479120731354,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.2,
+          "probability_right": 0.3900189995765686,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.3,
+          "probability_right": 0.18675324320793152,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.3,
+          "probability_right": 0.3584444522857666,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.3,
+          "probability_right": 0.3716907203197479,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.3,
+          "probability_right": 0.2770563066005707,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.3,
+          "probability_right": 0.36348843574523926,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.4,
+          "probability_right": 0.08362316340208054,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.4,
+          "probability_right": 0.4691658318042755,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.4,
+          "probability_right": 0.03498198837041855,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.4,
+          "probability_right": 0.18946093320846558,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.4,
+          "probability_right": 0.3808693289756775,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.5,
+          "probability_right": 0.024302631616592407,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.5,
+          "probability_right": 0.6295900940895081,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.5,
+          "probability_right": 0.1654110550880432,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.5,
+          "probability_right": 0.42929986119270325,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.5,
+          "probability_right": 0.4283110797405243,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.6,
+          "probability_right": 0.03439735248684883,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.6,
+          "probability_right": 0.7480983734130859,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.6,
+          "probability_right": 0.30830660462379456,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.6,
+          "probability_right": 0.537682294845581,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.6,
+          "probability_right": 0.476959228515625,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.7,
+          "probability_right": 0.16543836891651154,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.7,
+          "probability_right": 0.8526052236557007,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.7,
+          "probability_right": 0.08960412442684174,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.7,
+          "probability_right": 0.542568564414978,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.7,
+          "probability_right": 0.5854877233505249,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.8,
+          "probability_right": 0.3492279648780823,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.8,
+          "probability_right": 0.8969113230705261,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.8,
+          "probability_right": 0.10675070434808731,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.8,
+          "probability_right": 0.5791104435920715,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.8,
+          "probability_right": 0.7964845299720764,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.9,
+          "probability_right": 0.14893148839473724,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.9,
+          "probability_right": 0.4854591488838196,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.9,
+          "probability_right": 0.12986846268177032,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.9,
+          "probability_right": 0.6100439429283142,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.9,
+          "probability_right": 0.8891423344612122,
+          "outcome_right": true
+        }
+      ]
+    },
+    {
+      "method": "baseline",
+      "seed": 19,
+      "model": "data/model-baseline-19.json",
+      "sha256": "cb0d2d642f327ac998f8e82f0689a21d3c6e15940c830c5ca68dfbbce8987967",
+      "fit_seconds": 0.09756716701667756,
+      "predictions": [
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.1,
+          "probability_right": 0.3189704120159149,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.1,
+          "probability_right": 0.2998054623603821,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.1,
+          "probability_right": 0.29917049407958984,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.1,
+          "probability_right": 0.3184565603733063,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.1,
+          "probability_right": 0.37564390897750854,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.2,
+          "probability_right": 0.253345251083374,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.2,
+          "probability_right": 0.345940500497818,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.2,
+          "probability_right": 0.3453427851200104,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.2,
+          "probability_right": 0.36239001154899597,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.2,
+          "probability_right": 0.3996788263320923,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.3,
+          "probability_right": 0.1971604973077774,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.3,
+          "probability_right": 0.3761451840400696,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.3,
+          "probability_right": 0.41439515352249146,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.3,
+          "probability_right": 0.3144536316394806,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.3,
+          "probability_right": 0.4238942563533783,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.4,
+          "probability_right": 0.09895902127027512,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.4,
+          "probability_right": 0.4575592577457428,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.4,
+          "probability_right": 0.03735831007361412,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.4,
+          "probability_right": 0.23936091363430023,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.4,
+          "probability_right": 0.4545455873012543,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.5,
+          "probability_right": 0.028779149055480957,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.5,
+          "probability_right": 0.5838912725448608,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.5,
+          "probability_right": 0.21080344915390015,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.5,
+          "probability_right": 0.4915247857570648,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.5,
+          "probability_right": 0.48994895815849304,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.6,
+          "probability_right": 0.04026040807366371,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.6,
+          "probability_right": 0.702154815196991,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.6,
+          "probability_right": 0.3540264666080475,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.6,
+          "probability_right": 0.5695722699165344,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.6,
+          "probability_right": 0.515788733959198,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.7,
+          "probability_right": 0.18200361728668213,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.7,
+          "probability_right": 0.8057169914245605,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.7,
+          "probability_right": 0.09730397909879684,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.7,
+          "probability_right": 0.5554097890853882,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.7,
+          "probability_right": 0.5933047533035278,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.8,
+          "probability_right": 0.35135114192962646,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.8,
+          "probability_right": 0.8614122867584229,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.8,
+          "probability_right": 0.10401987284421921,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.8,
+          "probability_right": 0.5687512755393982,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.8,
+          "probability_right": 0.7707244157791138,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.9,
+          "probability_right": 0.13182592391967773,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.9,
+          "probability_right": 0.4607570767402649,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.9,
+          "probability_right": 0.11368577927350998,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.9,
+          "probability_right": 0.5803817510604858,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.9,
+          "probability_right": 0.8550105690956116,
+          "outcome_right": true
+        }
+      ]
+    },
+    {
+      "method": "baseline",
+      "seed": 43,
+      "model": "data/model-baseline-43.json",
+      "sha256": "9a4b15780c8804a8daf41b4e22b244d9b4813e2fa66a118e095e934523d8de81",
+      "fit_seconds": 0.1250424159807153,
+      "predictions": [
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.1,
+          "probability_right": 0.4968928098678589,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.1,
+          "probability_right": 0.3657186031341553,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.1,
+          "probability_right": 0.364755779504776,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.1,
+          "probability_right": 0.3921716511249542,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.1,
+          "probability_right": 0.46287986636161804,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.2,
+          "probability_right": 0.3132428228855133,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.2,
+          "probability_right": 0.35860058665275574,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.2,
+          "probability_right": 0.3581205904483795,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.2,
+          "probability_right": 0.37123727798461914,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.2,
+          "probability_right": 0.3992098867893219,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.3,
+          "probability_right": 0.18673264980316162,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.3,
+          "probability_right": 0.37674957513809204,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.3,
+          "probability_right": 0.3813888430595398,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.3,
+          "probability_right": 0.2834656536579132,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.3,
+          "probability_right": 0.36881932616233826,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.4,
+          "probability_right": 0.0752914771437645,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.4,
+          "probability_right": 0.48158013820648193,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.4,
+          "probability_right": 0.026641370728611946,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.4,
+          "probability_right": 0.18561936914920807,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.4,
+          "probability_right": 0.37294089794158936,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.5,
+          "probability_right": 0.017155775800347328,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.5,
+          "probability_right": 0.632408618927002,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.5,
+          "probability_right": 0.1530112326145172,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.5,
+          "probability_right": 0.4091434180736542,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.5,
+          "probability_right": 0.40749797224998474,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.6,
+          "probability_right": 0.02502903901040554,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.6,
+          "probability_right": 0.7451157569885254,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.6,
+          "probability_right": 0.28666794300079346,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.6,
+          "probability_right": 0.5116147994995117,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.6,
+          "probability_right": 0.450135201215744,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.7,
+          "probability_right": 0.15211689472198486,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.7,
+          "probability_right": 0.8538591861724854,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.7,
+          "probability_right": 0.07644113898277283,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.7,
+          "probability_right": 0.5237500667572021,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.7,
+          "probability_right": 0.5669575929641724,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.8,
+          "probability_right": 0.35891881585121155,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.8,
+          "probability_right": 0.8992461562156677,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.8,
+          "probability_right": 0.09932570159435272,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.8,
+          "probability_right": 0.5877575278282166,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.8,
+          "probability_right": 0.7943854331970215,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.9,
+          "probability_right": 0.15856346487998962,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.9,
+          "probability_right": 0.5334784984588623,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.9,
+          "probability_right": 0.13635362684726715,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.9,
+          "probability_right": 0.6530503630638123,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.9,
+          "probability_right": 0.8943531513214111,
+          "outcome_right": true
+        }
+      ]
+    },
+    {
+      "method": "cascade",
+      "seed": 7,
+      "model": "data/model-cascade-7.json",
+      "sha256": "29d9686d0a1a814b898935aeabe387a8cd02030823e48ceb214c2fd42c16e545",
+      "fit_seconds": 0.13040762499440461,
+      "predictions": [
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.1,
+          "probability_right": 0.5398306250572205,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.1,
+          "probability_right": 0.4019666314125061,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.1,
+          "probability_right": 0.4019666314125061,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.1,
+          "probability_right": 0.40196651220321655,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.1,
+          "probability_right": 0.40197882056236267,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.2,
+          "probability_right": 0.5401642918586731,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.2,
+          "probability_right": 0.40196725726127625,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.2,
+          "probability_right": 0.401967316865921,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.2,
+          "probability_right": 0.4019660949707031,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.2,
+          "probability_right": 0.40196558833122253,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.3,
+          "probability_right": 0.35718345642089844,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.3,
+          "probability_right": 0.4029465913772583,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.3,
+          "probability_right": 0.40196922421455383,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.3,
+          "probability_right": 0.03839035704731941,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.3,
+          "probability_right": 0.40196552872657776,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.4,
+          "probability_right": 0.025207877159118652,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.4,
+          "probability_right": 0.8698475360870361,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.4,
+          "probability_right": 0.025048770010471344,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.4,
+          "probability_right": 0.025275345891714096,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.4,
+          "probability_right": 0.40196308493614197,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.5,
+          "probability_right": 0.0251298975199461,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.5,
+          "probability_right": 0.9256986379623413,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.5,
+          "probability_right": 0.025251829996705055,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.5,
+          "probability_right": 0.4019537568092346,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.5,
+          "probability_right": 0.40195369720458984,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.6,
+          "probability_right": 0.025156080722808838,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.6,
+          "probability_right": 0.9283776879310608,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.6,
+          "probability_right": 0.4014730453491211,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.6,
+          "probability_right": 0.4021516740322113,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.6,
+          "probability_right": 0.40193772315979004,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.7,
+          "probability_right": 0.025039276108145714,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.7,
+          "probability_right": 0.9290266633033752,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.7,
+          "probability_right": 0.025139521807432175,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.7,
+          "probability_right": 0.40191611647605896,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.7,
+          "probability_right": 0.40294867753982544,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.8,
+          "probability_right": 0.6987267136573792,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.8,
+          "probability_right": 0.9291517734527588,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.8,
+          "probability_right": 0.025112120434641838,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.8,
+          "probability_right": 0.40191560983657837,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.8,
+          "probability_right": 0.9278637170791626,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.9,
+          "probability_right": 0.025035114958882332,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.9,
+          "probability_right": 0.45348626375198364,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.9,
+          "probability_right": 0.025077344849705696,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.9,
+          "probability_right": 0.4021817147731781,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.9,
+          "probability_right": 0.9290503263473511,
+          "outcome_right": true
+        }
+      ]
+    },
+    {
+      "method": "cascade",
+      "seed": 19,
+      "model": "data/model-cascade-19.json",
+      "sha256": "a5fafd587ffaf9c95dddc94fe8ee786b3f1ee6f0ed53469b84509cff10006398",
+      "fit_seconds": 0.1289088330231607,
+      "predictions": [
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.1,
+          "probability_right": 0.09991154074668884,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.1,
+          "probability_right": 0.446817547082901,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.1,
+          "probability_right": 0.446817547082901,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.1,
+          "probability_right": 0.4468174874782562,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.1,
+          "probability_right": 0.4468172490596771,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.2,
+          "probability_right": 0.09991158545017242,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.2,
+          "probability_right": 0.446817547082901,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.2,
+          "probability_right": 0.446817547082901,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.2,
+          "probability_right": 0.446817547082901,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.2,
+          "probability_right": 0.44681739807128906,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.3,
+          "probability_right": 0.09991162270307541,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.3,
+          "probability_right": 0.4468178451061249,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.3,
+          "probability_right": 0.4468176066875458,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.3,
+          "probability_right": 0.100257508456707,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.3,
+          "probability_right": 0.44681745767593384,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.4,
+          "probability_right": 0.09991154074668884,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.4,
+          "probability_right": 0.44710513949394226,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.4,
+          "probability_right": 0.09991151839494705,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.4,
+          "probability_right": 0.09995554387569427,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.4,
+          "probability_right": 0.446817547082901,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.5,
+          "probability_right": 0.09991151839494705,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.5,
+          "probability_right": 0.9229169487953186,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.5,
+          "probability_right": 0.10003289580345154,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.5,
+          "probability_right": 0.4468177258968353,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.5,
+          "probability_right": 0.4468177258968353,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.6,
+          "probability_right": 0.09991154074668884,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.6,
+          "probability_right": 0.9229495525360107,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.6,
+          "probability_right": 0.4468145966529846,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.6,
+          "probability_right": 0.44681888818740845,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.6,
+          "probability_right": 0.446818083524704,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.7,
+          "probability_right": 0.10093432664871216,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.7,
+          "probability_right": 0.9229509830474854,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.7,
+          "probability_right": 0.09991393983364105,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.7,
+          "probability_right": 0.44681936502456665,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.7,
+          "probability_right": 0.4468206763267517,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.8,
+          "probability_right": 0.44681382179260254,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.8,
+          "probability_right": 0.9229511618614197,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.8,
+          "probability_right": 0.09992571920156479,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.8,
+          "probability_right": 0.4468216001987457,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.8,
+          "probability_right": 0.922943651676178,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.9,
+          "probability_right": 0.10026172548532486,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.9,
+          "probability_right": 0.4468197226524353,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.9,
+          "probability_right": 0.1000078096985817,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.9,
+          "probability_right": 0.4468267858028412,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.9,
+          "probability_right": 0.9229510426521301,
+          "outcome_right": true
+        }
+      ]
+    },
+    {
+      "method": "cascade",
+      "seed": 43,
+      "model": "data/model-cascade-43.json",
+      "sha256": "c2798c072b4bfc23215ffa82006dac7005731257009b0ccd33a33653885d7364",
+      "fit_seconds": 0.12850966700352728,
+      "predictions": [
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.1,
+          "probability_right": 0.10000070929527283,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.1,
+          "probability_right": 0.5499988794326782,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.1,
+          "probability_right": 0.5499988794326782,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.1,
+          "probability_right": 0.549998939037323,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.1,
+          "probability_right": 0.5499992966651917,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.2,
+          "probability_right": 0.1000002920627594,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.2,
+          "probability_right": 0.5499988794326782,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.2,
+          "probability_right": 0.5499988794326782,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.2,
+          "probability_right": 0.5499989986419678,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.2,
+          "probability_right": 0.5499994158744812,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.3,
+          "probability_right": 0.09999994933605194,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.3,
+          "probability_right": 0.5499986410140991,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.3,
+          "probability_right": 0.549998939037323,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.3,
+          "probability_right": 0.10001512616872787,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.3,
+          "probability_right": 0.5499995350837708,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.4,
+          "probability_right": 0.10000059753656387,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.4,
+          "probability_right": 0.5499985218048096,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.4,
+          "probability_right": 0.10000225156545639,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.4,
+          "probability_right": 0.10000035911798477,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.4,
+          "probability_right": 0.5499995350837708,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.5,
+          "probability_right": 0.10000168532133102,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.5,
+          "probability_right": 0.5499984622001648,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.5,
+          "probability_right": 0.10000362247228622,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.5,
+          "probability_right": 0.5499995350837708,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.5,
+          "probability_right": 0.5499995350837708,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.6,
+          "probability_right": 0.10000055283308029,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.6,
+          "probability_right": 0.5499985218048096,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.6,
+          "probability_right": 0.5499998927116394,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.6,
+          "probability_right": 0.5499993562698364,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.6,
+          "probability_right": 0.5499997138977051,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.7,
+          "probability_right": 0.10015599429607391,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.7,
+          "probability_right": 0.5499985218048096,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.7,
+          "probability_right": 0.09999950230121613,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.7,
+          "probability_right": 0.5499998331069946,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.7,
+          "probability_right": 0.5499995946884155,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.8,
+          "probability_right": 0.5499998331069946,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.8,
+          "probability_right": 0.5499986410140991,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.8,
+          "probability_right": 0.09999988228082657,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.8,
+          "probability_right": 0.5500002503395081,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.8,
+          "probability_right": 0.5499989986419678,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.9,
+          "probability_right": 0.10003122687339783,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.9,
+          "probability_right": 0.5500016212463379,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.9,
+          "probability_right": 0.10000429302453995,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.9,
+          "probability_right": 0.5500006675720215,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.9,
+          "probability_right": 0.5499988794326782,
+          "outcome_right": true
+        }
+      ]
+    },
+    {
+      "method": "same-depth",
+      "seed": 7,
+      "model": "data/model-same-depth-7.json",
+      "sha256": "293c2b5530465b68eefcce6697039b5faedeef8b045886dbc4ba9e864eda7816",
+      "fit_seconds": 0.13487150002038106,
+      "predictions": [
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.1,
+          "probability_right": 0.9920564293861389,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.1,
+          "probability_right": 0.14136070013046265,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.1,
+          "probability_right": 0.12100278586149216,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.1,
+          "probability_right": 0.9588565230369568,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.1,
+          "probability_right": 0.00706715090200305,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.2,
+          "probability_right": 0.004344693850725889,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.2,
+          "probability_right": 0.010620050132274628,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.2,
+          "probability_right": 0.010591129772365093,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.2,
+          "probability_right": 0.019039509817957878,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.2,
+          "probability_right": 0.9942336678504944,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.3,
+          "probability_right": 0.0007769142393954098,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.3,
+          "probability_right": 0.4285041391849518,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.3,
+          "probability_right": 0.10983258485794067,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.3,
+          "probability_right": 0.0023046163842082024,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.3,
+          "probability_right": 0.9882416129112244,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.4,
+          "probability_right": 2.7411006158217788e-05,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.4,
+          "probability_right": 0.045694559812545776,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.4,
+          "probability_right": 0.00024301867233589292,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.4,
+          "probability_right": 0.0005167569615878165,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.4,
+          "probability_right": 0.6756731867790222,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.5,
+          "probability_right": 6.922190368641168e-05,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.5,
+          "probability_right": 0.8936681151390076,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.5,
+          "probability_right": 0.0001563646219437942,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.5,
+          "probability_right": 0.7715620994567871,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.5,
+          "probability_right": 0.7759969830513,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.6,
+          "probability_right": 0.00011088247265433893,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.6,
+          "probability_right": 0.8868155479431152,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.6,
+          "probability_right": 0.7125937342643738,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.6,
+          "probability_right": 0.07689562439918518,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.6,
+          "probability_right": 0.014667892828583717,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.7,
+          "probability_right": 0.07418041676282883,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.7,
+          "probability_right": 0.966597855091095,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.7,
+          "probability_right": 0.0003187021648045629,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.7,
+          "probability_right": 0.003095347434282303,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.7,
+          "probability_right": 0.0029031771700829268,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.8,
+          "probability_right": 0.39717161655426025,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.8,
+          "probability_right": 0.9959599375724792,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.8,
+          "probability_right": 0.001155590871348977,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.8,
+          "probability_right": 0.018507659435272217,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.8,
+          "probability_right": 0.9911026954650879,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.9,
+          "probability_right": 0.007390095852315426,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.9,
+          "probability_right": 0.9908746480941772,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.9,
+          "probability_right": 0.00589764304459095,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.9,
+          "probability_right": 0.9959205389022827,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.9,
+          "probability_right": 0.9976809024810791,
+          "outcome_right": true
+        }
+      ]
+    },
+    {
+      "method": "same-depth",
+      "seed": 19,
+      "model": "data/model-same-depth-19.json",
+      "sha256": "a51cabc3ab13682ba208d56ff44bd21c589edd6b1159776695b8eaacf4b5211b",
+      "fit_seconds": 0.1710099580232054,
+      "predictions": [
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.1,
+          "probability_right": 0.7669817209243774,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.1,
+          "probability_right": 0.27590689063072205,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.1,
+          "probability_right": 0.2745794355869293,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.1,
+          "probability_right": 0.4293420612812042,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.1,
+          "probability_right": 0.08728940784931183,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.2,
+          "probability_right": 0.5570606589317322,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.2,
+          "probability_right": 0.25820744037628174,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.2,
+          "probability_right": 0.259196400642395,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.2,
+          "probability_right": 0.20218545198440552,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.2,
+          "probability_right": 0.824220597743988,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.3,
+          "probability_right": 0.010336173698306084,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.3,
+          "probability_right": 0.29824328422546387,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.3,
+          "probability_right": 0.2449301779270172,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.3,
+          "probability_right": 0.08356911689043045,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.3,
+          "probability_right": 0.9386526346206665,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.4,
+          "probability_right": 0.0036770340520888567,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.4,
+          "probability_right": 0.03427869826555252,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.4,
+          "probability_right": 0.004916488192975521,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.4,
+          "probability_right": 0.07905269414186478,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.4,
+          "probability_right": 0.48448070883750916,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.5,
+          "probability_right": 0.0031541353091597557,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.5,
+          "probability_right": 0.40996214747428894,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.5,
+          "probability_right": 0.03945201635360718,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.5,
+          "probability_right": 0.1540144830942154,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.5,
+          "probability_right": 0.12010660022497177,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.6,
+          "probability_right": 0.003740475745871663,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.6,
+          "probability_right": 0.8333556652069092,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.6,
+          "probability_right": 0.25468796491622925,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.6,
+          "probability_right": 0.41179409623146057,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.6,
+          "probability_right": 0.09692198783159256,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.7,
+          "probability_right": 0.056699614971876144,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.7,
+          "probability_right": 0.8499884009361267,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.7,
+          "probability_right": 0.036368802189826965,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.7,
+          "probability_right": 0.0971231758594513,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.7,
+          "probability_right": 0.10409144312143326,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.8,
+          "probability_right": 0.645152747631073,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.8,
+          "probability_right": 0.8512169122695923,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.8,
+          "probability_right": 0.039014097303152084,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.8,
+          "probability_right": 0.11863842606544495,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.8,
+          "probability_right": 0.8008702993392944,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.9,
+          "probability_right": 0.1816146820783615,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.9,
+          "probability_right": 0.644878625869751,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.9,
+          "probability_right": 0.08849700540304184,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.9,
+          "probability_right": 0.4761318862438202,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.9,
+          "probability_right": 0.8503014445304871,
+          "outcome_right": true
+        }
+      ]
+    },
+    {
+      "method": "same-depth",
+      "seed": 43,
+      "model": "data/model-same-depth-43.json",
+      "sha256": "25ed13747245d58b77a7b17cb122f82d0e0cf83bc53426572cc8126513b89e9b",
+      "fit_seconds": 0.13676404196303338,
+      "predictions": [
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.1,
+          "probability_right": 0.9911947250366211,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.1,
+          "probability_right": 0.08763043582439423,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.1,
+          "probability_right": 0.07588082551956177,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.1,
+          "probability_right": 0.8862500190734863,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.1,
+          "probability_right": 0.024838939309120178,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.2,
+          "probability_right": 0.004416348412632942,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.2,
+          "probability_right": 0.004757922142744064,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.2,
+          "probability_right": 0.004781190771609545,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.2,
+          "probability_right": 0.0053115724585950375,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.2,
+          "probability_right": 0.9374117255210876,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.3,
+          "probability_right": 0.0011563545558601618,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.3,
+          "probability_right": 0.37847304344177246,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.3,
+          "probability_right": 0.17319023609161377,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.3,
+          "probability_right": 0.02122802846133709,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.3,
+          "probability_right": 0.9721152186393738,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.4,
+          "probability_right": 2.8945978556293994e-05,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.4,
+          "probability_right": 0.2807714641094208,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.4,
+          "probability_right": 3.286540231783874e-05,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.4,
+          "probability_right": 0.0006157156312838197,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.4,
+          "probability_right": 0.7769336700439453,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.5,
+          "probability_right": 1.2890109246654902e-06,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.5,
+          "probability_right": 0.8312363028526306,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.5,
+          "probability_right": 0.0010303132003173232,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.5,
+          "probability_right": 0.790056049823761,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.5,
+          "probability_right": 0.809116542339325,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.6,
+          "probability_right": 9.657748023528256e-07,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.6,
+          "probability_right": 0.8532578349113464,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.6,
+          "probability_right": 0.6055302619934082,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.6,
+          "probability_right": 0.2560119330883026,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.6,
+          "probability_right": 0.008231510408222675,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.7,
+          "probability_right": 0.003218022407963872,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.7,
+          "probability_right": 0.6171696186065674,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.7,
+          "probability_right": 1.129569113800244e-06,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.7,
+          "probability_right": 0.0018536319257691503,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.7,
+          "probability_right": 0.0017658114666119218,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.8,
+          "probability_right": 0.6626805663108826,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.8,
+          "probability_right": 0.9991031885147095,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.8,
+          "probability_right": 2.9840587103535654e-06,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.8,
+          "probability_right": 0.0024333458859473467,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.8,
+          "probability_right": 0.9985283613204956,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.9,
+          "probability_right": 0.0036465032026171684,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.9,
+          "probability_right": 0.9326325058937073,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.9,
+          "probability_right": 0.0010530720464885235,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.9,
+          "probability_right": 0.9933316111564636,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.9,
+          "probability_right": 0.9990906715393066,
+          "outcome_right": true
+        }
+      ]
+    },
+    {
+      "method": "same-parameters",
+      "seed": 7,
+      "model": "data/model-same-parameters-7.json",
+      "sha256": "dfa90acddd425042072cf7485138aaa759baf59a0b9e79101cdcbe28789655b8",
+      "fit_seconds": 0.11248237499967217,
+      "predictions": [
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.1,
+          "probability_right": 0.23693625628948212,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.1,
+          "probability_right": 0.31180381774902344,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.1,
+          "probability_right": 0.31168031692504883,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.1,
+          "probability_right": 0.31488582491874695,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.1,
+          "probability_right": 0.3191428482532501,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.2,
+          "probability_right": 0.2221573442220688,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.2,
+          "probability_right": 0.36270570755004883,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.2,
+          "probability_right": 0.3626859486103058,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.2,
+          "probability_right": 0.36276617646217346,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.2,
+          "probability_right": 0.3564029335975647,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.3,
+          "probability_right": 0.20749032497406006,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.3,
+          "probability_right": 0.43029314279556274,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.3,
+          "probability_right": 0.42090481519699097,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.3,
+          "probability_right": 0.2954775094985962,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.3,
+          "probability_right": 0.40154218673706055,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.4,
+          "probability_right": 0.14515972137451172,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.4,
+          "probability_right": 0.5161468982696533,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.4,
+          "probability_right": 0.08724581450223923,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.4,
+          "probability_right": 0.2640136182308197,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.4,
+          "probability_right": 0.45664486289024353,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.5,
+          "probability_right": 0.07956293225288391,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.5,
+          "probability_right": 0.6128716468811035,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.5,
+          "probability_right": 0.2537950277328491,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.5,
+          "probability_right": 0.5083538889884949,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.5,
+          "probability_right": 0.5082244277000427,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.6,
+          "probability_right": 0.09526529908180237,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.6,
+          "probability_right": 0.6943700313568115,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.6,
+          "probability_right": 0.3911745250225067,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.6,
+          "probability_right": 0.5870823264122009,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.6,
+          "probability_right": 0.5426931381225586,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.7,
+          "probability_right": 0.22102782130241394,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.7,
+          "probability_right": 0.7774062156677246,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.7,
+          "probability_right": 0.1497153639793396,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.7,
+          "probability_right": 0.5721675157546997,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.7,
+          "probability_right": 0.6070654392242432,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.8,
+          "probability_right": 0.3415161669254303,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.8,
+          "probability_right": 0.8301849365234375,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.8,
+          "probability_right": 0.1503375768661499,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.8,
+          "probability_right": 0.5501954555511475,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.8,
+          "probability_right": 0.7569817304611206,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.9,
+          "probability_right": 0.16489458084106445,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.9,
+          "probability_right": 0.39676859974861145,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.9,
+          "probability_right": 0.1529482901096344,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.9,
+          "probability_right": 0.51079261302948,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.9,
+          "probability_right": 0.8315236568450928,
+          "outcome_right": true
+        }
+      ]
+    },
+    {
+      "method": "same-parameters",
+      "seed": 19,
+      "model": "data/model-same-parameters-19.json",
+      "sha256": "b8d3cfeea9981241d1403efc35921805f89ad24275e6acceb10cb985473dfc8d",
+      "fit_seconds": 0.1383742910111323,
+      "predictions": [
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.1,
+          "probability_right": 0.2273302972316742,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.1,
+          "probability_right": 0.32700008153915405,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.1,
+          "probability_right": 0.3268485367298126,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.1,
+          "probability_right": 0.3307735323905945,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.1,
+          "probability_right": 0.3358590602874756,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.2,
+          "probability_right": 0.20955325663089752,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.2,
+          "probability_right": 0.37320056557655334,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.2,
+          "probability_right": 0.3731541335582733,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.2,
+          "probability_right": 0.37392520904541016,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.2,
+          "probability_right": 0.3685476779937744,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.3,
+          "probability_right": 0.19236305356025696,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.3,
+          "probability_right": 0.43264949321746826,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.3,
+          "probability_right": 0.42668768763542175,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.3,
+          "probability_right": 0.2964353859424591,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.3,
+          "probability_right": 0.40901923179626465,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.4,
+          "probability_right": 0.1195429190993309,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.4,
+          "probability_right": 0.5105063319206238,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.4,
+          "probability_right": 0.05562464892864227,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.4,
+          "probability_right": 0.2590426802635193,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.4,
+          "probability_right": 0.46012112498283386,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.5,
+          "probability_right": 0.04904833063483238,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.5,
+          "probability_right": 0.6016765236854553,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.5,
+          "probability_right": 0.24795721471309662,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.5,
+          "probability_right": 0.509755551815033,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.5,
+          "probability_right": 0.5098044276237488,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.6,
+          "probability_right": 0.06496192514896393,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.6,
+          "probability_right": 0.6808831095695496,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.6,
+          "probability_right": 0.3996904790401459,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.6,
+          "probability_right": 0.5863825082778931,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.6,
+          "probability_right": 0.5462080836296082,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.7,
+          "probability_right": 0.21186304092407227,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.7,
+          "probability_right": 0.7624813914299011,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.7,
+          "probability_right": 0.12541377544403076,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.7,
+          "probability_right": 0.5804778933525085,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.7,
+          "probability_right": 0.6121734380722046,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.8,
+          "probability_right": 0.3558402359485626,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.8,
+          "probability_right": 0.817010760307312,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.8,
+          "probability_right": 0.12280759960412979,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.8,
+          "probability_right": 0.5712697505950928,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.8,
+          "probability_right": 0.7521535754203796,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.9,
+          "probability_right": 0.13469311594963074,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.9,
+          "probability_right": 0.42287495732307434,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.9,
+          "probability_right": 0.11958152800798416,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.9,
+          "probability_right": 0.5438411235809326,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.9,
+          "probability_right": 0.8253089785575867,
+          "outcome_right": true
+        }
+      ]
+    },
+    {
+      "method": "same-parameters",
+      "seed": 43,
+      "model": "data/model-same-parameters-43.json",
+      "sha256": "21152c06eabda57ba294ff3af656557931205253724e04023635313b6e87cc6b",
+      "fit_seconds": 0.11244933301350102,
+      "predictions": [
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.1,
+          "probability_right": 0.20574304461479187,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.1,
+          "probability_right": 0.30508333444595337,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.1,
+          "probability_right": 0.304821252822876,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.1,
+          "probability_right": 0.3116266131401062,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.1,
+          "probability_right": 0.32121390104293823,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.2,
+          "probability_right": 0.20274314284324646,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.2,
+          "probability_right": 0.3709636926651001,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.2,
+          "probability_right": 0.37078535556793213,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.2,
+          "probability_right": 0.37493184208869934,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.2,
+          "probability_right": 0.3742438554763794,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.3,
+          "probability_right": 0.1964830905199051,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.3,
+          "probability_right": 0.4316284656524658,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.3,
+          "probability_right": 0.4427025318145752,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.3,
+          "probability_right": 0.30379968881607056,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.3,
+          "probability_right": 0.43052834272384644,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.4,
+          "probability_right": 0.13177458941936493,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.4,
+          "probability_right": 0.5030836462974548,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.4,
+          "probability_right": 0.06916024535894394,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.4,
+          "probability_right": 0.2705717384815216,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.4,
+          "probability_right": 0.49156811833381653,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.5,
+          "probability_right": 0.06372086703777313,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.5,
+          "probability_right": 0.5968334674835205,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.5,
+          "probability_right": 0.2602713704109192,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.5,
+          "probability_right": 0.5435214042663574,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.5,
+          "probability_right": 0.5433676838874817,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.6,
+          "probability_right": 0.08039606362581253,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.6,
+          "probability_right": 0.6855483055114746,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.6,
+          "probability_right": 0.41326409578323364,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.6,
+          "probability_right": 0.6172949075698853,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.6,
+          "probability_right": 0.5741737484931946,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.7,
+          "probability_right": 0.2164101004600525,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.7,
+          "probability_right": 0.7659804224967957,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.7,
+          "probability_right": 0.13660411536693573,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.7,
+          "probability_right": 0.5974488258361816,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.7,
+          "probability_right": 0.6318860054016113,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.8,
+          "probability_right": 0.3422665596008301,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.8,
+          "probability_right": 0.8244140148162842,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.8,
+          "probability_right": 0.1306551843881607,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.8,
+          "probability_right": 0.5655707716941833,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.8,
+          "probability_right": 0.7680525183677673,
+          "outcome_right": true
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000003",
+          "depth": 0.9,
+          "probability_right": 0.1369108110666275,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000015",
+          "depth": 0.9,
+          "probability_right": 0.3909798264503479,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000019",
+          "depth": 0.9,
+          "probability_right": 0.12401571869850159,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000013",
+          "depth": 0.9,
+          "probability_right": 0.5136783719062805,
+          "outcome_right": false
+        },
+        {
+          "round_id": "09080714700041fda2f51f9c647f31c1-000006",
+          "depth": 0.9,
+          "probability_right": 0.8338043689727783,
+          "outcome_right": true
+        }
+      ]
+    }
+  ]
+}

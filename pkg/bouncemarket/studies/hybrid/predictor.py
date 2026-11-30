@@ -46,6 +46,7 @@ class HybridArtifact:
         fingerprint_contract (str): Exact motion-fingerprint contract version.
         source_revision (str): Frozen implementation revision.
         confirmation (str): Actual fresh-confirmation status; retained-data selection alone does not qualify a new default.
+        support_pseudocount (float): Neutral regularization strength for a small surviving quadrature, not physical probability mass.
     """
 
     kind: Literal["hybrid-contact-v1"]
@@ -59,6 +60,7 @@ class HybridArtifact:
     fingerprint_contract: str
     source_revision: str
     confirmation: str = "Fresh independent confirmation pending; exploratory retained-data selection"
+    support_pseudocount: float = 0.0
 
     def __attrs_post_init__(self) -> None:
         """
@@ -91,6 +93,8 @@ class HybridArtifact:
             or any(character not in "0123456789abcdef" for character in self.source_revision)
             or not self.confirmation
             or len(self.confirmation) > 240
+            or not math.isfinite(self.support_pseudocount)
+            or not 0 <= self.support_pseudocount <= 1024
         ):
             raise ValueError("Hybrid artifacts require bounded inference, calibration and exact development/source bindings")
 
@@ -221,7 +225,14 @@ class HybridPredictor:
             probability = None
             reason = "Native forecast exceeded the fixed compute allowance; abstaining"
         else:
-            probability = 0.5 + scale * (probability - 0.5)
+            # A small surviving finite quadrature does not establish a precise probability. This explicit calibration heuristic
+            # shrinks its point estimate without describing deterministic state samples as independent posterior observations.
+            support_scale = (
+                forecast.compatible / (forecast.compatible + self.artifact.support_pseudocount)
+                if self.artifact.support_pseudocount
+                else 1.0
+            )
+            probability = 0.5 + scale * support_scale * (probability - 0.5)
         # Calibration can move the issued midpoint; it cannot erase unfinished physical support or create a narrow betting guarantee.
         lower = min(forecast.lower, probability) if forecast.lower is not None and probability is not None else forecast.lower
         upper = max(forecast.upper, probability) if forecast.upper is not None and probability is not None else forecast.upper

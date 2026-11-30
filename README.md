@@ -1,6 +1,6 @@
 # Bounce Market Prediction
 
-[![Combined statement and branch coverage (development container): 89.45%](https://img.shields.io/badge/local%20coverage-89.45%25-2F6B2E?labelColor=241A15)](docs/verification.md)
+[![Combined statement and branch coverage (macOS host): 88.41%](https://img.shields.io/badge/local%20coverage-88.41%25-2F6B2E?labelColor=241A15)](docs/verification.md)
 
 My independent CLI and CPU modeling studies for the [Bounce Market points game](https://bouncemarket.minhanhday.com/).
 Inspect the board, collect public game events, choose individual orders interactively, and run reproducible CPU experiments.
@@ -108,8 +108,19 @@ docker run --rm -e BOUNCEMARKET_PLAYER_ID ghcr.io/emmeowzing/bouncemarket-dev:ed
 Orders use game points at the server's execution price. Failed or uncertain orders are never retried automatically.
 
 `live-test` and `auto-bet` load the [portable selected CPU weights](pkg/bouncemarket/assets/default-model.json) by default;
-pass `--model` to select another safe JSON export. `live-test` records forecasts only. `auto-bet` explicitly spends game points,
-requires both `--max-orders` and `--max-points`, attempts at most one share per drop and reserves a full point per attempt.
+the default is a position-only 2-32-16-8-2-1 tanh classifier. See the [auto-bet architecture and frame decision trees](docs/auto-bet.md)
+for the model inputs, purchase gates, settlement outcomes, and explicit contact-model alternatives.
+Pass `--model` to select another safe JSON export. `live-test` records forecasts only. `auto-bet` explicitly spends game points,
+requires both `--max-shares` and `--max-points`, defaults to one share per drop and reserves a full point per attempt.
+Configure repeat purchases, spacing, minimum point cost (`--min-bet-points`), quoted-price ceilings and probability/edge thresholds through the linked guide.
+Add `--dry-run` to simulate purchases and report hypothetical outcomes at observed quotes without placing orders.
+Live sessions report starting/current points, cash change, share win rate and average gains/losses from reconciled execution charges.
+Add `--plots --plot-interval 10` for refreshed accuracy, balance and betting PNGs under the session's `plots/` directory.
+For [learning during play](docs/research.md#live-learning-during-betting), keep `--device cpu` and add `--live-learn --training-device mps`
+on a Mac, or `--training-device cuda` with the CUDA environment. Settled rounds train in a separate process; improving fixed-validation
+weights are adopted between drops. Each learning run uses a fresh random account with encrypted recovery inputs.
+Add `--reuse-player` to retain the selected account. Each fit continues from the adopted weights with fresh optimizer state;
+reuse `OUTPUT/learning/incumbent.json` through `--model` to continue those weights in a later run, keeping its sibling inputs.
 See [staged learning and bounded automation](docs/research.md#staged-live-learning-and-portable-defaults) for the complete commands.
 
 Collect 100 independent drops, with optional plots rendered after collection:
@@ -167,6 +178,11 @@ see [manual research CI](docs/research-ci.md). Collection, fitting, offline rend
 
 ## Train and use a model
 
+![Cascade network weights changing during training over 100 recorded drops](https://raw.githubusercontent.com/lavenvale/bouncemarket/611bfc12396583bcc4c077767ecc6eb41bcf3ffc/studies/cascade-weights/cascade-weights.gif)
+
+A research copy of the winning cascade learning the 100 recorded drops. See the [weight-training study](studies/cascade-weights/README.md)
+for the complete parameter history and replay protocol.
+
 Use one form of each step. Train on complete captured drops and evaluate the saved model's unseen partition:
 
 ```bash
@@ -194,11 +210,11 @@ For intentional point-spending automation, each invocation separately authorizes
 
 ```bash
 poetry run bouncemarket auto-bet --base-url https://bouncemarket.minhanhday.com \
-  --model captures/model.json --max-orders 2 --max-points 2 --rounds 3 --seconds 180 --output captures/orders
+  --model captures/model.json --max-shares 2 --max-points 2 --rounds 3 --seconds 180 --output captures/orders
 
 docker compose -f services/cli-compose.yaml --profile production run --rm --user "$(id -u):$(id -g)" cli \
   auto-bet --base-url https://bouncemarket.minhanhday.com \
-  --model captures/model.json --max-orders 2 --max-points 2 --rounds 3 --seconds 180 --output captures/orders
+  --model captures/model.json --max-shares 2 --max-points 2 --rounds 3 --seconds 180 --output captures/orders
 ```
 
 Keep `BOUNCEMARKET_PLAYER_ID` in the secret-manager process environment for collection, live forecasts and orders.
@@ -223,6 +239,19 @@ contact correction. On the reused outer partition, the standalone model's three-
 control's 0.3012. The separate contact NN's local normal-speed MSE was 4,397 versus 4,622 for one scalar correction.
 The [uncertainty guide](docs/uncertainty.md) distinguishes coordinate-rounding sensitivity, held-out calibration frequencies
 and independent-drop sampling intervals across the figures.
+
+The [conservative-edge study](studies/opportunity-edge/README.md) maps recorded prices and calibration support around the
+unchanged basic NN. Its fixed 60/30/27-drop comparison did not qualify the conservative screen: at the primary three-second
+entry only seven later drops had timely open quotes, and its two hypothetical shares returned -0.02 quoted points versus
++0.93 for the matched raw-NN edge rule. Seven plots and calibration-only information priorities remain available with
+[the method and replay commands](docs/opportunity-study.md).
+
+The optional [runtime policy tuner](docs/runtime-tuner.md) initializes a secondary NN from the command's five purchase
+filters and updates them between drops. Its cost function rewards shadow-bankroll growth and penalizes drawdown and
+downside returns. Hard share/point limits stay fixed. The [separate study](studies/runtime-tuner/README.md) compares this NN
+with fixed controls, non-neural search and cash on the same causal quote tapes. On 27 later replay drops, the NN lost
+0.25 stressed quoted points versus 0.50 for fixed controls, with 20.8% maximum settled drawdown. It failed qualification;
+the eight figures and retained decisions document this negative result.
 
 The [physics and contact-network depth study](studies/hybrid-contact/README.md) reuses those 80 real drops with 1-10 hidden layers,
 three seeds, separate fixed-width and exactly matched-capacity tracks, reserved calibration and causal history refinement.
@@ -280,6 +309,9 @@ The package-level environment snapshot is the single owner of application enviro
 Domain functions receive explicit configuration. HTTP clients ignore ambient proxy and credential settings by default,
 use bounded reads, close owned connections, and keep caller-owned clients open.
 See [package responsibilities and protocol details](docs/development.md).
+
+The [model objective reference](docs/model-objectives.md) explains each neural fitting loss, validation criterion and
+purchase-policy objective, with equations, symbol definitions, units and implementation links.
 
 ## Inputs
 
@@ -400,8 +432,11 @@ The NN learns a side probability from observed motion; it does not apply forces 
 Every component is scaled by board width or height. Derivatives use a trailing quadratic fit with
 `--derivative-window 3` by default, configurable from 3 to 121 frames. Feature studies compare windows 3 and 9.
 The static `NETWORK_SETTINGS` map at the top of [network.py](pkg/bouncemarket/learning/network.py) selects hidden-layer widths,
-activation, optimizer and learning rate. Defaults are one 32-unit tanh layer, Adam and `0.02`; the output is a sigmoid side probability.
+activation, optimizer and learning rate. Defaults are four tanh layers of 32, 16, 8 and 2 units, Adam and `0.02`;
+the output is a sigmoid side probability.
 New JSON models retain this network specification. Earlier fixed-32-unit models keep their original architecture when loaded.
+The [classifier shape studies](docs/architecture-studies.md) compare decreasing widths and a twelve-layer pin-row shape on one
+fixed cohort, with shared seeds and depth/parameter controls.
 Training uses five prefixes near 10%, 25%, 50%, 75%, and 90% of each development round's recorded duration.
 Whole-round validation reserves `max(1, round_count // 4)` rounds before prefixes are built.
 `--required-training-id` retains selected historical development examples in training; later live test rounds stay separate.

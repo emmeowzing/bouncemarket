@@ -143,5 +143,5 @@ def test_refresh_freezes_real_models_before_one_shared_live_sample(tmp_path: Pat
     render_saved_studies(output, (development, output / "history", output / "live/rounds"), restored)
     assert (restored / "historical/trajectory.png").exists()
     assert (restored / "historical/data/study.json").exists()
-    assert (restored / "nn-position/accuracy-depth.png").exists()
+    assert (restored / "features/position-accuracy-depth.png").exists()
     assert not list(restored.glob("*.png"))

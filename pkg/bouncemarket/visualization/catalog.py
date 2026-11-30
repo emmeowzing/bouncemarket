@@ -103,33 +103,6 @@ _ENTRIES = (
         120,
     ),
     StudyEntry(
-        "nn-position",
-        "Predict from position alone",
-        "How much outcome information is present in the current position?",
-        "3. Learn to predict outcomes",
-        130,
-    ),
-    StudyEntry(
-        "nn-velocity-3", "Add recent velocity", "Does a short motion history help the position model?", "3. Learn to predict outcomes", 140
-    ),
-    StudyEntry(
-        "nn-velocity-9", "Use a longer velocity history", "Does extending the velocity window help?", "3. Learn to predict outcomes", 150
-    ),
-    StudyEntry(
-        "nn-acceleration-3",
-        "Add recent acceleration",
-        "Does a short acceleration estimate add useful information?",
-        "3. Learn to predict outcomes",
-        160,
-    ),
-    StudyEntry(
-        "nn-acceleration-9",
-        "Use a longer acceleration history",
-        "Does a longer acceleration window change outcome forecasts?",
-        "3. Learn to predict outcomes",
-        170,
-    ),
-    StudyEntry(
         "features",
         "Compare motion inputs fairly",
         "Which causal inputs help when whole-drop partitions are held fixed?",
@@ -179,6 +152,20 @@ _ENTRIES = (
         225,
     ),
     StudyEntry(
+        "opportunity-edge",
+        "Map prices, uncertainty and betting opportunity",
+        "Where is the basic NN's quoted edge supported by independent calibration evidence?",
+        "4. Evaluate forecasts before decisions",
+        226,
+    ),
+    StudyEntry(
+        "runtime-tuner",
+        "Tune purchase controls from runtime starting points",
+        "Does a secondary NN improve whole-bankroll growth after drawdown and downside penalties?",
+        "4. Evaluate forecasts before decisions",
+        227,
+    ),
+    StudyEntry(
         "nn-necessity",
         "Test whether learned contacts help",
         "Does a shared contact correction improve decisions over simple physics?",
@@ -193,7 +180,32 @@ _ENTRIES = (
         250,
     ),
     StudyEntry(
-        "run-summary", "Research run records", "Which source inputs and artifacts belong to the saved run?", "Reference records", 900
+        "cascade-accuracy",
+        "Compare decreasing classifier widths",
+        "Does a 32-16-8-2 classifier change accuracy on the same held-out drops?",
+        "3. Learn to predict outcomes",
+        183,
+    ),
+    StudyEntry(
+        "cascade-confirmation",
+        "Confirm the cascade on fresh drops",
+        "Does the frozen cascade improve probability error without reducing accuracy?",
+        "4. Evaluate forecasts before decisions",
+        215,
+    ),
+    StudyEntry(
+        "cascade-weights",
+        "Watch the cascade learn recorded drops",
+        "How do connection weights and neuron biases change during training?",
+        "3. Learn to predict outcomes",
+        185,
+    ),
+    StudyEntry(
+        "pin-row-accuracy",
+        "Compare a pin-row-shaped classifier",
+        "Does scaling hidden widths with the public pin rows change held-out accuracy?",
+        "3. Learn to predict outcomes",
+        184,
     ),
 )
 _START = "<!-- study-catalog start -->"

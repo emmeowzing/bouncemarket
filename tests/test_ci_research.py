@@ -21,7 +21,7 @@ from bouncemarket.studies.live import operations
 from bouncemarket.trajectories.records import Arrival, Trajectory
 from bouncemarket.trajectories.serialization import save_trajectory
 
-from scripts.ci.research import collect, manifest, resolve, verify_input
+from scripts.ci.research import ResearchConfig, collect, manifest, present, resolve, verify_input
 from tests.support import canonical_round
 
 
@@ -100,7 +100,7 @@ def test_betting_limits_are_required_before_run_state_exists(tmp_path: Path, mon
         None: No game access or run-state write occurs before spend authorization is complete.
     """
     event = json.loads((Path(__file__).parent / "fixtures/events/research/bet.json").read_text())
-    event["inputs"]["max_points"] = ""
+    event["inputs"]["max_points"] = "10000"
     path = tmp_path / "event.json"
     path.write_text(json.dumps(event))
     for name, value in {
@@ -113,6 +113,9 @@ def test_betting_limits_are_required_before_run_state_exists(tmp_path: Path, mon
         "GITHUB_RUN_ATTEMPT": "1",
     }.items():
         monkeypatch.setitem(env, name, value)
+    assert resolve(tmp_path / "valid-state").max_points == 10000
+    event["inputs"]["max_points"] = ""
+    path.write_text(json.dumps(event))
     with pytest.raises(ValueError, match="explicitly supply"):
         resolve(tmp_path / "state")
     assert not (tmp_path / "state").exists()
@@ -133,13 +136,50 @@ def test_canonical_pin_layout_accepts_only_the_reviewed_physical_geometry() -> N
             require_canonical_layout(changed)
 
 
-def test_headless_collection_commits_forecasts_and_defers_all_rendering(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_publication_preserves_authored_guides_and_includes_complete_plot_data_navigation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Prepare a real local publication tree without replacing existing findings or omitting its plotted evidence.
+
+    Args:
+        tmp_path (Path): Isolated synthetic run and destination collection.
+        monkeypatch (pytest.MonkeyPatch): Select the isolated checkout without any provider calls.
+
+    Returns:
+        None: The new guide links the plot and data, all bytes survive and existing authored guidance remains exact.
+    """
+    monkeypatch.chdir(tmp_path)
+    manual = tmp_path / "studies/reviewed"
+    manual.mkdir(parents=True)
+    guide = b"# Actual findings\n\nPreserve this reviewed result.\n"
+    (manual / "README.md").write_bytes(guide)
+    root = tmp_path / "run"
+    (root / "study/data").mkdir(parents=True)
+    (root / "study/outcome.png").write_bytes(b"retained plot bytes")
+    (root / "study/data/result.json").write_bytes(b'{"accuracy":0.5}\n')
+    (root / "result.json").write_text('{"accuracy":0.5}\n')
+    config = ResearchConfig("live", 2, 4, 120, 1, None, None, 0.05, "", "https://game.example", "a" * 40, "example/research", "123-1")
+    result = present(root, config)
+    destination = Path(str(result["study"]))
+    assert (destination / "outcome.png").read_bytes() == b"retained plot bytes"
+    assert (destination / "data/result.json").read_bytes() == b'{"accuracy":0.5}\n'
+    assert "[outcome.png](outcome.png)" in (destination / "README.md").read_text()
+    assert "[Data](data/)" in (destination / "README.md").read_text()
+    assert (manual / "README.md").read_bytes() == guide
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_headless_collection_commits_forecasts_and_defers_all_rendering(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, dry_run: bool
+) -> None:
     """
     Collect two canonical drops with one mocked order, then score/render without any game credential or transport call.
 
     Args:
         tmp_path (Path): Exclusive public study evidence destination.
         monkeypatch (pytest.MonkeyPatch): Deterministic board, observation and order boundaries.
+        dry_run (bool): Whether purchases must remain hypothetical through collection and offline rendering.
 
     Returns:
         None: Collection/render separation, order audit, worst-case budgeting and credential exclusion are verified.
@@ -176,6 +216,7 @@ def test_headless_collection_commits_forecasts_and_defers_all_rendering(tmp_path
         seconds: float,
         on_market: Callable[[Trajectory, int, GameState], None],
         on_round: Callable[[Trajectory], None],
+        on_result: Callable[[Trajectory], None] | None,
     ) -> int:
         """
         Supply source-matched synthetic public updates in actual collector callback order.
@@ -187,6 +228,7 @@ def test_headless_collection_commits_forecasts_and_defers_all_rendering(tmp_path
             seconds (float): Bounded synthetic duration.
             on_market (Callable[[Trajectory, int, GameState], None]): Forecast/order callback before settlement.
             on_round (Callable[[Trajectory], None]): Complete saved settlement callback.
+            on_result (Callable[[Trajectory], None] | None): Optional independent bet-result callback.
 
         Returns:
             int: Complete independently saved examples.
@@ -200,25 +242,41 @@ def test_headless_collection_commits_forecasts_and_defers_all_rendering(tmp_path
             )
             on_market(snapshot, 3, GameState(True, True, MarketPrices(0.4, 0.6), costs=MarketPrices(0.4, 0.6)))
             save_trajectory(trajectory, output / f"round-{trajectory.round_id}.json")
+            if on_result is not None:
+                on_result(trajectory)
             on_round(trajectory)
         return rounds
 
     monkeypatch.setattr(operations, "capture_rounds", capture)
     player = PlayerConfig("https://game.example", "00000000-0000-4000-8000-000000000001")
     output = tmp_path / "study"
-    report = operations.collect_market(player, output, rounds=2, seconds=30, model_path=model_path, max_orders=2, max_points=1)
-    assert report["complete_rounds"] == 2 and calls == ["right"]
+    report = operations.collect_market(
+        player, output, rounds=2, seconds=30, model_path=model_path, max_orders=2, max_points=1, dry_run=dry_run
+    )
+    assert report["complete_rounds"] == 2 and calls == ([] if dry_run else ["right"])
     assert not list(output.rglob("*.png"))
     data = (output / "data/events.jsonl").read_text()
     assert player.player_id not in data
     events = [json.loads(line)["event"] for line in data.splitlines()]
-    assert events[:3] == ["quote_forecast", "order_attempt", "order_accepted"]
+    assert events[:3] == (
+        ["quote_forecast", "hypothetical_order_attempt", "hypothetical_order"]
+        if dry_run
+        else ["quote_forecast", "order_attempt", "order_accepted"]
+    )
+    assert events.count("hypothetical_bet_result" if dry_run else "bet_result") == 1 and events[-1] == "automation_summary"
+    assert report["unsettled_orders"] == 0
+    if dry_run:
+        assert report["orders_enabled"] is False and report["order_attempts"] == report["accepted_orders"] == 0
+        assert isinstance(report["hypothetical"], dict) and report["hypothetical"]["simulated_shares"] == 1
+    else:
+        assert (report["wins"], report["losses"]) in [(0, 1), (1, 0)]
     monkeypatch.delenv("BOUNCEMARKET_PLAYER_ID", raising=False)
     monkeypatch.setattr(geometry, "fetch_board", lambda *args, **kwargs: pytest.fail("Offline rendering contacted the game"))
     monkeypatch.setattr(operations, "capture_rounds", lambda *args, **kwargs: pytest.fail("Offline rendering reconnected"))
     monkeypatch.setattr(automation, "buy_share", lambda *args, **kwargs: pytest.fail("Offline rendering placed an order"))
     rendered = operations.render_market(output)
-    assert rendered["orders_accepted"] == 1 and rendered["net_profit"] is None
+    assert rendered["orders_accepted"] == (0 if dry_run else 1) and rendered["net_profit"] is None
+    assert rendered["hypothetical"] == report["hypothetical"]
     assert list(output.glob("*.png")) and (output / "data/results.json").exists()
 
 

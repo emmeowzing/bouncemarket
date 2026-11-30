@@ -16,7 +16,7 @@ from bouncemarket.learning.datasets import dataset_rounds, split_rounds
 from bouncemarket.learning.evaluation import evaluate_model
 from bouncemarket.learning.fingerprints import MOTION_FINGERPRINT_CONTRACT, motion_fingerprint
 from bouncemarket.learning.inference import predict_probability
-from bouncemarket.learning.network import NETWORK_SETTINGS, NetworkSpec, PathClassifier
+from bouncemarket.learning.network import LEGACY_NETWORK, NETWORK_SETTINGS, NetworkSpec, PathClassifier
 from bouncemarket.learning.training import train_model
 from bouncemarket.physics.parameters import PhysicsParameters
 from bouncemarket.physics.simulation import simulate_dataset
@@ -39,7 +39,7 @@ def test_static_network_map_and_saved_architecture_are_independent(tmp_path: Pat
     """
     rounds = tuple(analytic_round(f"architecture-{index}", x=30 + 20 * index) for index in range(4))
     legacy_path = tmp_path / "legacy.json"
-    train_model(rounds, legacy_path, epochs=1)
+    train_model(rounds, legacy_path, epochs=1, network=LEGACY_NETWORK)
     legacy = json.loads(legacy_path.read_text())
     legacy["version"] = 2
     del legacy["network"]

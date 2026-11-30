@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import sys
 from collections.abc import Callable, Sequence
 
 import httpx
@@ -31,9 +32,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     arguments = parser.parse_args(argv)
 
+    error_handler = RichHandler(console=Console(stderr=True), show_path=False)
+    handlers: list[logging.Handler] = [error_handler]
+    if arguments.progress_stdout:
+        # Bet progress is a flushed stdout feed in terminals and containers; warnings and failures stay on stderr.
+        progress_handler = logging.StreamHandler(sys.stdout)
+        progress_handler.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
+        progress_handler.addFilter(lambda record: record.levelno < logging.WARNING)
+        error_handler.setLevel(logging.WARNING)
+        handlers.append(progress_handler)
     logging.basicConfig(
         level=logging.DEBUG if arguments.debug else logging.INFO,
-        handlers=[RichHandler(console=Console(stderr=True), show_path=False)],
+        handlers=handlers,
         format="%(message)s",
     )
     # HTTP diagnostics can expose URLs or unexpected payloads, even when DEBUG is requested.
@@ -47,7 +57,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         from bouncemarket.cli.lifecycle import cancellation_scope
 
-        with cancellation_scope():
+        with cancellation_scope() as cancellation:
+            arguments.cancellation = cancellation
             status = handler(arguments)
     except KeyboardInterrupt, EOFError:
         logging.info("Cancelled %s command", arguments.command)

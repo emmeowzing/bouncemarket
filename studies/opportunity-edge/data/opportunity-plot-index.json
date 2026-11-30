@@ -1,0 +1,19 @@
+{
+  "report_sha256": "daaa97235f3148ce2b460956b996ce1ca0331c336bc402ab4ccd0ada812770b3",
+  "policy_sha256": "60d8dfe0aca08d916858f372abe949540366e2b743f186b26369278281fedcff",
+  "source_sha256": {
+    "studies/opportunity/rendering.py": "8d05be1a648e3b43f5e7dbab43a4097b3b30a3e17e56226f7f06f1b883ce078c",
+    "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
+    "visualization/board.py": "1efc46621006ca6939cb3ebbf5486b37a4babc47a12439b21585d50de0325f74"
+  },
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "artifacts_sha256": {
+    "prices.png": "5ea0dac1f10a3bc78b4eefb05b0d776b33914d40438879200f3a2d9d1197e1a5",
+    "support.png": "b504ee2eb24219c37bb67f5a58dddd108fccc8b9e3f2e9433e2ce91e851149b5",
+    "opportunity.png": "422a9d7d39350986af30fe13d52575a06b8dcf6bd1ab25ace2725ccc60e20591",
+    "calibration.png": "1d323208ee9d3a1359eb17e51a18fdb8a1b588d3d7a470aceb38ee478d4a651a",
+    "selection.png": "b94b7ace323397b292034641b41fd28d8f4f64bf255e98a2fd716c2797ddca7a",
+    "policies.png": "c23f820fd76cc5bb4eb9cbccfbbf5c8c4870c2a655763f4629ac561f12949d88",
+    "wealth.png": "399d5481808a8db3f54309ba9b5767a4c5ed73d5760c1ed1cc9b9f2b12f7b5b2"
+  }
+}

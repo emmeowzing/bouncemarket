@@ -173,6 +173,9 @@ Safe JSON artifacts contain CPU weights, source digests, exact partition identit
 and held-out accuracy/Brier evidence. No executable pickle is loaded.
 Per-round predictions at several cutoffs provide play-by-play evaluation.
 
+[Neural losses and selection criteria](model-objectives.md) defines cross-entropy fitting, Brier and accuracy evaluation,
+the live adoption gate, and both contact-model losses with complete symbol keys and units.
+
 Repeat `--dataset` for historical, live, or mixed inputs:
 
 ```bash
@@ -485,14 +488,14 @@ Edit the `NETWORK_SETTINGS` dictionary near the top of [network.py](../pkg/bounc
 
 ```python
 NETWORK_SETTINGS: NetworkSettings = {
-    "hidden_layers": (32,),
+    "hidden_layers": (32, 16, 8, 2),
     "activation": "tanh",
     "optimizer": "adam",
     "learning_rate": 0.02,
 }
 ```
 
-`hidden_layers` accepts one through ten widths, each 1-512, within a total 32000-parameter JSON model budget.
+`hidden_layers` accepts one through sixteen widths, each 1-512, within a total 262144-parameter JSON model budget.
 Every tuple entry selects the neurons in that hidden layer: `(64, 32, 16)` means three hidden layers with 64, 32 and 16 neurons.
 The first and last hidden widths are configurable in the same tuple. The input layer has two position, four velocity or six acceleration
 features; the output head has one logit, converted to P(right) for the binary outcome. These endpoints follow the feature and target contracts.
@@ -500,7 +503,8 @@ For velocity inputs, the complete example shape is therefore `(4, 64, 32, 16, 1)
 Activations are `tanh`, `relu`, or `gelu`; optimizers are `adam` or `sgd`. The learning rate must be finite, positive and at most one.
 Changing this map affects newly initialized models, not existing saved weights or frozen online scores.
 New version-three JSON artifacts save the full network contract. Legacy versions one/two explicitly retain their original 32-unit tanh shape.
-Saved models also expose `layer_widths` and `parameter_count`; final JSON bytes must fit the loader's one-MiB budget.
+Saved models also expose `layer_widths` and `parameter_count`; final JSON bytes must fit the loader's eight-MiB budget.
+These finite limits accommodate the twelve-row widening study and the packaged 2-32-16-8-2-1 cascade.
 
 Override one fit without editing the defaults:
 
@@ -590,11 +594,204 @@ Explicit automation can spend the existing player's game points. With `BOUNCEMAR
 ```bash
 poetry run bouncemarket auto-bet \
   --base-url https://bouncemarket.minhanhday.com \
-  --max-orders 2 --max-points 2 --minimum-edge 0.05 \
+  --max-shares 2 --max-points 2 --min-edge 0.05 \
   --rounds 3 --seconds 180 --output build/explicit-orders
 ```
 
 Each attempted one-share order reserves one whole point against the budget, including an unknown response outcome.
-The pinned server's one-share cost is capped below one point; execution quotes can move between observation and the request.
-The command requires actual one-share costs, an open market and a positive model edge, attempts at most one order per drop,
-and never retries a failed or uncertain order. Probabilities and quote edges do not establish profit or calibration.
+The [default auto-bet architecture](auto-bet.md) traces every frame from the packaged position-only NN through purchase filters,
+order acceptance, and settlement, with Mermaid decision trees and the explicit contact-model and live-learning alternatives.
+`--max-points` accepts any finite value of at least 1, with no upper ceiling. `--max-shares` accepts any positive integer and limits
+single-share attempts across the whole invocation. `--max-orders` and `--minimum-edge` remain aliases for `--max-shares` and `--min-edge`.
+
+| Control                 | Default     | Purchase requirement                                                                                                      |
+| ----------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `--dry-run`             | Off         | Simulate buys at observed quotes and follow their outcomes without submitting orders.                                     |
+| `--max-shares`          | Required    | Run-wide limit on single-share attempts, including failed or unknown responses.                                           |
+| `--max-points`          | Required    | Worst-case point reservation; each attempt consumes one full point.                                                       |
+| `--shares-per-round`    | `1`         | Maximum share attempts in each drop. Values above one allow repeated purchases on fresh frames.                           |
+| `--bet-interval`        | `0` seconds | Minimum cooldown after an accepted request finishes, measured with a monotonic clock after inference.                     |
+| `--max-share-price`     | `1` point   | Finite nonnegative quote ceiling without an upper limit; the chosen side's observed cost must be at or below it.          |
+| `--min-bet-points`      | `0` points  | Minimum observed point cost per one-share purchase, no greater than `--max-share-price`; equality qualifies.              |
+| `--min-win-probability` | `0`         | Selected side's modeled win probability must reach this floor. Supplied conditional bounds use the lower win probability. |
+| `--min-edge`            | `0.05`      | Selected side's modeled win probability minus its observed cost must reach this threshold.                                |
+
+Each purchase is one share. The bot rechecks all filters against each fresh frame; it never queues a batch against an old quote.
+It selects the highest-edge side among those meeting every filter, including available observed cash for live orders.
+Live automation waits for its initial numerical account snapshot before placing an order.
+When a conditional interval is supplied, right uses its lower bound
+and left uses one minus its upper bound. A failed or uncertain attempt blocks further purchases in that drop, including when repeat
+purchases were configured. The run also stops as soon as a transport failure propagates.
+
+`--dry-run` watches the same bounded live stream using the existing observer credential, with identical quantity, spacing and
+qualification rules. Its INFO feed labels every purchase and settled result as hypothetical. The final summary and JSONL put paper
+counts under `hypothetical`; real order attempts, accepted orders and real point reservations remain zero. `settled_net_points` sums
+one point for each winning simulated share minus the observed quote cost for every settled simulated share. Pending shares stay
+unsettled and do not contribute to that net figure. This model does not include execution-price changes, market impact or actual
+account effects. The configured point cap supplies the paper budget; actual account cash is reported separately and does not
+constrain hypothetical purchases.
+Pass the same flags shown below with `--dry-run` to explore a policy before placing orders.
+
+For example, these optional controls allow up to five qualifying shares per drop, spaced by at least one second, within a 100-share run:
+
+```bash
+poetry run bouncemarket --debug auto-bet --dry-run \
+  --base-url https://bouncemarket.minhanhday.com \
+  --max-shares 100 --max-points 100 --shares-per-round 5 --bet-interval 1 \
+  --min-bet-points 0.25 --max-share-price 0.6 --min-win-probability 0.7 --min-edge 0.05 \
+  --plots --plot-interval 10 \
+  --rounds 20 --seconds 1200 --output build/hypothetical-orders
+```
+
+INFO messages on stdout report each bet attempt, server acceptance, settled win or loss, and running session totals. Warnings and
+errors use stderr. Accepted bets without an observed settlement remain unsettled. Confirmed rejections and unknown order outcomes
+have separate counts; `failed_or_unknown_orders` retains their combined total for existing consumers.
+An observed market result can settle a bet even when a missing launch or motion gap leaves its research trajectory incomplete.
+The same events and final totals are flushed to `automation-events.jsonl`. Quotes remain decision-time costs; separately reconciled
+execution charges and observed account balances have their own fields. Add root `--debug` before `auto-bet` for causal positions,
+probabilities, quote edges, budget use and
+reasons for waiting between actions. This feed also works without a TTY in containers.
+The observed quote contract admits costs from zero through one game point; execution quotes can move before the request.
+The command requires actual one-share quotes, an open market and a positive model edge, and defaults to one attempt per drop.
+`--max-share-price` filters quotes rather than imposing a server-enforced fill-price limit. The command never retries a failed or
+uncertain request. Probabilities and quote edges do not establish profit or calibration.
+
+### Live learning during betting
+
+Keep capture, inference, orders and metrics on the CPU while one subprocess trains on the selected GPU:
+
+```bash
+poetry run bouncemarket --device cpu auto-bet \
+  --base-url https://bouncemarket.minhanhday.com \
+  --player-key .config/local/observer.gpg \
+  --live-learn --training-device mps \
+  --learning-data studies/cascade-accuracy/data \
+  --train-every 1 --train-epochs 200 \
+  --max-shares 100 --max-points 10000 \
+  --shares-per-round 5 --bet-interval 1 \
+  --max-share-price 2 --min-win-probability 0.96 --min-edge 0.11 \
+  --rounds 200 --seconds 1200 --plots --plot-interval 10 \
+  --output "build/live-learning-$(date -u +%Y%m%dT%H%M%SZ)"
+```
+
+This command places live game-point orders. Add `--dry-run` to simulate purchases instead.
+By default, `--live-learn` creates a fresh random benchmark account each time, initializes it through one bounded public stream, then claims its
+display name with one `POST /name` request. The server requires that guest initialization before naming.
+Dry-run suppresses `/buy`; fresh-account naming still contacts `/name`.
+The selected `--player-key` supplies its existing trusted GnuPG recovery recipient. It is preserved, and the new account's secret
+inputs are encrypted before naming under ignored `.config/local/benchmarks/`. Use `--benchmark-key PATH` for an explicit new encrypted
+destination, or `--fresh-player` to select this account behavior without learning. Names and bearer IDs are excluded from logs and reports.
+The display name is sent to the game server and may appear on its public leaderboard. Local keys and session reports remain until
+the owner removes them; server retention is controlled by the game operator. This workflow does not delete server accounts.
+Add `--reuse-player` to continue using the selected existing observer without creating or naming another account. It is mutually exclusive
+with `--fresh-player`; the selected browser environment UUID still takes precedence over an encrypted player key.
+
+The model's original training and validation records must all be present in `--learning-data`. Source digests and motion bindings are
+checked before account creation. The checkout default is `studies/cascade-accuracy/data`, which retains all 21 original examples
+in committed source and requires no local captures. Installed/container workflows must supply mounted data directories.
+The packaged model retains 16 training rounds and five fixed whole-round validation rounds.
+
+Each complete, newly settled independent round is scored from its already issued pre-close forecast before joining the training set.
+Incomplete motion and duplicate training/validation motion are excluded. The worker continues from a copy of the currently adopted
+weights, using the same feature contract and architecture on pinned original examples plus recent newly settled rounds. Each batch
+starts a fresh optimizer; Adam moments remain local to that batch. The initialization seed is retained for replay, and validation
+labels remain outside fitting. Active inference tensors stay unchanged while a candidate trains.
+`--train-every` accepts 1-100 new rounds per batch; `--train-epochs` accepts 1-1000 optimizer steps. At most one worker runs, and new
+settlements coalesce into its next batch. `--training-window` accepts 4-512 retained fitting rounds and defaults to 512. Once full, the oldest
+added live round leaves the fitting cohort while original examples remain pinned. Validation stays fixed at up to 128 rounds, and each
+worker's inputs stay within 256 MiB. The window must hold the original cohort; if that cohort fills it, live admission pauses with a warning.
+Lifetime duplicate and conflicting-label checks remain active after eviction. Immutable input files remain available to running workers
+and later replay.
+
+Completed candidates are evaluated on the CPU against the same frozen validation cohort. Adoption requires a Brier reduction greater
+than `0.000001` and no decrease in prefix accuracy. An eligible model becomes active at the next round boundary, with the previous
+weights retained throughout the current drop. Failed or rejected candidates leave the incumbent active. Repeated use of this cohort
+makes it model-selection evidence; the live prequential results remain the separate record of performance on later drops.
+
+`--training-device auto` prefers CUDA, then Metal, then CPU. Explicit `mps` or `cuda` refuses unavailable hardware and Metal CPU fallback.
+See [GPU setup and acceptance](neural-runtime.md) for the locked CUDA extra and existing cost-approved Nvidia pipeline.
+The CPU loop does not wait for fitting or plot rendering. On cancellation it stops training admission, requests cooperative worker
+termination between optimizer steps and reaps the child, with a bounded forced fallback reported explicitly.
+
+`OUTPUT/learning/` retains the frozen validation receipt, immutable requests, private worker logs, portable candidate weights,
+fit/validation timings, numerical gate results, promotions and shutdown outcome. Forecasts, attempts, results and model-adoption events
+retain exact model hashes. Settled results keep the issuing model's training exclusions even after later models learn from that round.
+`initial.json` preserves the starting artifact. `incumbent.json` is atomically updated only when a candidate is adopted, so it always
+names the latest accepted weights. Immutable candidates continue serving any in-flight worker requests.
+Version-four online checkpoints bind an exact checksum-verified prefix of sibling `training-lineage.jsonl`, with current fitting
+inputs, original anchors and fixed validation files. Cumulative admitted-motion exclusions survive rolling-window eviction and
+restart; they conservatively include admitted labels from rejected fits. Each earlier model retains its own earlier prefix.
+Keep the complete learning directory for restart, including sibling round files and the lineage journal.
+
+To continue explicitly from the last adopted checkpoint, use the same betting options with a new output directory and add:
+
+```bash
+--model build/previous-session/learning/incumbent.json --live-learn --reuse-player
+```
+
+The previous checkpoint supplies its own retained fitting and validation inputs, so `--learning-data` is unnecessary for this restart.
+Omitting `--model` starts from the packaged default; output directories are never searched for a newer model automatically.
+These local files contain public trajectories and model evidence; account balances in the adjacent session reports remain plaintext
+private observations. The encrypted recovery file covers the account's derivation inputs, not these numerical reports.
+
+For a long session, omit `--seconds` to run until `--rounds` complete live game drops have been collected. For example, `--rounds 200000`
+is a live collection target, independent of the smaller fitting window. The optional `--seconds` still applies an overall deadline when
+supplied. Each public connection is bounded to one hour or 100000 updates; the same owner reconnects after rotation, clean closure or
+transient read failure. Retry delays grow to at most 30 seconds. Account/protocol failures, unhandled order refusals and unknown effects
+remain terminal. Confirmed 409 conflicts and recognized 400 market/funds refusals hold the current drop while observation and training
+continue; they never resubmit the purchase. See [order outcomes](auto-bet.md#order-acceptance-and-final-outcomes).
+Reconnection preserves drop identities, share and point budgets, cooldowns, training and tuner state.
+Missing observations still produce incomplete or unknown evidence.
+
+Use `--train-every 20 --train-epochs 200` as a moderate batching choice for a long Metal run; this cadence has no optimality guarantee.
+The primary outcome NN uses `--training-device mps`, while the small `--tune-policy` worker uses CPU. A newly adopted outcome model resets
+the tuner as described in [runtime tuning](runtime-tuner.md). Stop an existing command with Ctrl-C and let owned workers exit before
+restarting with changed options. An already running process keeps its original arguments and code.
+
+Without `--plots`, frame reporting retains the latest numerical snapshot and reuses unchanged bet and forecast aggregates. Exact outcome
+records, lifetime identity checks and the capture/learning/JSONL files still grow with the session. Reserve disk space for the selected
+live target; the bounded fitting window limits each fit's data rather than the retained evidence archive.
+
+### Live session metrics and plots
+
+`--max-share-price` is a client-side filter. A value such as `2.0` is accepted and is nonbinding for quotes within the observed
+zero-through-one contract. It does not change the one-share quantity, the game's one-point winning payout or the execution price.
+
+Every `auto-bet` session reports the first observed pre-order balance, latest received balance, cash change and percentage change,
+open share holdings, round spending and the server's previous-round net result. Account updates come from the numerical projection
+of `me` events and explicitly requested accepted-order responses. `watch`, ordinary capture and default programmatic collection
+continue discarding private event payloads.
+
+For owned bets, the feed reports share win rate, average net points per settled share, average winning gain, average signed losing
+return, settled net points and return on settled cost. An execution charge is attributed only when an accepted response agrees with
+one added share, its cash deduction and its cumulative-spending increase. The next same-round purchase uses the prior order receipt,
+so a delayed account stream update cannot reprice it. Concurrent activity, missing receipts or inconsistent transitions leave the
+charge unavailable. `priced_settled_orders` exposes that coverage; missing charges are never replaced with quotes.
+
+Account cash change includes spending on unresolved positions and any other activity on the same account. It differs from the
+bot's settled net return. `last_round_net_points` is the server's whole-account round result. Hypothetical averages use quotes,
+carry `basis: quoted` and never change actual account cash.
+
+Add `--plots` to export three refreshed figures while the session runs:
+
+| File under `OUTPUT/plots/` | Evidence                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `accuracy.png`             | Cumulative model accuracy and Brier score, one last observed open-market forecast per complete non-training drop. |
+| `balance.png`              | Starting/current server cash, cash change and separately attributable settled bot net points.                     |
+| `betting.png`              | Wins, losses, pending/unknown shares, share win rate, average gains/losses and return on settled cost.            |
+| `session-metrics.json`     | Complete changed-state history, selected forecasts, account/return metrics, palette binding and figure digests.   |
+
+`--plot-interval` defaults to 10 seconds and accepts any finite interval of at least one second. Full retained-history copies occur
+at export cadence and final cleanup; changed-state numerical events flush independently. One background worker coalesces pending
+snapshots, so rendering runs separately from inference and order transport. Normal exit or Ctrl+C flushes the latest state and joins
+the worker. Early cancellation during account or learner initialization still exports an awaiting-evidence plot set; repeated
+Ctrl+C requests coalesce while owned children and threads drain. Each PNG is replaced atomically; the matching numerical receipt
+is published last. An empty cohort is shown as awaiting
+evidence. Current score error bars use the existing per-curve sequential bounds; they do not jointly cover every metric or predict
+future-run accuracy. Multiple shares in one drop share an outcome, so betting win rate is separate from independent-drop accuracy.
+
+The command stores requested numerical account metrics in stdout, the owner-readable `automation-events.jsonl` and optional plot
+exports. It discards account names, bearer identifiers and all other private fields. New session/plot directories are owner-only;
+the CLI does not upload these outputs or automatically delete them. They remain local until their owner removes the output
+directory. Review numerical account information before sharing plots or reports. A directory named `dry-run-*` does not select
+hypothetical mode; the `--dry-run` flag does.

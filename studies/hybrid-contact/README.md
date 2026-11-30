@@ -51,6 +51,11 @@ classifier was -0.3303, with a 95% independent-drop bootstrap interval of [-0.55
 took 68.4 ms, versus 0.329 ms for the direct classifier. The packaged default remains the direct classifier. This result does
 not qualify the hybrid for promotion or establish profitable betting behavior.
 
+A later independent confirmation also failed to improve the basic NN: Brier 0.242639 versus 0.224857 on 58 matched open-market
+drops, with 52 versus 58 on-time forecasts. See the [confirmation plot](refinement-confirmation.png) and
+[saved forecasts, candidate, public trajectories and announcements](data/refinement/). Further refinement was stopped;
+the basic position NN remains the default.
+
 Native reconstruction found candidate branches for 343 of 424 test contact windows; 295 had at least one rounding-box match,
 and 153 admitted multiple native contact timings. This establishes ambiguity in the reconstruction, without identifying a unique
 measurement-bias cause. The selected law's test position-box MSE was 0.0003078 square pixels, versus 0.0003057 for unchanged

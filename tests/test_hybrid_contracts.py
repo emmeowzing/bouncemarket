@@ -298,14 +298,14 @@ def test_study_catalog_progresses_from_basics_and_preserves_manual_content(tmp_p
     Returns:
         None: Explicit conceptual order wins over filenames, unknown studies remain visible and regeneration is idempotent.
     """
-    for name in ("hybrid-contact", "nn-position", "historical", "distributions", "z-new-study"):
+    for name in ("hybrid-contact", "features", "historical", "distributions", "z-new-study"):
         (tmp_path / name).mkdir()
     readme = tmp_path / "README.md"
     readme.write_text(
         "# Study guide\n\nManual introduction.\n\n<!-- study-catalog start -->\n\n<!-- study-catalog end -->\n\nManual ending.\n"
     )
     entries = study_catalog(tmp_path)
-    assert [item.directory for item in entries] == ["historical", "distributions", "nn-position", "hybrid-contact", "z-new-study"]
+    assert [item.directory for item in entries] == ["historical", "distributions", "features", "hybrid-contact", "z-new-study"]
     assert update_catalog_index(tmp_path)
     first = readme.read_text()
     assert "Follow one real ball drop" in first and "Other retained studies" in first

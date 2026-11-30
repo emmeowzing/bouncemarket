@@ -32,6 +32,7 @@ The contact NN has two separately fitted material networks, each with 17 paramet
 the tensor implementation computes both routes and selects each row's result. Compare CPU and Metal tensor rows for equal routing work.
 Per-call GPU launch, synchronization and result-transfer overhead matters more than the arithmetic of these tiny networks.
 Resident and host-transfer timings for batches of 1, 64 and 4096 are retained in the complete report.
+The [timing plot](neural-runtime-summary.png) shows every measured cell with its median and 95th percentile.
 
 ## Retained evidence
 

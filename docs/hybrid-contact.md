@@ -55,6 +55,9 @@ in the diagnostic record. This changes the measurement assumptions; it does not 
 The retained finite alternatives do not enclose every continuous initial state. Their coefficient intervals are conditional on the
 sampled state and contact branch. Native position-box loss is a local diagnostic, separate from outcome Brier and live value.
 
+The [objective reference](model-objectives.md#native-contact-nn-position-box-reconstruction) defines the full reconstruction
+equation, every index and variable, equal-drop weighting, rounding-box units and the distinction from the legacy speed target.
+
 ## Sequential inference and its scope
 
 A predictor starts at a three-frame free-flight anchor within its declared history window. Deterministic area samples preserve
@@ -126,6 +129,98 @@ It preserves the original forecast stream and records new phases in a separate e
 identities. `--attempt 002` selects a new label after an interrupted completion. Earlier fitting or main-replay interruptions require a
 new empty run. The dense illustrative domain contains 96 cutoffs; the main comparison retains its four predeclared cutoffs.
 
-The packaged default remains pending a successful fresh independent comparison. Local contact MSE, reused outcomes and a larger
-network alone do not qualify it for promotion. Retrospective source-rule close timing and hypothetical finite-support decisions do
-not establish actual order execution or live profitability.
+The packaged default is the basic position-only neural classifier. Contact methods remain optional research artifacts.
+Local contact MSE, reused outcomes and a larger network alone do not qualify a replacement. Retrospective source-rule close timing
+and hypothetical finite-support decisions do not establish actual order execution or live profitability.
+
+## Refine and qualify a candidate
+
+By default, `refine` reuses four frozen laws: published restitution, native shallow, legacy-proxy shallow, and the prior selected law.
+For each it compares the original earliest-anchor policy with a recent-anchor policy that explicitly replaces exhausted finite support.
+Rejected trajectories remain rejected; recovery starts a new conditional state prior and discards the earlier history constraint.
+Existing artifacts retain their original behavior because these new inference controls default to off/earliest.
+
+The comparison uses existing complete real captures and their matching `automation-events.jsonl`, without acquisition, naming,
+contact-weight fitting, orders, or a default-file change. Only public `quote_forecast` frame/admission fields enter replay; account and bet payloads
+are excluded. At each nominal cutoff, all methods see the last actually announced frame at or before that time and its actual
+betting-open flag. Buffered future positions and later settlement are removed from every predictor input.
+Every intermediate stream announcement is processed in order before a scoring cutoff reads its already issued forecast.
+This preserves live conditioning, compute opportunities and reanchoring; scoring at four times does not thin the input stream.
+
+From a clean committed checkout with the locked Poetry environment, replace `captures/recorded-session` below with an existing
+session containing at least 70 new complete drops and its original automation event stream. Supply directories in capture order;
+within each directory, the collector's round filenames determine order. Original development/test motion and direct-model training
+motion are rejected, including renamed copies. Choose a new output directory for each attempt.
+
+```bash
+poetry run bouncemarket --device cpu hybrid-study --output build/refined-contact refine \
+    --prior-report studies/hybrid-contact/data/hybrid-report.json \
+    --data captures/recorded-session \
+    --market-events captures/recorded-session/automation-events.jsonl \
+    --selection-rounds 20 --calibration-rounds 10 --forecast-ms 100 --seconds 1200
+
+poetry run bouncemarket hybrid-study --output build/refined-contact refinement-results
+```
+
+The first 20 new drops choose the frozen law/anchor policy. The next 10 choose global shrinkage from `0, 0.25, 0.5, 0.75, 1`
+and support regularization from `0, 4, 16, 64`. A support strength `s` scales the point estimate's distance from 0.5 by `n / (n + s)`,
+where `n` is the surviving finite-sample count. This is a calibration heuristic, not an IID posterior or additional physical mass.
+The operational range still contains the raw finite-state support; calibration never narrows it. The candidate bytes and calibration
+are saved before the remaining confirmation drops are evaluated.
+
+```mermaid
+flowchart TD
+    Frozen["Existing frozen contact laws<br/>No weight refitting"] --> Select["First 20 new independent drops<br/>Choose law and anchor policy"]
+    Select --> Calibrate["Next 10 new drops<br/>Freeze point and support calibration"]
+    Calibrate --> Save["Save candidate bytes, digest and freeze time"]
+    Save --> Confirm["Remaining untouched drops<br/>Compare at identical observed-open cutoffs"]
+    Confirm --> Gate{"At least 40 eligible drops<br/>Positive paired Brier interval<br/>Accuracy does not decrease<br/>Availability and latency pass?"}
+    Gate -->|No| Retain["Record failed gates<br/>Keep current packaged default"]
+    Gate -->|Yes| Qualified["Candidate qualifies for reviewed promotion<br/>Command still leaves default unchanged"]
+```
+
+Qualification uses the predeclared three-second cutoff, at least 40 eligible confirmation drops, a strictly positive paired 95-percent
+Brier-gain interval versus the current default, nondecreasing classification accuracy, at least 95 percent of the control's on-time
+availability, and a full-call 95th-percentile latency within the declared allowance plus its five-millisecond quantum margin.
+Missing/late forecasts retain the same neutral fallback for scoring and their missing coverage remains visible.
+
+`specification.json` binds all partitions, actual cutoffs, input/source digests and runtime versions. `candidate.json` and `selection.json`
+freeze the selected artifact before confirmation; `refinement-report.json` retains every result and unmet gate. The read-only
+`refinement-results` command rechecks candidate bytes, complete cohort/method/cutoff coverage, metrics and qualification.
+An unsuccessful confirmation is retained; changing a candidate after seeing it needs a separate untouched confirmation cohort.
+
+The optional `--methods`, `--candidates`, `--history-frames`, and `--anchor-policies` flags predeclare a smaller work-allocation grid.
+Their Cartesian product is limited to 16 cases. Omitted population/history flags inherit the prior report's values.
+`--market-events` accepts multiple original streams when `--data` combines capture sessions; all bytes and chronological directory
+order are retained in the specification. Reusing an exposed confirmation cohort makes it development data for later work.
+For a work-allocation comparison, `--methods published-physics native-shallow --candidates 8 16 --history-frames 30 120 --anchor-policies recent-recovery` declares eight cases without refitting weights.
+
+## Current confirmation evidence
+
+The first continuous-announcement refinement used 90 new complete drops: 20 for selection, 10 for calibration, and 60 for
+confirmation. At the three-second cutoff, 58 confirmation drops had an actually observed open market.
+The selected native shallow law has four ReLU hidden units and 17 contact parameters, using incoming normal speed and absolute
+tangent speed. Recent-anchor recovery and point/support calibration were frozen before confirmation.
+
+| Metric at the matched three-second cutoff | Current position classifier | Refined native contact candidate |
+| ----------------------------------------- | --------------------------- | -------------------------------- |
+| Brier, including neutral fallback         | 0.224857                    | 0.242639                         |
+| Classification accuracy                   | 62.1%                       | 51.7%                            |
+| On-time available forecasts               | 58 / 58                     | 52 / 58                          |
+| Full-call 95th-percentile latency         | 1.8 ms                      | 112.5 ms                         |
+
+The paired current-minus-candidate Brier gain was `-0.017782`, with 95-percent interval `[-0.071943, 0.040961]`.
+The candidate failed the score, accuracy, availability, and latency gates, so the packaged default stayed unchanged.
+Its mean unfinished finite support was 83.4 percent. This suggests work allocation as the next test; it does not establish
+that a larger contact network would improve outcomes. The numerical receipt digest is
+`add630c74a00e70b2498fe1bf2a0dfdb112b4743a3d6621e0ed8e7ddad112565`, bound to implementation
+`b9bd352e82e35db5a348ac244bd623d372e2c021`. The account-bearing source stream remains private.
+
+Further contact refinement was stopped in favor of the basic NN. The follow-up forecast-only acquisition was cancelled and its
+planned eight-case work-allocation comparison was not run. The failed confirmation remains evidence; the partial follow-up capture
+does not establish a result. The packaged classifier and its weights are unchanged.
+
+The [confirmation plot](../studies/hybrid-contact/refinement-confirmation.png) and
+[complete public comparison evidence](../studies/hybrid-contact/data/refinement/) retain the result in the project.
+The export contains public motion and frame/admission projections; account and order payloads are excluded.
+Use `render-studies --summaries-only --input studies --output studies` from the locked environment to redraw it without inference.

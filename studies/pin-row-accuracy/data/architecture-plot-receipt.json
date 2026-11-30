@@ -1,0 +1,12 @@
+{
+  "artifacts": {
+    "architecture-accuracy.png": "48eae04eb7f6c35a5174b2013b0f627f7a7ec1c303f4c9ed2b700847fead9c3a"
+  },
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "report_sha256": "f3c1e601fcd4925fb5b61850e4b69add5b7248bd46c1f12ac32f3c9bac869993",
+  "rendering_sha256": {
+    "studies/architectures.py": "b85220f958bae01de653e0ab93cd9c5c566aa9e0585335d19239031ec315d181",
+    "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
+    "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6"
+  }
+}

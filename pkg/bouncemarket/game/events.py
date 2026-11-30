@@ -5,8 +5,9 @@ Validate and decode bounded public server-sent events.
 from __future__ import annotations
 
 import json
+import logging
 import math
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from importlib.resources import files
 
 import cattrs
@@ -14,12 +15,14 @@ from cattrs.errors import ClassValidationError
 from jsonschema import Draft202012Validator, ValidationError
 
 from bouncemarket.exceptions import GameError
+from bouncemarket.game.account import AccountState, parse_account
 from bouncemarket.game.models import GameState
 
 __all__ = ["decode_events"]
 
 
 _MAX_EVENT_BYTES = 128 * 1024
+_LOGGER = logging.getLogger(__name__)
 
 
 def _parse_game(data: bytes) -> GameState:
@@ -58,12 +61,13 @@ def _parse_game(data: bytes) -> GameState:
     return state
 
 
-def decode_events(chunks: Iterable[bytes]) -> Iterator[GameState]:
+def decode_events(chunks: Iterable[bytes], *, on_account: Callable[[AccountState], None] | None = None) -> Iterator[GameState]:
     """
-    Incrementally decode bounded SSE records while dropping private event types.
+    Decode public records and optionally deliver only the requested numerical account projection.
 
     Args:
         chunks (Iterable[bytes]): HTTP response chunks, with arbitrary byte boundaries.
+        on_account (Callable[[AccountState], None] | None): Numeric account observer; absent means private events are discarded.
 
     Yields:
         GameState: Valid complete public game events in source order.
@@ -87,6 +91,14 @@ def decode_events(chunks: Iterable[bytes]) -> Iterator[GameState]:
             if not line:
                 if event_type == b"game" and data:
                     yield _parse_game(b"\n".join(data))
+                elif event_type == b"me" and data and on_account is not None:
+                    # An invalid account projection must not turn an accepted order into an unknown outcome.
+                    try:
+                        account = parse_account(b"\n".join(data))
+                    except GameError:
+                        _LOGGER.warning("Ignored invalid numerical account update; waiting for the next valid server snapshot")
+                    else:
+                        on_account(account)
                 event_type, data, event_size = b"message", [], 0
                 continue
             key, separator, value = line.partition(b":")

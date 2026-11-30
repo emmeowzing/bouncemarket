@@ -75,7 +75,17 @@ help_arguments = [["--help"], *[[name, "--help"] for name in commands]]
 help_arguments.extend([["matrix-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
 help_arguments.extend([["necessity-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
 help_arguments.extend([["boundary-study", "--output", "unused", leaf, "--help"] for leaf in ("run", "status", "results", "render")])
-help_arguments.extend([["hybrid-study", leaf, "--help"] for leaf in ("run", "status", "results", "render", "architectures", "finish")])
+help_arguments.extend([["opportunity-study", leaf, "--help"] for leaf in ("run", "status", "results", "priorities", "render")])
+help_arguments.extend([["tuner-study", leaf, "--help"] for leaf in ("run", "status", "results", "render", "settings")])
+help_arguments.extend(
+    ["architecture-study", leaf, "--help"]
+    for leaf in ("run", "shapes", "results", "render", "confirm", "confirmation-results", "promote")
+)
+help_arguments.extend([["architecture-study", "weights", leaf, "--help"] for leaf in ("run", "results", "render")])
+help_arguments.extend([
+    ["hybrid-study", leaf, "--help"]
+    for leaf in ("run", "status", "results", "render", "architectures", "finish", "refine", "refinement-results")
+])
 for arguments in help_arguments:
     with contextlib.redirect_stdout(io.StringIO()):
         try:
@@ -110,11 +120,14 @@ print(json.dumps(commands))
         "compare",
         "model-study",
         "feature-study",
+        "architecture-study",
         "matrix-study",
         "necessity-study",
         "minimal-study",
         "hybrid-study",
         "boundary-study",
+        "opportunity-study",
+        "tuner-study",
         "live-test",
         "simulate",
         "refresh",

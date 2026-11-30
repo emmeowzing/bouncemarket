@@ -40,6 +40,9 @@ class MarketQuote:
         right_cost (float | None): Actual quoted one-share right cost, if supplied.
         betting_open (bool): Actual server admission status at this observation.
         pick (str | None): Positive predicted-net-value side while open, otherwise abstention.
+        model_sha256 (str): Exact issued model revision, empty for callers without a portable artifact.
+        lower_right (float | None): Issued conservative right endpoint, absent for the basic point classifier.
+        upper_right (float | None): Corresponding issued upper endpoint.
     """
 
     round_id: str
@@ -53,6 +56,9 @@ class MarketQuote:
     right_cost: float | None
     betting_open: bool
     pick: str | None
+    model_sha256: str = ""
+    lower_right: float | None = None
+    upper_right: float | None = None
 
 
 @define
@@ -68,7 +74,7 @@ class MarketRecorder:
     model: PathClassifier | ForecastMethod
     stream: TextIO = field(repr=False)
 
-    def observe(self, trajectory: Trajectory, frame: int, state: GameState) -> None:
+    def observe(self, trajectory: Trajectory, frame: int, state: GameState) -> MarketQuote | None:
         """
         Compare probability with executable cost only while the actual market is open.
 
@@ -78,7 +84,7 @@ class MarketRecorder:
             state (GameState): Same update's public prices, one-share costs and admission status.
 
         Returns:
-            None: Flushes a quote and conditional decision before any later settlement event.
+            MarketQuote | None: Flushed causal quote, or None for a recorded abstention; no later outcome is consulted.
         """
         if isinstance(self.model, ForecastMethod):
             value = self.model.predict(trajectory, frame)
@@ -100,7 +106,7 @@ class MarketRecorder:
                 + "\n"
             )
             self.stream.flush()
-            return
+            return None
         left_cost = state.costs.left if state.costs is not None else None
         right_cost = state.costs.right if state.costs is not None else None
         pick = None
@@ -122,6 +128,9 @@ class MarketRecorder:
             right_cost,
             state.betting_open,
             pick,
+            self.model.source_sha256 if isinstance(self.model, ForecastMethod) else "",
+            value.lower if value is not None else None,
+            value.upper if value is not None else None,
         )
         event: dict[str, object] = {"event": "quote_forecast", "quote": cattrs.unstructure(quote)}
         if value is not None and value.hypotheses is not None:
@@ -130,6 +139,7 @@ class MarketRecorder:
             event["operational_upper_right"] = value.upper
         self.stream.write(json.dumps(event, allow_nan=False) + "\n")
         self.stream.flush()
+        return quote
 
     def settle(self, trajectory: Trajectory) -> None:
         """

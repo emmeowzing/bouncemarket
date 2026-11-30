@@ -88,9 +88,9 @@ class ResearchConfig:
         if self.mode == "bet" and (
             self.max_orders is None
             or self.max_points is None
-            or not 1 <= self.max_orders <= 100
+            or self.max_orders < 1
             or not math.isfinite(self.max_points)
-            or not 1 <= self.max_points <= 100
+            or self.max_points < 1
         ):
             raise ValueError("Every betting dispatch must explicitly supply max_orders and max_points")
         if self.mode != "bet" and (self.max_orders is not None or self.max_points is not None):
@@ -449,7 +449,7 @@ def present(root: Path, config: ResearchConfig) -> dict[str, object]:
 
         load_model(root / "default-model.json")
         shutil.copyfile(root / "default-model.json", "pkg/bouncemarket/assets/default-model.json")
-    refresh_study_indexes(Path("studies"))
+    refresh_study_indexes(Path("studies"), preserve_manual=True)
     branch = "automation/research-" + config.run_id
     base = f"https://github.com/{config.repository}/blob/{branch}/{destination.as_posix()}"
     run = f"https://github.com/{config.repository}/actions/runs/{config.run_id.split('-')[0]}"

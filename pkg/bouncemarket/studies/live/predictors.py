@@ -22,6 +22,7 @@ from bouncemarket.physics.engine import trace_ball
 from bouncemarket.physics.observations import prefix_state
 
 if TYPE_CHECKING:
+    from bouncemarket.learning.lineage import LineageSnapshot
     from bouncemarket.learning.network import PathClassifier
     from bouncemarket.physics.parameters import PhysicsParameters
     from bouncemarket.physics.server.hypotheses import HypothesisForecast
@@ -180,13 +181,14 @@ class _PhysicalPredictor:
         return ForecastValue(float(trace.states[-1].x >= trajectory.board.width / 2))
 
 
-def neural_method(path: Path | None, *, key: str) -> ForecastMethod:
+def neural_method(path: Path | None, *, key: str, lineage: LineageSnapshot | None = None) -> ForecastMethod:
     """
     Load a safe fixed CPU model or native-contact artifact and preserve its exact development exclusions.
 
     Args:
         path (Path | None): Previously saved neural or hybrid JSON model; None selects the packaged portable default.
         key (str): Safe unique method label.
+        lineage (LineageSnapshot | None): Optional already verified online prefix supplied by its live owner.
 
     Returns:
         ForecastMethod: Causal fixed forecast binding with its source digest and round-owned lifecycle.
@@ -196,7 +198,7 @@ def neural_method(path: Path | None, *, key: str) -> ForecastMethod:
 
         if is_hybrid_artifact(path):
             return hybrid_method(path, key=key)
-    model, training_ids = load_model(path)
+    model, training_ids = load_model(path, lineage=lineage)
     return ForecastMethod(
         key,
         _NeuralPredictor(model),

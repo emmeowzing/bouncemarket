@@ -1,0 +1,21 @@
+{
+  "objective": {
+    "initial_points": 10.0,
+    "drawdown_weight": 0.1,
+    "downside_weight": 1.0,
+    "cost_reserve": 0.02,
+    "completion_delay": 0.05,
+    "maximum_drawdown": 0.2
+  },
+  "search": {
+    "window": 40,
+    "warmup": 12,
+    "validation": 4,
+    "every": 4,
+    "probes": 32,
+    "epochs": 80,
+    "gradient_steps": 32,
+    "trust_radius": 0.2,
+    "seed": 7
+  }
+}

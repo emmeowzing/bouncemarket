@@ -6,12 +6,15 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from datetime import UTC, datetime
 from importlib.resources import files
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from bouncemarket.game.automation import AutomaticBuyer
+from attrs import asdict
+
+from bouncemarket.game.automation import AutomaticBuyer, BettingSummary, PurchasePolicy
 from bouncemarket.game.capture import capture_rounds
 from bouncemarket.game.layout import require_canonical_layout
 from bouncemarket.learning.artifacts import load_model
@@ -36,6 +39,8 @@ def collect_market(
     max_orders: int | None = None,
     max_points: float | None = None,
     minimum_edge: float = 0.05,
+    purchase_policy: PurchasePolicy | None = None,
+    dry_run: bool = False,
 ) -> dict[str, object]:
     """
     Collect public observations and optional explicitly bounded orders with weights frozen before the stream.
@@ -49,6 +54,8 @@ def collect_market(
         max_orders (int | None): Explicit attempt limit; None disables orders.
         max_points (float | None): Explicit worst-case point budget; required together with max_orders.
         minimum_edge (float): Minimum model probability minus actual quoted one-share cost.
+        purchase_policy (PurchasePolicy | None): Optional fixed per-round quantity, timing and observed-quote filters; None uses defaults.
+        dry_run (bool): Simulate quoted purchases and outcomes without submitting orders; requires explicit simulation limits.
 
     Returns:
         dict[str, object]: Actual complete-drop and attempted-order counts, retained even after a failed stream.
@@ -60,6 +67,8 @@ def collect_market(
 
     if output.exists() or (max_orders is None) != (max_points is None):
         raise ValueError("Choose a new collection directory and supply both order limits or neither")
+    if dry_run and max_orders is None:
+        raise ValueError("Dry-run collection requires both share and point simulation limits")
     require_canonical_layout(fetch_board(config.base_url))
     model, _ = load_model(model_path)
     output.mkdir(parents=True)
@@ -71,20 +80,33 @@ def collect_market(
     )
     count = 0
     observed_complete = 0
+    selected_policy = purchase_policy if purchase_policy is not None else PurchasePolicy()
     report: dict[str, object] = {
         "target_rounds": rounds,
         "complete_rounds": 0,
-        "orders_enabled": max_orders is not None,
+        "orders_enabled": max_orders is not None and not dry_run,
+        "dry_run": dry_run,
         "max_orders": max_orders,
         "max_points": max_points,
         "minimum_edge": minimum_edge,
+        "purchase_policy": asdict(selected_policy),
         "order_attempts": 0,
         "execution_price": "Unavailable; quoted costs are not asserted execution charges",
     }
     with (data / "events.jsonl").open("x", encoding="utf-8") as stream:
         recorder = MarketRecorder(model, stream)
         buyer = (
-            AutomaticBuyer(config, model, max_orders, max_points, minimum_edge, stream=stream)
+            AutomaticBuyer(
+                config,
+                model,
+                max_orders,
+                max_points,
+                minimum_edge,
+                stream=stream,
+                policy=selected_policy,
+                clock=time.monotonic,
+                dry_run=dry_run,
+            )
             if max_orders is not None and max_points is not None
             else None
         )
@@ -121,10 +143,20 @@ def collect_market(
             observed_complete += 1
 
         try:
-            count = capture_rounds(config, raw, rounds=rounds, seconds=seconds, on_market=observe, on_round=settle)
+            count = capture_rounds(
+                config,
+                raw,
+                rounds=rounds,
+                seconds=seconds,
+                on_market=observe,
+                on_round=settle,
+                on_result=buyer.settle if buyer is not None else None,
+            )
         finally:
             report["complete_rounds"] = observed_complete
             report["order_attempts"] = buyer.orders if buyer is not None else 0
+            if buyer is not None:
+                report.update(asdict(buyer.report()))
             (data / "collection.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     _LOGGER.info("Completed headless collection: %d/%d drops and %d order attempts", count, rounds, report["order_attempts"])
     return report
@@ -156,9 +188,12 @@ def render_market(output: Path) -> dict[str, object]:
     model, ids = load_model(data / "model.json")
     predictions = []
     orders: list[dict[str, object]] = []
+    summary: BettingSummary | None = None
     with (data / "events.jsonl").open() as stream:
         for line in stream:
             event = json.loads(line)
+            if event.get("event") == "automation_summary":
+                summary = record_converter().structure({key: value for key, value in event.items() if key != "event"}, BettingSummary)
             if str(event.get("event", "")).startswith("order_"):
                 orders.append(event)
             if event.get("event") != "quote_forecast":
@@ -204,6 +239,8 @@ def render_market(output: Path) -> dict[str, object]:
     report["order_attempts"] = sum(event["event"] == "order_attempt" for event in orders)
     report["orders_accepted"] = sum(event["event"] == "order_accepted" for event in orders)
     report["orders_failed_or_unknown"] = sum(event["event"] == "order_failed_or_unknown" for event in orders)
+    if summary is not None:
+        report.update(asdict(summary))
     report["net_profit"] = None
     report["execution_price"] = "Unavailable; quotes are not asserted execution charges"
     (data / "results.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
