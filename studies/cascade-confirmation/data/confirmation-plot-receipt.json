@@ -1,0 +1,12 @@
+{
+  "artifacts": {
+    "cascade-confirmation.png": "5b76ab8ff603c39a3d883be4dc6a8cb354e11f1f22f8354700ad91b8bb7aa241"
+  },
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "source_sha256": {
+    "studies/cascade_confirmation.py": "fa8a8a915abeabb47b98026ad96df15543ac0664c185f6a77074e0f8e56c8628",
+    "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
+    "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6"
+  },
+  "report_sha256": "fa84d1b00156a43fa8f7d14288c9181923068ea1de4aa4dd97917e8a163bbc6c"
+}

@@ -187,6 +187,13 @@ _ENTRIES = (
         183,
     ),
     StudyEntry(
+        "cascade-confirmation",
+        "Confirm the cascade on fresh drops",
+        "Does the frozen cascade improve probability error without reducing accuracy?",
+        "4. Evaluate forecasts before decisions",
+        215,
+    ),
+    StudyEntry(
         "pin-row-accuracy",
         "Compare a pin-row-shaped classifier",
         "Does scaling hidden widths with the public pin rows change held-out accuracy?",
