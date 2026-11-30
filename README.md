@@ -178,6 +178,11 @@ see [manual research CI](docs/research-ci.md). Collection, fitting, offline rend
 
 ## Train and use a model
 
+![Cascade network weights changing during training over 100 recorded drops](https://raw.githubusercontent.com/lavenvale/bouncemarket/611bfc12396583bcc4c077767ecc6eb41bcf3ffc/studies/cascade-weights/cascade-weights.gif)
+
+A research copy of the winning cascade learning the 100 recorded drops. See the [weight-training study](studies/cascade-weights/README.md)
+for the complete parameter history and replay protocol.
+
 Use one form of each step. Train on complete captured drops and evaluate the saved model's unseen partition:
 
 ```bash

@@ -140,9 +140,13 @@ settlement does not replenish them. The default per-drop cap prevents another at
 
 ```mermaid
 flowchart TD
-    Send["One live buy request"] --> Reply{"Server confirms acceptance?"}
-    Reply -->|No, rejected, or transport uncertain| Unknown["Record failed_or_unknown<br/>Keep reservation; propagate error<br/>No automatic retry"]
-    Reply -->|Yes| Accepted["Record accepted order<br/>Reconcile charge when account evidence agrees"]
+    Send["One live buy request"] --> Reply{"Response outcome?"}
+    Reply -->|Non-timeout 4xx refusal| Rejected["Record order_rejected<br/>Keep reservation; block this drop"]
+    Rejected --> Recover{"409 conflict, or recognized<br/>400 market/funds refusal?"}
+    Recover -->|Yes| Continue["Continue observations and settlements<br/>Only a later drop can authorize another buy"]
+    Recover -->|No| Stop["Propagate unhandled refusal<br/>No automatic retry"]
+    Reply -->|Timeout, 5xx, redirect, or lost response| Unknown["Record failed_or_unknown<br/>Keep reservation; stop<br/>No automatic retry"]
+    Reply -->|Confirmed acceptance| Accepted["Record accepted order<br/>Reconcile charge when account evidence agrees"]
     Paper["Hypothetical share at observed quote"] --> Await["Await newly published market result"]
     Accepted --> Await
     Await --> Seen{"Result observed before session ends?"}
@@ -151,6 +155,20 @@ flowchart TD
     Match -->|Yes| Win["Win: one-point payout<br/>Net = 1 - attributable cost"]
     Match -->|No| Loss["Loss: zero payout<br/>Net = -attributable cost"]
 ```
+
+The market can change after an open quote was received. A confirmed HTTP 409 conflict, or an HTTP 400 response whose exact recognized
+reason is a closed market or insufficient points, holds the rest of that drop and lets collection, training and earlier accepted-share
+settlements continue. The request is never resubmitted. A later independent drop still needs a fresh qualifying observation, available
+cash, completion-time cooldown and both remaining budgets. The rejected attempt consumes its full reservation.
+
+Other refusals, including authentication errors, unrecognized HTTP 400 responses and rate limits, remain terminal. HTTP 408,
+server errors, redirects and lost responses retain unknown acceptance and stop the run. Numerical summaries separately report
+`rejected_orders` and `unknown_orders`; the compatible `failed_or_unknown_orders` field remains their combined count.
+Older stored summaries without the new split leave it unavailable.
+
+Diagnostics retain the HTTP status and only a fixed reason category. Rejected bodies are read up to 4096 bytes, and arbitrary text,
+names, credentials and extra fields are discarded. The original generic error omitted both status and reason, so earlier failures
+cannot be retrospectively classified from that message. HTTP conflict semantics follow [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#name-409-conflict).
 
 Live execution costs are attributed only when the one-share holdings, spending, and cash evidence agree.
 Otherwise the win/loss is still known after settlement but execution net remains unavailable. Dry-run net uses the observed quote

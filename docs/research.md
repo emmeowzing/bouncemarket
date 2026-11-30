@@ -644,7 +644,8 @@ poetry run bouncemarket --debug auto-bet --dry-run \
 ```
 
 INFO messages on stdout report each bet attempt, server acceptance, settled win or loss, and running session totals. Warnings and
-errors use stderr. Accepted bets without an observed settlement remain unsettled; failed or unknown order outcomes are counted separately.
+errors use stderr. Accepted bets without an observed settlement remain unsettled. Confirmed rejections and unknown order outcomes
+have separate counts; `failed_or_unknown_orders` retains their combined total for existing consumers.
 An observed market result can settle a bet even when a missing launch or motion gap leaves its research trajectory incomplete.
 The same events and final totals are flushed to `automation-events.jsonl`. Quotes remain decision-time costs; separately reconciled
 execution charges and observed account balances have their own fields. Add root `--debug` before `auto-bet` for causal positions,
@@ -736,8 +737,10 @@ private observations. The encrypted recovery file covers the account's derivatio
 For a long session, omit `--seconds` to run until `--rounds` complete live game drops have been collected. For example, `--rounds 200000`
 is a live collection target, independent of the smaller fitting window. The optional `--seconds` still applies an overall deadline when
 supplied. Each public connection is bounded to one hour or 100000 updates; the same owner reconnects after rotation, clean closure or
-transient read failure. Retry delays grow to at most 30 seconds. Account, protocol and order errors remain terminal, and purchases are
-never automatically retried. Reconnection preserves drop identities, share and point budgets, cooldowns, training and tuner state.
+transient read failure. Retry delays grow to at most 30 seconds. Account/protocol failures, unhandled order refusals and unknown effects
+remain terminal. Confirmed 409 conflicts and recognized 400 market/funds refusals hold the current drop while observation and training
+continue; they never resubmit the purchase. See [order outcomes](auto-bet.md#order-acceptance-and-final-outcomes).
+Reconnection preserves drop identities, share and point budgets, cooldowns, training and tuner state.
 Missing observations still produce incomplete or unknown evidence.
 
 Use `--train-every 20 --train-epochs 200` as a moderate batching choice for a long Metal run; this cadence has no optimality guarantee.

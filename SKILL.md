@@ -80,7 +80,9 @@ occurs. `--reuse-player` explicitly keeps the selected existing account and skip
 `--training-window` defaults to 512 and pins original training examples while rolling recent live rounds through the remaining slots.
 Lifetime duplicate checks and immutable replay files survive eviction. Omit `--seconds` to run until the requested complete live-drop target;
 retain the option for an overall deadline. Auto-bet reconnects bounded public reads under the same tracker and purchase budgets, with
-bounded backoff for transient failures. Callback, protocol, permanent HTTP and order failures remain terminal. Never retry purchases.
+bounded backoff for transient read failures. The buyer records confirmed 409 conflicts and recognized 400 market/funds refusals,
+retains their reservations and holds that drop while collection continues. Keep rejection and unknown-acceptance counts distinct.
+Callback, protocol, permanent read failures, unhandled order refusals and uncertain order effects remain terminal. Never retry a purchase.
 Without plots, reuse unchanged aggregates and retain only the latest metric snapshot; numerical evidence and lifetime identities still grow.
 Offline hardware acceptance uses synthetic inputs only. See [live learning](docs/research.md#live-learning-during-betting).
 Live fits copy the adopted weights into a separate model and start fresh optimizer state. Atomically updated `learning/incumbent.json`

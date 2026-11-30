@@ -9,10 +9,12 @@ import logging
 import math
 from bisect import bisect_right
 from collections.abc import Callable
+from http import HTTPStatus
 from typing import TYPE_CHECKING, Literal
 
 from attrs import asdict, define, evolve, field, frozen, setters
 
+from bouncemarket.exceptions import GameError, OrderError
 from bouncemarket.game.account import AccountState, AccountSummary, execution_cost
 from bouncemarket.game.client import buy_share
 from bouncemarket.game.purchase import PurchasePolicy, choose_purchase
@@ -106,6 +108,8 @@ class BettingSummary:
         hypothetical (HypotheticalResults | None): Paper share counts and quote-based outcomes, present only in dry-run mode.
         account (AccountSummary | None): Requested numerical account observations, separate from attributable bot returns.
         performance (BettingPerformance | None): Settled-share win rate, cost coverage and average/net returns.
+        rejected_orders (int | None): Confirmed refusals; unavailable in legacy manually constructed summaries.
+        unknown_orders (int | None): Attempts whose acceptance remains unknown; unavailable in legacy summaries.
     """
 
     order_attempts: int
@@ -119,6 +123,8 @@ class BettingSummary:
     hypothetical: HypotheticalResults | None = None
     account: AccountSummary | None = None
     performance: BettingPerformance | None = None
+    rejected_orders: int | None = None
+    unknown_orders: int | None = None
 
 
 @frozen
@@ -137,6 +143,7 @@ class _BetRecord:
         execution_cost (float | None): Charge reconciled from one-share holdings, spending and cash changes in the accepted response.
         model_sha256 (str): Exact issuing model revision retained through later settlement.
         policy_sha256 (str): Exact runtime control-vector identity retained through settlement.
+        rejected (bool): Whether a non-timeout client response confirmed refusal, separate from unknown acceptance.
     """
 
     attempt: int
@@ -149,6 +156,7 @@ class _BetRecord:
     execution_cost: float | None = None
     model_sha256: str = ""
     policy_sha256: str = ""
+    rejected: bool = False
 
 
 @define
@@ -287,7 +295,7 @@ class AutomaticBuyer:
 
         Raises:
             ValueError: If a forecast, quote or supplied clock is invalid.
-            GameError: If the single order fails or has an unknown outcome; the reserved attempt remains consumed.
+            GameError: If an order has an unknown outcome or an unhandled refusal; its reservation remains consumed.
         """
         if _LOGGER.isEnabledFor(logging.DEBUG):
             cutoff = bisect_right(trajectory.samples, frame, key=lambda sample: sample.frame)
@@ -446,15 +454,43 @@ class AutomaticBuyer:
         )
         # Dry-run commits a paper fill at the observed quote; all order transport stays inside the live-only branch.
         if not self.dry_run:
-            from bouncemarket.exceptions import GameError
-
             account_metrics = self.require_account or self._account is not None
             before = self._receipt_account if self._receipt_round == trajectory.round_id else self._account
             try:
                 receipt = buy_share(self.config, side, account_metrics=True) if account_metrics else buy_share(self.config, side)
-            except GameError:
-                self._record(dict(event, event="order_failed_or_unknown"))
-                _LOGGER.error("Bet failed or outcome unknown: round=%s side=%s; reservation retained", trajectory.round_id, side)
+            except GameError as error:
+                if isinstance(error, OrderError) and error.rejected:
+                    # A refusal cannot settle as a purchased share. Hold the entire drop, retaining both budget reservations.
+                    self._bets[trajectory.round_id] = (*bets, evolve(attempt, rejected=True))
+                    self._record(dict(event, event="order_rejected", http_status=error.status_code, reason=error.reason))
+                    may_continue = error.status_code == HTTPStatus.CONFLICT or (
+                        error.status_code == HTTPStatus.BAD_REQUEST and error.reason in {"market_closed", "insufficient_points"}
+                    )
+                    _LOGGER.warning(
+                        "Bet rejected: round=%s side=%s http_status=%s reason=%s; reservation retained; %s",
+                        trajectory.round_id,
+                        side,
+                        error.status_code,
+                        error.reason,
+                        "holding this drop and continuing collection" if may_continue else "stopping this session",
+                    )
+                    if may_continue:
+                        self._finish_purchase_clock(now)
+                        return
+                else:
+                    self._record(
+                        dict(
+                            event,
+                            event="order_failed_or_unknown",
+                            http_status=error.status_code if isinstance(error, OrderError) else None,
+                        )
+                    )
+                    _LOGGER.error(
+                        "Bet failed or outcome unknown: round=%s side=%s http_status=%s; reservation retained",
+                        trajectory.round_id,
+                        side,
+                        error.status_code if isinstance(error, OrderError) else None,
+                    )
                 raise
             charge = execution_cost(before, receipt, side) if account_metrics and receipt is not None else None
             self._summary_cache = None
@@ -466,14 +502,7 @@ class AutomaticBuyer:
                 self.observe_account(receipt, source="order_response")
             _LOGGER.info("Bet charge: share_attempt=%d execution_cost=%s quoted_cost=%.6f", self.orders, _number(charge), quoted_cost)
         if self.clock is not None:
-            # Start the cooldown after request completion, including any slow journal, logging or transport work.
-            finished = self.clock()
-            if not math.isfinite(finished) or now is not None and finished < now:
-                raise ValueError("The purchase clock must advance monotonically through request completion")
-            self._last_purchase_finished_seconds = finished
-            event["purchase_finished_seconds"] = (
-                finished - self._first_decision_seconds if self._first_decision_seconds is not None else None
-            )
+            event["purchase_finished_seconds"] = self._finish_purchase_clock(now)
         self._record(dict(event, event="hypothetical_order" if self.dry_run else "order_accepted"))
         _LOGGER.info(
             "%s: round=%s side=%s share_attempt=%d round_attempt=%d",
@@ -483,6 +512,27 @@ class AutomaticBuyer:
             self.orders,
             round_attempts + 1,
         )
+
+    def _finish_purchase_clock(self, started: float | None) -> float | None:
+        """
+        Apply completion-time spacing to an accepted purchase or a confirmed nonfatal refusal.
+
+        Args:
+            started (float | None): Attempt-start monotonic time, absent when no clock was configured.
+
+        Returns:
+            float | None: Completion time relative to the first decision, or unavailable without a clock.
+
+        Raises:
+            ValueError: If the owned clock becomes nonfinite or moves backward through the request.
+        """
+        if self.clock is None:
+            return None
+        finished = self.clock()
+        if not math.isfinite(finished) or started is not None and finished < started:
+            raise ValueError("The purchase clock must advance monotonically through request completion")
+        self._last_purchase_finished_seconds = finished
+        return finished - self._first_decision_seconds if self._first_decision_seconds is not None else None
 
     def settle(self, trajectory: Trajectory) -> None:
         """
@@ -597,8 +647,21 @@ class AutomaticBuyer:
                 math.fsum(int(bet.outcome == bet.side) - bet.quoted_cost for bet in simulated if bet.outcome is not None),
             )
             return BettingSummary(
-                0, 0, 0, 0, 0, 0, 0, mode="dry-run", hypothetical=paper, account=self._account_summary(), performance=self._performance()
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                mode="dry-run",
+                hypothetical=paper,
+                account=self._account_summary(),
+                performance=self._performance(),
+                rejected_orders=0,
+                unknown_orders=0,
             )
+        rejected = sum(bet.rejected for bets in self._bets.values() for bet in bets)
         return BettingSummary(
             self.orders,
             len(accepted),
@@ -609,6 +672,8 @@ class AutomaticBuyer:
             self.orders,
             account=self._account_summary(),
             performance=self._performance(),
+            rejected_orders=rejected,
+            unknown_orders=self.orders - len(accepted) - rejected,
         )
 
     def _account_summary(self) -> AccountSummary | None:
@@ -739,7 +804,8 @@ class AutomaticBuyer:
             )
             return summary
         _LOGGER.info(
-            "Betting results: attempts=%d accepted=%d wins=%d losses=%d unsettled=%d failed_or_unknown=%d reserved_points=%d",
+            "Betting results: attempts=%d accepted=%d wins=%d losses=%d unsettled=%d failed_or_unknown=%d "
+            "reserved_points=%d rejected=%s unknown=%s",
             summary.order_attempts,
             summary.accepted_orders,
             summary.wins,
@@ -747,6 +813,8 @@ class AutomaticBuyer:
             summary.unsettled_orders,
             summary.failed_or_unknown_orders,
             summary.worst_case_points_reserved,
+            summary.rejected_orders,
+            summary.unknown_orders,
         )
         return summary
 

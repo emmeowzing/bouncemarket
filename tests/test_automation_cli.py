@@ -9,6 +9,7 @@ import logging
 import shutil
 import signal
 from collections.abc import Callable
+from http import HTTPStatus
 from pathlib import Path
 from types import TracebackType
 from typing import Literal
@@ -19,7 +20,7 @@ from bouncemarket import env
 from bouncemarket.cli.app import main
 from bouncemarket.cli.commands import automation as automation_cli
 from bouncemarket.cli.parser import build_parser
-from bouncemarket.exceptions import GameError
+from bouncemarket.exceptions import GameError, OrderError
 from bouncemarket.game import automation, capture
 from bouncemarket.game.account import AccountState, ShareHoldings
 from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
@@ -653,10 +654,15 @@ def test_live_plots_and_account_metrics_flush_on_interrupt(
 
 
 @pytest.mark.parametrize("debug", [False, True])
-@pytest.mark.parametrize("accepted", [False, True])
+@pytest.mark.parametrize("outcome", ["unknown", "accepted", "rejected"])
 @pytest.mark.parametrize("dry_run", [False, True])
 def test_automation_streams_results_and_preserves_unknown_orders(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], debug: bool, accepted: bool, dry_run: bool
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    debug: bool,
+    outcome: Literal["unknown", "accepted", "rejected"],
+    dry_run: bool,
 ) -> None:
     """
     Exercise INFO stdout, DEBUG metrics, settlement results and failure cleanup without a terminal or real orders.
@@ -666,13 +672,15 @@ def test_automation_streams_results_and_preserves_unknown_orders(
         monkeypatch (pytest.MonkeyPatch): Fixed model, synthetic player and offline capture/transport boundaries.
         capsys (pytest.CaptureFixture[str]): Separate non-TTY stdout and stderr capture.
         debug (bool): Whether intermediate position and decision diagnostics were requested.
-        accepted (bool): Whether the synthetic order transport confirms acceptance or fails with an unknown outcome.
+        outcome (Literal["unknown", "accepted", "rejected"]): Synthetic acceptance, uncertain outcome or confirmed refusal.
         dry_run (bool): Whether the CLI must simulate every purchase without calling that transport.
 
     Returns:
         None: Live feed levels, result counts, evidence, unresolved status and resource cleanup match the actual outcome.
     """
     released: set[str] = set()
+    accepted = outcome == "accepted"
+    rejected = outcome == "rejected"
     now = 0.0
     monkeypatch.setattr(automation_cli, "monotonic", lambda: now)
     method = ForecastMethod("selected", lambda trajectory, frame: ForecastValue(0.9), (), (), "synthetic", "", "Fixed", released.add)
@@ -694,10 +702,13 @@ def test_automation_streams_results_and_preserves_unknown_orders(
 
         Raises:
             GameError: If the controlled order outcome is unknown.
+            OrderError: If the controlled server response confirms refusal.
         """
         if dry_run:
             pytest.fail("Dry-run submitted a live order")
         assert config.player_id == player_id and side == "right" and account_metrics
+        if rejected:
+            raise OrderError(HTTPStatus.CONFLICT, rejected=True)
         if not accepted:
             raise GameError("Synthetic order outcome is unknown")
 
@@ -794,7 +805,7 @@ def test_automation_streams_results_and_preserves_unknown_orders(
             for handler in root.handlers:
                 handler.close()
     captured = capsys.readouterr()
-    assert status == (0 if accepted or dry_run else 2)
+    assert status == (0 if accepted or rejected or dry_run else 2)
     attempt_label = "Hypothetical bet attempt" if dry_run else "Bet attempt"
     assert "INFO Starting auto-bet command" in captured.out and f"INFO {attempt_label}:" in captured.out
     assert ("DEBUG Betting observation:" in captured.out) == debug
@@ -820,9 +831,11 @@ def test_automation_streams_results_and_preserves_unknown_orders(
         assert summary["hypothetical"]["settled_net_points"] == pytest.approx(-0.2)
         assert "Hypothetical buy:" in captured.out and "Bet accepted:" not in captured.out
     else:
-        assert summary["order_attempts"] == (2 if accepted else 1)
+        assert summary["order_attempts"] == (2 if accepted or rejected else 1)
         assert summary["wins"] == summary["losses"] == int(accepted)
-        assert summary["failed_or_unknown_orders"] == int(not accepted)
+        assert summary["failed_or_unknown_orders"] == (2 if rejected else int(not accepted))
+        assert summary["rejected_orders"] == (2 if rejected else 0)
+        assert summary["unknown_orders"] == int(not accepted and not rejected)
     assert summary["unsettled_orders"] == 0
     assert "won" in released
     if accepted or dry_run:
@@ -831,6 +844,13 @@ def test_automation_streams_results_and_preserves_unknown_orders(
         assert len(summaries) == 1 and summaries[0]["complete_rounds"] == 1
         assert (summaries[0]["hypothetical"]["wins"] if dry_run else summaries[0]["wins"]) == 1
         assert not captured.err and "lost" in released
+    elif rejected:
+        warning = " ".join(captured.err.split())
+        assert "Bet rejected:" in warning and "holding this drop and continuing collection" in warning
+        assert "ERROR" not in captured.err and {"won", "lost"} <= released
+        summaries = [json.loads(line) for line in captured.out.splitlines() if line.startswith("{")]
+        assert len(summaries) == 1 and summaries[0]["complete_rounds"] == 1
+        assert len([event for event in events if event["event"] == "order_rejected"]) == 2
     else:
         assert "Bet failed or outcome unknown" in captured.err and "Bet result:" not in captured.out
     assert player_id not in captured.out + captured.err + events_text
