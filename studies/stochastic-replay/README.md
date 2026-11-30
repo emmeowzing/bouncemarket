@@ -106,7 +106,8 @@ convergence prefixes and controls. The [mechanical receipts](data/mechanical-rep
 [original-test forecasts](data/test-forecasts.json), [validation forecasts](data/validation-forecasts.json) and portable models are
 hash-bound to the plan. All six figures passed mechanical canvas-bounds checks.
 
-The companion [preloaded pipeline study](../pipeline-latency/README.md) uses the already frozen four-input velocity model.
+The historical [preloaded velocity-model study](../pipeline-latency-velocity/README.md) uses the already frozen four-input model.
+The separate [current-default latency study](../pipeline-latency/README.md) measures the promoted two-input position checkpoint.
 Redraw these saved summaries without inference, fitting or simulation:
 
 ```bash
