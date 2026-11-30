@@ -429,6 +429,8 @@ Every component is scaled by board width or height. Derivatives use a trailing q
 The static `NETWORK_SETTINGS` map at the top of [network.py](pkg/bouncemarket/learning/network.py) selects hidden-layer widths,
 activation, optimizer and learning rate. Defaults are one 32-unit tanh layer, Adam and `0.02`; the output is a sigmoid side probability.
 New JSON models retain this network specification. Earlier fixed-32-unit models keep their original architecture when loaded.
+The [classifier shape studies](docs/architecture-studies.md) compare decreasing widths and a twelve-layer pin-row shape on one
+fixed cohort, with shared seeds and depth/parameter controls.
 Training uses five prefixes near 10%, 25%, 50%, 75%, and 90% of each development round's recorded duration.
 Whole-round validation reserves `max(1, round_count // 4)` rounds before prefixes are built.
 `--required-training-id` retains selected historical development examples in training; later live test rounds stay separate.

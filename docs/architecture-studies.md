@@ -28,12 +28,19 @@ poetry run bouncemarket architecture-study shapes --family pin-rows
 From the repository root with `poetry sync` complete and reviewed source committed, choose two unused output directories:
 
 ```bash
-poetry run bouncemarket --device cpu architecture-study --output studies/cascade-accuracy run \
+poetry run bouncemarket --device cpu architecture-study --output build/cascade-accuracy run \
   --family cascade --dataset studies/development/data/2026-11-28 --dataset captures \
   --seeds 7 19 43 --epochs 200
-poetry run bouncemarket --device cpu architecture-study --output studies/pin-row-accuracy run \
+poetry run bouncemarket --device cpu architecture-study --output build/pin-row-accuracy run \
   --family pin-rows --dataset studies/development/data/2026-11-28 --dataset captures \
   --seeds 7 19 43 --epochs 200
+```
+
+Ignored build destinations keep the source checkout clean for both measurements. After reviewing the results, retain both studies:
+
+```bash
+test ! -e studies/cascade-accuracy && cp -R build/cascade-accuracy studies/cascade-accuracy
+test ! -e studies/pin-row-accuracy && cp -R build/pin-row-accuracy studies/pin-row-accuracy
 ```
 
 Each study independently fits twelve models: four architectures with three initializations. All runs use the reference model's exact
@@ -55,7 +62,7 @@ The [cascade study](../studies/cascade-accuracy/README.md) and [pin-row study](.
 Query saved forecasts without fitting or acquisition:
 
 ```bash
-poetry run bouncemarket architecture-study --output studies/cascade-accuracy results --method-prefix cascade --limit 3
+poetry run bouncemarket architecture-study --output studies/cascade-accuracy results --method-prefix cascade --limit 3 --depth 0.9
 ```
 
 Render those retained probabilities to an unused destination without repeating fits or inference:
