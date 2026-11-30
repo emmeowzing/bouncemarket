@@ -69,6 +69,33 @@ def test_session_accuracy_uses_one_preclose_prediction_per_drop() -> None:
     assert snapshot.forecasts[0].frame == 3 and snapshot.forecasts[0].probability_right == 0.9
 
 
+def test_long_session_snapshots_keep_latest_sample_and_reuse_exact_score_totals() -> None:
+    """
+    Keep non-plot snapshots small while preserving complete independent score totals and earlier immutable snapshots.
+
+    Returns:
+        None: Every snapshot has one sample, no copied forecast history, and correct cumulative scores after cache invalidation.
+    """
+    metrics = SessionMetrics((), (), "synthetic", retain_history=False)
+    empty = BettingSummary(0, 0, 0, 0, 0, 0, 0)
+    first = metrics.sample(empty, 0)
+    assert first is not None and len(first.samples) == 1
+    previous = metrics.summary()
+    for index in range(1, 4):
+        identity = f"independent-{index}"
+        metrics.observe(_quote(identity, 3, 0.9))
+        assert metrics.summary() is previous
+        metrics.settle(evolve(analytic_round(identity), outcome="right"))
+        current = metrics.summary()
+        assert current is metrics.summary() and current is not previous
+        assert current.scored_rounds == index and current.accuracy == 1 and current.brier_score == pytest.approx(0.01)
+        snapshot = metrics.sample(empty, float(index))
+        assert snapshot is not None and len(snapshot.samples) == 1 and not snapshot.forecasts
+        assert snapshot.samples[0].elapsed_seconds == index and len(metrics._samples) == 1
+        previous = current
+    assert first.samples[0].forecast.scored_rounds == 0 and not first.forecasts
+
+
 def test_session_scoring_preserves_incomplete_overlap_and_missing_counts() -> None:
     """
     Keep excluded drops explicit rather than counting them as incorrect or silently using training examples.

@@ -72,7 +72,7 @@ def _run(arguments: argparse.Namespace) -> int:
     )
     arguments.output.mkdir(parents=True, exist_ok=True, mode=0o700)
     descriptor = os.open(arguments.output / "automation-events.jsonl", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    metrics = SessionMetrics(method.training_ids, method.training_fingerprints, method.source_sha256)
+    metrics = SessionMetrics(method.training_ids, method.training_fingerprints, method.source_sha256, retain_history=arguments.plots)
     metrics.register_model(method)
     started = monotonic()
     with (
@@ -84,6 +84,7 @@ def _run(arguments: argparse.Namespace) -> int:
             device=arguments.training_device,
             epochs=arguments.train_epochs,
             every=arguments.train_every,
+            window=arguments.training_window,
         )
         if arguments.live_learn
         else nullcontext(None) as learner,
@@ -113,7 +114,7 @@ def _run(arguments: argparse.Namespace) -> int:
             require_account=True,
         )
         # Fresh-account creation follows model/cohort admission and preserves recovery before its single remote name request.
-        if arguments.fresh_player or arguments.live_learn:
+        if arguments.fresh_player or (arguments.live_learn and not arguments.reuse_player):
             from bouncemarket import env
 
             recovery = arguments.player_key or env.get("BOUNCEMARKET_PLAYER_KEY")
@@ -254,6 +255,7 @@ def _run(arguments: argparse.Namespace) -> int:
                 arguments.output,
                 rounds=arguments.rounds,
                 seconds=arguments.seconds,
+                reconnect=True,
                 on_market=observe,
                 on_round=settle,
                 on_retire=retire,
@@ -276,6 +278,7 @@ def _run(arguments: argparse.Namespace) -> int:
             "completed_fits": learner.completed_fits,
             "promotions": learner.promotions,
             "validation": asdict(learner.score),
+            "training_window": arguments.training_window,
         }
         if learner is not None
         else None
@@ -330,7 +333,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     command.add_argument(
         "--live-learn",
         action="store_true",
-        help="train settled rounds in an isolated worker and gate adoption on fixed validation; uses a fresh benchmark player",
+        help="train settled rounds and gate adoption on fixed validation; fresh benchmark by default, or --reuse-player",
     )
     command.add_argument(
         "--training-device",
@@ -347,7 +350,14 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     command.add_argument("--train-epochs", type=int, default=200, help="optimizer steps per settled-round batch, 1-1000 (default: 200)")
     command.add_argument("--train-every", type=int, default=1, help="new independent settled rounds per coalesced fit, 1-100 (default: 1)")
     command.add_argument(
+        "--training-window", type=int, default=512, help="pinned original plus rolling recent training rounds, 4-512 (default: 512)"
+    )
+    player_selection = command.add_mutually_exclusive_group()
+    player_selection.add_argument(
         "--fresh-player", action="store_true", help="encrypt and claim a random benchmark account instead of reusing the selected observer"
+    )
+    player_selection.add_argument(
+        "--reuse-player", action="store_true", help="keep the selected existing observer during live learning, without creating an account"
     )
     command.add_argument(
         "--benchmark-key", type=Path, help="new encrypted benchmark recovery destination; defaults under ignored .config/local/benchmarks"
@@ -372,7 +382,9 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     command.add_argument("--shares-per-round", type=int, default=1, help="maximum single-share attempts per drop (default: 1)")
     configure_policy_filters(command)
     command.add_argument("--rounds", type=int, default=3)
-    command.add_argument("--seconds", type=float, default=180)
+    command.add_argument(
+        "--seconds", type=float, help="optional total wall-clock limit; omitted runs to --rounds with bounded stream reconnections"
+    )
     command.add_argument("--output", type=Path, required=True)
     command.set_defaults(handler=_run, progress_stdout=True)
 

@@ -673,7 +673,7 @@ poetry run bouncemarket --device cpu auto-bet \
 ```
 
 This command places live game-point orders. Add `--dry-run` to simulate purchases instead.
-`--live-learn` creates a fresh random benchmark account each time, initializes it through one bounded public stream, then claims its
+By default, `--live-learn` creates a fresh random benchmark account each time, initializes it through one bounded public stream, then claims its
 display name with one `POST /name` request. The server requires that guest initialization before naming.
 Dry-run suppresses `/buy`; fresh-account naming still contacts `/name`.
 The selected `--player-key` supplies its existing trusted GnuPG recovery recipient. It is preserved, and the new account's secret
@@ -681,6 +681,8 @@ inputs are encrypted before naming under ignored `.config/local/benchmarks/`. Us
 destination, or `--fresh-player` to select this account behavior without learning. Names and bearer IDs are excluded from logs and reports.
 The display name is sent to the game server and may appear on its public leaderboard. Local keys and session reports remain until
 the owner removes them; server retention is controlled by the game operator. This workflow does not delete server accounts.
+Add `--reuse-player` to continue using the selected existing observer without creating or naming another account. It is mutually exclusive
+with `--fresh-player`; the selected browser environment UUID still takes precedence over an encrypted player key.
 
 The model's original training and validation records must all be present in `--learning-data`. Source digests and motion bindings are
 checked before account creation. Checkout defaults use the two directories above; installed/container workflows must supply mounted
@@ -688,9 +690,13 @@ data directories. The packaged model retains 16 training rounds and five fixed w
 
 Each complete, newly settled independent round is scored from its already issued pre-close forecast before joining the training set.
 Incomplete motion and duplicate training/validation motion are excluded. The worker refits the same feature contract and architecture
-from the original training cohort plus newly settled rounds, with a fixed initialization seed. It never fits validation data.
+from pinned original training examples plus recent newly settled rounds, with a fixed initialization seed. It never fits validation data.
 `--train-every` accepts 1-100 new rounds per batch; `--train-epochs` accepts 1-1000 optimizer steps. At most one worker runs, and new
-settlements coalesce into its next batch. Training is bounded to 512 rounds, validation to 128 rounds and each worker's inputs to 256 MiB.
+settlements coalesce into its next batch. `--training-window` accepts 4-512 retained fitting rounds and defaults to 512. Once full, the oldest
+added live round leaves the fitting cohort while original examples remain pinned. Validation stays fixed at up to 128 rounds, and each
+worker's inputs stay within 256 MiB. The window must hold the original cohort; if that cohort fills it, live admission pauses with a warning.
+Lifetime duplicate and conflicting-label checks remain active after eviction. Immutable input files remain available to running workers
+and later replay.
 
 Completed candidates are evaluated on the CPU against the same frozen validation cohort. Adoption requires a Brier reduction greater
 than `0.000001` and no decrease in prefix accuracy. An eligible model becomes active at the next round boundary, with the previous
@@ -707,6 +713,22 @@ fit/validation timings, numerical gate results, promotions and shutdown outcome.
 retain exact model hashes. Settled results keep the issuing model's training exclusions even after later models learn from that round.
 These local files contain public trajectories and model evidence; account balances in the adjacent session reports remain plaintext
 private observations. The encrypted recovery file covers the account's derivation inputs, not these numerical reports.
+
+For a long session, omit `--seconds` to run until `--rounds` complete live game drops have been collected. For example, `--rounds 200000`
+is a live collection target, independent of the smaller fitting window. The optional `--seconds` still applies an overall deadline when
+supplied. Each public connection is bounded to one hour or 100000 updates; the same owner reconnects after rotation, clean closure or
+transient read failure. Retry delays grow to at most 30 seconds. Account, protocol and order errors remain terminal, and purchases are
+never automatically retried. Reconnection preserves drop identities, share and point budgets, cooldowns, training and tuner state.
+Missing observations still produce incomplete or unknown evidence.
+
+Use `--train-every 20 --train-epochs 200` as a moderate batching choice for a long Metal run; this cadence has no optimality guarantee.
+The primary outcome NN uses `--training-device mps`, while the small `--tune-policy` worker uses CPU. A newly adopted outcome model resets
+the tuner as described in [runtime tuning](runtime-tuner.md). Stop an existing command with Ctrl-C and let owned workers exit before
+restarting with changed options. An already running process keeps its original arguments and code.
+
+Without `--plots`, frame reporting retains the latest numerical snapshot and reuses unchanged bet and forecast aggregates. Exact outcome
+records, lifetime identity checks and the capture/learning/JSONL files still grow with the session. Reserve disk space for the selected
+live target; the bounded fitting window limits each fit's data rather than the retained evidence archive.
 
 ### Live session metrics and plots
 

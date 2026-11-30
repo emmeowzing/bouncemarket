@@ -74,9 +74,15 @@ round before admitting it to training; exclude partial and duplicate motion, fre
 source digests. Require strictly improved fixed-cohort Brier with nondecreasing accuracy before round-boundary adoption. Never change
 weights inside a drop or replace committed probabilities with retrospective predictions. Preserve per-model training exclusions and
 exact model hashes on forecasts, attempts and settlements. Cancel and reap owned workers before exit.
-Every live-learning invocation creates and names a fresh random benchmark account, preserving the existing observer and encrypting new
+By default, live learning creates and names a fresh random benchmark account, preserving the existing observer and encrypting new
 recovery inputs to its verified GnuPG recipient before the single name request. `--dry-run` disables purchase transport but naming still
-occurs. Offline hardware acceptance uses synthetic inputs only. See [live learning](docs/research.md#live-learning-during-betting).
+occurs. `--reuse-player` explicitly keeps the selected existing account and skips creation/naming; it conflicts with `--fresh-player`.
+`--training-window` defaults to 512 and pins original training examples while rolling recent live rounds through the remaining slots.
+Lifetime duplicate checks and immutable replay files survive eviction. Omit `--seconds` to run until the requested complete live-drop target;
+retain the option for an overall deadline. Auto-bet reconnects bounded public reads under the same tracker and purchase budgets, with
+bounded backoff for transient failures. Callback, protocol, permanent HTTP and order failures remain terminal. Never retry purchases.
+Without plots, reuse unchanged aggregates and retain only the latest metric snapshot; numerical evidence and lifetime identities still grow.
+Offline hardware acceptance uses synthetic inputs only. See [live learning](docs/research.md#live-learning-during-betting).
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.

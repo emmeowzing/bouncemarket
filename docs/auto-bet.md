@@ -113,18 +113,18 @@ Displayed marginal market prices are recorded for context; the filters use execu
 Cash is an observed snapshot, and the quote can change before the server processes the request.
 `--min-bet-points` and `--max-share-price` filter the observed one-share quote. They do not constrain the server's final charge.
 
-| Control                                     | CLI default   | Effect                                                                                                               |
-| ------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `--max-shares`, `--max-points`              | Both required | Before an attempt, `attempts < max_shares` and `attempts + 1 <= max_points` must hold.                               |
-| `--shares-per-round`                        | `1`           | One attempted share per drop, including a failed or unknown request.                                                 |
-| `--bet-interval`                            | `0` seconds   | No additional cooldown. When positive, timing is checked after inference and starts again after purchase completion. |
-| `--min-edge`                                | `0.05`        | Each side needs at least 0.05 modeled points of quoted edge.                                                         |
-| `--max-share-price`                         | `1` point     | Chosen side's observed cost must be at or below the ceiling.                                                         |
-| `--min-bet-points`                          | `0` points    | Chosen side's observed one-share cost must meet this floor; it cannot exceed the configured ceiling.                 |
-| `--min-win-probability`                     | `0`           | No additional probability floor beyond the positive edge requirement.                                                |
-| `--dry-run`                                 | Off           | Live orders are enabled by invoking this explicitly bounded command.                                                 |
-| `--rounds`, `--seconds`                     | `3`, `180`    | Stop collection after the complete-round target or bounded stream duration.                                          |
-| `--live-learn`, `--fresh-player`, `--plots` | Off           | Training, fresh named accounts, and background PNG exports require explicit flags.                                   |
+| Control                                     | CLI default      | Effect                                                                                                               |
+| ------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `--max-shares`, `--max-points`              | Both required    | Before an attempt, `attempts < max_shares` and `attempts + 1 <= max_points` must hold.                               |
+| `--shares-per-round`                        | `1`              | One attempted share per drop, including a failed or unknown request.                                                 |
+| `--bet-interval`                            | `0` seconds      | No additional cooldown. When positive, timing is checked after inference and starts again after purchase completion. |
+| `--min-edge`                                | `0.05`           | Each side needs at least 0.05 modeled points of quoted edge.                                                         |
+| `--max-share-price`                         | `1` point        | Chosen side's observed cost must be at or below the ceiling.                                                         |
+| `--min-bet-points`                          | `0` points       | Chosen side's observed one-share cost must meet this floor; it cannot exceed the configured ceiling.                 |
+| `--min-win-probability`                     | `0`              | No additional probability floor beyond the positive edge requirement.                                                |
+| `--dry-run`                                 | Off              | Live orders are enabled by invoking this explicitly bounded command.                                                 |
+| `--rounds`, `--seconds`                     | `3`, no deadline | Stop after the complete-round target; an explicit `--seconds` adds an overall time limit.                            |
+| `--live-learn`, `--fresh-player`, `--plots` | Off              | Training, fresh named accounts, and background PNG exports require explicit flags.                                   |
 
 For a synthetic quote example, with `p = 0.80`, left cost `0.10`, and right cost `0.60`, the edges are `0.10` left and `0.20` right.
 Both pass the default filters if cash and attempt limits permit, so the buyer selects right. If the right quote becomes `0.78`,
@@ -185,10 +185,12 @@ flowchart TD
 ```
 
 With live learning, CPU owns collection, inference, decisions, metrics, and coordination; `--training-device` selects the worker backend.
-Each invocation creates a fresh random named account after encrypting its recovery inputs. Training and plotting run separately from
+By default, each learning invocation creates a fresh random named account after encrypting its recovery inputs. `--reuse-player` keeps
+the selected existing account and skips creation and naming. Training and plotting run separately from
 the frame callback, while candidate adoption occurs inside that callback at a round boundary. Validation gates compare against the
 current incumbent; repeated use of the fixed cohort is selection evidence, not fresh future-performance evidence.
 Adopting a candidate changes the running session's model binding; it does not overwrite the packaged default artifact for future runs.
+The original training examples stay pinned inside `--training-window` (default 512); recent live examples roll through its remaining slots.
 See [live learning](research.md#live-learning-during-betting) for source admission, worker cancellation, budgets, and account setup.
 
 Contact models reach the default only after [separate selection, calibration and independent confirmation](hybrid-contact.md#refine-and-qualify-a-candidate).

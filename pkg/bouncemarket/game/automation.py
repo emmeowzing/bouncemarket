@@ -188,6 +188,7 @@ class AutomaticBuyer:
 
     # Derive totals from immutable attempt states so interruption cannot split updates to separate counters.
     _bets: dict[str, tuple[_BetRecord, ...]] = field(factory=dict, init=False, repr=False)
+    _summary_cache: BettingSummary | None = field(default=None, init=False, repr=False)
     _last_purchase_finished_seconds: float | None = field(default=None, init=False, repr=False)
     _first_decision_seconds: float | None = field(default=None, init=False, repr=False)
     _account: AccountState | None = field(default=None, init=False, repr=False)
@@ -389,6 +390,8 @@ class AutomaticBuyer:
 
         # A failed response may follow acceptance; reserve the attempt and full-point budget before any transport effect.
         self.attempted.add(trajectory.round_id)
+        # Invalidate before reserving so interruption cleanup always derives totals from the latest attempt states.
+        self._summary_cache = None
         self.orders += 1
         model_sha256 = self.model.source_sha256 if isinstance(self.model, ForecastMethod) else ""
         attempt = _BetRecord(
@@ -454,6 +457,7 @@ class AutomaticBuyer:
                 _LOGGER.error("Bet failed or outcome unknown: round=%s side=%s; reservation retained", trajectory.round_id, side)
                 raise
             charge = execution_cost(before, receipt, side) if account_metrics and receipt is not None else None
+            self._summary_cache = None
             self._bets[trajectory.round_id] = (*bets, evolve(attempt, accepted=True, execution_cost=charge))
             event["execution_cost"] = charge
             if account_metrics and receipt is not None:
@@ -500,6 +504,7 @@ class AutomaticBuyer:
         if not pending:
             return
         # Settle the whole round in one state replacement before output, without changing uncertain acceptance.
+        self._summary_cache = None
         self._bets[trajectory.round_id] = tuple(
             evolve(bet, outcome=trajectory.outcome) if (bet.accepted or bet.simulated) and bet.outcome is None else bet for bet in bets
         )
@@ -567,6 +572,17 @@ class AutomaticBuyer:
 
         Returns:
             BettingSummary: Current attempt, acceptance, settlement and reservation counts, without inferred account profit.
+        """
+        if self._summary_cache is None:
+            self._summary_cache = self._summarize_bets()
+        return evolve(self._summary_cache, account=self._account_summary())
+
+    def _summarize_bets(self) -> BettingSummary:
+        """
+        Rebuild exact bet aggregates only after an attempt or settlement changes.
+
+        Returns:
+            BettingSummary: Counts and full-history sums from immutable attempt records, cached between public frame updates.
         """
         accepted = tuple(bet for bets in self._bets.values() for bet in bets if bet.accepted)
         if self.dry_run:

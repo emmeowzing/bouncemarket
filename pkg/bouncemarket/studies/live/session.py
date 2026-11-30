@@ -95,8 +95,8 @@ class SessionSnapshot:
     Attributes:
         mode (Literal["live", "dry-run"]): Explicit live or dry-run execution mode.
         model_sha256 (str): Original fixed-model artifact digest, or empty for a synthetic method.
-        samples (tuple[SessionSample, ...]): Complete changed-state history in monotonic receipt order.
-        forecasts (tuple[ForecastOutcome, ...]): One last observed open-market forecast per scored independent drop.
+        samples (tuple[SessionSample, ...]): Retained changed-state history in monotonic receipt order, or the latest sample only.
+        forecasts (tuple[ForecastOutcome, ...]): Retained independent forecast outcomes; empty for latest-only numerical sampling.
     """
 
     mode: Literal["live", "dry-run"]
@@ -114,11 +114,13 @@ class SessionMetrics:
         training_ids (tuple[str, ...]): Fixed method's original training identities.
         training_fingerprints (tuple[str, ...]): Fixed method's original motion bindings.
         model_sha256 (str): Exact original fixed-model digest.
+        retain_history (bool): Retain full plot snapshots; False keeps only the latest numerical sample while preserving score totals.
     """
 
     training_ids: tuple[str, ...]
     training_fingerprints: tuple[str, ...]
     model_sha256: str
+    retain_history: bool = field(default=True, kw_only=True)
     _pending: dict[str, MarketQuote] = field(factory=dict, init=False, repr=False)
     _settled: set[str] = field(factory=set, init=False, repr=False)
     _forecasts: list[ForecastOutcome] = field(factory=list, init=False, repr=False)
@@ -128,6 +130,7 @@ class SessionMetrics:
     _missing: int = field(default=0, init=False)
     _last_seconds: float | None = field(default=None, init=False)
     _bindings: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = field(factory=dict, init=False, repr=False)
+    _summary_cache: ForecastSummary | None = field(default=None, init=False, repr=False)
 
     def register_model(self, method: ForecastMethod) -> None:
         """
@@ -140,6 +143,9 @@ class SessionMetrics:
             None: Retains immutable identity and motion bindings indexed by exact artifact digest.
         """
         self._bindings[method.source_sha256] = method.training_ids, method.training_fingerprints
+        # Completed outcomes already retain their score and model hash; only pending forecasts need old training exclusions.
+        needed = {method.source_sha256, *(quote.model_sha256 for quote in self._pending.values())}
+        self._bindings = {digest: binding for digest, binding in self._bindings.items() if digest in needed}
 
     def observe(self, quote: MarketQuote) -> None:
         """
@@ -172,6 +178,7 @@ class SessionMetrics:
             raise ValueError("Session accuracy requires an independently observed market result")
         if trajectory.round_id in self._settled:
             return
+        self._summary_cache = None
         self._settled.add(trajectory.round_id)
         quote = self._pending.pop(trajectory.round_id, None)
         training_ids, fingerprints = self._bindings.get(
@@ -219,16 +226,18 @@ class SessionMetrics:
         Returns:
             ForecastSummary: Current counts and means, with empty-cohort scores explicitly unavailable.
         """
-        count = len(self._forecasts)
-        return ForecastSummary(
-            len(self._settled),
-            count,
-            sum(item.correct for item in self._forecasts) / count if count else None,
-            math.fsum(item.brier_score for item in self._forecasts) / count if count else None,
-            self._incomplete,
-            self._overlap,
-            self._missing,
-        )
+        if self._summary_cache is None:
+            count = len(self._forecasts)
+            self._summary_cache = ForecastSummary(
+                len(self._settled),
+                count,
+                sum(item.correct for item in self._forecasts) / count if count else None,
+                math.fsum(item.brier_score for item in self._forecasts) / count if count else None,
+                self._incomplete,
+                self._overlap,
+                self._missing,
+            )
+        return self._summary_cache
 
     def sample(self, betting: BettingSummary, elapsed_seconds: float) -> SessionSnapshot | None:
         """
@@ -239,7 +248,7 @@ class SessionMetrics:
             elapsed_seconds (float): Explicit nonnegative monotonic time since this session began.
 
         Returns:
-            SessionSnapshot | None: Newly owned immutable changed-state history, or None when only time advanced.
+            SessionSnapshot | None: Newly owned changed-state snapshot under the configured history policy, or None when only time advanced.
 
         Raises:
             ValueError: If the session time is nonfinite, negative or moves backward.
@@ -254,5 +263,9 @@ class SessionMetrics:
         forecast = self.summary()
         if self._samples and self._samples[-1].betting == betting and self._samples[-1].forecast == forecast:
             return None
-        self._samples.append(SessionSample(elapsed_seconds, forecast, betting))
-        return SessionSnapshot(betting.mode, self.model_sha256, tuple(self._samples), tuple(self._forecasts))
+        sample = SessionSample(elapsed_seconds, forecast, betting)
+        if self.retain_history:
+            self._samples.append(sample)
+        else:
+            self._samples[:] = [sample]
+        return SessionSnapshot(betting.mode, self.model_sha256, tuple(self._samples), tuple(self._forecasts) if self.retain_history else ())

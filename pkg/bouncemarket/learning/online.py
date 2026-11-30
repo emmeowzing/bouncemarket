@@ -84,16 +84,20 @@ class OnlineLearner:
     Attributes:
         score (ValidationScore): Incumbent score on the original fixed validation cohort.
         device (str): Resolved training backend, independent of CPU inference.
+        window (int): Maximum retained fitting cohort, preserving original training anchors before recent live rounds.
         completed_fits (int): Number of successful numerical worker receipts.
         promotions (int): Number of admitted round-boundary model replacements.
     """
 
     score: ValidationScore
     device: str
+    window: int
     completed_fits: int
     promotions: int
 
-    def __init__(self, model: Path | None, directories: tuple[Path, ...], output: Path, *, device: str, epochs: int, every: int) -> None:
+    def __init__(
+        self, model: Path | None, directories: tuple[Path, ...], output: Path, *, device: str, epochs: int, every: int, window: int = 512
+    ) -> None:
         """
         Validate original partitions and retain immutable local inputs before opening any game connection.
 
@@ -104,14 +108,21 @@ class OnlineLearner:
             device (str): Requested accelerator; auto resolves once without silently substituting an explicit GPU.
             epochs (int): One-to-1000 optimizer steps per batch.
             every (int): New settled independent rounds per batch, from one to 100.
+            window (int): Four-to-512 retained training rounds, including the pinned original training cohort.
 
         Raises:
             ValueError: If source bindings, independent cohorts or workload limits are unavailable.
         """
-        if not 1 <= epochs <= 1000 or not 1 <= every <= 100:
-            raise ValueError("Use --train-epochs 1-1000 and --train-every 1-100")
+        if (
+            not 1 <= epochs <= 1000
+            or not 1 <= every <= 100
+            # Reject boolean capacities before comparing the bounded number of retained fitting inputs.
+            or type(window) is not int
+            or not 4 <= window <= 512
+        ):
+            raise ValueError("Use --train-epochs 1-1000, --train-every 1-100 and --training-window 4-512")
         self.device = resolve_device(device).type
-        self.epochs, self.every = epochs, every
+        self.epochs, self.every, self.window = epochs, every, window
         original, identities = load_model(model, device="cpu")
         data = model.read_bytes() if model is not None else files("bouncemarket").joinpath("assets/default-model.json").read_bytes()
         payload = json.loads(data)
@@ -125,6 +136,7 @@ class OnlineLearner:
         self._validation = tuple(records[key] for key in validation_ids)
         if (
             not 4 <= len(training) <= 512
+            or len(training) > window
             or not 1 <= len(self._validation) <= 128
             or set(identities).intersection(validation_ids)
             or tuple(motion_fingerprint(item) for item in training) != original.training_fingerprints
@@ -139,7 +151,10 @@ class OnlineLearner:
         self._active_path = self._output / "incumbent.json"
         publish_bytes(data, self._active_path)
         self._training = list(training)
-        self._known = {motion_fingerprint(item): item for item in (*training, *self._validation)}
+        self._original_count = len(training)
+        self._window_notice = False
+        # Retain compact lifetime identity/label evidence while full trajectories stay inside the fitting window.
+        self._known: dict[str, str | None] = {motion_fingerprint(item): item.outcome for item in (*training, *self._validation)}
         self._known_ids = {item.round_id for item in (*training, *self._validation)}
         self._paths: list[str] = []
         self._validation_paths: list[str] = []
@@ -157,7 +172,16 @@ class OnlineLearner:
         self._version = 0
         self._closed = False
         self.completed_fits = self.promotions = 0
-        self._write("validation.json", {"validation_sha256": self._validation_sha, "rounds": validation_ids, "score": asdict(self.score)})
+        self._write(
+            "validation.json",
+            {
+                "validation_sha256": self._validation_sha,
+                "rounds": validation_ids,
+                "score": asdict(self.score),
+                "training_window": window,
+                "original_training_rounds": len(training),
+            },
+        )
         _LOGGER.info(
             "Live learner ready: CPU inference; training=%s training_rounds=%d frozen_validation_rounds=%d",
             self.device,
@@ -194,22 +218,36 @@ class OnlineLearner:
         if self._closed or not trajectory.complete or not trajectory.result_added or trajectory.outcome is None:
             return
         fingerprint = motion_fingerprint(trajectory)
-        previous = self._known.get(fingerprint)
-        if previous is not None:
-            if previous.outcome != trajectory.outcome:
+        if fingerprint in self._known:
+            if self._known[fingerprint] != trajectory.outcome:
                 raise ValueError("Repeated online motion has conflicting settlement labels")
             return
         if trajectory.round_id in self._known_ids:
             raise ValueError("Online round identity changed its motion")
-        if len(self._training) >= 512:
-            _LOGGER.warning("Live learner reached its 512-round training bound; incumbent betting continues")
+        if len(self._training) >= self.window and len(self._training) == self._original_count:
+            if not self._window_notice:
+                _LOGGER.warning("Original training fills the configured window; live admission is paused")
+                self._window_notice = True
             return
         path = self._output / f"round-{len(self._known):06d}.json"
         save_trajectory(trajectory, path)
         # Bind the worker request to the exact typed snapshot it will load, including JSON float normalization.
-        self._training.append(load_trajectory(path))
+        admitted = load_trajectory(path)
+        if len(self._training) >= self.window:
+            # Evict only a recent live input; immutable files remain available to any in-flight worker and later replay.
+            self._training.pop(self._original_count)
+            self._paths.pop(self._original_count)
+            if not self._window_notice:
+                _LOGGER.info(
+                    "Rolling live training window: total=%d pinned_original=%d recent_live=%d",
+                    self.window,
+                    self._original_count,
+                    self.window - self._original_count,
+                )
+                self._window_notice = True
+        self._training.append(admitted)
         self._paths.append(str(path))
-        self._known[fingerprint] = trajectory
+        self._known[fingerprint] = trajectory.outcome
         self._known_ids.add(trajectory.round_id)
         self._new_rounds += 1
         self.poll()
@@ -367,7 +405,16 @@ class OnlineLearner:
         if self._log is not None:
             self._log.close()
             self._log = None
-        self._write("shutdown.json", {"completed_fits": self.completed_fits, "promotions": self.promotions, "forced_termination": forced})
+        self._write(
+            "shutdown.json",
+            {
+                "completed_fits": self.completed_fits,
+                "promotions": self.promotions,
+                "forced_termination": forced,
+                "training_window": self.window,
+                "retained_training_rounds": len(self._training),
+            },
+        )
         _LOGGER.log(
             logging.WARNING if forced else logging.INFO,
             "Closed live trainer: completed_fits=%d promotions=%d forced=%s",

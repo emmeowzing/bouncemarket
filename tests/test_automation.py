@@ -14,6 +14,7 @@ import pytest
 from attrs import evolve
 from bouncemarket.exceptions import GameError
 from bouncemarket.game import automation
+from bouncemarket.game.account import AccountState, ShareHoldings
 from bouncemarket.game.automation import AutomaticBuyer, PurchasePolicy
 from bouncemarket.game.models import GameState, MarketPrices, PlayerConfig
 from bouncemarket.learning.network import PathClassifier
@@ -21,6 +22,60 @@ from bouncemarket.studies.live.predictors import ForecastMethod, ForecastValue
 from bouncemarket.trajectories.records import Arrival
 
 from tests.support import analytic_round
+
+
+def test_frame_summaries_reuse_bet_totals_and_keep_account_updates_current(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Avoid rescanning settled history on every frame while preserving fresh cash and immutable attempt transitions.
+
+    Args:
+        monkeypatch (pytest.MonkeyPatch): Fixed offline probabilities and an aggregate-computation observer.
+
+    Returns:
+        None: Repeated reads reuse totals, account changes remain visible, and purchases and settlements refresh totals.
+    """
+    calls: list[bool] = []
+    original = AutomaticBuyer._summarize_bets
+
+    def summarize(buyer: AutomaticBuyer) -> automation.BettingSummary:
+        """
+        Count full-history aggregation without changing its numerical behavior.
+
+        Args:
+            buyer (AutomaticBuyer): Owned synthetic buyer.
+
+        Returns:
+            automation.BettingSummary: Original exact immutable-state aggregate.
+        """
+        calls.append(True)
+        return original(buyer)
+
+    monkeypatch.setattr(AutomaticBuyer, "_summarize_bets", summarize)
+    monkeypatch.setattr(automation, "predict_probability", lambda model, trajectory, frame: 0.9)
+    buyer = AutomaticBuyer(
+        PlayerConfig("https://example.test", "00000000-0000-4000-8000-000000000001"),
+        PathClassifier(7),
+        max_orders=2,
+        max_points=2,
+        dry_run=True,
+    )
+    first = buyer.summary()
+    assert all(buyer.summary() == first for _ in range(50)) and len(calls) == 1
+    buyer.observe_account(AccountState(10, ShareHoldings(0, 0), 0, 0))
+    account = buyer.summary().account
+    assert account is not None and account.current_points == 10 and len(calls) == 1
+    trajectory = evolve(analytic_round(), outcome="right")
+    state = GameState(True, True, MarketPrices(0.5, 0.5), costs=MarketPrices(0.4, 0.6))
+    buyer.observe(trajectory, 10, state)
+    attempted = buyer.summary()
+    assert attempted.hypothetical is not None and attempted.hypothetical.unsettled_shares == 1
+    assert all(buyer.summary() == attempted for _ in range(50)) and len(calls) == 2
+    buyer.observe_account(AccountState(9, ShareHoldings(0, 1), 1, 0))
+    updated = buyer.summary().account
+    assert updated is not None and updated.current_points == 9 and len(calls) == 2
+    buyer.settle(trajectory)
+    settled = buyer.summary()
+    assert settled.hypothetical is not None and settled.hypothetical.wins == 1 and len(calls) == 3
 
 
 @pytest.mark.parametrize("probability,costs,side", [(0.9, (0.1, 0.3), "right"), (0.1, (0.3, 0.1), "left"), (0.5, (0.1, 0.3), "right")])

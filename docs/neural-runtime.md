@@ -91,6 +91,9 @@ Portable checkpoints return to CPU for fixed-cohort validation; only improving c
 The same hardware acceptance suite above exercises the isolated trainer with synthetic data, actual selected-device optimizer steps,
 portable CPU inference and explicit worker receipts. The Nvidia stage uses that test through its existing `BOUNCEMARKET_TEST_DEVICE`.
 No live game credentials or requests are used by hardware tests, and adding learner support does not dispatch a paid job.
+For long runs, `--training-window 512` pins original training examples and rolls recent live rounds through the remaining slots.
+`--train-every 20 --train-epochs 200` batches fitting work while CPU inference continues. Add `--reuse-player` to preserve the selected
+existing account and omit `--seconds` to collect the requested complete-drop target without an overall deadline.
 
 ## Prepare Nvidia CI
 

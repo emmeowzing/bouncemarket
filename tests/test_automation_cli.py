@@ -28,8 +28,39 @@ from bouncemarket.trajectories.records import Arrival, Trajectory
 from tests.support import analytic_round
 
 
+def test_long_run_clock_is_optional_and_account_selection_is_explicit() -> None:
+    """
+    Parse a large complete-drop target with either no deadline or an explicit retained time option.
+
+    Returns:
+        None: Removing the time argument keeps the round target, and incompatible account choices fail before execution.
+    """
+    base = [
+        "auto-bet",
+        "--base-url",
+        "https://example.test",
+        "--max-shares",
+        "100000",
+        "--max-points",
+        "10000000",
+        "--rounds",
+        "200000",
+        "--output",
+        "synthetic-session",
+    ]
+    parser = build_parser()
+    continuous = parser.parse_args([*base, "--live-learn", "--training-device", "mps", "--reuse-player"])
+    timed = parser.parse_args([*base, "--seconds", "1200"])
+    assert continuous.seconds is None and continuous.rounds == 200000 and continuous.reuse_player
+    assert continuous.training_device == "mps" and continuous.training_window == 512
+    assert timed.seconds == 1200 and timed.rounds == 200000
+    with pytest.raises(SystemExit):
+        parser.parse_args([*base, "--reuse-player", "--fresh-player"])
+
+
+@pytest.mark.parametrize("reuse_player", [False, True])
 def test_live_learning_adopts_only_between_rounds_and_scores_before_training(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], reuse_player: bool
 ) -> None:
     """
     Exercise the real CPU betting callbacks with a controlled independent trainer and fresh-account boundary.
@@ -38,6 +69,7 @@ def test_live_learning_adopts_only_between_rounds_and_scores_before_training(
         tmp_path (Path): Exclusive synthetic session destination.
         monkeypatch (pytest.MonkeyPatch): Fixed model versions, isolated trainer state and offline game callbacks.
         capsys (pytest.CaptureFixture[str]): Separate real CLI stdout and stderr.
+        reuse_player (bool): Keep the selected existing account instead of invoking the fresh benchmark boundary.
 
     Returns:
         None: CPU decisions continue during work, versions stay fixed within a round and scoring precedes training admission.
@@ -47,6 +79,8 @@ def test_live_learning_adopts_only_between_rounds_and_scores_before_training(
     monkeypatch.setattr(predictors, "neural_method", lambda path, **kwargs: first)
     monkeypatch.setitem(env, "BOUNCEMARKET_PLAYER_ID", "00000000-0000-4000-8000-000000000001")
     fresh = PlayerConfig("https://example.test", "00000000-0000-4000-8000-000000000002")
+    selected = PlayerConfig("https://example.test", "00000000-0000-4000-8000-000000000001")
+    fresh_calls: list[bool] = []
     order: list[str] = []
     state = {"ready": False, "adopted": False}
 
@@ -98,7 +132,24 @@ def test_live_learning_adopts_only_between_rounds_and_scores_before_training(
     from contextlib import nullcontext
 
     monkeypatch.setattr("bouncemarket.learning.online.OnlineLearner", lambda *args, **kwargs: nullcontext(Learner()))
-    monkeypatch.setattr("bouncemarket.game.benchmark_player.fresh_player", lambda *args, **kwargs: fresh)
+
+    def create_fresh(base_url: str, recovery_key: Path, output: Path) -> PlayerConfig:
+        """
+        Admit the legacy fresh-account path only when explicitly selected by this case.
+
+        Args:
+            base_url (str): Synthetic game origin.
+            recovery_key (Path): Existing synthetic recovery recipient input.
+            output (Path): Proposed fresh recovery destination.
+
+        Returns:
+            PlayerConfig: Controlled fresh account without network or key writes.
+        """
+        assert not reuse_player
+        fresh_calls.append(True)
+        return fresh
+
+    monkeypatch.setattr("bouncemarket.game.benchmark_player.fresh_player", create_fresh)
 
     def collect(config: PlayerConfig, output: Path, **callbacks: Callable[..., object]) -> int:
         """
@@ -112,7 +163,7 @@ def test_live_learning_adopts_only_between_rounds_and_scores_before_training(
         Returns:
             int: Two complete independently settled rounds.
         """
-        assert config == fresh and output.exists()
+        assert config == (selected if reuse_player else fresh) and output.exists()
         account = callbacks["on_account"]
         account(AccountState(10.0, ShareHoldings(0, 0), 0.0, 0.0))
         for name, x in (("first", 30.0), ("second", 140.0)):
@@ -145,6 +196,11 @@ def test_live_learning_adopts_only_between_rounds_and_scores_before_training(
                     "2",
                     "--dry-run",
                     "--live-learn",
+                    "--training-device",
+                    "mps",
+                    "--training-window",
+                    "6",
+                    *(["--reuse-player"] if reuse_player else []),
                     "--output",
                     str(tmp_path / "session"),
                 ]
@@ -154,6 +210,7 @@ def test_live_learning_adopts_only_between_rounds_and_scores_before_training(
                 handler.close()
     captured = capsys.readouterr()
     assert status == 0 and not captured.err and order == ["first", "second"]
+    assert bool(fresh_calls) is not reuse_player
     events = [json.loads(line) for line in (tmp_path / "session/automation-events.jsonl").read_text().splitlines()]
     quotes = [event["quote"] for event in events if event["event"] == "quote_forecast"]
     assert [quote["model_sha256"] for quote in quotes] == ["original", "original", "updated", "updated"]
@@ -161,6 +218,7 @@ def test_live_learning_adopts_only_between_rounds_and_scores_before_training(
     assert [event["model_sha256"] for event in attempts] == ["original", "updated"]
     final = json.loads(next(line for line in captured.out.splitlines() if line.startswith("{")))
     assert final["forecast_metrics"]["scored_rounds"] == 2 and final["learning"]["promotions"] == 1
+    assert final["learning"]["training_device"] == "mps" and final["learning"]["training_window"] == 6
 
 
 @pytest.mark.parametrize(("share_flag", "edge_flag"), [("--max-shares", "--min-edge"), ("--max-orders", "--minimum-edge")])
@@ -254,7 +312,8 @@ def test_live_plots_and_account_metrics_flush_on_interrupt(
         output: Path,
         *,
         rounds: int,
-        seconds: float,
+        seconds: float | None,
+        reconnect: bool,
         on_market: Callable[[Trajectory, int, GameState], None],
         on_round: Callable[[Trajectory], None],
         on_retire: Callable[[str], None],
@@ -268,7 +327,8 @@ def test_live_plots_and_account_metrics_flush_on_interrupt(
             config (PlayerConfig): Synthetic selected player.
             output (Path): Owned session destination.
             rounds (int): Requested bounded round target.
-            seconds (float): Requested finite stream budget.
+            seconds (float | None): Optional overall deadline; omitted for a complete-round target.
+            reconnect (bool): Preserve the capture owner across bounded read connections.
             on_market (Callable[[Trajectory, int, GameState], None]): Real causal prediction/order callback.
             on_round (Callable[[Trajectory], None]): Real complete public record callback.
             on_retire (Callable[[str], None]): Real cache ownership release.
@@ -281,7 +341,7 @@ def test_live_plots_and_account_metrics_flush_on_interrupt(
         Raises:
             KeyboardInterrupt: Synthetic cancellation after both attempts and one settlement.
         """
-        assert config.base_url == "https://example.test" and output.exists() and rounds == 2 and seconds > 0
+        assert config.base_url == "https://example.test" and output.exists() and rounds == 2 and seconds is None and reconnect
         on_account(AccountState(10.0, ShareHoldings(0, 0), 0.0, 0.0))
         state = GameState(True, True, MarketPrices(0.4, 0.6), costs=MarketPrices(0.4, 0.6))
         won = evolve(analytic_round("won"), outcome="right", arrivals=(Arrival(0.5, 10, 0, 11),))
@@ -412,7 +472,8 @@ def test_automation_streams_results_and_preserves_unknown_orders(
         output: Path,
         *,
         rounds: int,
-        seconds: float,
+        seconds: float | None,
+        reconnect: bool,
         on_market: Callable[[Trajectory, int, GameState], None],
         on_round: Callable[[Trajectory], None],
         on_retire: Callable[[str], None],
@@ -426,7 +487,8 @@ def test_automation_streams_results_and_preserves_unknown_orders(
             config (PlayerConfig): Synthetic player configuration.
             output (Path): CLI-owned output root.
             rounds (int): Requested two-round target.
-            seconds (float): Explicit bounded connection budget.
+            seconds (float | None): Optional overall deadline; omitted for a complete-round target.
+            reconnect (bool): Preserve the capture owner across bounded read connections.
             on_market (Callable[[Trajectory, int, GameState], None]): Real forecast/order callback.
             on_round (Callable[[Trajectory], None]): Real settlement callback.
             on_retire (Callable[[str], None]): Real inference retirement callback.
@@ -437,7 +499,7 @@ def test_automation_streams_results_and_preserves_unknown_orders(
             int: One complete motion record; the other settled bet lacks the observed launch.
         """
         nonlocal now
-        assert config.player_id == player_id and output.exists() and rounds == 2 and seconds > 0
+        assert config.player_id == player_id and output.exists() and rounds == 2 and seconds is None and reconnect
         on_account(AccountState(10.0, ShareHoldings(0, 0), 0.0, 0.0))
         cases: tuple[tuple[str, Literal["left", "right"]], ...] = (("won", "right"), ("lost", "left"))
         for round_id, outcome in cases:

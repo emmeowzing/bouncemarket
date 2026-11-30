@@ -8,7 +8,7 @@ import json
 import subprocess
 from pathlib import Path
 from threading import Event
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import pytest
 from attrs import evolve
@@ -22,6 +22,72 @@ from bouncemarket.studies.live.session import SessionMetrics
 from bouncemarket.trajectories.serialization import load_trajectory, save_trajectory
 
 from tests.support import analytic_round
+
+
+def test_live_training_rolls_recent_inputs_and_preserves_original_bindings(tmp_path: Path) -> None:
+    """
+    Continue real candidate fitting after the bounded window fills while retaining lifetime duplicate evidence.
+
+    Args:
+        tmp_path (Path): Synthetic original sources and immutable rolling-worker records.
+
+    Returns:
+        None: Original anchors and validation persist, evicted inputs stay on disk, and the latest window fits successfully.
+    """
+    model, data, _ = _source(tmp_path)
+    with OnlineLearner(model, (data,), tmp_path / "rolling", device="cpu", epochs=2, every=100, window=6) as learner:
+        original_ids = tuple(item.round_id for item in learner._training)
+        validation = (tmp_path / "rolling/validation.json").read_bytes()
+        live = tuple(analytic_round(f"live-{index}", x=70 + 3 * index) for index in range(8))
+        for item in live[:2]:
+            learner.observe_settlement(item)
+        submitted_paths = tuple(learner._paths)
+        submitted_bytes = tuple(Path(path).read_bytes() for path in submitted_paths)
+        for item in live[2:]:
+            learner.observe_settlement(item)
+        assert tuple(item.round_id for item in learner._training) == (*original_ids, "live-6", "live-7")
+        assert len(learner._training) == len(learner._paths) == 6
+        assert tuple(Path(path).read_bytes() for path in submitted_paths) == submitted_bytes
+        assert (tmp_path / "rolling/validation.json").read_bytes() == validation
+        assert len(learner._known) == 14 and all(isinstance(value, str) for value in learner._known.values())
+
+        # Evicting a fitting input never permits it to become a fresh labeled observation.
+        learner.observe_settlement(live[0])
+        opposite: Literal["left", "right"] = "left" if live[0].outcome == "right" else "right"
+        with pytest.raises(ValueError, match="conflicting settlement"):
+            learner.observe_settlement(evolve(live[0], outcome=opposite))
+        with pytest.raises(ValueError, match="identity changed"):
+            learner.observe_settlement(analytic_round(live[0].round_id, x=99))
+        assert len(learner._known) == 14
+
+        learner.every = 1
+        learner.poll()
+        process = learner._process
+        assert process is not None and process.wait(timeout=45) == 0
+        learner.poll()
+        request = json.loads((tmp_path / "rolling/request-0001.json").read_text())
+        result = json.loads((tmp_path / "rolling/result-0001.json").read_text())
+        assert result["training_rounds"] == 6 and result["validation_rounds"] == 2
+        assert [load_trajectory(Path(path)).round_id for path in request["training"]] == [*original_ids, "live-6", "live-7"]
+    shutdown = json.loads((tmp_path / "rolling/shutdown.json").read_text())
+    assert shutdown["training_window"] == shutdown["retained_training_rounds"] == 6
+
+
+def test_training_window_rejects_invalid_limits_before_initialization(tmp_path: Path) -> None:
+    """
+    Reject unsupported fitting-window controls before any source lookup, accelerator work or output creation.
+
+    Args:
+        tmp_path (Path): Unused output destination for invalid controls.
+
+    Returns:
+        None: Out-of-domain limits leave no worker state behind.
+    """
+    for window in (3, 513, True):
+        with pytest.raises(ValueError, match="training-window"):
+            OnlineLearner(None, (), tmp_path / str(window), device="cpu", epochs=2, every=1, window=window)
+        assert not (tmp_path / str(window)).exists()
+
 
 if TYPE_CHECKING:
     from typing import TextIO
