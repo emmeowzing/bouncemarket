@@ -38,6 +38,13 @@ class StudyEntry:
 
 _ENTRIES = (
     StudyEntry(
+        "local-receptive-fields",
+        "Compare local receptive fields",
+        "Do overlapping learned Gaussian fields improve matched held-out forecasts?",
+        "3. Learn to predict outcomes",
+        194,
+    ),
+    StudyEntry(
         "default-model",
         "Inspect the exact current default",
         "Which weights and retained scores belong to the active checkpoint?",
