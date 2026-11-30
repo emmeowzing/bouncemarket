@@ -18,6 +18,8 @@ from bouncemarket.visualization.provenance import source_digests
 from bouncemarket.visualization.style import create_figure, theme
 
 if TYPE_CHECKING:
+    from matplotlib.figure import Figure
+
     from bouncemarket.studies.weight_training import WeightHistory
 
 __all__ = ["render_weights"]
@@ -35,11 +37,37 @@ _SOURCES = (
 )
 
 
+def _check_text_bounds(figure: Figure) -> None:
+    """
+    Reject clipped labels mechanically without reopening an exported image.
+
+    Args:
+        figure (Figure): Agg figure whose current frame has already rendered.
+
+    Returns:
+        None: Every visible nonempty label lies inside the exported canvas.
+
+    Raises:
+        ValueError: If a label is outside the raster or the expected Agg canvas is unavailable.
+    """
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.text import Text
+
+    if not isinstance(figure.canvas, FigureCanvasAgg):
+        raise ValueError("Weight rendering requires an owned Agg canvas")
+    bounds = figure.bbox
+    for artist in figure.findobj(Text):
+        if isinstance(artist, Text) and artist.get_visible() and artist.get_text():
+            box = artist.get_window_extent()
+            if box.x0 < bounds.x0 or box.y0 < bounds.y0 or box.x1 > bounds.x1 or box.y1 > bounds.y1:
+                raise ValueError("A weight-animation label extends outside the exported canvas")
+
+
 def render_weights(history: WeightHistory, output: Path, *, history_sha256: str, duration_ms: int = 160) -> dict[str, str]:
     """
     Render every retained checkpoint without retraining, interpolating weights or changing neuron order.
 
-    Color gives sign and magnitude on one fixed global scale; connection thickness also gives magnitude.
+    Color gives sign and magnitude on one fixed symmetric-log scale; thickness uses fixed log1p magnitude.
     Biases color destination nodes, and five matrix panels retain all 722 individual connection values.
 
     Args:
@@ -69,7 +97,8 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
     figure.set_size_inches(14, 10)
 
     from matplotlib.collections import LineCollection
-    from matplotlib.colors import LinearSegmentedColormap, Normalize
+    from matplotlib.colors import LinearSegmentedColormap, SymLogNorm
+    from matplotlib.ticker import StrMethodFormatter
 
     palette = theme()
     colormap = LinearSegmentedColormap.from_list("signed_project_weights", (palette.colors[0], "white", palette.colors[2]))
@@ -82,7 +111,8 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
         for value in values
     )
     scale = max(maximum, 1e-12)
-    normalization = Normalize(-scale, scale)
+    linear_threshold = 0.1
+    normalization = SymLogNorm(linear_threshold, vmin=-scale, vmax=scale)
     diagram = figure.add_axes((0.045, 0.34, 0.91, 0.48))
     diagram.set_xlim(-0.35, len(widths) - 0.65)
     diagram.set_ylim(-1.12, 1.17)
@@ -113,7 +143,7 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
     figure.text(
         0.5,
         0.315,
-        "Line thickness = |weight|; line color = signed weight; node fill = bias. All 722 connections and 59 biases are retained.",
+        "Thickness = log magnitude; color = signed weight; node fill = bias. All 722 connections and 59 biases are retained.",
         ha="center",
         fontsize=10,
         color=palette.foreground,
@@ -126,8 +156,14 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
         axis.set_xlabel("Source neuron", fontsize=8)
         axis.set_ylabel("Destination", fontsize=8)
         axis.tick_params(labelsize=7)
-    bar = figure.colorbar(heatmaps[0], cax=figure.add_axes((0.33, 0.063, 0.34, 0.014)), orientation="horizontal")
-    bar.set_label("Signed scalar value; fixed scale across every frame", fontsize=9)
+    bar = figure.colorbar(
+        heatmaps[0],
+        cax=figure.add_axes((0.33, 0.063, 0.34, 0.014)),
+        orientation="horizontal",
+        ticks=sorted({-scale, -min(scale, linear_threshold), 0, min(scale, linear_threshold), scale}),
+        format=StrMethodFormatter("{x:.3g}"),
+    )
+    bar.set_label("Signed scalar value; fixed symmetric-log scale (linear within +/-0.1)", fontsize=9)
     figure.text(0.05, 0.073, "Orange: negative", fontsize=9, color=palette.foreground)
     figure.text(0.79, 0.073, "Green: positive", fontsize=9, color=palette.foreground)
     figure.text(
@@ -145,7 +181,7 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
         with writer.saving(figure, str(paths[0]), dpi=100):
             for snapshot in history.snapshots:
                 values = np.asarray([value for layer in snapshot.layers for row in layer.weights for value in row])
-                magnitudes = np.abs(values) / scale
+                magnitudes = np.log1p(np.abs(values) / linear_threshold) / np.log1p(scale / linear_threshold)
                 colors = colormap(normalization(values))
                 colors[:, 3] = 0.15 + 0.7 * magnitudes
                 connections.set_colors(colors)
@@ -158,6 +194,8 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
                     f"{snapshot.training_prefixes} prefixes | training cross-entropy {snapshot.cross_entropy:.4f}"
                 )
                 writer.grab_frame()
+                if snapshot.drop in {0, len(history.replay_ids)}:
+                    _check_text_bounds(figure)
             with paths[1].open("xb") as stream:
                 figure.savefig(stream, format="png", dpi=100, facecolor="white")
     finally:
@@ -172,9 +210,13 @@ def render_weights(history: WeightHistory, output: Path, *, history_sha256: str,
         "frames": len(history.snapshots),
         "frame_durations_ms": durations,
         "signed_scale": [-scale, scale],
+        "color_scale": "symmetric-log",
+        "linear_threshold": linear_threshold,
+        "thickness_scale": "log1p(abs(weight) / 0.1), normalized by the global maximum",
         "connections": len(segments),
         "biases": sum(widths[1:]),
         "interpolated_frames": 0,
+        "endpoint_label_bounds_checked": True,
         "neuron_order": "original tensor index, unchanged across frames",
     }
     publish_bytes((json.dumps(receipt, indent=2, allow_nan=False) + "\n").encode(), paths[2])

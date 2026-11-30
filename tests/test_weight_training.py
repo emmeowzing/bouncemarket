@@ -180,6 +180,7 @@ def test_saved_weight_render_preserves_every_checkpoint_and_scale(tmp_path: Path
         abs(value) for snapshot in history.snapshots for layer in snapshot.layers for row in (*layer.weights, layer.biases) for value in row
     )
     assert receipt["signed_scale"] == [-maximum, maximum]
+    assert receipt["color_scale"] == "symmetric-log" and receipt["linear_threshold"] == 0.1
     assert receipt["interpolated_frames"] == 0
     with pytest.raises(ValueError, match="unused"):
         render_weights(history, output, history_sha256=digest)

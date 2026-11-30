@@ -143,9 +143,10 @@ Five causal position prefixes per trajectory supply the training examples. The o
 The GIF contains 101 actual checkpoints: the initial weights and one state after each admitted drop. Training runs on CPU with one
 thread. This command uses saved public data and performs local training and rendering.
 
-Line thickness represents absolute connection weight. Line color represents signed weight, and neuron fill represents bias.
+Line thickness represents absolute connection weight on a fixed `log1p` scale. Line color represents signed weight, and neuron fill represents bias.
 Five matrix panels expose every connection without line crossings. All frames retain the same neuron order and one global symmetric
-color scale; no weights or frames are interpolated. Playback pauses at the initial and final states. The numerical history retains
+color scale with symmetric logarithmic normalization and a linear interval from -0.1 to 0.1. No weights or frames are interpolated.
+Playback pauses at the initial and final states. The numerical history retains
 every scalar, cohort membership, input/model digests, controls and source revision. The plot receipt binds that history, renderer,
 palette, frame timing and output hashes. The final PNG provides a static architecture view.
 
