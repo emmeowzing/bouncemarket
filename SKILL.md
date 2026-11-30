@@ -90,7 +90,11 @@ Queue an initial awaiting-evidence plot before account/learner initialization, d
 and coalesce repeated termination requests while owned workers drain. Copy growing plot history at export cadence and final cleanup.
 `architecture-study` provides offline `run`, `shapes`, `results`, and saved-data `render` operations for decreasing-width and public
 pin-row-shaped classifiers. Use [the architecture study guide](docs/architecture-studies.md); preserve shared cohorts, seeds,
-depth/parameter controls and exploratory reuse labels. Collection, account actions and default promotion stay outside that command.
+depth/parameter controls and exploratory reuse labels. Those offline leaves perform no collection, account actions or default promotion.
+Its explicit `confirm` operation freezes the exact packaged baseline and one earlier-validation-selected cascade before a fixed fresh
+paired cohort, with zero orders or fitting. Require normal target completion, a strictly positive paired 95% Brier-gain interval and
+nondecreasing accuracy before `promote` can atomically replace the tested baseline. `confirmation-results` verifies retained causal
+evidence without fresh inference. Preserve partial cancellation evidence, original validation metadata and the old baseline artifact.
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.

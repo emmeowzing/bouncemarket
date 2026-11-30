@@ -174,6 +174,118 @@ def _render(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def _confirm(arguments: argparse.Namespace) -> int:
+    """
+    Freeze the old-validation-selected cascade before collecting one fixed fresh paired cohort.
+
+    Args:
+        arguments (argparse.Namespace): Existing observer, retained source study and fixed collection budget.
+
+    Returns:
+        int: Zero after the full eligible target completes, or one for an incomplete bounded collection.
+
+    Raises:
+        ValueError: If implementation source is dirty or CPU placement is not selected.
+    """
+    import subprocess
+    from datetime import UTC, datetime
+    from time import monotonic
+
+    import torch
+
+    from bouncemarket.cli.configuration import player_config
+    from bouncemarket.learning.devices import selected_device
+    from bouncemarket.studies.cascade_confirmation import collect_confirmation, prepare_confirmation
+
+    if subprocess.run(["git", "status", "--porcelain"], check=True, capture_output=True, text=True).stdout:
+        raise ValueError("Commit the reviewed confirmation source before collecting fresh outcomes")
+    if selected_device().type != "cpu":
+        raise ValueError("Use --device cpu for the frozen paired live confirmation")
+    revision = subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    torch.set_num_threads(1)
+    config = player_config(arguments)
+    plan = prepare_confirmation(
+        arguments.source_study,
+        arguments.baseline,
+        arguments.output,
+        source_revision=revision,
+        recorded_at=datetime.now(UTC).isoformat(),
+        target=arguments.rounds,
+        maximum_complete=arguments.max_complete,
+        seconds=arguments.seconds,
+        stride=arguments.prediction_stride,
+    )
+    report = collect_confirmation(config, arguments.output, plan, clock=monotonic)
+    print(
+        json.dumps(
+            {
+                "eligible_drops": len(report.pairs),
+                "target": plan.target,
+                "qualifies": report.qualifies,
+                "baseline_accuracy": report.baseline_accuracy,
+                "candidate_accuracy": report.candidate_accuracy,
+                "baseline_brier": report.baseline_brier,
+                "candidate_brier": report.candidate_brier,
+                "paired_brier_gain_interval": report.paired_interval,
+                "reasons": report.reasons,
+                "orders": 0,
+            },
+            allow_nan=False,
+        )
+    )
+    return 0 if report.collection_succeeded else 1
+
+
+def _confirmation_results(arguments: argparse.Namespace) -> int:
+    """
+    Read the evidence-verified fixed-sample decision without fresh collection or inference.
+
+    Args:
+        arguments (argparse.Namespace): Existing prospective confirmation root.
+
+    Returns:
+        int: Zero after a bounded aggregate result without per-frame data.
+    """
+    from bouncemarket.studies.cascade_confirmation import read_confirmation
+
+    report = read_confirmation(arguments.output)
+    logging.info("Read the frozen prospective confirmation; no collection or prediction was repeated")
+    print(
+        json.dumps(
+            {
+                "eligible_drops": len(report.pairs),
+                "target": report.plan.target,
+                "qualifies": report.qualifies,
+                "baseline_accuracy": report.baseline_accuracy,
+                "candidate_accuracy": report.candidate_accuracy,
+                "baseline_brier": report.baseline_brier,
+                "candidate_brier": report.candidate_brier,
+                "paired_brier_gain": report.brier_gain,
+                "paired_interval": report.paired_interval,
+                "reasons": report.reasons,
+            },
+            allow_nan=False,
+        )
+    )
+    return 0
+
+
+def _promote(arguments: argparse.Namespace) -> int:
+    """
+    Replace the exact tested baseline only after verified independent confirmation passes every declared gate.
+
+    Args:
+        arguments (argparse.Namespace): Existing study and explicit model destination.
+
+    Returns:
+        int: Zero after atomic model replacement, without committing, pushing or placing orders.
+    """
+    from bouncemarket.studies.cascade_confirmation import promote_confirmation
+
+    print(json.dumps({"promoted_sha256": promote_confirmation(arguments.output, arguments.destination)}))
+    return 0
+
+
 def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     """
     Register lazy deterministic study operations with shared options owned by their parent.
@@ -207,3 +319,22 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     render = leaves.add_parser("render", help="render only saved numerical evidence")
     render.add_argument("--destination", type=Path, required=True)
     render.set_defaults(handler=_render)
+    confirm = leaves.add_parser(
+        "confirm", help="freeze the selected cascade and exact baseline before fresh paired live confirmation; no orders"
+    )
+    confirm.add_argument("--source-study", type=Path, default=Path("studies/cascade-accuracy"))
+    confirm.add_argument("--baseline", type=Path, default=Path("pkg/bouncemarket/assets/default-model.json"))
+    confirm.add_argument("--base-url", required=True)
+    confirm.add_argument("--player-key", type=Path)
+    confirm.add_argument("--rounds", type=int, default=100, help="fixed eligible independent-drop target")
+    confirm.add_argument("--max-complete", type=int, default=200, help="complete-drop allowance including exclusions")
+    confirm.add_argument("--seconds", type=float, default=3600)
+    confirm.add_argument("--prediction-stride", type=int, default=15)
+    confirm.set_defaults(handler=_confirm)
+    confirmation_results = leaves.add_parser(
+        "confirmation-results", help="query validated prospective scores without collection or inference"
+    )
+    confirmation_results.set_defaults(handler=_confirmation_results)
+    promote = leaves.add_parser("promote", help="atomically replace only the independently confirmed baseline; no Git or game operations")
+    promote.add_argument("--destination", type=Path, default=Path("pkg/bouncemarket/assets/default-model.json"))
+    promote.set_defaults(handler=_promote)

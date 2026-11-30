@@ -73,3 +73,39 @@ poetry run bouncemarket architecture-study --output studies/cascade-accuracy ren
 
 The shared [objective reference](model-objectives.md) defines fitting cross-entropy, Brier and accuracy. The implementation lives in
 [the architecture study](../pkg/bouncemarket/studies/architectures.py), with lazy [CLI operations](../pkg/bouncemarket/cli/commands/architectures.py).
+
+## Fresh cascade confirmation
+
+`confirm` freezes the exact packaged baseline and selects one cascade seed solely by the earlier validation Brier at 90% depth.
+It copies both models and writes an immutable plan before opening the existing observer's public stream. Every tensor stays fixed.
+The candidate carries the original validation membership so a qualified promoted model remains usable by live learning.
+
+From a clean committed checkout with the existing encrypted observer key available:
+
+```bash
+poetry run bouncemarket --device cpu architecture-study --output build/cascade-confirmation confirm \
+  --base-url https://bouncemarket.minhanhday.com --player-key .config/local/observer.gpg \
+  --rounds 100 --max-complete 200 --seconds 3600 --prediction-stride 15
+```
+
+Both models commit probabilities from the same received prefix while the server reports betting open. The score uses the last such
+pair before each complete result. Original development motion, repeated confirmation motion and drops without an open forecast are
+excluded explicitly. Collection stops at the fixed eligible target, complete-drop allowance or overall deadline. Scores never control
+an early stop, refit or candidate change. The command reads public updates and places zero orders.
+
+Promotion requires normal completion of all 100 eligible drops, a strictly positive lower endpoint of the paired 95% Brier-gain
+percentile-bootstrap interval and cascade accuracy at least equal to the exact shipped baseline. Resampling uses independent whole
+drops, seed 7 and 2000 replicates. The interval describes this observed cohort; it does not establish future betting returns.
+Cancellation retains an incomplete report and available plots, then propagates the interruption. An incomplete study cannot qualify.
+
+Query verified retained evidence, then promote only if every gate passed:
+
+```bash
+poetry run bouncemarket architecture-study --output build/cascade-confirmation confirmation-results
+poetry run bouncemarket architecture-study --output build/cascade-confirmation promote
+```
+
+The query checks journal ordering, model hashes, matching retained arrivals, complete motion and the recomputed decision.
+Promotion atomically replaces only the exact baseline tested, preserving an external edit and retaining the previous baseline in
+the study. These operations neither commit nor push. An already running process keeps its loaded weights until explicitly restarted.
+The study retains its plan, both models, raw public rounds, committed probability journal, numerical report and plot receipt under `data/`.
