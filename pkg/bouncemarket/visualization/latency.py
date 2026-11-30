@@ -15,7 +15,7 @@ from matplotlib.patches import Patch
 from bouncemarket.latency import Bucket, FrameTiming, exclusive_buckets
 from bouncemarket.storage import publish_bytes
 from bouncemarket.studies.latency import latency_sources, read_timings, timing_summary
-from bouncemarket.visualization.style import create_figure, save_figure, theme
+from bouncemarket.visualization.style import check_layout_bounds, create_figure, save_figure, theme
 
 __all__ = ["render_latency"]
 
@@ -112,7 +112,7 @@ def _timeline(rows: tuple[FrameTiming, ...], devices: tuple[str, ...], output: P
         va="bottom",
         fontsize=8,
     )
-    figure.canvas.draw()
+    check_layout_bounds(figure)
     return save_figure(figure, output)
 
 
@@ -172,7 +172,7 @@ def _distribution(rows: tuple[FrameTiming, ...], devices: tuple[str, ...], outpu
         va="bottom",
         fontsize=8,
     )
-    figure.canvas.draw()
+    check_layout_bounds(figure)
     return save_figure(figure, output)
 
 
@@ -209,6 +209,7 @@ def render_latency(trace: Path, output: Path) -> dict[str, str]:
         "summary": timing_summary(timings),
         "same_rows_in_both_views": True,
         "inference_during_render": False,
+        "canvas_bounds_checked": True,
     }
     publish_bytes((json.dumps(receipt, indent=2, allow_nan=False) + "\n").encode(), output / "latency-plot-receipt.json")
     _LOGGER.info("Published both latency views and exact source/measurement bindings")

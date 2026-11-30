@@ -71,6 +71,7 @@ def latency_sources() -> dict[str, str]:
             "cli/commands/automation.py",
             "studies/latency.py",
             "visualization/latency.py",
+            "visualization/style.py",
             "cli/commands/latency.py",
         )
     )

@@ -34,6 +34,22 @@ from bouncemarket.visualization.latency import render_latency
 from tests.support import analytic_round
 
 
+def test_layout_guard_rejects_an_off_canvas_caption() -> None:
+    """
+    Check a deliberately clipped visual annotation without reading an exported image.
+
+    Returns:
+        None: The owned renderer accepts normal layout and rejects the independently placed outside caption.
+    """
+    from bouncemarket.visualization.style import check_layout_bounds, create_figure
+
+    figure, _ = create_figure("Synthetic layout", "Do all labels fit within their canvas?")
+    check_layout_bounds(figure)
+    figure.text(1.5, 0.5, "Deliberately outside the canvas")
+    with pytest.raises(ValueError, match="outside"):
+        check_layout_bounds(figure)
+
+
 def test_fragmented_public_event_starts_at_its_first_received_byte(tmp_path: Path) -> None:
     """
     Retain partial-line buffering time rather than moving receipt to the final chunk.

@@ -14,7 +14,7 @@ import numpy as np
 from bouncemarket.studies.stochastic.provenance import study_sources
 from bouncemarket.studies.stochastic.records import Estimate
 from bouncemarket.studies.stochastic.storage import read_study, write_record
-from bouncemarket.visualization.style import create_figure, save_figure, theme
+from bouncemarket.visualization.style import check_layout_bounds, create_figure, save_figure, theme
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -68,7 +68,7 @@ def _finish(figure: Figure, axes: list[Axes], caption: str, destination: Path, n
         if handles:
             axis.legend(fontsize=8, loc="best")
     figure.text(0.5, 0.025, caption, ha="center", va="bottom", fontsize=8, color=theme().foreground)
-    figure.canvas.draw()
+    check_layout_bounds(figure)
     return save_figure(figure, destination / name)
 
 
@@ -316,6 +316,7 @@ def render_study(source: Path, destination: Path) -> dict[str, str]:
             "palette_sha256": theme().sha256,
             "artifacts": artifacts,
             "inference_or_simulation_during_render": False,
+            "canvas_bounds_checked": True,
         },
         destination / "plot-receipt.json",
         pretty=True,
