@@ -2,9 +2,9 @@
   "artifacts": {
     "architecture-accuracy.png": "9df227bfbeb15647c13e3dba5b1492ddd89526ef4f522cf946882da438ca1f8c",
     "architecture-test.png": "751991fbe09a3f121ba31ca3aad1a2f33011f37a9807d0303c9137aea797254c",
-    "receptive-fields-7.png": "b219c05fe8e745c7d7c6216747e8a6a2f1f3de622f5be4f6ad8ea6fa14921ba8",
-    "weights-current-cascade-7.png": "5797403e55dc368ebb9f41fd5b2ad1f3d02fef0ea6ca1adedf4950cb61012eed",
-    "weights-local-receptive-fields-7.png": "f7ed7fafbf2587204d5c98ba414e5a54e97982cd452feb779eebd6f3342841c8",
+    "receptive-fields-7.png": "816c3cac32c6729e7294eb1bcd1f610d1c80b0bde7e9144c776085ea36998de3",
+    "weights-current-cascade-7.png": "5a0d3715111c0dd64fd8c34858fcddd25152cf558fec7cff45c57d16775953a4",
+    "weights-local-receptive-fields-7.png": "40ba8b82d1f917f300905ba914c696b07ac8d513a8b119a7d67da1b17db967e8",
     "architecture-layout.png": "1307b71e8a0fff5d2f902dcc9402b625e0dc6117f3d9bceb5a69c16a8d753ec1"
   },
   "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
@@ -593,9 +593,9 @@
   "report_sha256": "aaa60c06a196fab2a15f94c685eddf8f5a3e7a98ced1ab2aeb38ca8ee967b6cb",
   "rendering_sha256": {
     "studies/architectures.py": "3e6d237ea507e778aed2b4a86f770c1818b7b673188d4d2ebbd4268caa8a7602",
-    "visualization/architecture_weights.py": "116efadd52b1c42d2c7bc436921efcaddb3bd6a5c07c08c51e135f5835821d30",
+    "visualization/architecture_weights.py": "8f6da96451b108b42826a907b0f7b7573286fa9342aad773a6f4005dbb6258b7",
     "learning/receptive_fields.py": "8e5d6fd2920cddd2315beca0beddbd4a4ad56390407198524f42d197ebdb5adc",
-    "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
+    "visualization/style.py": "677ff813aaab16298be19d9bb00d066b97375502bc7f06ac6ceff6e1fda2f4d2",
     "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6"
   }
 }
