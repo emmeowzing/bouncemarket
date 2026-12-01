@@ -37,6 +37,17 @@
       "url": "https://github.com/lavenvale/bouncemarket/tree/fix/live-bet-yield",
       "state": "active",
       "work": "active"
+    },
+    {
+      "id": "live-yield-review",
+      "parent": "bouncemarket",
+      "kind": "review",
+      "label": "Live betting yield, PR 8",
+      "host": "github.com",
+      "number": 8,
+      "url": "https://github.com/lavenvale/bouncemarket/pull/8",
+      "state": "open",
+      "work": "review"
     }
   ],
   "links": [
@@ -45,7 +56,14 @@
       "source": "live-yield-branch",
       "target": "master",
       "kind": "based_on",
-      "evidence": "The existing checkout's fix/live-bet-yield branch starts from merged master revision 549f5e20a8ea2a29e40486983241fe8a13db30bc."
+      "evidence": "GitHub PR 8 declares master as the target, and the branch contains merged master revision 549f5e20a8ea2a29e40486983241fe8a13db30bc."
+    },
+    {
+      "id": "live-yield-associated-review",
+      "source": "live-yield-branch",
+      "target": "live-yield-review",
+      "kind": "correlates",
+      "evidence": "GitHub PR 8 identifies fix/live-bet-yield as its current head branch in this repository."
     }
   ]
 }

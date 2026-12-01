@@ -59,7 +59,14 @@ def player_config(arguments: argparse.Namespace) -> PlayerConfig:
         if not player_id:
             raise GameError("BOUNCEMARKET_PLAYER_ID is explicitly empty")
         return PlayerConfig(arguments.base_url, player_id)
-    key_path = getattr(arguments, "player_key", None) or env.get("BOUNCEMARKET_PLAYER_KEY")
+    key_path = getattr(arguments, "player_key", None)
+    if key_path is None and "BOUNCEMARKET_PLAYER_KEY" in env:
+        # An explicitly empty configured credential must fail rather than silently selecting the local fallback.
+        key_path = env["BOUNCEMARKET_PLAYER_KEY"]
+        if not key_path:
+            raise GameError("BOUNCEMARKET_PLAYER_KEY is explicitly empty")
+    if key_path is None:
+        key_path = getattr(arguments, "default_player_key", None)
     if key_path:
         from bouncemarket.game.player_key import load_player_key
 

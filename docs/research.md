@@ -586,8 +586,8 @@ single-share attempts across the whole invocation. `--max-orders` and `--minimum
 | Control                 | Default     | Purchase requirement                                                                                                      |
 | ----------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `--dry-run`             | Off         | Simulate buys at observed quotes and follow their outcomes without submitting orders.                                     |
-| `--max-shares`          | Required    | Run-wide limit on single-share attempts, including failed or unknown responses.                                           |
-| `--max-points`          | Required    | Worst-case point reservation; each attempt consumes one full point.                                                       |
+| `--max-shares`          | `60`        | Run-wide limit on single-share attempts, including failed or unknown responses.                                           |
+| `--max-points`          | `60`        | Worst-case point reservation; each attempt consumes one full point.                                                       |
 | `--shares-per-round`    | `1`         | Maximum share attempts in each drop. Values above one allow repeated purchases on fresh frames.                           |
 | `--bet-interval`        | `0` seconds | Minimum cooldown after an accepted request finishes, measured with a monotonic clock after inference.                     |
 | `--max-share-price`     | `1` point   | Finite nonnegative quote ceiling without an upper limit; the chosen side's observed cost must be at or below it.          |

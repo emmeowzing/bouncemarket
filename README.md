@@ -110,16 +110,21 @@ Orders use game points at the server's execution price. Failed or uncertain orde
 
 `live-test` and `auto-bet` load the [portable selected CPU weights](pkg/bouncemarket/assets/default-model.json) by default;
 the default is the validation-selected seed-19 position-only 2-32-16-8-2-1 tanh classifier, fitted on 5625 synthetic drops.
-Its reused 2500-drop outer test scored 88.24% at 90% depth; fresh live performance is unmeasured.
+Its reused 2500-drop outer test scored 88.24% at 90% depth; [live execution results](docs/live-betting-validation.md) are separate.
 See the [auto-bet architecture and frame decision trees](docs/auto-bet.md)
 for the model inputs, purchase gates, settlement outcomes, and explicit contact-model alternatives.
 Pass `--model` to select another safe JSON export. `live-test` records forecasts only. `auto-bet` explicitly spends game points,
-requires both `--max-shares` and `--max-points`, defaults to one share per drop and reserves a full point per attempt.
+defaults to 60 attempted shares, 60 reserved points and 20 complete captures, and reserves a full point per attempt.
+With an existing encrypted `.config/local/observer.gpg` or configured player environment, `poetry run bouncemarket auto-bet`
+uses the public game and creates a unique private `build/live-bet-TIMESTAMP-SUFFIX` output directory.
+Explicit player inputs take precedence; all numerical controls remain overridable. The tested profiles did not qualify a profitable policy.
 Configure repeat purchases, spacing, minimum share price (`--min-share-price`), quoted-price ceilings and probability/edge thresholds through the linked guide.
 Add `--dry-run` to simulate purchases and report hypothetical outcomes at observed quotes without placing orders.
 Add `--min-points-per-round 1` to target one point of spending per drop, bypassing probability/edge filters until met while
 retaining price, cash, timing and attempt limits. Use a sufficient `--shares-per-round` cap; see [minimum spending](docs/auto-bet.md#minimum-spending-per-round).
 Live sessions report starting/current points, cash change, share win rate and average gains/losses from reconciled execution charges.
+Use `poetry run bouncemarket betting-results --input build/my-session` for all-settled-game net return and purchase-time quality,
+including no-purchase games. Last-open forecast accuracy uses a later decision time and does not establish purchase profitability.
 Add `--plots --plot-interval 10` for refreshed accuracy, balance and betting PNGs under the session's `plots/` directory.
 For [learning during play](docs/research.md#live-learning-during-betting), keep `--device cpu` and add `--live-learn --training-device mps`
 on a Mac, or `--training-device cuda` with the CUDA environment. Settled rounds train in a separate process; improving fixed-validation
@@ -429,19 +434,20 @@ purchase-policy objective, with equations, symbol definitions, units and impleme
 Neural inference and fitting support explicit CPU, Metal and CUDA selection. See
 [GPU execution and completed-work benchmarks](docs/neural-runtime.md) for setup, precision and opt-in CI.
 
-| Input                                    | Scope            | Required           | Default                        | Configuration location                                 |
-| ---------------------------------------- | ---------------- | ------------------ | ------------------------------ | ------------------------------------------------------ |
-| `BOUNCEMARKET_PLAYER_ID`                 | Player commands  | Browser option     | None                           | Secret-manager supplied process environment            |
-| `BOUNCEMARKET_DEVICE`                    | Neural execution | No                 | `cpu`                          | Process environment; root `--device` overrides it      |
-| `--base-url`                             | Game commands    | Yes                | None                           | Explicit HTTPS origin argument                         |
-| `--seed`                                 | `study`          | No                 | `7`                            | Argument                                               |
-| `--train-samples`, `--test-samples`      | `study`          | No                 | `1024`, `256`                  | Arguments, each 32-100000                              |
-| `--epochs`, `--threads`                  | `study`          | No                 | `100`, `1`                     | Arguments, bounded at 1000 epochs and 64 threads       |
-| `--events`, `--seconds`                  | `watch`          | No                 | `10`, `30`                     | Arguments, bounded at 1000000 events and 3600 seconds  |
-| `--debug`                                | All commands     | No                 | Disabled                       | Root argument, before the subcommand                   |
-| `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH` | Validation       | Supplied by runner | Synthetic pull request locally | `scripts/check.py` replay environment                  |
-| `BOUNCEMARKET_CONTAINER_PUBLICATION`     | Image delivery   | No                 | Disabled                       | GitHub Actions repository variable, exact value `true` |
-| `MPLCONFIGDIR`                           | Plotting         | No                 | `.cache/matplotlib/`           | Standard process environment                           |
+| Input                                    | Scope            | Required           | Default                         | Configuration location                                  |
+| ---------------------------------------- | ---------------- | ------------------ | ------------------------------- | ------------------------------------------------------- |
+| `BOUNCEMARKET_PLAYER_ID`                 | Player commands  | Browser option     | None                            | Secret-manager supplied process environment             |
+| `BOUNCEMARKET_PLAYER_KEY`                | Player commands  | Observer option    | `auto-bet` has a local fallback | Encrypted path in process environment or `--player-key` |
+| `BOUNCEMARKET_DEVICE`                    | Neural execution | No                 | `cpu`                           | Process environment; root `--device` overrides it       |
+| `--base-url`                             | Game commands    | Except `auto-bet`  | Public game for `auto-bet`      | HTTPS origin argument                                   |
+| `--seed`                                 | `study`          | No                 | `7`                             | Argument                                                |
+| `--train-samples`, `--test-samples`      | `study`          | No                 | `1024`, `256`                   | Arguments, each 32-100000                               |
+| `--epochs`, `--threads`                  | `study`          | No                 | `100`, `1`                      | Arguments, bounded at 1000 epochs and 64 threads        |
+| `--events`, `--seconds`                  | `watch`          | No                 | `10`, `30`                      | Arguments, bounded at 1000000 events and 3600 seconds   |
+| `--debug`                                | All commands     | No                 | Disabled                        | Root argument, before the subcommand                    |
+| `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH` | Validation       | Supplied by runner | Synthetic pull request locally  | `scripts/check.py` replay environment                   |
+| `BOUNCEMARKET_CONTAINER_PUBLICATION`     | Image delivery   | No                 | Disabled                        | GitHub Actions repository variable, exact value `true`  |
+| `MPLCONFIGDIR`                           | Plotting         | No                 | `.cache/matplotlib/`            | Standard process environment                            |
 
 The first offline study requires no environment inputs. Stream budgets can exceed their wall-clock limit by at most a socket read timeout.
 An encrypted generated observer can replace a browser credential; see [the configuration and precedence](docs/research.md#configurable-observer-identity).
