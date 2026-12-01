@@ -20,7 +20,7 @@ def prefix_state(trajectory: Trajectory, frame: int) -> BallState:
         frame (int): Last frame permitted as a model observation.
 
     Returns:
-        BallState: Last observed position and backward finite-difference velocity; spin is unobserved and initialized to zero.
+        BallState: Last observed position and backward finite-difference velocity and acceleration.
 
     Raises:
         ValueError: If fewer than three consecutive prefix positions are available.

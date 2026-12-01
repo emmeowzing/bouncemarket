@@ -48,7 +48,7 @@ def _launch_study(arguments: argparse.Namespace) -> int:
 
 def _contact_study(arguments: argparse.Namespace) -> int:
     """
-    Compare launch-force and material hypotheses around one measured first contact.
+    Compare the upstream shared bounce coefficient around one measured first contact.
 
     Args:
         arguments (argparse.Namespace): Stored drop, original calibration and named output.
@@ -144,13 +144,13 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     launch.add_argument("--dataset", type=Path, action="append", required=True)
     launch.add_argument("--output", type=Path, required=True)
     launch.set_defaults(handler=_launch_study)
-    contact = commands.add_parser("contact-study", help="separate launch drift, restitution and friction at the first measured bounce")
+    contact = commands.add_parser("contact-study", help="compare the upstream shared bounce coefficient at the first measured contact")
     contact.add_argument("--input", type=Path, required=True)
     contact.add_argument("--parameters", type=Path, required=True)
     contact.add_argument("--output", type=Path, default=Path("studies/first-contact"))
     contact.set_defaults(handler=_contact_study)
     for name, handler, description in (
-        ("analyze", _analyze, "render per-round trajectory, velocity, candidate spin, acceleration, timing, and noise studies"),
+        ("analyze", _analyze, "render per-round trajectory, velocity, acceleration, timing, and noise studies"),
         ("fit", _fit, "fit physical coefficients from separate complete examples"),
     ):
         command = commands.add_parser(name, help=description)

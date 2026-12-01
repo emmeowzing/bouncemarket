@@ -78,11 +78,8 @@ def velocity_chart(data: TrajectoryPlotData) -> Figure:
     radius = (
         data.rounding_radius if data.rounding_radius is not None else motion_rounding_radius(trajectory, quantization=data.quantization)
     )
-    velocity_figure, (axis, angular_axis) = create_figure(
-        "Velocity and candidate spin throughout the round",
-        "How do linear motion and modeled angular velocity change at contacts?",
-        rows=2,
-        footer_lines=2,
+    velocity_figure, (axis,) = create_figure(
+        "Velocity throughout the round", "How do observed horizontal velocity, vertical velocity and speed change at contacts?"
     )
     axis.plot(motion[:, 0], motion[:, 3], color=palette["primary"], label="vx, finite-difference estimate")
     axis.plot(motion[:, 0], motion[:, 4], color=palette["secondary"], label="vy, finite-difference estimate")
@@ -103,23 +100,7 @@ def velocity_chart(data: TrajectoryPlotData) -> Figure:
         axis.axvline(impact.frame / trajectory.fps, ymin=0.02, ymax=0.08, color=palette["foreground"], alpha=0.4)
     axis.set(xlabel="Round time (seconds)", ylabel="Velocity / speed (pixels/second)")
     axis.legend(fontsize=8)
-    times = data.prediction_start_frame / trajectory.fps + np.arange(len(data.prediction.states)) / data.prediction.fps
-    angular_axis.plot(times, [state.spin for state in data.prediction.states], color=palette["tertiary"], label="Candidate model spin")
-    angular_axis.axhline(0, color=palette["grid"], linestyle=":", linewidth=1)
-    angular_axis.set(xlabel="Round time (seconds)", ylabel="Angular velocity (radians/second)")
-    limits = (min(float(motion[0, 0]), float(times[0])), max(float(motion[-1, 0]), float(times[-1])))
-    axis.set_xlim(*limits)
-    angular_axis.set_xlim(*limits)
-    angular_axis.legend(fontsize=8)
-    initial = data.prediction.states[0].spin
-    velocity_figure.text(
-        0.1,
-        0.035,
-        f"Measured spin is unavailable from position-only captures. Candidate initial spin: {initial:g} rad/s at frame "
-        f"{data.prediction_start_frame}.\nPositive spin appears clockwise on the downward-y board; "
-        "the published server solver has no spin state. Spin/model-error bounds are uncalibrated.",
-        fontsize=9,
-    )
+    axis.set_xlim(float(motion[0, 0]), float(motion[-1, 0]))
     return velocity_figure
 
 
@@ -142,11 +123,9 @@ def acceleration_chart(data: TrajectoryPlotData) -> Figure:
         else motion_rounding_radius(data.trajectory, quantization=data.quantization)
     )
     force_figure, axes = create_figure(
-        "Acceleration and continuous forces", "Which acceleration remains after gravity and atmospheric drag are modeled?", rows=2
+        "Acceleration and upstream gravity", "How does observed acceleration compare with the upstream constant-gravity law?", rows=2
     )
-    relative = motion[:, 3:5] - np.asarray((model.parameters.wind_x, model.parameters.wind_y))
-    drag = model.parameters.linear_drag + model.parameters.quadratic_drag * np.linalg.norm(relative, axis=1)
-    candidate_acceleration = np.asarray((model.parameters.horizontal_acceleration, model.parameters.gravity)) - drag[:, None] * relative
+    candidate_acceleration = np.tile(np.asarray((0.0, model.parameters.gravity)), (len(motion), 1))
     for component, axis in enumerate(axes):
         axis.plot(motion[:, 0], motion[:, 5 + component], color=palette["primary"], label="Derived acceleration, includes impacts")
         draw_rounding_band(
@@ -162,7 +141,7 @@ def acceleration_chart(data: TrajectoryPlotData) -> Figure:
             candidate_acceleration[:, component],
             "--",
             color=palette["secondary"],
-            label="Fitted continuous force / unit mass",
+            label="Upstream gravity law",
         )
         axis.set(xlabel="Round time (seconds)", ylabel=f"a{'x' if component == 0 else 'y'} (pixels/second squared)")
         axis.legend(fontsize=7)

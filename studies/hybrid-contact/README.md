@@ -14,7 +14,7 @@ Can a better description of collisions turn recent ball motion into useful outco
 This study connects three ideas: reconstruct a collision from measured positions, learn a small shared correction, and keep
 separate possible futures as each new position arrives.
 
-For background, start with [Replay one collision](../first-contact-restarted/README.md),
+For background, start with [the upstream physics contract](../../docs/research.md#physical-model-and-identification),
 [Try the smallest neural models](../minimal-nn/README.md) and [Test whether learned contacts help](../nn-necessity/README.md).
 
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->

@@ -21,6 +21,19 @@ from bouncemarket.trajectories.records import Arrival, Sample, Trajectory
 from tests.support import analytic_round
 
 
+def test_active_physics_contract_has_only_upstream_inputs() -> None:
+    """
+    Keep the runtime parameter and state contracts restricted to upstream mechanisms.
+
+    Returns:
+        None: Only gravity, shared restitution and pin-direction nudge enter the physical model.
+    """
+    from attrs import fields
+
+    assert tuple(field.name for field in fields(PhysicsParameters)) == ("gravity", "restitution", "nudge")
+    assert {field.name for field in fields(BallState)} == {"x", "y", "vx", "vy", "ax", "ay"}
+
+
 def test_gravity_against_analytic_solution() -> None:
     """
     Verify acceleration units against free-fall equations independently of the solver.
@@ -31,35 +44,12 @@ def test_gravity_against_analytic_solution() -> None:
     board = Board(1000, 1000, 5, 3, 900, (), 0, 5)
     trace = trace_ball(board, BallState(200, 0, 20, 0), PhysicsParameters(gravity=100), frames=60)
     assert trace.states[-1].x == pytest.approx(220, abs=0.01)
-    assert trace.states[-1].y == pytest.approx(50, abs=0.12)
+    assert trace.states[-1].y == pytest.approx(100 * 240 * 241 / (2 * 240**2), abs=1e-10)
     assert trace.states[-1].vy == pytest.approx(100, abs=1e-7)
     assert trace.states[0].ax is None
     assert trace.states[0].ay is None
     assert all(state.ax == pytest.approx(0, abs=1e-7) and state.ay == pytest.approx(100, abs=1e-7) for state in trace.states[1:])
     assert not trace.landed
-
-
-@pytest.mark.parametrize(("linear", "quadratic", "expected"), [(0.5, 0.0, 100 * np.exp(-0.5)), (0.0, 0.01, 50.0)])
-def test_atmospheric_drag(linear: float, quadratic: float, expected: float) -> None:
-    """
-    Match independent linear and quadratic drag speed laws.
-
-    Args:
-        linear (float): Linear inverse-second coefficient.
-        quadratic (float): Quadratic inverse-pixel coefficient.
-        expected (float): Analytic speed after one second.
-
-    Returns:
-        None: Modeled atmospheric losses match the closed-form speed within numerical tolerance.
-    """
-    board = Board(10000, 10000, 5, 3, 9000, (), 0, 5)
-    trace = trace_ball(
-        board,
-        BallState(1000, 1000, 100, 0),
-        PhysicsParameters(gravity=0, linear_drag=linear, quadratic_drag=quadratic),
-        frames=60,
-    )
-    assert trace.states[-1].vx == pytest.approx(expected, abs=0.15)
 
 
 def test_elastic_pin_contact_and_inference() -> None:
@@ -70,7 +60,7 @@ def test_elastic_pin_contact_and_inference() -> None:
         None: Simulation and geometry-supported observed inference identify the same pin.
     """
     board = Board(200, 160, 2, 3, 140, ((80, 60),), 0, 5)
-    trace = trace_ball(board, BallState(40, 60, 80, 0), PhysicsParameters(gravity=0, pin_restitution=0.8), frames=45)
+    trace = trace_ball(board, BallState(40, 60, 80, 0), PhysicsParameters(gravity=1e-6, restitution=0.8, nudge=0), frames=45)
     assert any(contact.collider == "pin:0" for contact in trace.collisions)
     assert min(state.vx for state in trace.states) == pytest.approx(-64, abs=0.5)
     trajectory = Trajectory(
@@ -94,14 +84,14 @@ def test_force_fit_and_noise_residuals() -> None:
     clean = analytic_round()
     fit = calibrate((clean,))
     assert fit.parameters.gravity == pytest.approx(200, abs=0.1)
-    assert fit.parameters.linear_drag < 0.01
-    assert fit.parameters.quadratic_drag < 0.001
+    assert fit.design_rank == 1
+    assert fit.parameters.restitution == 0.85
     residuals = flight_residuals(clean, fit.parameters)
     assert float(np.sqrt(np.mean(residuals[:, 1:] ** 2))) < 0.001
     noisy = analytic_round("synthetic-noisy", noise=0.5)
     errors = flight_residuals(noisy, fit.parameters)
     assert float(np.sqrt(np.mean(errors[:, 1:] ** 2))) > 0.3
-    assert "measurement noise versus process noise" in fit.unidentified
+    assert any("coordinate rounding" in term for term in fit.unidentified)
 
 
 def test_prefix_forecast_excludes_future_truth() -> None:
@@ -143,18 +133,20 @@ def test_timing_keeps_absolute_delay_unknown() -> None:
     assert timing_summary(original)["observations"] == 0
 
 
-def test_synthetic_process_noise_is_seeded() -> None:
+def test_upstream_pin_nudges_are_seeded_and_absent_before_contact() -> None:
     """
-    Reproduce deliberately injected process noise from explicit replay inputs.
+    Consume stochastic direction changes only at incoming pin contacts.
 
     Returns:
-        None: Equal seeds reproduce full traces and different seeds change motion.
+        None: Same seeds repeat the full trace; different seeds agree until the first impact then diverge.
     """
-    board = analytic_round().board
-    arguments = (board, BallState(40, 0, 10, 0), PhysicsParameters(gravity=200))
-    first = trace_ball(*arguments, frames=20, acceleration_noise=100, seed=5)
-    assert first == trace_ball(*arguments, frames=20, acceleration_noise=100, seed=5)
-    assert first.states != trace_ball(*arguments, frames=20, acceleration_noise=100, seed=6).states
+    board = Board(200, 160, 2, 3, 140, ((80, 60),), 0, 5)
+    arguments = (board, BallState(40, 60, 80, 0), PhysicsParameters(gravity=1e-6, restitution=0.8))
+    first = trace_ball(*arguments, frames=40, seed=5)
+    other = trace_ball(*arguments, frames=40, seed=6)
+    assert first == trace_ball(*arguments, frames=40, seed=5)
+    assert first.states[:10] == other.states[:10]
+    assert first.collisions and first.states != other.states
 
 
 def test_unsupported_numerical_domain() -> None:
@@ -168,5 +160,5 @@ def test_unsupported_numerical_domain() -> None:
         PhysicsParameters(gravity=-1)
     with pytest.raises(ValueError):
         trace_ball(analytic_round().board, BallState(40, 0, float("nan"), 0), PhysicsParameters())
-    with pytest.raises(ValueError, match="integration budget"):
+    with pytest.raises(ValueError, match="finite bounded state"):
         trace_ball(analytic_round().board, BallState(40, 0, 100000, 0), PhysicsParameters())

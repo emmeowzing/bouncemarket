@@ -107,7 +107,7 @@ flowchart TD
     Predict --> Valid{"p finite and between 0 and 1?"}
     Valid -->|No| Error
     Valid -->|Yes| Edges["Left: qL=1-p, edgeL=qL-costL<br/>Right: qR=p, edgeR=qR-costR"]
-    Edges --> Qualify{"At least one side passes all:<br/>edge >= min-edge<br/>min-bet-points <= cost <= max-share-price<br/>q >= min-win-probability<br/>cost <= observed live cash?"}
+    Edges --> Qualify{"At least one side passes all:<br/>edge >= min-edge<br/>min-share-price <= cost <= max-share-price<br/>q >= min-win-probability<br/>cost <= observed live cash?"}
     Qualify -->|No| Wait
     Qualify -->|Yes| Cooldown{"Cooldown elapsed since<br/>last purchase finished?"}
     Cooldown -->|No| Wait
@@ -122,7 +122,7 @@ For a default one-point winning payout, `edge = modeled win probability - quoted
 The chosen side can differ from the most likely outcome: a cheaper side can have the larger qualifying edge.
 Displayed marginal market prices are recorded for context; the filters use executable one-share **costs**.
 Cash is an observed snapshot, and the quote can change before the server processes the request.
-`--min-bet-points` and `--max-share-price` filter the observed one-share quote. They do not constrain the server's final charge.
+`--min-share-price` and `--max-share-price` filter the observed one-share quote. They do not constrain the server's final charge.
 
 | Control                                     | CLI default      | Effect                                                                                                               |
 | ------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -131,7 +131,7 @@ Cash is an observed snapshot, and the quote can change before the server process
 | `--bet-interval`                            | `0` seconds      | No additional cooldown. When positive, timing is checked after inference and starts again after purchase completion. |
 | `--min-edge`                                | `0.05`           | Each side needs at least 0.05 modeled points of quoted edge.                                                         |
 | `--max-share-price`                         | `1` point        | Chosen side's observed cost must be at or below the ceiling.                                                         |
-| `--min-bet-points`                          | `0` points       | Chosen side's observed one-share cost must meet this floor; it cannot exceed the configured ceiling.                 |
+| `--min-share-price`                         | `0` points       | Chosen side's observed one-share cost must meet this floor; it cannot exceed the configured ceiling.                 |
 | `--min-win-probability`                     | `0`              | No additional probability floor beyond the positive edge requirement.                                                |
 | `--dry-run`                                 | Off              | Live orders are enabled by invoking this explicitly bounded command.                                                 |
 | `--rounds`, `--seconds`                     | `3`, no deadline | Stop after the complete-round target; an explicit `--seconds` adds an overall time limit.                            |

@@ -48,7 +48,7 @@ class PurchasePolicy:
         if not math.isfinite(self.max_share_price) or self.max_share_price < 0:
             raise ValueError("--max-share-price must be a finite quoted price of at least 0 game points")
         if not math.isfinite(self.min_bet_points) or not 0 <= self.min_bet_points <= self.max_share_price:
-            raise ValueError("--min-bet-points must be finite, at least 0 and no greater than --max-share-price")
+            raise ValueError("--min-share-price must be finite, at least 0 and no greater than --max-share-price")
         if not math.isfinite(self.min_win_probability) or not 0 <= self.min_win_probability <= 1:
             raise ValueError("--min-win-probability must be a finite probability between 0 and 1")
 

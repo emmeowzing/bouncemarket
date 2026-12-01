@@ -28,9 +28,7 @@ actual quotes and calibrated live probabilities are unavailable.
 - [Inputs](#inputs)
 - [Ball simulation variables](#ball-simulation-variables)
   - [Geometry and ball state](#geometry-and-ball-state)
-  - [Forces and collisions](#forces-and-collisions)
-  - [Integration, randomness, and observation](#integration-randomness-and-observation)
-  - [Published-solver assumptions](#published-solver-assumptions)
+  - [Upstream physics and sampling](#upstream-physics-and-sampling)
   - [Neural model inputs](#neural-model-inputs)
 - [Development](#development)
 
@@ -117,7 +115,7 @@ See the [auto-bet architecture and frame decision trees](docs/auto-bet.md)
 for the model inputs, purchase gates, settlement outcomes, and explicit contact-model alternatives.
 Pass `--model` to select another safe JSON export. `live-test` records forecasts only. `auto-bet` explicitly spends game points,
 requires both `--max-shares` and `--max-points`, defaults to one share per drop and reserves a full point per attempt.
-Configure repeat purchases, spacing, minimum point cost (`--min-bet-points`), quoted-price ceilings and probability/edge thresholds through the linked guide.
+Configure repeat purchases, spacing, minimum share price (`--min-share-price`), quoted-price ceilings and probability/edge thresholds through the linked guide.
 Add `--dry-run` to simulate purchases and report hypothetical outcomes at observed quotes without placing orders.
 Live sessions report starting/current points, cash change, share win rate and average gains/losses from reconciled execution charges.
 Add `--plots --plot-interval 10` for refreshed accuracy, balance and betting PNGs under the session's `plots/` directory.
@@ -190,6 +188,11 @@ of complete generated drops in bounded SQLite tarballs under `datasets/`. See [d
 ### Current default
 
 The [current default study](studies/default-model/README.md) shows seed 19's exact weights, topology and retained test scores.
+The default consumes normalized x/y through hidden layers of 32, 16, 8 and 2 tanh units, followed by one sigmoid output.
+Its `2-32-16-8-2-1` network has 722 connection weights and 59 biases, for 781 learned scalars.
+
+![Current default position-only NN: two inputs, hidden widths 32, 16, 8 and 2, and one output](https://raw.githubusercontent.com/lavenvale/bouncemarket/0f7f9bf2cc7d93e39ab43393b0ee0b909917e046/studies/default-model/architecture-layout.png)
+
 This validation-selected position checkpoint scored 88.24% accuracy and Brier 0.104485 at 90% depth on the reused synthetic test.
 
 ![Exact seed-19 default accuracy and Brier across the retained synthetic held-out drops](https://raw.githubusercontent.com/lavenvale/bouncemarket/0f7f9bf2cc7d93e39ab43393b0ee0b909917e046/studies/default-model/default-test-performance.png)
@@ -311,20 +314,19 @@ support gaps and the observed result; they were selected independently of whethe
 
 ![Third predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/held-out-example-03.png)
 
-One correctly classified [held-out live drop](studies/live-comparison/data/drop-001-study.json) illustrates how position becomes velocity
-and then a candidate trajectory. Both the candidate simulation and the
-[observed result](studies/live-comparison/data/2026-11-28/round-6e43ca46e80d49aeb312107cc548311c-000001.json) finish on the right:
+One [held-out live drop](studies/live-comparison/data/drop-001-study.json) illustrates how position becomes velocity
+and a continuation under the upstream law. Its
+[observed result](studies/live-comparison/data/2026-11-28/round-6e43ca46e80d49aeb312107cc548311c-000001.json) is retained separately:
 
-![Observed and modeled trajectory of a correctly classified held-out live drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/live-comparison/drop-001-trajectory.png)
+![Observed and upstream-law trajectory of a held-out live drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/study/board-resolution/studies/live-comparison/drop-001-trajectory.png)
 
-![Linear velocity, speed and candidate spin of the same drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/live-comparison/drop-001-velocity.png)
+![Observed linear velocity and speed of the same drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/study/board-resolution/studies/live-comparison/drop-001-velocity.png)
 
 ![Horizontal and vertical position over time for the same drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/live-comparison/drop-001-position.png)
 
-The fitted candidate can diverge sharply after a slightly different contact. The separate published-step model and the neural forecasts
-retain their own scores and assumptions. These figures describe saved evidence, not a guarantee of profitable decisions.
-The angular-velocity panel shows Pymunk candidate spin in radians per second. Position-only game captures do not measure rotation;
-the initial candidate spin is an explicit assumption, and the published server solver has no spin state.
+A sampled continuation can diverge sharply after a different pin-direction draw. Historical controls and neural forecasts
+retain their own scores and declared assumptions. These figures describe saved evidence, not a guarantee of profitable decisions.
+The velocity view shows position-derived horizontal velocity, vertical velocity and speed on the original launch clock.
 
 Across 1,000 retained synthetic launches, the aligned matrix compares cell-visit frequency, right-outcome likelihood and mean
 terminal position, with a separate sampling-uncertainty row. Only visits before the modeled betting deadline contribute.
@@ -385,85 +387,43 @@ Defaults are local model defaults, not measurements of the running game.
 
 ### Geometry and ball state
 
-| Variable                   | Units / source                                      | Effect on the ball                                                                                                                                      |
-| -------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `width`, `height`          | Pixels, public `/board`                             | Set the enclosure, floor, coordinate normalization, and left/right split at `width / 2`.                                                                |
-| `ball_r`                   | Pixels, `/board`                                    | Finite physics radius used for pin/wall contact and floor arrival at `y + ball_r >= height`; separate from the drawn radius.                            |
-| `pin_r`, `pins`            | Radius and ordered center coordinates, `/board`     | Define every circular obstacle, its contact normal, and the combined contact distance `ball_r + pin_r`.                                                 |
-| `wall_slant`               | Pixels, `/board`                                    | Insets each wall by `wall_slant * y / height`, changing both contact location and reflected direction.                                                  |
-| `last_row_y`               | Pixels, `/board`                                    | Starts the central bucket divider; also determines the published solver's market-close crossing.                                                        |
-| `countdown_seconds`        | Seconds, `/board`                                   | Sets the interval between drops; does not accelerate or deflect a falling ball.                                                                         |
-| `x`, `y`                   | Pixels, required `BallState` inputs                 | Current center position. Prefix forecasts use the last admitted measurement.                                                                            |
-| `vx`, `vy`                 | Pixels/second, required `BallState` inputs          | Initial translational velocity; physical forecasts estimate it from three trailing measured frames.                                                     |
-| `spin`                     | Radians/second, default `0`                         | Angular velocity, changed by frictional contacts; supplies Magnus lift when `magnus` is nonzero. Position-only captures do not measure it.              |
-| `angle`                    | Radians, default `0`                                | Tracked orientation; positive rotation appears clockwise. A circular ball's orientation does not change its collision shape.                            |
-| `ax`, `ay`                 | Pixels/second squared, default `None`               | Recorded derivative or frame-averaged total acceleration, including contact impulses. These are diagnostics, not extra forces applied to the next step. |
-| Mass and moment of inertia | Fixed unit mass; solid disk inertia `ball_r**2 / 2` | Set the candidate body's translational/angular response. Neither is independently fitted from position data.                                            |
+| Variable            | Units / source                                  | Effect on the ball                                                                                                                                      |
+| ------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `width`, `height`   | Pixels, public `/board`                         | Set the enclosure, floor, coordinate normalization, and left/right split at `width / 2`.                                                                |
+| `ball_r`            | Pixels, `/board`                                | Finite physics radius used for pin/wall contact and floor arrival at `y + ball_r >= height`; separate from the drawn radius.                            |
+| `pin_r`, `pins`     | Radius and ordered center coordinates, `/board` | Define every circular obstacle, its contact normal, and the combined contact distance `ball_r + pin_r`.                                                 |
+| `wall_slant`        | Pixels, `/board`                                | Insets each wall by `wall_slant * y / height`, changing both contact location and reflected direction.                                                  |
+| `last_row_y`        | Pixels, `/board`                                | Starts the central bucket divider; also determines the published solver's market-close crossing.                                                        |
+| `countdown_seconds` | Seconds, `/board`                               | Sets the interval between drops; does not accelerate or deflect a falling ball.                                                                         |
+| `x`, `y`            | Pixels, required `BallState` inputs             | Current center position. Prefix forecasts use the last admitted measurement.                                                                            |
+| `vx`, `vy`          | Pixels/second, required `BallState` inputs      | Initial translational velocity; physical forecasts estimate it from three trailing measured frames.                                                     |
+| `ax`, `ay`          | Pixels/second squared, default `None`           | Recorded derivative or frame-averaged total acceleration, including contact impulses. These are diagnostics, not extra forces applied to the next step. |
+| Mass                | Fixed unit mass                                 | Scales the translational response; not independently fitted from position data.                                                                         |
 
 Geometry is validated by [the board adapter](pkg/bouncemarket/game/board.py); state is declared in
 [the physics records](pkg/bouncemarket/physics/records.py). Each captured round retains its own geometry.
 
-### Forces and collisions
+### Upstream physics and sampling
 
-These are [the candidate model's `PhysicsParameters`](pkg/bouncemarket/physics/parameters.py), supplied to
-[the CPU integrator](pkg/bouncemarket/physics/engine.py). Saved calibration reports are selected with `--parameters`.
-The Python API also accepts an explicit `PhysicsParameters` instance; the CLI does not provide a flag for every coefficient.
+The active tracer uses the [upstream game law](https://github.com/Minh-Anh/bouncemarket/blob/358d740e0eda35a06c280d2407e7735265223e81/bouncemarket/game/physics.py).
+Its physical inputs are limited to the mechanisms implemented there:
 
-| Variable                  | Default  | Supported range / units               | Effect and identification                                                                                                                                                            |
-| ------------------------- | -------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `gravity`                 | `400`    | 0-10000 pixels/second squared         | Constant downward acceleration, fitted from collision-free windows.                                                                                                                  |
-| `horizontal_acceleration` | `0`      | -10000 to 10000 pixels/second squared | Constant sideways forcing; fitted, with possible wind confounding.                                                                                                                   |
-| `linear_drag`             | `0`      | 0-20 inverse seconds                  | Opposes wind-relative velocity in proportion to that velocity.                                                                                                                       |
-| `quadratic_drag`          | `0`      | 0-0.1 inverse pixels                  | Opposes wind-relative velocity in proportion to relative speed times velocity.                                                                                                       |
-| `wind_x`, `wind_y`        | `0`, `0` | Each -10000 to 10000 pixels/second    | Air velocity used by drag and lift. Explicit assumptions, not independently identified by the current fit.                                                                           |
-| `pin_restitution`         | `0.8`    | 0-1, dimensionless                    | Normal rebound from pins. Estimated from supported before/after contact speeds.                                                                                                      |
-| `wall_restitution`        | `0.8`    | 0-1, dimensionless                    | Separate normal rebound from side walls and divider. Estimated when suitable contacts exist.                                                                                         |
-| `friction`                | `0`      | 0-2, dimensionless                    | Assigned to both ball and obstacles. Pymunk multiplies their coefficients, so effective contact friction is `friction**2`; exchanges tangential speed and spin. Not uniquely fitted. |
-| `magnus`                  | `0`      | -1 to 1, dimensionless                | Multiplies spin and wind-relative velocity to produce perpendicular acceleration. Explicit, uncalibrated lift assumption.                                                            |
+| Input         | Default                     | Meaning                                                                            |
+| ------------- | --------------------------- | ---------------------------------------------------------------------------------- |
+| `gravity`     | `400` pixels/second squared | Constant downward acceleration.                                                    |
+| `restitution` | `0.85`                      | One shared normal-speed bounce coefficient for pins, walls and divider.            |
+| `nudge`       | `0.003` radians             | Standard deviation of the seeded direction change after an incoming pin bounce.    |
+| `seed`        | `0` in the tracer API       | Replays future pin-direction draws; it does not reveal a live round's hidden seed. |
 
-For relative velocity `u = (vx - wind_x, vy - wind_y)`, let `d = linear_drag + quadratic_drag * length(u)`
-and `lift = magnus * spin`. Between contacts the candidate acceleration is
-`ax = horizontal_acceleration - d * u_x - lift * u_y` and `ay = gravity - d * u_y + lift * u_x`, plus any declared process noise.
-There is no separate mass, air-density, drag-area, or wind-gust input. Contact impulses add to these continuous forces.
-The fit retains unresolved terms, contact counts, design rank, conditioning, and residual error instead of treating unsupported coefficients as observations.
+Integration stays at 240 Hz. Retained samples may use 60, 120 or 240 Hz; the upstream web feed uses 60 Hz and tenths-pixel positions.
+The bounded tracer accepts up to 10000 future samples. An unfinished horizon remains unresolved.
+`fit` estimates gravity and one shared bounce proxy from complete recorded drops. It retains the upstream nudge default and reports
+measurement limits. Ordinary motion plots use fixed upstream defaults without fitting.
 
-### Integration, randomness, and observation
-
-| Input / state                               | Default                                      | Effect                                                                                                                                                                     |
-| ------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fps`                                       | `60` frames/second                           | Converts frame indices to motion time and derivative units; candidate API supports 1-1000.                                                                                 |
-| `frames` / `--horizon`                      | `1800`                                       | Maximum future frames, bounded at 10000; an unlanded trace remains unresolved.                                                                                             |
-| `substeps`                                  | `8` per output frame                         | Candidate integration minimum, 1-64. Travel, drag, or lift can raise it adaptively to 64; unsupported workloads fail.                                                      |
-| Solver iterations, damping, collision slop  | Fixed `20`, `1`, `0`                         | Candidate contact-solver effort, no additional global velocity damping, and zero allowed overlap tolerance. Pins/walls are static.                                         |
-| `acceleration_noise` / `--process-noise`    | `0` pixels/second squared                    | Independent Gaussian x/y acceleration each output frame, held through its substeps. A hypothetical process perturbation, not evidence of server noise.                     |
-| `measurement_noise` / `--measurement-noise` | `0` pixels                                   | Synthetic Gaussian coordinate error after integration. Changes observed positions, not the true simulated forces.                                                          |
-| `quantization` / `--quantization`           | `0.1` pixels                                 | Synthetic coordinate rounding or the forecast's assumed measurement interval. Live coordinates remain as received.                                                         |
-| `seed` / `--seed`                           | `7` for studies; `0` for the tracer API      | Replays local randomness. Synthetic round streams are independent; this does not reveal the game's random seed.                                                            |
-| `members` / `--ensemble`                    | API `16`; CLI disabled at `0`                | Optional 2-128 uncertainty traces, perturbing initial position uniformly within half a quantization interval and velocity with a Gaussian rounding-error model.            |
-| Frame cutoff, `--prediction-stride`         | Explicit cutoff; live comparison `30` frames | Restrict every method to announced prefix positions. Buffered future coordinates are excluded; cadence controls when another forecast is issued.                           |
-| Arrival times and buffered lookahead        | Measured live; absent from history           | Affect available evidence and timing studies, not the physical path. Receipt time is separate from `frame / fps`; absolute one-way delay needs a synchronized time origin. |
-
-### Published-solver assumptions
-
-The independent [fixed-step solver](pkg/bouncemarket/physics/server/solver.py) follows
-[this pinned public implementation](https://github.com/Minh-Anh/bouncemarket/blob/e62155467f5b45fc75ac37625268618169ffd6db/app.py).
-Its default `gravity=400` and single `restitution=0.85` apply to pins, walls, and divider.
-It starts at `y=vx=vy=0`, updates velocity before position every `1/240` second, and retains a frame every four steps.
-It corrects overlaps and reflects incoming normal velocity in wall, divider, then original pin order.
-It models no drag, wind, friction, spin, or Magnus force. Terminal center x chooses left below the midpoint and right otherwise.
-
-The launch prior assumes a uniform 53-bit generator fraction mapped into the middle two-thirds of the board,
-then rounded to 15 significant digits. Published positions are rounded to one decimal place.
-The interval mesh conditions on every available prefix position; unresolved cells retain their probability mass.
-Its API budgets are `initial_cells=4`, `new_points_per_update=16`, `max_points=4096`, `max_cells=2048`,
-`max_depth=48`, and `horizon=1800`; live comparisons cap `max_points` at `512` per drop.
-These are computation limits, not physical forces. Reports retain probability bounds, unresolved mass,
-sampled landing clusters, next contacts, and exact prior/support counts. A bounds midpoint is a decision convention, not a calibrated probability.
-
-The source sends positions ahead of playback: 48 early frames, then a 12-frame buffer near market close,
-with at most 10 broadcasts/second. Betting closes 12 frames before the first rounded crossing below the last pin row.
-These timing rules affect when a pick is useful; they do not change the ball's path.
-The public board does not expose deployed gravity or restitution, so agreement with this source remains conditional.
+`simulate` starts each ball at rest and uses the same stepping law. `--measurement-noise` and `--quantization` are explicit observation
+sensitivity controls; they do not add forces. The default uses 0.1-pixel rounding and no extra coordinate noise.
+Optional forecast ensembles vary the rounded prefix state and independent future pin draws. They provide conditional sampled bounds,
+not calibrated live probabilities. Historical zero-nudge mesh and endpoint controls retain their declared deterministic scope.
 
 ### Neural model inputs
 

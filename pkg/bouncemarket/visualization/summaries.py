@@ -87,7 +87,7 @@ def _physics(source: Path, output: Path) -> str:
     axes[0].bar(range(1, len(rows) + 1), [row.position_rmse_pixels for row in rows], color=palette.colors[2])
     axes[0].set(xlabel="Held-out drop", ylabel="Local position RMSE (pixels)", title="Local flight validation")
     parameters = fit.calibration.parameters
-    axes[1].bar(["Pin", "Wall"], [parameters.pin_restitution, parameters.wall_restitution], color=palette.colors[:2])
+    axes[1].bar(["Shared bounce"], [parameters.restitution], color=palette.colors[:1])
     axes[1].set(ylabel="Fitted normal-speed ratio", title="Finite-frame restitution proxies")
     figure.text(0.5, 0.025, "Local residuals and contact proxies do not establish full-path or outcome accuracy.", ha="center", fontsize=8)
     return save_figure(figure, output)

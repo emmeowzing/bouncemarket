@@ -75,10 +75,7 @@ def flight_residuals(trajectory: Trajectory, parameters: PhysicsParameters) -> N
         if not _clear_flight(motion[index - 1 : index + 2, 1:3], trajectory.board):
             continue
         previous, current, following = motion[index - 1, 1:3], motion[index, 1:3], motion[index + 1, 1:3]
-        velocity = (current - previous) / dt
-        relative = velocity - np.asarray((parameters.wind_x, parameters.wind_y))
-        drag = parameters.linear_drag + parameters.quadratic_drag * float(np.linalg.norm(relative))
-        acceleration = np.asarray((parameters.horizontal_acceleration, parameters.gravity)) - drag * relative
+        acceleration = np.asarray((0.0, parameters.gravity))
         residual = following - (2 * current - previous + acceleration * dt * dt)
         result.append((float(frame), float(residual[0]), float(residual[1])))
     return np.asarray(result, dtype=np.float64).reshape(-1, 3)

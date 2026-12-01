@@ -4,76 +4,47 @@
   "complete": true,
   "bottom_contact_evidence": "bracketed",
   "input_sha256": "7c7e1812804a6f188e9ab8afe8766d7b7ece2c95817b8628ee879203a88780ed",
-  "renderer_sha256": "e9487b87e428ebd0aa36a11c4c34deaaa50d780d1ae8c19c9a9ae2822383dc7c",
+  "renderer_sha256": "8804c8f33d021da086e1f6ce55450044321bfa449166d83eade0673fbc9c7737",
   "renderer_inputs": {
-    "visualization/trajectories/rendering.py": "e9487b87e428ebd0aa36a11c4c34deaaa50d780d1ae8c19c9a9ae2822383dc7c",
-    "visualization/trajectories/charts.py": "06658553c375a56ff661bc252ffd1ca06336a16b1387ea3965186bf0d117d5c1",
-    "visualization/trajectories/records.py": "ed0253d6fb77d69c66db7e3c92433d8c32a186a34aee8497ded8a7c84cb0dc17",
-    "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
+    "visualization/trajectories/rendering.py": "8804c8f33d021da086e1f6ce55450044321bfa449166d83eade0673fbc9c7737",
+    "visualization/trajectories/charts.py": "b46bccac346be8e7edfe8942f93e70e6daa8f625258f7328c7de207dbc5fa305",
+    "visualization/trajectories/records.py": "31b613ef790f3d3ee2b5daf8812187d3e0d39d10dc1379fdc851f7ef38d6a5d0",
+    "visualization/style.py": "677ff813aaab16298be19d9bb00d066b97375502bc7f06ac6ceff6e1fda2f4d2",
     "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6",
     "trajectories/records.py": "dd01444f842ce0ab2f5fe9e302a60671b9a4dff4c24a48f9dadfd484d6678e4b",
     "trajectories/kinematics.py": "985edbae375fdddf76dbbebd39c602efbf1f6c6010fdf3efa5977ca5491af068",
     "trajectories/uncertainty.py": "6434a49e6def2150ec95f824424bd417246ae345d25bd31b63798f8a7ce99b33",
     "visualization/uncertainty.py": "148ed7d30d13eb88ab5a30eb5b769e8ce94372fc075bb1ee5d28506a97275812",
     "game/board.py": "a710b8ee696fcf219b5bab0852e2bbea58247b9c430c51e23f6a81351563df83",
-    "physics/engine.py": "f28e31852ad167071522fd15f2f99a3a6eff610972f3094a03d5b0c1e8357ffd",
-    "physics/parameters.py": "c61df917e8b658099d5966f91e37bd5c4238738de353cdcbd07d6b01a3775e2e",
-    "physics/records.py": "a7c7e7e0f17d2a42a746d0a8f1ecf5903e5129f990d79da4c846d41e70363073",
-    "physics/observations.py": "6a106e93bd47a063ce18947750878dc186da4abe30c6e7fab1504cf54992b18c",
-    "physics/calibration/records.py": "76accf8e89caedf672a6996251c8563114b881418ac54a2eb0c9c31d04f2f2de",
+    "physics/engine.py": "a7aced7aa35713b289f054434fbfb14b31f5c4d62c006a12fc953edfc64c4522",
+    "physics/parameters.py": "b26c869564596912b80b9d26b5ff8dffd845869dc27e03a345a9a3e1c72e92a2",
+    "physics/records.py": "c073d5bb037c52a1660be492f4d52c68d25a6d76f1c2d8461588d72793b0e99c",
+    "physics/observations.py": "ecf7c4de05000c428ed7e42ad69253d79cd67e724a9d6df4dea6ff868806d19a",
+    "physics/calibration/records.py": "a046e14866195b12a6f73c259b12aba1351ac580f2f610e2a920650002bd202d",
     "physics/calibration/geometry.py": "bbc239e89659c30c1ced3bdd65e671cf2982a8786ebfc6f03756fb7f86e38248",
     "physics/calibration/impacts.py": "d9b990ba3f81a46acc3e2442a1230059aeb815b46430ba55ec57c45b0b43f43f",
-    "physics/calibration/diagnostics.py": "ef53c3791eae098f7a9c5daf489452ccefa9a2e2af2667cfc0a0308b14b8c25f",
-    "physics/calibration/fitting.py": "63ed3a06d0828efa6391551feade9a05271f8af58815e0084b6f912f5d7fd485"
+    "physics/calibration/diagnostics.py": "37342f32bdf4758b6e62a9f5a777842b3895359f04be551764574e911da32311",
+    "physics/calibration/fitting.py": "16ec3ae21088fb8ba8167e3dd5f484d4140f28f5086e2fad84d2c0dc521d4c35"
   },
   "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
   "calibration": {
     "parameters": {
-      "gravity": 403.85125184083995,
-      "horizontal_acceleration": -0.9499263623965652,
-      "linear_drag": 7.93038125478628e-23,
-      "quadratic_drag": 1.0102789427602063e-24,
-      "wind_x": 0.0,
-      "wind_y": 0.0,
-      "pin_restitution": 0.6625633019075662,
-      "wall_restitution": 0.8512073130839397,
-      "friction": 0.0,
-      "magnus": 0.0
+      "gravity": 400.0,
+      "restitution": 0.85,
+      "nudge": 0.003
     },
-    "flight_windows": 388,
-    "design_rank": 4,
-    "condition_number": 6.545980589098083,
-    "acceleration_rmse": 21.68771608502461,
-    "pin_impacts": 271,
-    "wall_impacts": 52,
+    "flight_windows": 0,
+    "design_rank": 0,
+    "condition_number": null,
+    "acceleration_rmse": null,
+    "pin_impacts": 0,
+    "wall_impacts": 0,
     "unidentified": [
-      "wind versus constant acceleration",
-      "friction versus unobserved spin",
-      "Magnus lift versus unobserved spin",
-      "unknown server integrator",
-      "measurement noise versus process noise",
-      "apparent contact energy gain; restitution estimate exceeds passive model"
+      "Fixed upstream defaults; no fitting occurred"
     ],
-    "training_rounds": [
-      "09080714700041fda2f51f9c647f31c1-000004",
-      "09080714700041fda2f51f9c647f31c1-000017",
-      "replay-FYv-qiLU",
-      "09080714700041fda2f51f9c647f31c1-000005",
-      "09080714700041fda2f51f9c647f31c1-000018",
-      "09080714700041fda2f51f9c647f31c1-000008",
-      "09080714700041fda2f51f9c647f31c1-000014",
-      "09080714700041fda2f51f9c647f31c1-000021",
-      "09080714700041fda2f51f9c647f31c1-000016",
-      "09080714700041fda2f51f9c647f31c1-000010",
-      "09080714700041fda2f51f9c647f31c1-000002",
-      "09080714700041fda2f51f9c647f31c1-000020",
-      "09080714700041fda2f51f9c647f31c1-000009",
-      "09080714700041fda2f51f9c647f31c1-000007",
-      "09080714700041fda2f51f9c647f31c1-000012",
-      "09080714700041fda2f51f9c647f31c1-000011"
-    ]
+    "training_rounds": []
   },
-  "evaluation_scope": "retrospective fit on this round",
+  "evaluation_scope": "fixed upstream defaults; no fitting",
   "impacts": [
     {
       "frame": 58,
@@ -508,7 +479,7 @@
     "reason": "Server-frame origin and one-way clock offset are not synchronized"
   },
   "noise": {
-    "one_step_rmse_pixels": 0.06854442045231844,
+    "one_step_rmse_pixels": 0.06859263515798458,
     "assumed_quantization_pixels": 0.1,
     "nominal_residual_sigma_pixels": 0.07071067811865475,
     "exceeds_three_sigma": false,
@@ -521,24 +492,19 @@
     "scope": "Measurement sensitivity, not statistical confidence or an enclosure of model, hidden-force or timing error.",
     "statistical_motion_error": "Unavailable: no independent calibrated continuous-motion ground truth is retained."
   },
-  "spin": {
-    "measured": false,
-    "units": "radians/second",
-    "initial_radians_per_second": 0.0,
-    "maximum_absolute_radians_per_second": 2.3309326300947495e-12,
-    "start_frame": 2,
-    "series": "drop-020-candidate-spin.csv"
-  },
   "artifacts": {
-    "../drop-020-trajectory.png": "8617b35e12ad47424a521dd4be1df3d24fb8290e5df0db048598a4aa16ed0601",
-    "../drop-020-velocity.png": "2d6fcdae9b58d125ec76ab23827b74e48a581f9ff4ca22c177d216efed68e331",
-    "../drop-020-acceleration.png": "5b9138ae1941935793ce9ba0aec0ac637c98b6b2048e98da826cabcce8400fb7",
+    "../drop-020-trajectory.png": "5b4e9583473951a1d9257d10abff0497e96e5a8680354f9b36ccd5c90e6719d1",
+    "../drop-020-velocity.png": "49a9efaf897d85100a2eeb754a788dcd4b36af70d2ecfcf092c580d1977327b7",
+    "../drop-020-acceleration.png": "9204e07bdd020503376f050a88c7bf8b42e9aad9fb0a817ee994651320efc755",
     "../drop-020-timing.png": "d972e48f38317c47f91876fedb65dbaa93d61cdd9b7e38401114cb31e6ed3c31",
-    "../drop-020-residuals.png": "12458fa03f814c25c414e7d1a084542a12c487ea2c3a9fa970957c41970c06d8",
-    "drop-020-candidate-spin.csv": "980a0d69c305be032393b606acdcd73799847765dc31495f4da4fb06024ce76c"
+    "../drop-020-residuals.png": "433da5a56c79e583697ed6e7d0a0659fd9ebf91206e9b822904dacf86b2bef74"
+  },
+  "physics_migration": {
+    "previous_report_sha256": "1558bb598c1ec6d9afd108c39501159fb95b448e9082e1a94544920e18048da2",
+    "contract": "Fixed upstream gravity, shared bounce and pin-direction nudge; no fitting occurred"
   },
   "presentation_replay": {
-    "previous_report_sha256": "29cac05e0ae9b767295571e4017acee3a1b3cce9310a8097c770ffdf2062b449",
+    "previous_report_sha256": "fe0238143da760fe4f915a6c57448ff44e97ea5f3348cbe0c2771b5f17e7b235",
     "original_input_sha256": "7c7e1812804a6f188e9ab8afe8766d7b7ece2c95817b8628ee879203a88780ed",
     "input_number_spelling_normalized": false,
     "refreshed_figures": [
@@ -550,7 +516,7 @@
     ],
     "reused_figures": [],
     "renderer_inputs": {
-      "visualization/saved.py": "b870be4bff5ca71ec8302d3b9e2118b78b64dabb5320b232e815ea3e64ca37f8"
+      "visualization/saved.py": "ae4b99c0040b3453b70ee878d4e6a11920be921759848d5e0a1e9f1ab7dc8777"
     },
     "retrained": false,
     "recollected": false

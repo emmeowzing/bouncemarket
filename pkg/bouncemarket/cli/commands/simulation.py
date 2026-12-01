@@ -33,7 +33,7 @@ def _simulate(arguments: argparse.Namespace) -> int:
     if arguments.engine == "server":
         from bouncemarket.physics.server.simulation import simulate_server_dataset
 
-        if arguments.measurement_noise or arguments.process_noise or arguments.quantization != 0.1:
+        if arguments.measurement_noise or arguments.quantization != 0.1:
             raise ValueError("The fixed-step server mode uses noiseless tenths-pixel observations")
         rounds = simulate_server_dataset(
             board, arguments.output, rounds=arguments.rounds, seed=arguments.seed, sample_hz=arguments.sample_hz
@@ -47,7 +47,6 @@ def _simulate(arguments: argparse.Namespace) -> int:
             rounds=arguments.rounds,
             seed=arguments.seed,
             measurement_noise=arguments.measurement_noise,
-            process_noise=arguments.process_noise,
             quantization=arguments.quantization,
             sample_hz=arguments.sample_hz,
         )
@@ -83,11 +82,11 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     simulate.add_argument("--board", type=Path)
     simulate.add_argument("--rounds", type=int, default=8)
     simulate.add_argument("--seed", type=int, default=7)
-    simulate.add_argument("--engine", choices=("pymunk", "server"), default="pymunk")
+    simulate.add_argument("--engine", choices=("upstream", "server"), default="upstream")
     simulate.add_argument(
         "--sample-hz",
         type=int,
-        choices=(60, 120, 240, 500, 1000),
+        choices=(60, 120, 240),
         default=240,
         help="synthetic measurements per second; published-step engine supports at most its native 240 Hz",
     )
@@ -95,6 +94,5 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     simulate.add_argument("--mesh-resolution", type=int, default=10, help="1-16x actual mesh/grid resolution when GIFs are requested")
     simulate.add_argument("--mesh-speed", type=float, default=1.0, help="GIF playback speed relative to physical motion time")
     simulate.add_argument("--measurement-noise", type=float, default=0.0)
-    simulate.add_argument("--process-noise", type=float, default=0.0)
     simulate.add_argument("--quantization", type=float, default=0.1)
     simulate.set_defaults(handler=_simulate)

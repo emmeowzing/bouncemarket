@@ -53,7 +53,7 @@ Use [the default architecture and frame decision trees](docs/auto-bet.md) when e
 Use `--dry-run` for hypothetical purchase validation. Dry-run retains the same observer, model, filters and budgets but never calls
 the order transport. Keep hypothetical outcomes and quote-based net points separate from real acceptance and account profit.
 Both caps have no fixed upper ceiling; the point budget must remain finite. `--shares-per-round` defaults to one, while repeat
-purchases require a fresh frame, the configured `--bet-interval`, and all `--min-bet-points`, `--max-share-price`, `--min-win-probability`
+purchases require a fresh frame, the configured `--bet-interval`, and all `--min-share-price`, `--max-share-price`, `--min-win-probability`
 and `--min-edge` filters. Both price limits apply to observed one-share quotes, not final execution charges.
 Keep `--max-orders` and `--minimum-edge` as compatible aliases.
 INFO bet actions and settled win/loss totals stream to stdout; root `--debug` adds
@@ -154,12 +154,13 @@ See [the complete local refresh](docs/research.md#complete-local-refresh) for th
 Keep plots directly under `studies/<study-name>/`, reports and raw records under that study's `data/`, and acquisition dates beneath `data/`.
 `render-studies` restyles saved measurements and fixed models without collection or training. `mesh-study` renders adaptive-launch
 and spatial-probability GIFs; resolution changes numerical budgets, while slowdown also increases sampled detail.
-`launch-study`, `contact-study`, and `corner-study` separate observed launch drift, material hypotheses, and symmetric reversal evidence.
+`launch-study`, `contact-study`, and `corner-study` separate observed launch drift, shared-bounce sensitivity and symmetric reversal evidence.
 See [the study guide](studies/README.md). Maintain white backgrounds and a separate readable title and question on every figure.
 `index-studies` refreshes owned per-study README navigation; preserve the manually authored root guide.
-`render-studies --motion-only` refreshes existing per-round motion/spin views with their saved calibrations and retained contact grids.
-Label angular velocity in radians per second as candidate simulation; position-only captures leave measured spin unavailable.
-Preserve launch-time alignment, the explicit initial-spin assumption, source bindings and the published solver's absence of spin state.
+`render-studies --motion-only` refreshes receipt-owned motion views from observed positions and upstream coefficients.
+Use only gravity, one shared bounce coefficient and seeded pin-direction nudge in the active physical model.
+`organize-studies --retire-legacy-physics` preserves exact ignored recovery copies before retiring extra-force/material studies.
+Migrated motion reports use fixed upstream defaults with no fitting; refresh all five bound figures. Keep neural scores and recorded real drops intact.
 `render-studies --staged-report PATH --output STUDY` replays all staged score prefixes and writes source/palette/artifact receipts.
 `render-studies --uncertainty-only` refreshes organized saved NN, live, corner, distribution, Brier and motion figures, checking
 original point measurements and owned artifact bindings. Keep coordinate-rounding sensitivity distinct from held-out sampling

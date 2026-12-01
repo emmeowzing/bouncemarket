@@ -238,7 +238,7 @@ def physical_method(path: Path, rounds: tuple[Trajectory, ...], *, horizon: int 
         tuple(motion_fingerprint(item) for item in selected),
         MOTION_FINGERPRINT_CONTRACT,
         hashlib.sha256(path.read_bytes()).hexdigest(),
-        "Zero/one side conditional on candidate physics; hidden spin, forces, material and solver uncertainty are uncalibrated",
+        "Zero/one side conditional on candidate physics; hidden forces, material and solver uncertainty are uncalibrated",
     )
 
 

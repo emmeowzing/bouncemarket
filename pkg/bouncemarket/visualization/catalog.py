@@ -74,38 +74,6 @@ _ENTRIES = (
         30,
     ),
     StudyEntry(
-        "synthetic", "Follow a simulated drop", "What can we check when the generating physics is known?", "1. Start with motion", 40
-    ),
-    StudyEntry(
-        "synthetic-1000hz",
-        "Look between recorded frames",
-        "How does finer sampling expose motion hidden by a 60 Hz feed?",
-        "1. Start with motion",
-        50,
-    ),
-    StudyEntry(
-        "physics",
-        "Fit gravity and contact physics",
-        "How well do simple physical assumptions reproduce measured motion?",
-        "2. Understand the physics",
-        60,
-    ),
-    StudyEntry(
-        "launch-constrained",
-        "Check for drift before the first bounce",
-        "Is sideways launch drift observed or introduced by fitting?",
-        "2. Understand the physics",
-        70,
-    ),
-    StudyEntry("first-contact", "Study the first bounce", "What can a short collision window tell us?", "2. Understand the physics", 80),
-    StudyEntry(
-        "first-contact-restarted",
-        "Replay one collision",
-        "Does restarting just before contact improve a local fit?",
-        "2. Understand the physics",
-        90,
-    ),
-    StudyEntry(
         "corner-cases",
         "Inspect lower-corner visits",
         "What was observed when a ball entered a lower corner?",

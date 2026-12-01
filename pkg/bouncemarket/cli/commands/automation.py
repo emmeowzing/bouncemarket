@@ -555,7 +555,9 @@ def configure_policy_filters(command: argparse.ArgumentParser) -> None:
         "--max-share-price", type=float, default=1.0, help="finite nonnegative observed-quote ceiling; not a server-enforced fill-price cap"
     )
     command.add_argument(
-        "--min-bet-points",
+        "--min-share-price",
+        dest="min_bet_points",
+        metavar="MIN_SHARE_PRICE",
         type=float,
         default=0.0,
         help="minimum observed one-share cost in points; not a server-enforced minimum charge (default: 0)",

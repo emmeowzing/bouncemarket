@@ -31,24 +31,18 @@ shared board and frozen-method records live with the live comparison.
 
 ### 1. Start with motion
 
-| Study                                                         | Question                                                      |
-| ------------------------------------------------------------- | ------------------------------------------------------------- |
-| [Follow one real ball drop](historical/README.md)             | What does one complete measured path look like?               |
-| [Explore a collection of real drops](development/README.md)   | What changes from one independent drop to the next?           |
-| [Bounce, speed and landing patterns](distributions/README.md) | Which motion and landing patterns recur across drops?         |
-| [Follow a simulated drop](synthetic/README.md)                | What can we check when the generating physics is known?       |
-| [Look between recorded frames](synthetic-1000hz/README.md)    | How does finer sampling expose motion hidden by a 60 Hz feed? |
+| Study                                                         | Question                                              |
+| ------------------------------------------------------------- | ----------------------------------------------------- |
+| [Follow one real ball drop](historical/README.md)             | What does one complete measured path look like?       |
+| [Explore a collection of real drops](development/README.md)   | What changes from one independent drop to the next?   |
+| [Bounce, speed and landing patterns](distributions/README.md) | Which motion and landing patterns recur across drops? |
 
 ### 2. Understand the physics
 
-| Study                                                                   | Question                                                           |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| [Fit gravity and contact physics](physics/README.md)                    | How well do simple physical assumptions reproduce measured motion? |
-| [Check for drift before the first bounce](launch-constrained/README.md) | Is sideways launch drift observed or introduced by fitting?        |
-| [Study the first bounce](first-contact/README.md)                       | What can a short collision window tell us?                         |
-| [Replay one collision](first-contact-restarted/README.md)               | Does restarting just before contact improve a local fit?           |
-| [Inspect lower-corner visits](corner-cases/README.md)                   | What was observed when a ball entered a lower corner?              |
-| [Define a corner carefully](corner-thresholds/README.md)                | How do location thresholds change reversal counts and decisions?   |
+| Study                                                    | Question                                                         |
+| -------------------------------------------------------- | ---------------------------------------------------------------- |
+| [Inspect lower-corner visits](corner-cases/README.md)    | What was observed when a ball entered a lower corner?            |
+| [Define a corner carefully](corner-thresholds/README.md) | How do location thresholds change reversal counts and decisions? |
 
 ### 3. Learn to predict outcomes
 
@@ -111,12 +105,10 @@ poetry run bouncemarket render-studies --summaries-only --input studies --output
 poetry run bouncemarket index-studies --input studies
 ```
 
-The [motion-only refresh](../docs/research.md#optional-studies-and-play-by-play) updates the stored velocity/speed figures with a separate
-candidate angular-velocity panel in radians per second. All 33 per-round views retain their original calibrations; two material grids
-show peak absolute simulated spin beside fit error. Position-only observations leave measured rotation unavailable. Per-round
-`candidate-spin.csv` files retain the model values and their original launch-time alignment. Other motion views and forecast scores stay
-unchanged. The [legacy synthetic input](synthetic-1000hz/data/legacy-input/README.md) preserves its older nine-pin geometry separately
-from the current canonical-board synthetic cohort.
+The [motion-only refresh](../docs/research.md#optional-studies-and-play-by-play) preserves the original position records
+and refreshes the observed velocity/speed views. The 31 retained real-drop motion reports now use fixed upstream gravity,
+shared bounce and pin-direction nudge, with explicit no-fit provenance. The earlier extra-force, material-friction and
+non-native sampling studies have been retired. Neural weights and historical forecast scores remain unchanged.
 
 ## Study scope and results
 
@@ -169,7 +161,7 @@ from the current state and retains unlanded mass. This changes the conditioning 
 it cannot replace the full-prefix interval bounds or establish that no other launch is possible.
 
 `--endpoint-points` selects 4-64 current-state samples per cutoff, default 16. The directional call continues to use conditional
-bounds and modeled close timing; actual quotes, measured spin and calibrated live probabilities remain unavailable.
+bounds and modeled close timing; actual quotes and calibrated live probabilities remain unavailable.
 Sampled density is distinct from unresolved interval mass. Settings, paths, weights, endpoint samples and per-frame decisions
 are in `data/mesh.json`, with a bounded numerical snapshot for presentation-only replay.
 
@@ -218,13 +210,9 @@ The original fixed-method live comparison used ten drops. Position-only NN prefi
 prefix accuracy was 0.6623. Nine outcomes were right and one left. Repeated prefixes are correlated, and that aggregate includes
 forecasts after betting closes. The interval method frequently abstained. This small sample does not establish live profitability.
 
-All 41 complete measured drops had constant rounded x before the first possible pin contact. The earlier fitted lateral acceleration
-of about -0.95 pixels/second squared was a fit artifact, not observed launch drift. The corrected candidate constrains that term to zero
-when every training round supports a stationary launch, while retaining sub-quantization uncertainty. Original online scores stay frozen.
-
-On drop four, restarting shortly before contact favored restitution 0.85 and zero friction in the local grid, with position RMSE 1.56 pixels.
-The following window's RMSE was 27.73 pixels. Adding friction improved a different following-window comparison but worsened the local fit.
-These competing fits do not identify hidden spin or rolling friction from position alone.
+All 41 complete measured drops had constant rounded x before the first possible pin contact.
+The active model now follows the upstream law directly, with zero horizontal acceleration between contacts.
+Original online forecast scores remain frozen.
 
 At the broad 0.65 side/depth thresholds, lower-left visits reversed in 6/22 drops and lower-right visits in 7/27.
 The threshold-sensitivity plot retains counts for narrower and deeper regions instead of calling every lower-side visit a rare corner.
@@ -251,12 +239,9 @@ poetry run bouncemarket likelihood-study \
     --runs 1000 --sample-hz 240 --output build/endpoint-likelihood-preview
 ```
 
-Synthetic cadence is independent of the web feed. `simulate --engine server --sample-hz 240` retains every native physics step,
-while its 60 Hz projection is identical to the published-step observations. `simulate --engine pymunk --sample-hz 1000` uses a finer
-candidate integration and measurement clock. The CLI defaults to 240 Hz; the candidate Python API retains its 60 Hz default.
-The generated examples and full velocity/acceleration plots are saved locally in `synthetic-1000hz/` and the synthetic data folders.
-High-rate synthetic evidence does not invent missing live observations. GIF playback remains separately controlled by `--fps`,
-`--every`, `--max-frames` and `--speed`.
+Synthetic cadence is independent of the web feed. The local tracer integrates at the upstream 240 Hz and retains
+60, 120 or 240 Hz samples. High-rate synthetic evidence does not invent missing live observations.
+GIF playback remains separately controlled by `--fps`, `--every`, `--max-frames` and `--speed`.
 
 ## Logarithmic GIF contrast and replay
 

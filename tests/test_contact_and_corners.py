@@ -41,15 +41,16 @@ def test_launch_evidence_constrains_only_observed_stationary_launches() -> None:
     evidence = launch_evidence(stationary)
     assert evidence.stationary_launch and evidence.horizontal_span_pixels == 0
     fit = calibrate((stationary,))
-    assert fit.parameters.horizontal_acceleration == 0
-    assert any("constrained to zero" in item for item in fit.unidentified)
+    assert fit.parameters.gravity == pytest.approx(200)
     accelerated = evolve(
         stationary,
         samples=tuple(evolve(sample, x=sample.x + 5 * (sample.frame / 60) ** 2) for sample in stationary.samples),
     )
     assert launch_evidence(accelerated).fitted_horizontal_acceleration == pytest.approx(10)
     assert not launch_evidence(accelerated).stationary_launch
-    assert calibrate((accelerated,)).parameters.horizontal_acceleration == pytest.approx(10, abs=0.01)
+    altered_fit = calibrate((accelerated,))
+    assert altered_fit.acceleration_rmse is not None and fit.acceleration_rmse is not None
+    assert altered_fit.acceleration_rmse > fit.acceleration_rmse
     assert not launch_evidence(
         evolve(stationary, start_observed=False, complete=False, incomplete_reason="Launch missing")
     ).stationary_launch
@@ -154,7 +155,7 @@ def test_contact_material_grid_restarts_before_impact(tmp_path: Path) -> None:
         None: Material hypotheses share one measured precontact state and retain following-window errors.
     """
     board = Board(200, 160, 2, 3, 140, ((80, 60),), 0, 5)
-    parameters = PhysicsParameters(gravity=200, pin_restitution=0.8)
+    parameters = PhysicsParameters(gravity=200, restitution=0.8)
     trace = trace_ball(board, BallState(78, 0, 0, 0), parameters, frames=100)
     trajectory = Trajectory(
         "synthetic-contact-study",
@@ -167,9 +168,9 @@ def test_contact_material_grid_restarts_before_impact(tmp_path: Path) -> None:
     report = render_contact_study(trajectory, parameters, tmp_path / "contact")
     contact = report["first_velocity_change_frame"]
     assert isinstance(contact, int)
-    assert report["material_comparison_restart_frame"] == contact - 6
-    materials = report["material_grid"]
-    assert isinstance(materials, list) and len(materials) == 15
+    assert report["comparison_restart_frame"] == contact - 6
+    materials = report["bounce_trials"]
+    assert isinstance(materials, list) and len(materials) == 5
     assert all(item["following_window_rmse_pixels"] is not None for item in materials)
     with pytest.raises(ValueError, match="new first-contact"):
         render_contact_study(trajectory, parameters, tmp_path / "contact")

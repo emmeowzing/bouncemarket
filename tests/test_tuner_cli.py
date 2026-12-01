@@ -197,7 +197,7 @@ def test_runtime_command_initializes_tuner_and_issues_only_new_drop_controls(
             "0.2",
             "--max-share-price",
             "0.6",
-            "--min-bet-points",
+            "--min-share-price",
             "0.1",
             "--tune-policy",
             "--dry-run",

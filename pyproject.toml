@@ -17,7 +17,6 @@ dependencies = [
     "matplotlib==3.11.2",
     "pillow==13.0.0",
     "scipy==1.18.1",
-    "pymunk==7.4.0",
     "torch==2.15.0",
 ]
 keywords = ["bounce-market", "trajectory", "physics", "probability", "pytorch", "cpu"]

@@ -485,7 +485,7 @@ def test_purchase_control_names_and_legacy_aliases(share_flag: str, edge_flag: s
             "1.5",
             "--max-share-price",
             "0.6",
-            "--min-bet-points",
+            "--min-share-price",
             "0.25",
             "--min-win-probability",
             "0.8",
@@ -498,6 +498,43 @@ def test_purchase_control_names_and_legacy_aliases(share_flag: str, edge_flag: s
     assert arguments.max_share_price == 0.6 and arguments.min_win_probability == 0.8
     assert arguments.min_bet_points == 0.25
     assert arguments.dry_run
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        (
+            "auto-bet",
+            "--base-url",
+            "https://example.test",
+            "--max-shares",
+            "1",
+            "--max-points",
+            "1",
+            "--output",
+            "build/synthetic-orders",
+        ),
+        ("tuner-study", "run", "--input", "build/synthetic-tuner.json"),
+    ],
+)
+def test_policy_floor_flag_replaces_old_name(command: tuple[str, ...], capsys: pytest.CaptureFixture[str]) -> None:
+    """
+    Accept the minimum share quote on both policy commands and reject the replaced spelling.
+
+    Args:
+        command (tuple[str, ...]): Runtime or offline-study command with its required synthetic arguments.
+        capsys (pytest.CaptureFixture[str]): Parser diagnostics from the removed flag.
+
+    Returns:
+        None: A 0.5 quote floor reaches the existing policy field without running either command.
+    """
+    arguments = build_parser().parse_args([*command, "--min-share-price", "0.5"])
+    assert arguments.min_bet_points == 0.5
+
+    with pytest.raises(SystemExit) as failure:
+        build_parser().parse_args([*command, "--min-bet-points", "0.5"])
+    assert failure.value.code == 2
+    assert "unrecognized arguments: --min-bet-points 0.5" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("dry_run", [False, True])

@@ -15,9 +15,8 @@ import cattrs
 import numpy as np
 
 from bouncemarket.physics.calibration.diagnostics import flight_residuals, timing_summary
-from bouncemarket.physics.calibration.fitting import calibrate
 from bouncemarket.physics.calibration.impacts import infer_impacts
-from bouncemarket.physics.calibration.records import Calibration
+from bouncemarket.physics.calibration.records import Calibration, upstream_defaults
 from bouncemarket.physics.engine import trace_ball
 from bouncemarket.physics.observations import prefix_state
 from bouncemarket.trajectories.kinematics import ephemerides
@@ -32,7 +31,7 @@ from bouncemarket.visualization.trajectories.charts import (
     trajectory_chart,
     velocity_chart,
 )
-from bouncemarket.visualization.trajectories.records import SpinEvidence, TrajectoryPlotData
+from bouncemarket.visualization.trajectories.records import TrajectoryPlotData
 from bouncemarket.visualization.uncertainty import draw_rounding_band
 
 __all__ = ["render_study", "render_position_plot"]
@@ -85,10 +84,10 @@ def render_study(
     Args:
         trajectory (Trajectory): One complete measured example with independent frame boundaries.
         output (Path): New study directory; existing evidence files are not overwritten.
-        calibration (Calibration | None): Previously fitted model; None fits this round retrospectively.
+        calibration (Calibration | None): Previously fitted upstream coefficients; None selects the reviewed fixed defaults.
         quantization (float): Assumed coordinate rounding interval in pixels for residual interpretation.
         figures (tuple[str, ...]): Nonempty subset of supported figure filenames.
-            Numerical reports and candidate-spin CSV are always retained.
+            Numerical reports and measured ephemerides are always retained.
 
     Returns:
         dict[str, object]: Metrics and artifact digests with fitting and measurement limits explicit.
@@ -109,7 +108,7 @@ def render_study(
         raise ValueError("Choose a new study directory to preserve earlier outputs")
     palette_bytes = files("bouncemarket").joinpath("assets/palette.json").read_bytes()
     palette: dict[str, str] = json.loads(palette_bytes)
-    model = calibration if calibration is not None else calibrate((trajectory,))
+    model = calibration if calibration is not None else upstream_defaults()
     motion = ephemerides(trajectory)
     impacts = infer_impacts(trajectory)
     residuals = flight_residuals(trajectory, model.parameters)
@@ -156,23 +155,6 @@ def render_study(
         header="seconds,x_pixels,y_pixels,vx_pixels_per_second,vy_pixels_per_second,ax_pixels_per_second_squared,ay_pixels_per_second_squared",
         comments="",
     )
-    spin_path = output / "candidate-spin.csv"
-    spin_series = np.asarray(
-        [
-            (data.prediction_start_frame / trajectory.fps + index / prediction.fps, state.spin)
-            for index, state in enumerate(prediction.states)
-        ]
-    )
-    np.savetxt(spin_path, spin_series, delimiter=",", header="seconds_since_launch,candidate_spin_radians_per_second", comments="")
-    artifacts[spin_path.name] = hashlib.sha256(spin_path.read_bytes()).hexdigest()
-    spin = SpinEvidence(
-        False,
-        "radians/second",
-        prediction.states[0].spin,
-        max(abs(state.spin) for state in prediction.states),
-        data.prediction_start_frame,
-        spin_path.name,
-    )
     rms = float(np.sqrt(np.mean(residuals[:, 1:] ** 2))) if len(residuals) else None
     renderer_inputs = source_digests(
         (
@@ -207,7 +189,13 @@ def render_study(
         "renderer_inputs": renderer_inputs,
         "palette_sha256": hashlib.sha256(palette_bytes).hexdigest(),
         "calibration": cattrs.unstructure(model),
-        "evaluation_scope": "retrospective fit on this round" if trajectory.round_id in model.training_rounds else "separate round",
+        "evaluation_scope": (
+            "fixed upstream defaults; no fitting"
+            if not model.training_rounds
+            else "retrospective fit on this round"
+            if trajectory.round_id in model.training_rounds
+            else "separate round"
+        ),
         "impacts": cattrs.unstructure(impacts),
         "timing": timing,
         "noise": {
@@ -227,9 +215,8 @@ def render_study(
             "scope": "Measurement sensitivity, not statistical confidence or an enclosure of model, hidden-force or timing error.",
             "statistical_motion_error": "Unavailable: no independent calibrated continuous-motion ground truth is retained.",
         },
-        "spin": cattrs.unstructure(spin),
         "artifacts": artifacts,
     }
     (output / "study.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    _LOGGER.info("Saved %d figures, ephemerides, candidate spin, collision evidence and a source-bound report", len(figures))
+    _LOGGER.info("Saved %d figures, measured ephemerides, collision evidence and a source-bound report", len(figures))
     return report

@@ -104,7 +104,7 @@ poetry run bouncemarket --device cpu auto-bet \
     --base-url https://bouncemarket.minhanhday.com \
     --max-shares 30 --max-points 30 --shares-per-round 1 \
     --min-win-probability 0 --min-edge 0.05 \
-    --max-share-price 1 --min-bet-points 0 --bet-interval 0 \
+    --max-share-price 1 --min-share-price 0 --bet-interval 0 \
     --tune-policy --dry-run --rounds 30 --seconds 900 \
     --output build/tuned-dry-run
 ```

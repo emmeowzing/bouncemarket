@@ -501,7 +501,6 @@ def draw_decision(
         f"Velocity: ({motion.vx:.1f}, {motion.vy:.1f}) px/s",
         f"Speed: {math.hypot(motion.vx, motion.vy):.1f} px/s",
         f"Acceleration: ({motion.ax:.1f}, {motion.ay:.1f}) px/s^2",
-        "Spin: unobserved; absent from published solver",
         "Actual quotes / calibration: unavailable",
         "Forecast display only; no orders",
     ]
@@ -526,5 +525,4 @@ def draw_decision(
         "retrospective_modeled_open": modeled_open,
         "retrospective_modeled_close_frame": close,
         "unresolved_mass": forecast.unresolved_mass,
-        "observed_spin": None,
     }

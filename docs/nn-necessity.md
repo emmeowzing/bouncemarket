@@ -64,7 +64,7 @@ the same drop from entering another partition. Synthetic controls must be explic
 The contact fit uses isolated, geometry-supported pre/post-contact estimates. Observations with overlapping contact candidates,
 unsupported normal ratios or insufficient incoming speed are excluded. Each development drop has equal aggregate fitting weight.
 These finite-frame ratios have one-frame timing uncertainty and can absorb quantization, gravity and normal-estimation error;
-they do not identify exact microscopic restitution, friction or spin.
+they do not identify the original hidden pin-direction draws.
 
 The shared NN uses CPU float64, Adam at learning rate 0.01, weight decay 0.0001 and 200 iterations by default. Its output starts at zero.
 The network architecture and residual limits stay fixed throughout this ablation. Every resolved setting and final weight is retained.

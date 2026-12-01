@@ -91,14 +91,12 @@ def test_optional_per_round_plots(tmp_path: Path) -> None:
         "acceleration.png",
         "timing.png",
         "residuals.png",
-        "candidate-spin.csv",
     }
     assert all(len(digest) == 64 for digest in report["artifacts"].values())
     assert len((output / "ephemerides.csv").read_text(encoding="utf-8").splitlines()) == 62
     assert report["timing"]["observations"] == 0
     assert report["noise"]["exceeds_three_sigma"] is False
-    assert report["spin"]["measured"] is False and report["spin"]["units"] == "radians/second"
-    assert report["spin"]["start_frame"] == 2
+    assert "spin" not in report and not (output / "candidate-spin.csv").exists()
     assert main(["analyze", "--input", str(source), "--output", str(output)]) == 2
 
 

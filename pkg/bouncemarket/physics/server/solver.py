@@ -1,13 +1,14 @@
 """
 Independently implement the published arithmetic order for bounded local comparisons.
 
-The reference is Minh-Anh/bouncemarket app.py at the pinned revision in records.py.
+The deterministic reference and later pin-nudge source are pinned separately in records.py.
 This module does not import or redistribute the upstream server application.
 """
 
 from __future__ import annotations
 
 import math
+import random
 from bisect import bisect_left, bisect_right
 from typing import TYPE_CHECKING, Literal
 
@@ -64,7 +65,7 @@ def _reflect(
     restitution: float,
     correction: ContactCorrection | None,
     material: Literal["pin", "wall"],
-) -> None:
+) -> bool:
     """
     Reflect only incoming normal speed using the reference multiplication order.
 
@@ -77,7 +78,7 @@ def _reflect(
         material (Literal["pin", "wall"]): Coarse material class, never an individual pin identity.
 
     Returns:
-        None: Changes velocity only when it points into the contact.
+        bool: True when incoming velocity was reflected; changes only the owned state's velocity.
     """
     incoming = -(state.vx * nx + state.vy * ny)
     if incoming > 0:
@@ -85,6 +86,8 @@ def _reflect(
             restitution = correction.coefficient(incoming, -state.vx * ny + state.vy * nx, material, restitution)
         state.vx += (1 + restitution) * incoming * nx
         state.vy += (1 + restitution) * incoming * ny
+        return True
+    return False
 
 
 def _pin_candidates(
@@ -123,6 +126,8 @@ class ServerRollout:
         sample_hz (int): Retained state rate, 60, 120 or native 240 Hz; integration remains exactly 240 Hz.
         correction (ContactCorrection | None): Optional shared restitution residual; None retains zero learned weights.
         initial_state (ServerState | None): Explicit observed-state continuation; None retains the canonical resting launch.
+        nudge (float): Upstream pin-direction standard deviation in radians; zero retains the deterministic control.
+        seed (int): Explicit seed for this path's independent pin-direction generator.
         states (list[ServerState]): Cursor-owned samples, excluding the terminal crossing.
         contacts (list[ServerContact]): Cursor-owned contact audit in source order.
         close_frame (int | None): First modeled close time at the retained sample cadence.
@@ -135,6 +140,8 @@ class ServerRollout:
     sample_hz: int = field(default=60, on_setattr=setters.frozen)
     correction: ContactCorrection | None = field(default=None, on_setattr=setters.frozen)
     initial_state: ServerState | None = field(default=None, kw_only=True, on_setattr=setters.frozen)
+    nudge: float = field(default=0.0, kw_only=True, on_setattr=setters.frozen)
+    seed: int = field(default=0, kw_only=True, on_setattr=setters.frozen)
     states: list[ServerState] = field(factory=list, init=False)
     contacts: list[ServerContact] = field(factory=list, init=False)
     close_frame: int | None = field(default=None, init=False)
@@ -143,6 +150,7 @@ class ServerRollout:
     _rows: tuple[float, ...] = field(default=(), init=False, repr=False)
     _step: int = field(default=0, init=False)
     _length: float = field(init=False, repr=False)
+    _turns: random.Random | None = field(default=None, init=False, repr=False)
 
     def __attrs_post_init__(self) -> None:
         """
@@ -160,6 +168,10 @@ class ServerRollout:
             or not math.isfinite(self.start_x)
             or not 0 <= self.start_x <= self.board.width
             or self.sample_hz not in {60, 120, 240}
+            or not math.isfinite(self.nudge)
+            or not 0 <= self.nudge <= 1
+            or type(self.seed) is not int
+            or not 0 <= self.seed < 2**64
         ):
             raise ValueError("Use a finite in-board launch and one-to-ten-thousand frames")
         if self.initial_state is None:
@@ -175,6 +187,7 @@ class ServerRollout:
                 raise ValueError("A continuation requires finite bounded position/velocity and its matching initial x")
             self._state = _State(state.x, state.y, state.vx, state.vy)
         self._length = math.sqrt(self.board.wall_slant**2 + self.board.height**2)
+        self._turns = random.Random(self.seed) if self.nudge else None
         for index, (_, y) in enumerate(self.board.pins):
             self._groups[y] = (*self._groups.get(y, ()), index)
         self._rows = tuple(sorted(self._groups))
@@ -215,6 +228,16 @@ class ServerRollout:
             int: Number of native 240 Hz steps completed by this cursor.
         """
         return self._step
+
+    @property
+    def current_state(self) -> ServerState:
+        """
+        Copy the current integration state without advancing or exposing mutable ownership.
+
+        Returns:
+            ServerState: Immutable position and velocity at the last completed native step.
+        """
+        return ServerState(self._state.x, self._state.y, self._state.vx, self._state.vy)
 
     @property
     def finished(self) -> bool:
@@ -297,7 +320,14 @@ class ServerRollout:
                 normal_x, normal_y = dx / distance, dy / distance
                 state.x = pin_x + normal_x * radius
                 state.y = pin_y + normal_y * radius
-                _reflect(state, normal_x, normal_y, self.parameters.restitution, self.correction, "pin")
+                reflected = _reflect(state, normal_x, normal_y, self.parameters.restitution, self.correction, "pin")
+
+                # Match the upstream seeded half-angle arithmetic and consume draws only on incoming pin impacts.
+                if reflected and self._turns is not None:
+                    reach = self.nudge * math.sqrt(3) / 2
+                    tangent = (2 * self._turns.random() - 1) * reach
+                    cosine, sine = (1 - tangent * tangent) / (1 + tangent * tangent), 2 * tangent / (1 + tangent * tangent)
+                    state.vx, state.vy = state.vx * cosine - state.vy * sine, state.vx * sine + state.vy * cosine
                 self.contacts.append(ServerContact(step + 1, f"pin:{index}", math.atan2(normal_y, normal_x)))
                 pending = [candidate for candidate in _pin_candidates(board, self._rows, self._groups, state.y) if candidate > last]
 

@@ -200,11 +200,11 @@ def _finish_studies(rounds: tuple[Trajectory, ...], live: tuple[Trajectory, ...]
     compare_runs((("Development", development), ("Later live test", live)), output / "sample-sizes", sample_sizes=sizes)
     _save(output / "historical-ensemble.json", forecast_ensemble(history[0], 10, calibration.parameters, members=16, seed=settings.seed))
 
-    # Synthetic force/noise controls remain separate from all real-data training and reported live accuracy.
+    # Synthetic observation perturbations stay separate from real data and never add forces to the upstream law.
     control = run_study(StudyConfig(seed=settings.seed))
     _save(output / "synthetic-control.json", control)
     clean = simulate_dataset(rounds[0].board, output / "synthetic-clean", seed=settings.seed)
-    noisy = simulate_dataset(rounds[0].board, output / "synthetic-noisy", seed=settings.seed, process_noise=500)
+    noisy = simulate_dataset(rounds[0].board, output / "synthetic-noisy", seed=settings.seed, measurement_noise=0.5)
     clean = tuple(item for item in clean if item.complete)
     noisy = tuple(item for item in noisy if item.complete)
     render_feature_study(clean, output / "synthetic-features", epochs=settings.epochs, seed=settings.seed)

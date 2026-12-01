@@ -9,7 +9,7 @@ its Brier, distribution, model, and live subpackages separate measurements from 
 `visualization/` provides shared figure styling and independent per-round chart builders.
 
 `cli/` owns executable configuration and process lifecycle. Its command modules register argument declarations
-without importing PyTorch, SciPy, Pymunk, or Matplotlib. Scientific code receives explicit inputs and does not
+without importing PyTorch, SciPy or Matplotlib. Scientific code receives explicit inputs and does not
 depend on CLI namespaces. The package-level environment mapping remains the single process-input owner.
 Exceptions remain centralized in `exceptions.py`; exclusive byte publication stays in `storage.py`.
 
