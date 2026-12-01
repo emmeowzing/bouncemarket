@@ -5,6 +5,8 @@ zero fitted weights, a single shared contact coefficient, and a small shared con
 held-out drops, causal cutoffs, adaptive launch prior and forecast compute allowance.
 
 This is a bounded offline study of retained observations. It neither collects another live campaign nor places orders.
+Its adaptive-search controls deliberately use zero future pin nudge. The active trajectory tracer separately uses the upstream
+0.003-radian nudge. The learned contact laws below are experimental restitution corrections, not additional forces or the default classifier.
 
 ## The comparison
 

@@ -307,21 +307,21 @@ All methods share the received cutoffs and later drops. Training IDs and known m
 Per-method scores retain actual issued observations; the combined Brier curves use only the common eligible cohort and time interval.
 The command places no orders. Picks and probabilities are prediction evidence, not purchases or measured game-point profit.
 
-| Location under the output directory                | Contents                                                                                                                |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `board.json`, `history/`, `development/`           | Fresh geometry, re-fetched historical segments, and live development records.                                           |
-| `development-inputs.json`, `physics-fit.json`      | Required historical membership, exact development IDs, coefficients, fit diagnostics, and validation residuals.         |
-| `models/`                                          | Five CPU JSON models, identical partition evidence, and the internal feature-comparison plot.                           |
-| `forecast-methods.json`                            | Method bindings, training budget, and timestamp saved before live testing.                                              |
-| `live/rounds/`, `live/online-predictions.jsonl`    | One shared later collection and forecasts flushed before settlement, including abstentions and interval diagnostics.    |
-| `live/<method>/`, `live/brier/`                    | Per-method online confidence/depth plots and scores; matched common-cohort Brier components.                            |
-| `live/brier-complete-methods/`                     | Separate full-coverage time comparison when another method abstained; the all-method interval remains available.        |
-| `motion/<round>/`                                  | Trajectory, velocity, acceleration, receipt timing, residual plots, and full ephemerides for every complete real round. |
-| `neural/<method>/`, `evaluation/`, `brier-replay/` | Fixed-model retrospective traces, source/partition groups, later-sample scores, and matched replay Brier curves.        |
-| `distributions/`, `sample-sizes/`                  | Bounce, landing and speed histograms with means, including common available sample sizes 5/10/20.                       |
-| `historical-ensemble.json`                         | Sixteen-member quantization-uncertainty forecast from the selected historical prefix.                                   |
-| `synthetic-*`                                      | Separate reflecting-wall control, clean/noisy pin simulations, derivative comparison, and synthetic distributions.      |
-| `refresh.json`                                     | Actual counts, partition/input/source bindings, completion status, and artifact digests.                                |
+| Location under the output directory                | Contents                                                                                                                 |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `board.json`, `history/`, `development/`           | Fresh geometry, re-fetched historical segments, and live development records.                                            |
+| `development-inputs.json`, `physics-fit.json`      | Required historical membership, exact development IDs, coefficients, fit diagnostics, and validation residuals.          |
+| `models/`                                          | Five CPU JSON models, identical partition evidence, and the internal feature-comparison plot.                            |
+| `forecast-methods.json`                            | Method bindings, training budget, and timestamp saved before live testing.                                               |
+| `live/rounds/`, `live/online-predictions.jsonl`    | One shared later collection and forecasts flushed before settlement, including abstentions and interval diagnostics.     |
+| `live/<method>/`, `live/brier/`                    | Per-method online confidence/depth plots and scores; matched common-cohort Brier components.                             |
+| `live/brier-complete-methods/`                     | Separate full-coverage time comparison when another method abstained; the all-method interval remains available.         |
+| `motion/<round>/`                                  | Trajectory, velocity, acceleration, receipt timing, residual plots, and full ephemerides for every complete real round.  |
+| `neural/<method>/`, `evaluation/`, `brier-replay/` | Fixed-model retrospective traces, source/partition groups, later-sample scores, and matched replay Brier curves.         |
+| `distributions/`, `sample-sizes/`                  | Bounce, landing and speed histograms with means, including common available sample sizes 5/10/20.                        |
+| `historical-ensemble.json`                         | Sixteen-member quantization-uncertainty forecast from the selected historical prefix.                                    |
+| `synthetic-*`                                      | Canonical-board offline control, observation-sensitivity simulations, derivative comparison and synthetic distributions. |
+| `refresh.json`                                     | Actual counts, partition/input/source bindings, completion status, and artifact digests.                                 |
 
 An explicitly supplied `--development-dataset PATH` reuses an already acquired live collection instead of collecting it again.
 It must contain exactly `--development-rounds` complete live rounds with the fresh geometry; its original files remain in that selected location.

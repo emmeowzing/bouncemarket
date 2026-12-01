@@ -33,6 +33,10 @@ and settled account return describe different measurements.
 
 The standalone classifier learns the probability of a final right-side landing from a causal feature row.
 The packaged default uses normalized current position; other saved feature contracts can include motion derivatives.
+Scaling is explicit in [the feature builder](../pkg/bouncemarket/learning/features.py): x is divided by board width and y by board
+height. Optional derivative inputs use the same axis scales and remain signed. PyTorch affine layers do not supply automatic
+input normalization. Hidden tanh activations and the output sigmoid are separate operations. The sigmoid returns a side
+probability in [0, 1]; there is no inverse coordinate transformation for that classification output.
 
 ```math
 z_i = f_w(x_i), \qquad p_i = \frac{1}{1+\exp(-z_i)},

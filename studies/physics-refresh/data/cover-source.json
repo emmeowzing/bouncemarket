@@ -1,0 +1,7 @@
+{
+  "role": "Study-root preview of the retained matched input comparison",
+  "source": "stochastic-replay/figures/observed-input-ablation.png",
+  "destination": "observed-input-ablation.png",
+  "sha256": "77c8d7e84e8ffa065f26c4ed032c4477d8d16426d21563867c81694f697c6111",
+  "operation": "Byte-identical copy; no inference, rendering or image inspection"
+}

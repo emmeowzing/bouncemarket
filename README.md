@@ -146,7 +146,7 @@ docker compose -f services/cli-compose.yaml --profile production run --rm --user
 
 A round starts at the first drop and ends only after bottom contact and a newly published market result.
 Resets, missing frames, and incomplete settlement remain separate records. Partial rounds are retained and excluded from supervised learning.
-See [trajectory research](docs/research.md) for historical import, force fitting, noise and delay diagnostics,
+See [trajectory research](docs/research.md) for historical import, gravity/bounce fitting, observation and delay diagnostics,
 CPU training/test workflows, live forecasts, play-by-play replay, and full-trajectory velocity plots.
 It also covers [configurable salted observer keys](docs/research.md#configurable-observer-identity),
 [run/sample-size histograms](docs/research.md#compare-runs-and-sample-sizes),
@@ -188,7 +188,9 @@ of complete generated drops in bounded SQLite tarballs under `datasets/`. See [d
 ### Current default
 
 The [current default study](studies/default-model/README.md) shows seed 19's exact weights, topology and retained test scores.
-The default consumes normalized x/y through hidden layers of 32, 16, 8 and 2 tanh units, followed by one sigmoid output.
+The default consumes `x / board.width` and `y / board.height` through hidden layers of 32, 16, 8 and 2 tanh units,
+followed by one sigmoid output. The application scales these inputs explicitly; PyTorch does not normalize them automatically.
+The output is already `P(right)` in [0, 1], so it needs no inverse scaling. `P(left) = 1 - P(right)`.
 Its `2-32-16-8-2-1` network has 722 connection weights and 59 biases, for 781 learned scalars.
 
 ![Current default position-only NN: two inputs, hidden widths 32, 16, 8 and 2, and one output](https://raw.githubusercontent.com/lavenvale/bouncemarket/0f7f9bf2cc7d93e39ab43393b0ee0b909917e046/studies/default-model/architecture-layout.png)
@@ -269,29 +271,65 @@ Use a new output directory for each run. The packaged portable model remains ava
 
 ## Saved studies
 
-Local results live under `studies/<study-name>/`, with plots directly inside each study and raw inputs and reports under `data/`.
-Acquisition dates appear inside `data/<date>/`. The [study guide](studies/README.md#learning-path) orders clear study names from basic motion
-through physics, outcome prediction, forecast evaluation and advanced hypothesis refinement. It includes saved findings,
-mesh controls, and commands for regenerating presentation from existing measurements.
-Every study's retained measurements are included in Git and in the separate signed release study archive;
-installable Python packages exclude that research-data archive.
+Open a study below for its findings and figures. The [complete study guide](studies/README.md#learning-path) orders the retained
+collection from motion through outcome prediction and uncertainty. Inputs and reports live in each study's `data/` directory.
+The separate signed release archive includes this evidence; Python packages exclude it.
+
+<details>
+<summary>Upstream physics refresh</summary>
+
+The [matched reruns](studies/physics-refresh/README.md) use gravity, one shared bounce coefficient and seeded pin nudges.
+Matched neural forecasts reproduced the earlier results. Timed physics comparisons retain their changed outcomes and exploratory
+cohorts; the packaged default remains fixed. The guide includes architecture, contact, feature and CPU/Metal timing figures.
+
+![Matched observed-input comparison after the physics refresh](https://raw.githubusercontent.com/lavenvale/bouncemarket/c8033f96df58d2c438aef869f492e231f51ed895/studies/physics-refresh/stochastic-replay/figures/observed-input-ablation.png)
+
+</details>
+
+<details>
+<summary>50-drop staged campaign</summary>
 
 The [50-drop staged campaign](studies/staged-live-50/README.md) retained ten signed training checkpoints and all candidates.
 The incumbent scored 45/50 correct (90%) and Brier 0.0806 at the last observed open-market cutoff; no orders were placed.
 All candidates scored worse on that frozen five-round validation cohort, so the campaign retained its original incumbent.
 See the [cumulative and relative accuracy](studies/staged-live-50/accuracy.png) and [Brier progress](studies/staged-live-50/brier.png).
 
-The [minimal-NN follow-up](studies/minimal-nn/README.md) separates a five-parameter standalone classifier from a five-parameter
+![Retained staged accuracy](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/staged-live-50/accuracy.png)
+
+![Retained staged Brier scores](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/staged-live-50/brier.png)
+
+</details>
+
+<details>
+<summary>Minimal neural networks</summary>
+
+The original [minimal-NN follow-up](studies/minimal-nn/README.md) separates a five-parameter standalone classifier from a five-parameter
 contact correction. On the reused outer partition, the standalone model's three-second Brier was 0.3052 versus the base-rate
 control's 0.3012. The separate contact NN's local normal-speed MSE was 4,397 versus 4,622 for one scalar correction.
 The [uncertainty guide](docs/uncertainty.md) distinguishes coordinate-rounding sensitivity, held-out calibration frequencies
 and independent-drop sampling intervals across the figures.
+
+![Standalone model capacity comparison](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/minimal-nn/standalone-capacity.png)
+
+![Separate contact correction comparison](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/minimal-nn/contact-only.png)
+
+</details>
+
+<details>
+<summary>Conservative purchase edges</summary>
 
 The [conservative-edge study](studies/opportunity-edge/README.md) maps recorded prices and calibration support around the
 unchanged basic NN. Its fixed 60/30/27-drop comparison did not qualify the conservative screen: at the primary three-second
 entry only seven later drops had timely open quotes, and its two hypothetical shares returned -0.02 quoted points versus
 +0.93 for the matched raw-NN edge rule. Seven plots and calibration-only information priorities remain available with
 [the method and replay commands](docs/opportunity-study.md).
+
+![Conservative-edge policy comparison](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/opportunity-edge/policies.png)
+
+</details>
+
+<details>
+<summary>Runtime purchase-policy tuner</summary>
 
 The optional [runtime policy tuner](docs/runtime-tuner.md) initializes a secondary NN from the command's five purchase
 filters and updates them between drops. Its cost function rewards shadow-bankroll growth and penalizes drawdown and
@@ -300,51 +338,72 @@ with fixed controls, non-neural search and cash on the same causal quote tapes. 
 0.25 stressed quoted points versus 0.50 for fixed controls, with 20.8% maximum settled drawdown. It failed qualification;
 the eight figures and retained decisions document this negative result.
 
-The [physics and contact-network depth study](studies/hybrid-contact/README.md) reuses those 80 real drops with 1-10 hidden layers,
+![Runtime tuner wealth comparison](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/runtime-tuner/wealth.png)
+
+![Runtime tuner loss components](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/runtime-tuner/loss-components.png)
+
+</details>
+
+<details>
+<summary>Physics and contact-network depth</summary>
+
+The [physics and contact-network depth study](studies/hybrid-contact/README.md) uses the retained 80 real drops with 1-10 hidden layers,
 three seeds, separate fixed-width and exactly matched-capacity tracks, reserved calibration and causal history refinement.
-The selection-only winner was a seven-layer hybrid. On 17 eligible outer drops, its three-second Brier was **0.5294** versus
+The original selection-only winner was a seven-layer hybrid. On 17 eligible outer drops, its three-second Brier was **0.5294** versus
 **0.1991** for the existing direct classifier and **0.2500** for neutral probability, including neutral fallback for unavailable
 forecasts. The direct classifier remains the default. The selected hybrid is available through an explicit `--model` artifact
 for bounded evaluation; this exploratory result does not qualify it for promotion.
 
-![Contact-network depth comparison at fixed width and exactly matched capacity](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/depth-comparison.png)
+![Contact-network depth comparison at fixed width and exactly matched capacity](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/hybrid-contact/depth-comparison.png)
 
 The following are the first three sorted test drops declared before illustration replay. They retain unsuccessful forecasts,
 support gaps and the observed result; they were selected independently of whether the model was correct.
 
-![First predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/held-out-example-01.png)
+![First predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/hybrid-contact/held-out-example-01.png)
 
-![Second predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/held-out-example-02.png)
+![Second predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/hybrid-contact/held-out-example-02.png)
 
-![Third predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/hybrid-contact/held-out-example-03.png)
+![Third predeclared held-out hybrid forecast example](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/hybrid-contact/held-out-example-03.png)
+
+</details>
+
+<details>
+<summary>Held-out live trajectory</summary>
 
 One [held-out live drop](studies/live-comparison/data/drop-001-study.json) illustrates how position becomes velocity
 and a continuation under the upstream law. Its
 [observed result](studies/live-comparison/data/2026-11-28/round-6e43ca46e80d49aeb312107cc548311c-000001.json) is retained separately:
 
-![Observed and upstream-law trajectory of a held-out live drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/study/board-resolution/studies/live-comparison/drop-001-trajectory.png)
+![Observed and upstream-law trajectory of a held-out live drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/live-comparison/drop-001-trajectory.png)
 
-![Observed linear velocity and speed of the same drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/study/board-resolution/studies/live-comparison/drop-001-velocity.png)
+![Observed linear velocity and speed of the same drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/live-comparison/drop-001-velocity.png)
 
-![Horizontal and vertical position over time for the same drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/live-comparison/drop-001-position.png)
+![Horizontal and vertical position over time for the same drop](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/live-comparison/drop-001-position.png)
 
 A sampled continuation can diverge sharply after a different pin-direction draw. Historical controls and neural forecasts
 retain their own scores and declared assumptions. These figures describe saved evidence, not a guarantee of profitable decisions.
 The velocity view shows position-derived horizontal velocity, vertical velocity and speed on the original launch clock.
+
+</details>
+
+<details>
+<summary>Endpoint likelihood</summary>
 
 Across 1,000 retained synthetic launches, the aligned matrix compares cell-visit frequency, right-outcome likelihood and mean
 terminal position, with a separate sampling-uncertainty row. Only visits before the modeled betting deadline contribute.
 The [endpoint study](studies/README.md#endpoint-likelihood-and-synthetic-time) retains the original support counts and landing
 distributions. These maps group visits by position alone and describe the fixed synthetic solver and launch prior.
 
-![Aligned visit frequency, right-outcome likelihood and mean endpoint with separate sampling uncertainty](https://raw.githubusercontent.com/lavenvale/bouncemarket/master/studies/endpoint-likelihood/endpoint-summary.png)
+![Aligned visit frequency, right-outcome likelihood and mean endpoint with separate sampling uncertainty](https://raw.githubusercontent.com/lavenvale/bouncemarket/4a6ec2572ff8733d84624521608bb310df9a2760/studies/endpoint-likelihood/endpoint-summary.png)
+
+</details>
 
 ## Architecture
 
 - [CLI](pkg/bouncemarket/cli/) composes lightweight command declarations and owns configuration, cancellation, logging, and CPU thread settings.
 - [Game adapters](pkg/bouncemarket/game/) validate geometry and public events, track independent rounds, and own bounded network operations.
 - [Trajectories](pkg/bouncemarket/trajectories/) separate immutable round evidence, strict JSON storage, and within-round derivatives.
-- [Physics](pkg/bouncemarket/physics/) separates candidate forces, collision integration, calibration, uncertainty forecasts, and synthetic motion.
+- [Physics](pkg/bouncemarket/physics/) implements upstream gravity, shared bounces and seeded pin nudges, with calibration and bounded forecasts.
 - [Learning](pkg/bouncemarket/learning/) separates causal features, dataset identity and partitions, CPU networks, fitting, evaluation, and model artifacts.
 - [Studies](pkg/bouncemarket/studies/) compare synthetic baselines, run distributions, feature variants, live predictions, and matched Brier components.
   Their nested modules keep measurements separate from plotting and publication.
@@ -386,8 +445,7 @@ The [research input reference](docs/research.md#inputs) covers the additional co
 ## Ball simulation variables
 
 Coordinates start at the top-left: x increases rightward and y downward. Distances are pixels and time is seconds.
-The tables below distinguish observed geometry, fitted coefficients, initial state, and numerical or measurement assumptions.
-Defaults are local model defaults, not measurements of the running game.
+The tables distinguish public geometry, state, upstream coefficients and observation controls.
 
 ### Geometry and ball state
 
@@ -402,7 +460,6 @@ Defaults are local model defaults, not measurements of the running game.
 | `x`, `y`            | Pixels, required `BallState` inputs             | Current center position. Prefix forecasts use the last admitted measurement.                                                                            |
 | `vx`, `vy`          | Pixels/second, required `BallState` inputs      | Initial translational velocity; physical forecasts estimate it from three trailing measured frames.                                                     |
 | `ax`, `ay`          | Pixels/second squared, default `None`           | Recorded derivative or frame-averaged total acceleration, including contact impulses. These are diagnostics, not extra forces applied to the next step. |
-| Mass                | Fixed unit mass                                 | Scales the translational response; not independently fitted from position data.                                                                         |
 
 Geometry is validated by [the board adapter](pkg/bouncemarket/game/board.py); state is declared in
 [the physics records](pkg/bouncemarket/physics/records.py). Each captured round retains its own geometry.
@@ -433,7 +490,8 @@ not calibrated live probabilities. Historical zero-nudge mesh and endpoint contr
 
 The NN learns a side probability from observed motion; it does not apply forces to the ball.
 `--features position` is the default and supplies normalized x/y; `velocity` adds vx/vy; `acceleration` also adds ax/ay.
-Every component is scaled by board width or height. Derivatives use a trailing quadratic fit with
+Positions are scaled by board width or height into board-relative coordinates. Optional velocities and accelerations use the same
+axis scales and remain signed; they are not constrained to [0, 1]. Derivatives use a trailing quadratic fit with
 `--derivative-window 3` by default, configurable from 3 to 121 frames. Feature studies compare windows 3 and 9.
 The static `NETWORK_SETTINGS` map at the top of [network.py](pkg/bouncemarket/learning/network.py) selects hidden-layer widths,
 activation, optimizer and learning rate. Defaults are four tanh layers of 32, 16, 8 and 2 units, Adam and `0.02`;
@@ -446,8 +504,9 @@ Whole-round validation reserves `max(1, round_count // 4)` rounds before prefixe
 `--required-training-id` retains selected historical development examples in training; later live test rounds stay separate.
 
 `--seed 7` and `--epochs 200` control stored-round training. The small `study` control defaults to 100 epochs,
-1024 training samples, and 256 independent test samples with normalized x/y/vx/vy from a reflecting-wall toy generator.
-All tensors use CPU. The issued choice is right at `P(right) >= 0.5`, left below it, or an explicit abstention when unavailable.
+1024 training samples, and 256 independent test samples from seeded canonical-board drops. Its x/y/vx/vy features are sampled
+just below the last pin row. Neural tensors use the selected CPU, Metal or CUDA device; physical rollout remains on CPU.
+The issued choice is right at `P(right) >= 0.5`, left below it, or an explicit abstention when unavailable.
 See [the local refresh workflow](docs/research.md#complete-local-refresh) for matched live comparisons and all output locations.
 
 ## Development

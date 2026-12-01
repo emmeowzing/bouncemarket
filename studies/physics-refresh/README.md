@@ -170,6 +170,9 @@ The original unsaved timing attempt and the cascade receipt's incorrect expected
 
 Child reports retain source revisions, actual fitting backends, frozen model digests, partition membership and per-drop forecasts. Saved-data results and rendering commands inspect or restyle those outputs without collection or fitting. The [artifact index](data/artifact-index.json) binds every retained numerical and plot file.
 
+The study-root preview is a byte-identical copy of the observed-input figure. Its [source receipt](data/cover-source.json) binds
+the original nested path and checksum; adding this preview performed no inference or rendering.
+
 Earlier live forecasts, confirmation results, staged learning histories, policy studies and optimizer animations remain historical evidence. The six retired extra-force study families remain retired. The prior cleanup already refreshed all 31 motion views and 186 artifacts, whose source inputs are unchanged here.
 
 [All studies](../README.md)

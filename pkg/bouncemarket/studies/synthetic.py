@@ -1,5 +1,5 @@
 """
-Evaluate the classifier against independent synthetic reflecting trajectories.
+Evaluate the classifier against independent seeded canonical-board drops.
 """
 
 from __future__ import annotations

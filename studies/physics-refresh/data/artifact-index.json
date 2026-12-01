@@ -3,7 +3,7 @@
   "recorded_at": "2026-12-01T13:48:15.311583+00:00",
   "plan_sha256": "9fd6cff360feaa7880ce0616ef0ccf321c65469932c99709ae3c87c8353374ac",
   "execution_sha256": "c2c0761a1d911854366702a3d33d62ef1163d53d6061ffedf4ce9bbf44ff4301",
-  "artifact_count": 465,
+  "artifact_count": 467,
   "artifacts": {
     "boundary-sensitivity/data/boundary-artifacts.json": {
       "sha256": "903cb60f3043eaee807c7c55e3e2d23e9be6cf91106bf065abc9e8d5fcaf7cd4",
@@ -280,6 +280,10 @@
     "data/contact-comparison.json": {
       "sha256": "37c356fa05339b0c3334468e86e27c22696c9d6bdec98929c1273de725b56bc6",
       "bytes": 982434
+    },
+    "data/cover-source.json": {
+      "sha256": "c4dc478a3f4458685ce58040f3b641ac8884297a353c4dea5843ac5e43ccff81",
+      "bytes": 356
     },
     "data/endpoint-comparison.json": {
       "sha256": "a81e8b186c01df955cf08e51404c8d9984688c81c72f2f7f8df81937a84faf6d",
@@ -1584,6 +1588,10 @@
     "nn-necessity/uncertainty-budget.png": {
       "sha256": "139cf1267cc5ccee8b3f647d9e266a0a07be2cd1f879a635d6afa7ae5b6f0543",
       "bytes": 177346
+    },
+    "observed-input-ablation.png": {
+      "sha256": "77c8d7e84e8ffa065f26c4ed032c4477d8d16426d21563867c81694f697c6111",
+      "bytes": 224082
     },
     "pin-row-accuracy/architecture-accuracy.png": {
       "sha256": "7701921a1a91844ee0a9f55c9d37029f51fcefdf88fd72505b98137e4601596e",

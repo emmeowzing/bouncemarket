@@ -1,40 +1,56 @@
 # Ball tracking, probability, and decision replay
 
-Goal: learn a calibrated probability of the ball landing Left or Right, then measure when a one-share action would be justified after quote drift and delay. Start with offline play points. This study specifies experiments and outputs; it contains no measured model performance or production betting behavior.
+The current pipeline reads public positions, tracks independent drops and estimates `P(right)` from the latest causal state.
+The packaged default is the position-only classifier described in [auto-bet](auto-bet.md#exactly-which-model-is-the-default).
+Physical forecasts are explicit research alternatives using upstream gravity, one shared bounce coefficient and seeded pin nudges.
 
-## 1. Instrument the tracker
+## Capture and track
 
-Capture one event stream with the [SDK](api-sdk.md), or emit the equivalent stream from a local fixture or operator-approved simulator. Use a local SQLite/JSONL store with schema version, source/board digest, connection epoch, local round key, event order, monotonic receipt time, server snapshot frame, first position frame, coordinates, latest displayed frame, dropping/open flags, prices and costs. Record gap/reconnect markers and distinguish raw, rendered, interpolated and predicted samples. Keep wall-clock time separately for cross-run labeling, not intervals. Strip player IDs, query URLs and other players' names before exporting. Save the last unambiguous pre-decision state and actual settlement on a separate row; if the opening or landing is missed, flag the round rather than guessing its label.
+Use [capture](research.md#capture-100-drops) to retain public events and settlements. Each round preserves its board,
+source positions, frame numbers and receipt timing. The tracker separates resets, incomplete drops and missing settlement;
+partial motion is retained but excluded from supervised learning. Buffered future positions cannot become current features.
+See [protocol evidence](development.md#protocol-evidence) for the distinction between received and displayed frames.
 
-Replay browser timing with a virtual clock. At each decision, use only frames due in browser presentation and already received at that time. Do not use prefetched future-rendered frames, last_bucket about the current round after settlement, final path, future market updates, private logs or seeds as live features. Keep completed share replays only as offline geometry references; their winning-card selection biases outcome/policy metrics. If training on synthetic drops, report separation from held-out records; never query or fit a database behind the shared service.
+The default classifier uses the latest observed x/y directly. Optional velocity and acceleration features use trailing quadratic
+fits within one round. Positions are divided by board width and height; derivative inputs use those same axis scales and remain
+signed. These transformations are implemented by the application. PyTorch does not automatically normalize inputs.
+The sigmoid output is already a side probability, with `P(left) = 1 - P(right)` and no inverse scaling.
 
-Track inter-arrival gaps/jitter, simulation/render backlog in frames, age since last usable update, ingest-to-inference, inference-to-intent, and, only on a controlled instance, request-to-response RTT and authoritative fill. Report p50/p90/p95/p99 and missingness, windows relative to observed close, disconnected time, and accepted/rejected/unknown write outcomes. RTT is round-trip, not one-way latency. Simulation frame delay is not network delay; without synchronized server timestamps one-way latency is not identifiable. Estimate the coarse event-relative clock from snapshot frame plus local monotonic time, retain uncertainty, and do not promise an exact time-to-close from a stale flag.
+## Compare on whole drops
 
-## 2. Compare tracking and model families
+| Comparison                              | Implemented evidence                                                                                                          |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Position, velocity and temporal inputs  | [Future-randomness and input study](replay-studies.md), including repeated training seeds.                                    |
+| Network width, depth and local fields   | [Architecture studies](architecture-studies.md), with separate fitting, validation and test cohorts.                          |
+| Physics and learned contact corrections | [Necessity](nn-necessity.md) and [hybrid](hybrid-contact.md) studies, with unavailable forecasts and runtime limits retained. |
+| CPU and GPU inference                   | [Completed processing latency](latency-studies.md), separating preload, first call and steady calls.                          |
+| Purchase filters and recorded quotes    | [Opportunity study](opportunity-study.md), with hypothetical returns separate from fills.                                     |
 
-| Family                | Configuration                                                                                                                                          | Question                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Feed tracker          | Matches browser frame positions; last value and linear interpolation for short gaps, no bridge over reconnects                                         | Is sampling/rendering sufficient without an image tracker?                      |
-| Kinematic tracker     | Constant velocity/acceleration and Kalman filter with higher process noise near pin collisions; forecast at 1, 3, 6 and 12 frames                      | Which gaps are predictable; where do bounces break the model?                   |
-| Ball-only baseline    | Prior, last-x/velocity heuristic, and logistic regression on causal position/velocity/history summaries                                                | Does a NN add signal beyond geometry?                                           |
-| Market-only baseline  | Latest implied odds, with executable costs evaluated separately                                                                                        | Does the model beat the available market forecast?                              |
-| Depth sweep           | MLP with 1, 2, 4 and 8 hidden layers; same causal input window and primary training budget. Run a width-matched and then parameter-matched comparison. | Does extra depth improve calibration or mostly add latency?                     |
-| Sequence alternatives | Causal TCN with 2, 4 and 8 temporal blocks; GRU with 1 and 2 layers as a second-pass comparison                                                        | Do temporal convolutions or recurrence help with collisions and partial tracks? |
+Partition complete drops before constructing prefixes. Fit on training drops, select on validation and freeze every model before
+held-out scoring. Prefixes from one drop are correlated and do not increase the independent sample count.
+The [physics refresh](../studies/physics-refresh/README.md) retains matched reruns; reuse of earlier test cohorts is exploratory.
 
-Predict P(Right); P(Left) is its complement for a valid binary outcome. Evaluate ball-only and ball-plus-market as separate ablations; obtain labels exclusively after settlement. Freeze train/validation/test splits by whole round and capture session in time order, with a later shift slice for changed board, stream or competition. Use the same round partitions for every configuration (including synthetic seed families) and multiple deterministic training seeds. Use validation-only temperature or isotonic calibration, with the latter only when support is adequate. Split fitting, calibration and final evaluation; never pick thresholds, horizons or depth on the test set.
+Report Brier score, categorical accuracy, coverage and whole-drop uncertainty together. The default's sigmoid output is a learned
+probability estimate; its numeric range alone does not establish calibration. Coordinate-rounding sensitivity, sampled future paths
+and held-out calibration intervals answer different questions. See [uncertainty](uncertainty.md).
 
-Report tracker MAE/RMSE in board coordinates against matched offline reference, observed coverage, gap recovery and false joins. Report Brier, log loss, reliability plot by progress through drop and quote age, calibration error with bin counts, clip counts, class balance, and bootstrap intervals over whole rounds. Report median/p95 inference by model and hardware, along with parameter count, abstention coverage and selective risk. Compare under injected jitter, packet drops, burst arrivals, and deliberate disconnects, changing one factor at a time before mixed stress tests.
+## Decide and retain outcomes
 
-## 3. Decide or abstain
+[Auto-bet](auto-bet.md) applies the selected model, fresh-frame checks, observed price filters, probability/edge thresholds and hard
+share/point budgets. Orders require explicit authorization. Decision-time quotes do not guarantee execution charges, and failed or
+uncertain orders are never retried automatically. Dry-run preserves the same decision inputs without submitting purchases.
 
-The model should publish a probability, per-side conservative lower probability bound, evidence age, decision time/frame, quoted executable cost, and an explicit reason for Buy Left, Buy Right or No Action. A calibrated 0.75 means about three quarters of comparable held-out predictions won; it is not a guarantee for this drop. Use held-out reliability by stage and probability bin to obtain conservative bounds; if data are sparse or shifted, abstain rather than extrapolating certainty. A round-cluster bootstrap can quantify sampling uncertainty but does not fix distribution shift.
+Retain forecasts before settlement and score them afterward. Keep hypothetical quote-based returns, confirmed share outcomes and
+actual account cash changes separate. Account changes can include unresolved exposure or concurrent activity.
+The [live metrics guide](research.md#live-session-metrics-and-plots) defines those records and plots.
 
-For side s, one share pays one point on a win. In replay, compare the conservative win probability with the current one-share cost plus a conservative, nonnegative buffer for quote drift conditional on age and modeled RTT. Require a positive gap above a preregistered minimum and sufficient time budget for execution, not a generic 0.5 threshold. For example, a 0.68 lower bound against a 0.50 cost and a 0.07 drift buffer leaves 0.11 points before any minimum-edge hurdle. At cost 0.65 the same forecast should abstain. A client-side guard cannot make the server enforce a maximum cost. Stale, closed, ambiguous or out-of-distribution states, missing calibration, insufficient points, excessive uncertainty or timing, throttle, and unresolved prior writes all fail closed. A no-action output is a first-class result.
+## Interpreting future-path ensembles
 
-Run this as a paper policy on the shared site's recordings and as a bounded, points-only test on an authorized simulator. Compare no-action, market-only, kinematic, logistic and NN policies using the same delayed fill assumptions, caps and seed set. Simulated scores on historical quotes are counterfactual: external bets can change prices, the client's own trades move quotes, and frame/cost is uncertain after transport. Distinguish replay signal tests from a closed-loop simulator with endogenous market response. Report abstention, trade count, fill rate, net points and max drawdown with round-bootstrap intervals; subtract costs from payout using charged/computed fill, not the final displayed quote.
+At an observed state, an ensemble can propagate weighted candidate states through the upstream stepping law and average their
+right-side outcomes. The [replay study](replay-studies.md) uses full mechanical snapshots for controlled future draws; the
+[hybrid study](hybrid-contact.md) reconstructs finite state hypotheses from observed positions.
 
-## 4. Handoff and artifacts
-
-Implementation order: typed parser and capture fixtures → replay and latency dashboard → simple trackers and probability baselines → depth sweeps and calibration → paper decision report. Training and charts use open-source extras only; SDK remains stdlib. Produce parameterized reports (dataset digest, source version, random seeds, split ranges, hyperparameters, machine and commit) with: ball path plus gaps and residuals, latency and quote drift versus round progress, reliability curves with support counts, depth vs Brier/p95 latency Pareto plot, and cumulative paper score with abstention reasons. Make plots reproducible from redacted data; do not treat the generated fixtures or illustrative examples as live observations.
-
-Related work: [R. E. Kalman, linear filtering (1960)](https://doi.org/10.1115/1.3662552) motivates a simple state estimator, not a collision model; [Bai, Kolter and Koltun, convolutional vs recurrent sequence models (2018)](https://arxiv.org/abs/1803.01271) motivates causal TCN comparisons, not an expected winner here; [Guo et al., calibration (2017)](https://proceedings.mlr.press/v70/guo17a.html) motivates held-out calibration. SSE parser reference: [HTML living standard, server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html).
+Branching after every contact grows rapidly. A finite grid or sampled ensemble covers only its declared support and resolution;
+pruning or resampling must retain weights and unresolved mass. A terminal-value NN could estimate the remaining right-side
+probability for each surviving state, but that combined estimator has not been implemented or validated here.
+Future pin draws and unobserved velocity remain uncertainty sources even under the simplified physics law.

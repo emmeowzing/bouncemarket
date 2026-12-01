@@ -4,6 +4,8 @@ The hybrid study compares a passive learned contact law inside the published 240
 constrain separate candidate states, prunes paths that disagree with later positions and retains unfinished outcomes as unknown mass.
 Its two learned inputs are incoming normal speed and absolute tangent speed. Pin identity, global position, time and settlement
 cannot select a learned connection.
+This retained search uses the deterministic zero-nudge control. The active motion tracer separately retains upstream seeded pin
+nudges. A learned restitution correction is an explicit research alternative; it does not change the packaged position classifier.
 
 ## Run the retained-data comparison
 

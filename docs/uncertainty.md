@@ -17,7 +17,7 @@ positions and backward derivatives, with per-component velocity radius `2 * step
 `2 * step * fps^2`. Vector trails contain past samples only. Fixed full-round axis limits stabilize the display.
 
 Contact MSE ranges hold admitted contact identity, normal direction and timing fixed. They omit contact-selection and one-frame
-timing ambiguity. Input sensitivity does not enclose all physical-model error or hidden forces.
+timing ambiguity. Input sensitivity does not enclose all physical-model error, hidden state or future pin draws.
 
 ## Statistical intervals
 
