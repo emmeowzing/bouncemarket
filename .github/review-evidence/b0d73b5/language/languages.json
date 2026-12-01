@@ -1,0 +1,157 @@
+{
+  "measurement": {
+    "base": "549f5e20a8ea2a29e40486983241fe8a13db30bc",
+    "merge_base": "549f5e20a8ea2a29e40486983241fe8a13db30bc",
+    "head": "b0d73b584807334a46672d3294d5758755116a69",
+    "classifier": "Pygments 2.21.0",
+    "deltas": [
+      {
+        "before": "README.md",
+        "after": "README.md",
+        "added": 21,
+        "deleted": 15
+      },
+      {
+        "before": "SKILL.md",
+        "after": "SKILL.md",
+        "added": 6,
+        "deleted": 1
+      },
+      {
+        "before": "docs/auto-bet.md",
+        "after": "docs/auto-bet.md",
+        "added": 23,
+        "deleted": 16
+      },
+      {
+        "before": "docs/bet-timing.md",
+        "after": "docs/bet-timing.md",
+        "added": 17,
+        "deleted": 9
+      },
+      {
+        "before": "docs/live-betting-validation.md",
+        "after": "docs/live-betting-validation.md",
+        "added": 66,
+        "deleted": 0
+      },
+      {
+        "before": "docs/research.md",
+        "after": "docs/research.md",
+        "added": 2,
+        "deleted": 2
+      },
+      {
+        "before": "pkg/bouncemarket/cli/commands/automation.py",
+        "after": "pkg/bouncemarket/cli/commands/automation.py",
+        "added": 17,
+        "deleted": 8
+      },
+      {
+        "before": "pkg/bouncemarket/cli/commands/betting_results.py",
+        "after": "pkg/bouncemarket/cli/commands/betting_results.py",
+        "added": 92,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/cli/configuration.py",
+        "after": "pkg/bouncemarket/cli/configuration.py",
+        "added": 8,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/cli/online_worker.py",
+        "after": "pkg/bouncemarket/cli/online_worker.py",
+        "added": 6,
+        "deleted": 3
+      },
+      {
+        "before": "pkg/bouncemarket/cli/parser.py",
+        "after": "pkg/bouncemarket/cli/parser.py",
+        "added": 2,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/game/automation.py",
+        "after": "pkg/bouncemarket/game/automation.py",
+        "added": 6,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/game/betting_report.py",
+        "after": "pkg/bouncemarket/game/betting_report.py",
+        "added": 469,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/game/timing.py",
+        "after": "pkg/bouncemarket/game/timing.py",
+        "added": 26,
+        "deleted": 10
+      },
+      {
+        "before": "pkg/bouncemarket/learning/limits.py",
+        "after": "pkg/bouncemarket/learning/limits.py",
+        "added": 4,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/learning/online.py",
+        "after": "pkg/bouncemarket/learning/online.py",
+        "added": 2,
+        "deleted": 2
+      },
+      {
+        "before": "pkg/bouncemarket/learning/online_worker.py",
+        "after": "pkg/bouncemarket/learning/online_worker.py",
+        "added": 29,
+        "deleted": 6
+      },
+      {
+        "before": "tests/test_automation_defaults.py",
+        "after": "tests/test_automation_defaults.py",
+        "added": 162,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_betting_report.py",
+        "after": "tests/test_betting_report.py",
+        "added": 247,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_online_request.py",
+        "after": "tests/test_online_request.py",
+        "added": 63,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_package_boundaries.py",
+        "after": "tests/test_package_boundaries.py",
+        "added": 1,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_timing.py",
+        "after": "tests/test_timing.py",
+        "added": 56,
+        "deleted": 0
+      }
+    ],
+    "shares": [
+      {
+        "language": "Python",
+        "added": 1190,
+        "deleted": 31
+      },
+      {
+        "language": "Markdown",
+        "added": 135,
+        "deleted": 43
+      }
+    ],
+    "excluded_root": ".github/review-evidence/"
+  },
+  "palette_sha256": "37e71aaa01e304d30b79aee20d08b1c9f02af99856fbadaac4382eeb02ad67c3",
+  "matplotlib": "3.11.2"
+}
