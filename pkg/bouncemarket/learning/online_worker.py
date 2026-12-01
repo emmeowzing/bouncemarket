@@ -11,13 +11,19 @@ from pathlib import Path
 from threading import Event
 from time import monotonic
 
-from attrs import frozen
+from attrs import asdict, frozen
 
-from bouncemarket.learning.limits import MAX_COHORT_BYTES, MAX_MODEL_BYTES, MAX_TRAINING_ROUNDS, MAX_VALIDATION_ROUNDS
+from bouncemarket.learning.limits import (
+    MAX_COHORT_BYTES,
+    MAX_MODEL_BYTES,
+    MAX_TRAINING_REQUEST_BYTES,
+    MAX_TRAINING_ROUNDS,
+    MAX_VALIDATION_ROUNDS,
+)
 from bouncemarket.learning.lineage import LineageReference, OnlineCheckpoint, RoundInput, read_lineage
 from bouncemarket.storage import publish_bytes
 
-__all__ = ["TrainingRequest", "run_request"]
+__all__ = ["TrainingRequest", "encode_training_request", "run_request"]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -50,6 +56,25 @@ class TrainingRequest:
     seed: int = 7
     anchors: tuple[str, ...] = ()
     lineage: LineageReference | None = None
+
+
+def encode_training_request(request: TrainingRequest) -> bytes:
+    """
+    Serialize the exact worker envelope under the same finite bound enforced by its independent reader.
+
+    Args:
+        request (TrainingRequest): Immutable fitting, validation and checkpoint references without account credentials.
+
+    Returns:
+        bytes: Finite JSON control data ready for exclusive owned-file publication.
+
+    Raises:
+        ValueError: If the encoded envelope exceeds the shared four-MiB control budget or contains nonfinite values.
+    """
+    data = (json.dumps(asdict(request), indent=2, allow_nan=False) + "\n").encode()
+    if len(data) > MAX_TRAINING_REQUEST_BYTES:
+        raise ValueError("Online training request exceeds the four-MiB control budget")
+    return data
 
 
 def run_request(request: TrainingRequest, cancelled: Event) -> None:
@@ -159,8 +184,6 @@ def run_request(request: TrainingRequest, cancelled: Event) -> None:
             lineage.reference,
             hashlib.sha256(Path(request.incumbent).read_bytes()).hexdigest(),
         )
-        from attrs import asdict
-
         report["version"] = 4
         report["online"] = asdict(checkpoint)
         report["training_exclusion_scope"] = "all independent admissions through the frozen fit prefix; conservative after rejected fits"

@@ -190,6 +190,62 @@ def test_unfinished_or_missed_paths_cannot_manufacture_a_better_wait(monkeypatch
     assert decision.waiting_upper == pytest.approx(1.99 / 3) and decision.members == 3
 
 
+def test_unresolved_future_cannot_trigger_an_early_forced_purchase(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Preserve uncertainty when an unfinished ensemble has not established the best executable stopping rule.
+
+    Args:
+        monkeypatch (pytest.MonkeyPatch): Six low-confidence crossings and two unresolved members before a distant close.
+
+    Returns:
+        None: Neither the initial decision nor a cached crossing turns unknown future value into a forced purchase.
+    """
+    method = ForecastMethod(
+        "fixed", lambda item, frame: ForecastValue(0.5096), (), (), "synthetic", "fixed", "Fixed", position_model=PathClassifier(19)
+    )
+    projection = OpportunityProjection((OpenMarketPath((), False, None),) * 8, 64, 0)
+    monkeypatch.setattr(timing, "project_market_paths", lambda *args, **kwargs: projection)
+    monkeypatch.setattr(timing, "projected_probabilities", lambda *args: ((0.52,),) * 6 + ((), ()))
+    controller = WithinRoundTiming(TimingSettings(), lambda: 0)
+    policy = PurchasePolicy(min_win_probability=0.88, min_points_per_round=1)
+    choice = choose_purchase(0.4904, 0.5096, 0.52, 0.52, policy, 0.01, None, force_minimum=True, prefer_probability=True)
+    assert choice is not None
+    first = controller.decide(analytic_round(), 10, method, choice, policy, 0.01, 0.52, 0.52, None, force_minimum=True)
+    assert first.action == "wait" and first.reason == "unresolved_continuation"
+    assert first.waiting_lower == pytest.approx(0.39) and first.waiting_upper == pytest.approx(0.64)
+    assert first.continuation_upper == 1 and not first.threshold_active
+    next_choice = choose_purchase(0.4, 0.6, 0.52, 0.52, policy, 0.01, None, force_minimum=True, prefer_probability=True)
+    assert next_choice is not None
+    second = controller.decide(analytic_round(), 11, method, next_choice, policy, 0.01, 0.52, 0.52, None, force_minimum=True)
+    assert second.action == "wait" and second.reused_projection and controller.projections == 1
+
+
+def test_stopping_threshold_can_be_below_current_confidence(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Compare every eligible stopping threshold even when its expected overshoot improves on a higher current confidence.
+
+    Args:
+        monkeypatch (pytest.MonkeyPatch): Two complete first-step opportunities at confidence 0.99 and 0.79.
+
+    Returns:
+        None: The executable 0.79 threshold has mean confidence 0.89 and beats buying the current 0.80 share.
+    """
+    method = ForecastMethod(
+        "fixed", lambda item, frame: ForecastValue(0.8), (), (), "synthetic", "fixed", "Fixed", position_model=PathClassifier(19)
+    )
+    projection = OpportunityProjection((OpenMarketPath((), True, 120),) * 2, 64, 0)
+    monkeypatch.setattr(timing, "project_market_paths", lambda *args, **kwargs: projection)
+    monkeypatch.setattr(timing, "projected_probabilities", lambda *args: ((0.99,), (0.79,)))
+    controller = WithinRoundTiming(TimingSettings(), lambda: 0)
+    policy = PurchasePolicy(min_win_probability=0.7)
+    choice = choose_purchase(0.2, 0.8, 0.7, 0.3, policy, 0.01, None, prefer_probability=True)
+    assert choice is not None
+    decision = controller.decide(analytic_round(), 10, method, choice, policy, 0.01, 0.7, 0.3, None, force_minimum=False)
+    assert decision.action == "wait" and decision.waiting_lower == pytest.approx(0.89)
+    assert decision.threshold is not None and decision.threshold <= 0.79
+    assert decision.continuation_upper == pytest.approx(0.89) and decision.threshold_active
+
+
 def test_fresh_confidence_can_beat_cached_waiting_value_before_the_threshold(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     Recompare current confidence with a cached policy's missed-window-adjusted value on every observed frame.

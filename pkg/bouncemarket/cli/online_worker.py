@@ -13,6 +13,7 @@ from threading import Event
 
 import cattrs
 
+from bouncemarket.learning.limits import MAX_TRAINING_REQUEST_BYTES
 from bouncemarket.learning.online_worker import TrainingRequest, run_request
 from bouncemarket.trajectories.serialization import record_converter
 
@@ -35,12 +36,14 @@ def _load_request(path: Path) -> TrainingRequest:
         ValueError: If the source is oversized or its fields violate the declared contract.
     """
     with path.open("rb") as stream:
-        data = stream.read(1024 * 1024 + 1)
-    if len(data) > 1024 * 1024:
-        raise ValueError("Online training request exceeds one MiB")
+        data = stream.read(MAX_TRAINING_REQUEST_BYTES + 1)
+    if len(data) > MAX_TRAINING_REQUEST_BYTES:
+        _LOGGER.error("Rejected online training request: control envelope exceeds %d bytes", MAX_TRAINING_REQUEST_BYTES)
+        raise ValueError("Online training request exceeds the four-MiB control budget")
     try:
         return record_converter().structure(json.loads(data), TrainingRequest)
     except cattrs.ClassValidationError as error:
+        _LOGGER.error("Rejected online training request: control fields violate the declared schema")
         raise ValueError("Invalid online training request") from error
 
 
