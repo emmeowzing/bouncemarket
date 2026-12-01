@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "policy": "operator-requested position checkpoint; minimum all-depth validation Brier, then seed",
+  "recorded_at": "2026-11-30T18:40:55.435564+00:00",
+  "study_revision": "e0a7ea8fa567367201fdcec85708464ee618d156",
+  "plan_sha256": "c74850504ace4519136ffc21664912c292a7bb07167be579a3182704835daccb",
+  "validation_sha256": "7c0050788775d032309d66c60f6247aa1fb3de579e443a3537a54e89f547eecd",
+  "previous_sha256": "36c154e3be944340939a70f9be00287a501b975e6fec525209bb4b46f9e8bc60",
+  "selected_sha256": "4fd4d985b4ec55c3a3d698cf866f742afd823f56e8592238f198fd703eed0eff",
+  "promoted_sha256": "19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08",
+  "candidates": [
+    {
+      "model": {
+        "method": "position",
+        "seed": 19,
+        "path": "data/model-position-19.json",
+        "sha256": "4fd4d985b4ec55c3a3d698cf866f742afd823f56e8592238f198fd703eed0eff",
+        "parameters": 781,
+        "fit_seconds": 28.519598375016358,
+        "training_device": "mps",
+        "training_dtype": "torch.float32"
+      },
+      "count": 9375,
+      "brier": 0.21141751950065008,
+      "accuracy": 0.6372266666666667
+    },
+    {
+      "model": {
+        "method": "position",
+        "seed": 7,
+        "path": "data/model-position-7.json",
+        "sha256": "8c1932d8e2f4b672f552c60f99161197d8a2c0e7cb622f0b7574c94272f59e3b",
+        "parameters": 781,
+        "fit_seconds": 31.410942999995314,
+        "training_device": "mps",
+        "training_dtype": "torch.float32"
+      },
+      "count": 9375,
+      "brier": 0.21147106925528053,
+      "accuracy": 0.6391466666666666
+    },
+    {
+      "model": {
+        "method": "position",
+        "seed": 43,
+        "path": "data/model-position-43.json",
+        "sha256": "a972ebfa37776809161163f4080e4a4fb89a6772f6f8c2888476a4b8e45b6688",
+        "parameters": 781,
+        "fit_seconds": 28.941685917030554,
+        "training_device": "mps",
+        "training_dtype": "torch.float32"
+      },
+      "count": 9375,
+      "brier": 0.2115068784824497,
+      "accuracy": 0.6375466666666667
+    }
+  ],
+  "scope": "Synthetic admitted drops and exploratory reused outer test; no new live confirmation or betting-return evidence"
+}

@@ -1,0 +1,2528 @@
+{
+  "settings": {
+    "selection_rounds": 20,
+    "calibration_rounds": 10,
+    "minimum_confirmation": 40,
+    "times": [
+      1.0,
+      2.0,
+      3.0,
+      4.0
+    ],
+    "primary_seconds": 3.0,
+    "support_pseudocounts": [
+      0.0,
+      4.0,
+      16.0,
+      64.0
+    ],
+    "forecast_seconds": 0.1,
+    "total_seconds": 1200.0,
+    "bootstrap_samples": 2000,
+    "methods": [
+      "published-physics",
+      "native-shallow",
+      "raw-shallow",
+      "selected"
+    ],
+    "candidate_counts": [],
+    "history_windows": [],
+    "anchor_policies": [
+      "original",
+      "recent-recovery"
+    ]
+  },
+  "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+  "runtime_sha256": {
+    "studies/hybrid/architectures.py": "8c93f48b9ec3399436c2002ca4e2675c151152e80d34ef7b443e9d2249db8ff8",
+    "studies/hybrid/records.py": "68e71b9abafd9a95f3fe72af9c1262c6abac4af65808ec37f45384a3b8282ae7",
+    "studies/hybrid/fitting.py": "f1e398be5921a7c9ebb106e5cfb1be5302dc70fa5544681d665a7174904e6e10",
+    "studies/hybrid/predictor.py": "3cc34fbe784722cb8426c721691fd084053d7e9074065f35234bba2389ab525f",
+    "studies/hybrid/operations.py": "6bb2b16c1e34f72f22d7067429ee9217785c20563dafb7f001a7e229ac8fe438",
+    "studies/hybrid/replay.py": "f6d886c5b7582d54f612f8791a41c5b82288d05eab1d6e85863b09def7e7b810",
+    "studies/hybrid/scoring.py": "dc0a383bb71bdff5f46cbd2809403d054768bf65f1cd79f64f2f056a9baf53f6",
+    "studies/hybrid/storage.py": "ac9d0f42a00ad739153e7f64ceaafb8a79f0bd2ad6728baabc0a73950a862403",
+    "physics/server/records.py": "e4a3769cb4fe953e60ae476dfe273dd93eda0b6a1ee3466149c37e3c4a9c9985",
+    "physics/server/solver.py": "0f4b87e175e12a5806a242eac406560071d5b070b36ceb52f6e01f8b1de88221",
+    "physics/server/contact.py": "a9f0b10316492c25c6b914a208988d4ecfc5e00f659754e28e944f0f91ae096f",
+    "physics/server/hypotheses.py": "9eff6b1e53ce61502cec50387ec3959f4e911d303e543c06b2fa86ac0a5b7176",
+    "physics/server/bounds.py": "7f2d0c14ea166f663870905de66715cd1a11187d2ac46c90a73e8f3368b98674",
+    "physics/server/mesh.py": "f091930cefa319347f67d08a3cf5a7a63ae0e6dc2928de253aa1591f055e31c4",
+    "physics/server/mesh_records.py": "85421d818885cf7611297b67f3c889604f6e79274e610a22abfdb63b585acf72",
+    "physics/server/enclosure.py": "a62561103015a38d20f5917db8539041dab603b307415d8732a4b765eeccdb05",
+    "physics/server/prior.py": "6e0ccdb73bf2cbf9eccf3b2a59a1db4a97d98b9fc0fdf425441864f6d8528122",
+    "physics/calibration/contact_alignment.py": "295c5a9ad4f10b1e5531cc5a7f4899dc9ab8dc345bf1059442ef5912ed68aa91",
+    "physics/calibration/contact_windows.py": "4211c9a9f46bacd0bf147a50802d302b0619ae0d15bc7a341ff68f210efa01bf",
+    "physics/calibration/impacts.py": "d9b990ba3f81a46acc3e2442a1230059aeb815b46430ba55ec57c45b0b43f43f",
+    "physics/calibration/geometry.py": "bbc239e89659c30c1ced3bdd65e671cf2982a8786ebfc6f03756fb7f86e38248",
+    "physics/calibration/records.py": "c959613708e9c03949c80c5668186f0167279f0aa9fd3d9e8f1f572bd220adee",
+    "learning/artifacts.py": "19cdf26aff658f02d0ae4e321dbf28449258a0e95e8cbb89f3197c4d57e7ab74",
+    "learning/devices.py": "038bd47fb1629ec118ce56165c7ae21992d41881237b03fe68bbba40d480f936",
+    "learning/features.py": "b8ebefd40985571b4ba2e9c73883932e783104b1f557596d3c1537943ef388bf",
+    "learning/fingerprints.py": "1e052c06163da166cdaea578d20de9128fb8914a3ab5ff64582f4252eb727fe7",
+    "learning/inference.py": "119a1c6c0e54a091d32f288593f1d9ffeb9a4a85affa498953c34f7f3f5f640c",
+    "learning/network.py": "18302f791d349b6a778bcfef6420a9ae818523ce01668684536b3310fe135e5b",
+    "studies/necessity/fitting.py": "88e72b2a7e3434c2c57f4845d6c0f199cbd073329ce298d2189337492c3ea674",
+    "studies/necessity/statistics.py": "edc5d8e82a9ba841820f6ad2603b4326a6c8396da417910e7d22a26d48b944c7",
+    "studies/live/predictors.py": "1efdcb3a2e98ee2a3514ba1758079c9614759daaa87ba7b0524392edf2919f96",
+    "trajectories/records.py": "dd01444f842ce0ab2f5fe9e302a60671b9a4dff4c24a48f9dadfd484d6678e4b",
+    "trajectories/serialization.py": "cb954e56c9aaa6d20ea301b8dea6f90d74e29eca2498b7aa90579d7cd2b528dd",
+    "assets/default-model.json": "19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08",
+    "studies/hybrid/refinement.py": "b19ed7b91d56aa9b475364bd6bcab4ba65f90adb9af4763ac0ecf0b436149b6f"
+  },
+  "runtime_versions": {
+    "python": "3.14.10",
+    "architecture": "arm64",
+    "torch_threads": "1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.15.0"
+  },
+  "inputs_sha256": {
+    "prior-report": "43a8b1e6c90df92655e61433316b25db05c61ccca0e321028b7397ca28397c72",
+    "market-events-0": "bc71b0d9b14bd5b5648d4244a71255578186b71077af4bf27db98ca124e5d5c4",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000002": "164ef004a3f13cdff2903314f380e1631deb6fef685dcbc01a2f1b72fe1ebeac",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000003": "831bb1268d2b8fc02afc8ba92c0ceed4be6787e5e996111138b0242eee77ea70",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000004": "e3aa7e5eedde909a6ffd813ca3a7ebd265f424d9cc72c506a65453acb2a085f6",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000005": "36573b8012e3e5c54266201158840236eef6fe715a3985c23c533f93c49511aa",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000006": "c57a30b50b5c3f3aad8e4c305908df02deb97aab2c6b8acc694ead17e7abb85e",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000007": "b42dd2d106266d8824d29cfd404ec63213b57f12e1792a84168c4a301d8a9c58",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000008": "235cc5f7192df8b4f941401efdc27ecee22b143429a6d0731718c612e4ab934a",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000009": "4ec3b20ad4a5228bd6c5ba149cb28b5a990af8bf886228850f3169100a1d5e8b",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000010": "249274e875a845b78941da027128b8fab885b0b3a7f5e3d10dd900e45c63fe9b",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000011": "05851840d017bc82ac9623d34630ad3dcbe881a7827b22cac29a927765aba240",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000012": "010744ad83a600f8d9505a5e908e612f473584ea25cb6b73e2dcb33da30ff322",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000013": "5ab645e7abeda2d79f1e25786a075f3fb8a66c7aa0877d542a69e2ad76daeaf3",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000014": "b10f944761e18e92d628fff3103f3a319b1f53b937a8b79fa2c040489b60840b",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000015": "272ca12e24011ab958af753a05a250e554e57d6522b86465e5aa37c8bc444db8",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000016": "804b91ecbd3fee2c505dc97e5716d8b1741e5611d7af670c8fa50a9124fd0e73",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000017": "fbb91388b116170b615e71a35453dc12b87fbb4d79bd8500efb1edeef1206b28",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000018": "0c12ceaac156fa27f463e9d0868cbcb3b31ce3354fbda0f7aa6defb1d5f7dd05",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000019": "4529531bab59547e4e5bcc10ec2d3e47c2f38b8fd7fda89ec841981accf9ad74",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000020": "552695fc8541b2488582f6fec1b8cf5fc3cc7142384c33c5d0311d5b8a49372c",
+    "prior-round:09080714700041fda2f51f9c647f31c1-000021": "55de220b181cb2220b860b5ad65a6bdd09126e61214bed6341e4bf4820765682",
+    "prior-round:4629c43ffce44de39890646a22d2de4b-000001": "ab8e2248a723fb762818d621d9eb16907f360e73841e478864b4f543bfeb5290",
+    "prior-round:4629c43ffce44de39890646a22d2de4b-000002": "6135339d30232ecdef5bb72f1ac46fa6b23a6f2a61bf31fa120025461270d4af",
+    "prior-round:4629c43ffce44de39890646a22d2de4b-000003": "983e6525e453cfeff4ea09053f0bcb3b6fd62da2096c1d1e45642b303ff567dd",
+    "prior-round:4629c43ffce44de39890646a22d2de4b-000004": "8cc31ead6f5623b12ed918af534131c401f4374101fa9dcf8b3b80898295d1e1",
+    "prior-round:4629c43ffce44de39890646a22d2de4b-000005": "d5a958d5a3fb72e58a00696b6b89e6bef5afa978a8442eaff7edbe2d2c1579af",
+    "prior-round:57ac86ef186c4c7998029ed77625dd33-000002": "13791f01874c53bf4fd865ddb6f7d89941b27274b8ba50c8ea22a9ce037957a1",
+    "prior-round:57ac86ef186c4c7998029ed77625dd33-000003": "6590fcf51b2562f3ceac7ea36d01c2bcbf02e1250254e73459c4baf7ad68e420",
+    "prior-round:57ac86ef186c4c7998029ed77625dd33-000004": "8b708eccc8d7576afb35eac6ac9b3edf46697a89c7d6d10be954ac65daa844fd",
+    "prior-round:57ac86ef186c4c7998029ed77625dd33-000005": "96afb628a21824f42a7b555377f99d4d682aa5b786dd6805c7212f504535d717",
+    "prior-round:57ac86ef186c4c7998029ed77625dd33-000006": "6134192664f31115b9949bdac03115645864c46bf0b0d9ee753fdcaaae3d8bab",
+    "prior-round:6c2fe93e51fe40f9a331125a49ba332d-000002": "84feda7f24f43ccdd4cd131749a1ceef8b2ecbaec0a5219a101b6c476e4c6404",
+    "prior-round:6c2fe93e51fe40f9a331125a49ba332d-000003": "c1e3f25f7292473e2ff0420017e599e0f200016dd529ba0efe7a678b569169c0",
+    "prior-round:6c2fe93e51fe40f9a331125a49ba332d-000004": "8bcf5e3cb35a2e96b155df0c85f43d8b86cf53e5fdbaddbab84fa66f3fe3e95b",
+    "prior-round:6c2fe93e51fe40f9a331125a49ba332d-000005": "20224d96e44f28d09eddd908b8acc02862b15bfe7ac3391dc4747b5508778af4",
+    "prior-round:6c2fe93e51fe40f9a331125a49ba332d-000006": "c69e063d55fe7717067406e5b1fca6af61fe7ff574ef05ce9a96f279c9543968",
+    "prior-round:6e43ca46e80d49aeb312107cc548311c-000001": "1b34974f24153c65ddf58b71a6b70b250f1382555ef2b8f5189a7e25b0221727",
+    "prior-round:6e43ca46e80d49aeb312107cc548311c-000002": "08a5211ef78b4412e355200fe9007facd7c71d6fa2d7ed8bc656fd795a0b7c98",
+    "prior-round:6e43ca46e80d49aeb312107cc548311c-000003": "d1e4bd1929ea5c09c6f6ae8ae3ddfa25608bf09e845679a4ea62ed1c277c677d",
+    "prior-round:6e43ca46e80d49aeb312107cc548311c-000004": "90b9ed9221c84a388861d10cffb744b75adae7f78e71924f8e1165d9cab3c8a1",
+    "prior-round:6e43ca46e80d49aeb312107cc548311c-000005": "43081d4983026e4bc9602bdf1cb862fa49239e0f7dfd9a5525ed6b52c165c035",
+    "prior-round:6e43ca46e80d49aeb312107cc548311c-000006": "324f26155a34e689d00a4cc7d5f44c919e59562b2de1718515cd9bdbcca8f44f",
+    "prior-round:6e43ca46e80d49aeb312107cc548311c-000007": "88c07c3905f281cd1171f9b5fba805caa125c14da3d77d199c46498e5ea105e6",
+    "prior-round:6e43ca46e80d49aeb312107cc548311c-000008": "921fa580095efb6de6d7c5aa70a5949356d1de52e27623c7408422ddc248218b",
+    "prior-round:6e43ca46e80d49aeb312107cc548311c-000009": "b75cd3d3639fbf1195d8750c5ca8d1c65033fdeac24e91b1854b1e7569009c62",
+    "prior-round:6e43ca46e80d49aeb312107cc548311c-000010": "78e1eeba7ce5569d9464d56aa89f3829cadaafc9acd10a705ee1e25386b74993",
+    "prior-round:7b787bd79c3e451f9614ecfe71931b99-000001": "11cfd1936052122b65a960bb3e8e8a2911018c6db792d3ae91b67226d7d68b82",
+    "prior-round:7b787bd79c3e451f9614ecfe71931b99-000002": "f25a6029b7833118831a3377564ecedede37c2d44415defd12cf3ffafb2fd843",
+    "prior-round:7b787bd79c3e451f9614ecfe71931b99-000003": "404ea154dcf08f17b7f59a74fa3eeb36b7d9358af41416b93e2857e59c3fa1fc",
+    "prior-round:7b787bd79c3e451f9614ecfe71931b99-000004": "84e92c32067c724004374dd7503c28e76728e7ca389c22b05f8c8d24d1b3304f",
+    "prior-round:7b787bd79c3e451f9614ecfe71931b99-000005": "4e6e559a2d664a63ed41a39b219acff1007f22d805f89ee0b2272893bff94cfb",
+    "prior-round:80e223d40d1f4037bfd2449f90f06728-000002": "292f398532a1a768e22d0ac63c37fb10d2bed99d5b4b6a5e9828068ee8394714",
+    "prior-round:80e223d40d1f4037bfd2449f90f06728-000003": "a93b6e876646a88faa0163e22ac95cdd0da57993b0b126e403006998da47a9c9",
+    "prior-round:80e223d40d1f4037bfd2449f90f06728-000004": "9fd53744e1a9e3a97a299fc9fd33f37946c5ae356315e8438a6408a168acd78d",
+    "prior-round:80e223d40d1f4037bfd2449f90f06728-000005": "147aa2f86b4be4f6b5c65d0254f3dad8b9389728ade0e1c869d1e0284f1b80b9",
+    "prior-round:80e223d40d1f4037bfd2449f90f06728-000006": "b92d3a6fdf722b9e94cc2a1bb998c8a1da9750c3a525e28407ee2ca6e5215ed9",
+    "prior-round:cfe1b39fe94d4ae7ad574a45695c7f94-000001": "44a061601145dba080dd627889fd0a423a843bf6efc5148577882f91252854e2",
+    "prior-round:cfe1b39fe94d4ae7ad574a45695c7f94-000002": "5bdc2f5eb59a97c654823c989475b9c7249082d1281aa38e3699e5a359ce3d5a",
+    "prior-round:cfe1b39fe94d4ae7ad574a45695c7f94-000003": "a7d3a22979e08982796472d6c8be92e85da20d10a6e7fa82459426c30e2dec76",
+    "prior-round:cfe1b39fe94d4ae7ad574a45695c7f94-000004": "7d8a5543b5847091755b72bf3b21d2d1035514097db580d8f6c8157fab50661a",
+    "prior-round:cfe1b39fe94d4ae7ad574a45695c7f94-000005": "96fcc48d5f7aad3ec0527a88453ae60740bfeb5f4a28399413e0af3abaeb7f14",
+    "prior-round:da74dfe2c2af4d6ebd7cd41927803a66-000001": "10d1a19da25704abfa4ef1180cab226d1ee7690edc0664d31a2494ea73b3066c",
+    "prior-round:da74dfe2c2af4d6ebd7cd41927803a66-000002": "fdc92b70413a25cc7b7d5e2531fe11028737075c520359b711025839856ce8a7",
+    "prior-round:da74dfe2c2af4d6ebd7cd41927803a66-000003": "23476d2dc8be360c221d0144f1f6decc4cc94011e153cf6dd13715b11f398eff",
+    "prior-round:da74dfe2c2af4d6ebd7cd41927803a66-000004": "c9905c8efa43cdb1a7a778a319c80ce62b90663d7edda1908a1ed1ad8fb795e1",
+    "prior-round:da74dfe2c2af4d6ebd7cd41927803a66-000005": "d93a214b824587fcaa9138cc54a70d9de22bf2a5bbc7e9dcf403faa0afc1c618",
+    "prior-round:edd6b60fc276472b8f9fdad59a98f2c9-000002": "08430255121166ed87b4feeec52637bb43f0ddeecf45db458a25d937a8045245",
+    "prior-round:edd6b60fc276472b8f9fdad59a98f2c9-000003": "523ffa20ee25fa382c6573acccb3822ec7d888a7b8158067ee7c4898b5085642",
+    "prior-round:edd6b60fc276472b8f9fdad59a98f2c9-000004": "a645c8da3d69f6d4846da8fd52a07c8e42f3a6d7cc3feaa7e355595f78c1f575",
+    "prior-round:edd6b60fc276472b8f9fdad59a98f2c9-000005": "8b91d8549fa0a2801e65beb4922736068e901044522050fcbc6ab3288921569b",
+    "prior-round:edd6b60fc276472b8f9fdad59a98f2c9-000006": "8c0c8df47a9b3523acac66be611fca2c2346396b273e857a5671cd760417c3d6",
+    "prior-round:f050d5f7d5074fbcb809683905c1d18f-000001": "333567e73cc34f9728d5d499a1b8d79fa79238f14802545510020fc79a7ccd3d",
+    "prior-round:f050d5f7d5074fbcb809683905c1d18f-000002": "dc31f31667f64aac9a0fb3899c4bac343a2e6abd3222c2e696ce0b2fcf3f1094",
+    "prior-round:f050d5f7d5074fbcb809683905c1d18f-000003": "21e5b9a2f8e20a947cd2fb39332e375d19e3f2c84375f105b433379b474d47d8",
+    "prior-round:f050d5f7d5074fbcb809683905c1d18f-000004": "7e037b4f2344f2b21f998795a29477969645624c04bf2f53afdb7fbf65c27890",
+    "prior-round:f050d5f7d5074fbcb809683905c1d18f-000005": "19e9cbae70bcd009a40837765db529579cd01fe1579f690414feb7eeed74f6dd",
+    "prior-round:f0aaa0b2e92c418ca3768c844c2a6e59-000001": "9ed178c7a1506036e98d3f4b1caf98c31dbcfcdf245647ad2f9a4abcedf76ebc",
+    "prior-round:f0aaa0b2e92c418ca3768c844c2a6e59-000002": "b054f348b09f023c024dc215931cf57436db912c1a250347f1202a7b1b72b784",
+    "prior-round:f0aaa0b2e92c418ca3768c844c2a6e59-000003": "640822dd975afedca20e86837079ec056821594513344ee380bf7a4f4b8aeec8",
+    "prior-round:f0aaa0b2e92c418ca3768c844c2a6e59-000004": "606272205f440f322ef3941f58c905de730b52f20db6dd9758f9a414c7d868bd",
+    "prior-round:f0aaa0b2e92c418ca3768c844c2a6e59-000005": "c703a1f1411842ab4dc59fa186b25a6cd5a9dfff9d00d7ba45864a2d78a7168b",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000002.json": "b6c8403823797a5419db05a81dbc9d23be81ab84a43bb4b96b4713116822677c",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000003.json": "4ecbff27a03174c74a0dbbaf4a70feda7c3ad9d0350a372c1e37e460f03d1fb9",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000004.json": "556f191966432d89d173c224f5617cf85efc3eb54e7ae623f392ead750c65fa5",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000005.json": "2f161ba635dc64afc72159c1ddf7bc354be85f12b00f44d411c74fe6f92efd52",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000006.json": "667dc62222382c3c58366a34157835e10cd8f13ba43f3c1dfb9b756e2e28d666",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000007.json": "54b4b68464d100c1c559f906d6683e86b3c689a9d8aa75767b912870dc0bc795",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000008.json": "f006d6afe96631a4b2ddb07f1db5c1b0d3cc23e903f2072074e8a3ecaad3b6a3",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000009.json": "aad3a038e862df4a2d3acdc856ca607f1dae6c5cb6c9a6190b38bc12c6c2f740",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000010.json": "2714ab64f59f6eb64405322abe085018dd63539bd1e1120705a35065a00069d6",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000011.json": "5c093f005282c519c5f4e295c9405244c79199bc97cfd9252b9d82f65c797a90",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000012.json": "00e253770028578b51d581bbb702d2452f359a6d76d3b8cd3492784b51b01c6a",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000013.json": "ef45f89e91845f4c5cd54fd28c777ab6b9ae4402a64e42ccacf13ad3a64ace4a",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000014.json": "99ddf3517f09e4d3eed210fa0c7671ce659bdae9b9ab412eae1250eee91de907",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000015.json": "8d92caf75ad3472291cc80325b560c1756cec3f9dcb001761d0ce8787f20ec5d",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000016.json": "c0b4f5aee341ded9aa7054439f83a146cff741a7cbacb190d50e397ad4dbba94",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000017.json": "85c4e169b2b9d3c38e419213f9950e9df7916b22aaea7ae8bfe4d0d1278d22fc",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000018.json": "4f012b4ce4d1d147ca09e90138943140d96772489c9c1238aeacb68bc6767e39",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000019.json": "3c122daa28289c7e95cea24ce6ee942edc54af732ed29bc8798782737c10996a",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000020.json": "bf42adae1f2df33def2de30518a1342e642595e5f4fe51e8d22a0d9b9bbfb089",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000021.json": "464ff65838125f48fec94f63f2cd487d8a6d4a00ecff623298bac0b85f9736f4",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000022.json": "c39c0b5d4eff5bbe144f0a741b292469ed7f7a812cb083ac00970da216e26f7b",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000023.json": "1ecf9995a0fe7c86a64fda5a3c5ca54d09fd2288bacc51c01779d473172250dd",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000024.json": "b38b34bff4b158badf7fdd3520ad8ddd624bf03972958f9ebfa7c0865614c566",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000025.json": "77cfe806c13d41bc7cec689aadc40fd2c28029aef04b238802acb5b5a0f1bf98",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000026.json": "6aefd5c6222be96803575737d68f41a2525d94c5959defd44ed2880f73f23862",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000027.json": "f1b18f7fc327678c25761b27beb8921ac9bec254d3db400b465d8cdebea16c7c",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000028.json": "27c03d894c3dec402a419f590456815f963f1f4fa5e03adfe889e153ca2d8a3a",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000029.json": "a6a57d8527027abfd538c7acfef6a03a627fd8789b128a93285864fc568326d4",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000030.json": "30060cc99d2c99c93a07e25028bd5afc65c20b007b247b9e1f12f21a49a218f5",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000031.json": "a6693ad95d73593e2061ffb5d9c8878d28951f417f0de4e5042f45b26fed631a",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000032.json": "c35ae0f94bbde3c509b75fdedcac1e1dbc67971010cd65dd90cabcad506ae22d",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000033.json": "f83a69fd593482c9edf7419825efca76380a085f22b78185d58ba72243091edb",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000034.json": "300c43e24a3df6c49a4a73f69933809b7a7789a06c0e5a6e07f6cf1d2188e1b0",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000035.json": "c2058e08fc9ddb110c2e054450ed720ccd9b1531ab7193cf876f3a287e8ae1fb",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000036.json": "01d7449ca1ef39d98cda7fc52c7468801fcea120a60412390f70b78e071eb153",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000037.json": "def0d1a105e8175212f2a8f93e16de8b9f325ba8fac834960cc3f140d7368755",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000038.json": "eb37842e1f93f88db91028ac273ff2935fb82fcc689ed6460af53b73802aaabf",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000039.json": "4eb0e73c2493f39f1772fe1feb34481b82f7a550918ac896637514a644e230c6",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000040.json": "2339ff28d88755bdd8d2ca5851eb51d028a145924c42efae307f73600b1c47a7",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000041.json": "0879dfe34824bede5518f0075d72a08a3dbbef6d304698f6db8a7b4920f6bc92",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000042.json": "dfb50d89872ffa03e6b4a18d78d665921891b7953c68e0c6e53ee9724973bfdb",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000043.json": "8ddb791fd1a14ffdc1a7773ea6914e85653967b3c205cf49f517a860d6f53586",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000044.json": "5db62c4edd070e8cf4bdc8b5db3438028b1959b765827cc1559a713db4bec994",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000045.json": "42349df1d950ba01308f609f295ac5d55da9e98efba66cd25cd0104e9bea6dae",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000046.json": "abb13525a09d901f11d0751ccbfc0e892bb9cd0dc03baf496f81f7750e6f2386",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000047.json": "58fb7373f03d522fe24ca68f6a0bbddb723b5f869a6172da82817eaff2e4107e",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000048.json": "2b447aa1f3d37e47b0337ab6416e39c6e3b9db1c55b521a627fa2fb7e8d180bc",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000049.json": "80318062ef570020d7ca7fa6b73b4736baa4685d4d9c069f3d053746b31551be",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000050.json": "bee9050c7ec5b22eb6b873f899719008a178eae5cfa4c8aa9baf338b26579d97",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000051.json": "390d308810ff41dc17a7b400c79996ed8a927f2b7ec6f48da194668b735c3592",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000052.json": "7bb6d7c6db0e49a6c80c19f632161b5a211361365412cc24052813d33460aab3",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000053.json": "3149abee0749b6456b227d548abdfd81cd7d85a99027c57175d449cb6405671c",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000054.json": "d04b361e5b0c0f3b558da6bfc30c05b0de3d5bbe4b46df60c9f377ba5c2fb73e",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000055.json": "1c308a69728cf6c2e9621b1dfb82eb88d667ac644097243ae1404c66901cb744",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000056.json": "a7b99a707d34d4b5a1d12993ef28f7b66620a576480378474d1aead5bb29f4f4",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000057.json": "60b1becebce99ba2a4eb3b17b25df01cf42c1a27f37d6935e459099257ddd562",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000058.json": "c39db85c654fee03d9f097db93057dad4b5ce286d4fddea8a71cb56097653b9f",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000059.json": "70b5aa5f4b11f3b537eb4cdf45ec628493de6d29c67e6ed7629a5a2bc10f1c7b",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000060.json": "fa6b64f6bfd015e44f768c154ce387f7eec6ae56e497eb7ca4f723b63e66ccef",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000061.json": "b94a2db4066db4ea15bf6a6882459fce88fa387a18186f6d63ba7154d5aa04ee",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000062.json": "ce229efbe4a7dce6656db0f66f4daea25158a15d4027ad83ed03f85b740ee15d",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000063.json": "097df4e300c3f06175980b84931a41b8b7883c01d0a1cad9242c0237f97fdde9",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000064.json": "b26bdea9c8677ef1c92ce00d1dffd2f2f9ee7366d15a7e6da652a2de5661e9db",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000065.json": "b708e1f9a91a9c2523f758c621a89774f301f1c60e5dc88159057612783b6f6c",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000066.json": "a0931c9c8ee6a33f73d83229346da5bd47f22c4f0a7d930e5aee4b9dc528f101",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000067.json": "f5f22344226a615e545fd82393e78baa78df14806c76ad1ab912069a1d70ac4a",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000068.json": "969457602fca62b8da8b1459cebba7a4e0400fa7e125a8f9e4a83d9c6126f4ab",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000069.json": "8e1d81021b393629e23bc1666a5c0a69e8784f8e366b84b03ee6c797de766f74",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000070.json": "87f671aa0d9c7532c6a3b57e13574d360bbd88dac9870a722c8489816b9ac8b7",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000071.json": "bb5667a03fbb50a3c25dcc06676f4864150133343e5ff188ad13988ed2413cc6",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000072.json": "620896c3de50934111e22449a30fa61c18bb6e661b6a4e7cbcbc7c801a960532",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000073.json": "c7d853141c26a16252dcd8d8e5ead2821005bf4c69b89c8f0380d4d93f1e844e",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000074.json": "ad2881ac2ff4194e3c965c44c390f892406d4d9ba7c506e7504c5fd4b5685231",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000075.json": "572d65482b8cbd3214fed17a1d8f2aef6572a04fa1dcd2dfc4009581d7575865",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000076.json": "0fbbb87f1f0beba522314f8acfa244320828b596cd0dd25dc9b0a19b8de059f1",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000077.json": "c458590a92a125aa15bf45de1a718ea6b00c2d556a0af5df955ef992126a34aa",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000078.json": "b30740189f4f486ba413dd229c85c4fd01d531da03b274b5a7653dce2af2e6eb",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000079.json": "b19fe634090b4060231e8683f3bbbc2cc0b4ce0bdf90020928872b5221b57c79",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000080.json": "e8e265833ff80afad38d6994063148af45f0fd79e1aac941a56a2d5f5197d3c4",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000081.json": "01557088664f343ea59dbfb7f5b61f8263a26f7cd6ba52b482dc40928cf1c9b5",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000082.json": "fe3c0d61e44c500bfce243e2703cb86293a674634ea569eb074f939f94169b66",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000083.json": "4acc60f525ac3ab44654ffd4d0ed303548189391d3ad7bbab2bdabfa65aaaaca",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000084.json": "218c3af5ad3a80e0f3fb778b02d6e3c0b5e89b45acff1353cc35906af4dcb6d7",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000085.json": "eda49d2ce8edfc961d5dcff182922cec009686d974865e4282b17775e42ab7dc",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000086.json": "bbe17a22ca9fff40f1876e7c0d153d9a9422b06262addc461b271e1b9650767a",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000087.json": "d7b8d3728c08c57611754b29ddd76deb901621bcb0081e3d1977cf3bd5131759",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000088.json": "f1c45242f401947613f70d6fd3dc2d9dd94595f4d76bdaf0c18fbd9540874268",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000089.json": "abd36c6fcdb63a8ad6a3354b1cceeffe13879703b6796e826e718edc3539e90a",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000090.json": "75abc6096552393538586fc2212f5df86e174eb5b20cd92f4dca14a2d0c723f4",
+    "capture-0:round-69de60f2441e4a20903f857aa2fabd1a-000091.json": "13e9a00abe80961f7a5a9ad5430807d2baf9c3a6d71f271344ff561c8c962e5b"
+  },
+  "partitions": {
+    "selection": [
+      "69de60f2441e4a20903f857aa2fabd1a-000002",
+      "69de60f2441e4a20903f857aa2fabd1a-000003",
+      "69de60f2441e4a20903f857aa2fabd1a-000004",
+      "69de60f2441e4a20903f857aa2fabd1a-000005",
+      "69de60f2441e4a20903f857aa2fabd1a-000006",
+      "69de60f2441e4a20903f857aa2fabd1a-000007",
+      "69de60f2441e4a20903f857aa2fabd1a-000008",
+      "69de60f2441e4a20903f857aa2fabd1a-000009",
+      "69de60f2441e4a20903f857aa2fabd1a-000010",
+      "69de60f2441e4a20903f857aa2fabd1a-000011",
+      "69de60f2441e4a20903f857aa2fabd1a-000012",
+      "69de60f2441e4a20903f857aa2fabd1a-000013",
+      "69de60f2441e4a20903f857aa2fabd1a-000014",
+      "69de60f2441e4a20903f857aa2fabd1a-000015",
+      "69de60f2441e4a20903f857aa2fabd1a-000016",
+      "69de60f2441e4a20903f857aa2fabd1a-000017",
+      "69de60f2441e4a20903f857aa2fabd1a-000018",
+      "69de60f2441e4a20903f857aa2fabd1a-000019",
+      "69de60f2441e4a20903f857aa2fabd1a-000020",
+      "69de60f2441e4a20903f857aa2fabd1a-000021"
+    ],
+    "calibration": [
+      "69de60f2441e4a20903f857aa2fabd1a-000022",
+      "69de60f2441e4a20903f857aa2fabd1a-000023",
+      "69de60f2441e4a20903f857aa2fabd1a-000024",
+      "69de60f2441e4a20903f857aa2fabd1a-000025",
+      "69de60f2441e4a20903f857aa2fabd1a-000026",
+      "69de60f2441e4a20903f857aa2fabd1a-000027",
+      "69de60f2441e4a20903f857aa2fabd1a-000028",
+      "69de60f2441e4a20903f857aa2fabd1a-000029",
+      "69de60f2441e4a20903f857aa2fabd1a-000030",
+      "69de60f2441e4a20903f857aa2fabd1a-000031"
+    ],
+    "confirmation": [
+      "69de60f2441e4a20903f857aa2fabd1a-000032",
+      "69de60f2441e4a20903f857aa2fabd1a-000033",
+      "69de60f2441e4a20903f857aa2fabd1a-000034",
+      "69de60f2441e4a20903f857aa2fabd1a-000035",
+      "69de60f2441e4a20903f857aa2fabd1a-000036",
+      "69de60f2441e4a20903f857aa2fabd1a-000037",
+      "69de60f2441e4a20903f857aa2fabd1a-000038",
+      "69de60f2441e4a20903f857aa2fabd1a-000039",
+      "69de60f2441e4a20903f857aa2fabd1a-000040",
+      "69de60f2441e4a20903f857aa2fabd1a-000041",
+      "69de60f2441e4a20903f857aa2fabd1a-000042",
+      "69de60f2441e4a20903f857aa2fabd1a-000043",
+      "69de60f2441e4a20903f857aa2fabd1a-000044",
+      "69de60f2441e4a20903f857aa2fabd1a-000045",
+      "69de60f2441e4a20903f857aa2fabd1a-000046",
+      "69de60f2441e4a20903f857aa2fabd1a-000047",
+      "69de60f2441e4a20903f857aa2fabd1a-000048",
+      "69de60f2441e4a20903f857aa2fabd1a-000049",
+      "69de60f2441e4a20903f857aa2fabd1a-000050",
+      "69de60f2441e4a20903f857aa2fabd1a-000051",
+      "69de60f2441e4a20903f857aa2fabd1a-000052",
+      "69de60f2441e4a20903f857aa2fabd1a-000053",
+      "69de60f2441e4a20903f857aa2fabd1a-000054",
+      "69de60f2441e4a20903f857aa2fabd1a-000055",
+      "69de60f2441e4a20903f857aa2fabd1a-000056",
+      "69de60f2441e4a20903f857aa2fabd1a-000057",
+      "69de60f2441e4a20903f857aa2fabd1a-000058",
+      "69de60f2441e4a20903f857aa2fabd1a-000059",
+      "69de60f2441e4a20903f857aa2fabd1a-000060",
+      "69de60f2441e4a20903f857aa2fabd1a-000061",
+      "69de60f2441e4a20903f857aa2fabd1a-000062",
+      "69de60f2441e4a20903f857aa2fabd1a-000063",
+      "69de60f2441e4a20903f857aa2fabd1a-000064",
+      "69de60f2441e4a20903f857aa2fabd1a-000065",
+      "69de60f2441e4a20903f857aa2fabd1a-000066",
+      "69de60f2441e4a20903f857aa2fabd1a-000067",
+      "69de60f2441e4a20903f857aa2fabd1a-000068",
+      "69de60f2441e4a20903f857aa2fabd1a-000069",
+      "69de60f2441e4a20903f857aa2fabd1a-000070",
+      "69de60f2441e4a20903f857aa2fabd1a-000071",
+      "69de60f2441e4a20903f857aa2fabd1a-000072",
+      "69de60f2441e4a20903f857aa2fabd1a-000073",
+      "69de60f2441e4a20903f857aa2fabd1a-000074",
+      "69de60f2441e4a20903f857aa2fabd1a-000075",
+      "69de60f2441e4a20903f857aa2fabd1a-000076",
+      "69de60f2441e4a20903f857aa2fabd1a-000077",
+      "69de60f2441e4a20903f857aa2fabd1a-000078",
+      "69de60f2441e4a20903f857aa2fabd1a-000079",
+      "69de60f2441e4a20903f857aa2fabd1a-000080",
+      "69de60f2441e4a20903f857aa2fabd1a-000081",
+      "69de60f2441e4a20903f857aa2fabd1a-000082",
+      "69de60f2441e4a20903f857aa2fabd1a-000083",
+      "69de60f2441e4a20903f857aa2fabd1a-000084",
+      "69de60f2441e4a20903f857aa2fabd1a-000085",
+      "69de60f2441e4a20903f857aa2fabd1a-000086",
+      "69de60f2441e4a20903f857aa2fabd1a-000087",
+      "69de60f2441e4a20903f857aa2fabd1a-000088",
+      "69de60f2441e4a20903f857aa2fabd1a-000089",
+      "69de60f2441e4a20903f857aa2fabd1a-000090",
+      "69de60f2441e4a20903f857aa2fabd1a-000091"
+    ]
+  },
+  "cutoffs": [
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000002",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000002",
+      "seconds": 2.0,
+      "frame": 109,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000002",
+      "seconds": 3.0,
+      "frame": 176,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000002",
+      "seconds": 4.0,
+      "frame": 207,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000003",
+      "seconds": 1.0,
+      "frame": 39,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000003",
+      "seconds": 2.0,
+      "frame": 106,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000003",
+      "seconds": 3.0,
+      "frame": 179,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000003",
+      "seconds": 4.0,
+      "frame": 239,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000004",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000004",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000004",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000004",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000005",
+      "seconds": 1.0,
+      "frame": 39,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000005",
+      "seconds": 2.0,
+      "frame": 106,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000005",
+      "seconds": 3.0,
+      "frame": 173,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000005",
+      "seconds": 4.0,
+      "frame": 209,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000006",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000006",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000006",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000006",
+      "seconds": 4.0,
+      "frame": 216,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000007",
+      "seconds": 1.0,
+      "frame": 39,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000007",
+      "seconds": 2.0,
+      "frame": 111,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000007",
+      "seconds": 3.0,
+      "frame": 178,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000007",
+      "seconds": 4.0,
+      "frame": 238,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000008",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000008",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000008",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000008",
+      "seconds": 4.0,
+      "frame": 216,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000009",
+      "seconds": 1.0,
+      "frame": 34,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000009",
+      "seconds": 2.0,
+      "frame": 106,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000009",
+      "seconds": 3.0,
+      "frame": 179,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000009",
+      "seconds": 4.0,
+      "frame": null,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000010",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000010",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000010",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000010",
+      "seconds": 4.0,
+      "frame": 235,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000011",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000011",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000011",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000011",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000012",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000012",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000012",
+      "seconds": 3.0,
+      "frame": 171,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000012",
+      "seconds": 4.0,
+      "frame": 238,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000013",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000013",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000013",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000013",
+      "seconds": 4.0,
+      "frame": 216,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000014",
+      "seconds": 1.0,
+      "frame": 38,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000014",
+      "seconds": 2.0,
+      "frame": 110,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000014",
+      "seconds": 3.0,
+      "frame": 178,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000014",
+      "seconds": 4.0,
+      "frame": 235,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000015",
+      "seconds": 1.0,
+      "frame": 37,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000015",
+      "seconds": 2.0,
+      "frame": 109,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000015",
+      "seconds": 3.0,
+      "frame": 145,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000015",
+      "seconds": 4.0,
+      "frame": 212,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000016",
+      "seconds": 1.0,
+      "frame": 39,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000016",
+      "seconds": 2.0,
+      "frame": 111,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000016",
+      "seconds": 3.0,
+      "frame": 178,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000016",
+      "seconds": 4.0,
+      "frame": 214,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000017",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000017",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000017",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000017",
+      "seconds": 4.0,
+      "frame": 216,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000018",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000018",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000018",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000018",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000019",
+      "seconds": 1.0,
+      "frame": 37,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000019",
+      "seconds": 2.0,
+      "frame": 105,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000019",
+      "seconds": 3.0,
+      "frame": 172,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000019",
+      "seconds": 4.0,
+      "frame": 208,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000020",
+      "seconds": 1.0,
+      "frame": 38,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000020",
+      "seconds": 2.0,
+      "frame": 105,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000020",
+      "seconds": 3.0,
+      "frame": 177,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000020",
+      "seconds": 4.0,
+      "frame": 213,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000021",
+      "seconds": 1.0,
+      "frame": 38,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000021",
+      "seconds": 2.0,
+      "frame": 110,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000021",
+      "seconds": 3.0,
+      "frame": 146,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000021",
+      "seconds": 4.0,
+      "frame": 213,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000022",
+      "seconds": 1.0,
+      "frame": 57,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000022",
+      "seconds": 2.0,
+      "frame": 117,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000022",
+      "seconds": 3.0,
+      "frame": null,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000022",
+      "seconds": 4.0,
+      "frame": null,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000023",
+      "seconds": 1.0,
+      "frame": 32,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000023",
+      "seconds": 2.0,
+      "frame": 104,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000023",
+      "seconds": 3.0,
+      "frame": 171,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000023",
+      "seconds": 4.0,
+      "frame": 207,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000024",
+      "seconds": 1.0,
+      "frame": 38,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000024",
+      "seconds": 2.0,
+      "frame": 105,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000024",
+      "seconds": 3.0,
+      "frame": 177,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000024",
+      "seconds": 4.0,
+      "frame": 213,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000025",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000025",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000025",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000025",
+      "seconds": 4.0,
+      "frame": 216,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000026",
+      "seconds": 1.0,
+      "frame": 38,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000026",
+      "seconds": 2.0,
+      "frame": 100,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000026",
+      "seconds": 3.0,
+      "frame": 178,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000026",
+      "seconds": 4.0,
+      "frame": 239,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000027",
+      "seconds": 1.0,
+      "frame": 39,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000027",
+      "seconds": 2.0,
+      "frame": 112,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000027",
+      "seconds": 3.0,
+      "frame": 148,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000027",
+      "seconds": 4.0,
+      "frame": 220,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000028",
+      "seconds": 1.0,
+      "frame": 39,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000028",
+      "seconds": 2.0,
+      "frame": 106,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000028",
+      "seconds": 3.0,
+      "frame": 173,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000028",
+      "seconds": 4.0,
+      "frame": 240,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000029",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000029",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000029",
+      "seconds": 3.0,
+      "frame": 170,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000029",
+      "seconds": 4.0,
+      "frame": 237,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000030",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000030",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000030",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000030",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000031",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000031",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000031",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000031",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000032",
+      "seconds": 1.0,
+      "frame": 33,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000032",
+      "seconds": 2.0,
+      "frame": 118,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000032",
+      "seconds": 3.0,
+      "frame": 179,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000032",
+      "seconds": 4.0,
+      "frame": null,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000033",
+      "seconds": 1.0,
+      "frame": 38,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000033",
+      "seconds": 2.0,
+      "frame": 105,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000033",
+      "seconds": 3.0,
+      "frame": 172,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000033",
+      "seconds": 4.0,
+      "frame": 208,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000034",
+      "seconds": 1.0,
+      "frame": 32,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000034",
+      "seconds": 2.0,
+      "frame": 105,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000034",
+      "seconds": 3.0,
+      "frame": 177,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000034",
+      "seconds": 4.0,
+      "frame": 208,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000035",
+      "seconds": 1.0,
+      "frame": 31,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000035",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000035",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000035",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000036",
+      "seconds": 1.0,
+      "frame": 37,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000036",
+      "seconds": 2.0,
+      "frame": 99,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000036",
+      "seconds": 3.0,
+      "frame": 171,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000036",
+      "seconds": 4.0,
+      "frame": 239,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000037",
+      "seconds": 1.0,
+      "frame": 32,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000037",
+      "seconds": 2.0,
+      "frame": 94,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000037",
+      "seconds": 3.0,
+      "frame": 161,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000037",
+      "seconds": 4.0,
+      "frame": 233,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000038",
+      "seconds": 1.0,
+      "frame": 37,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000038",
+      "seconds": 2.0,
+      "frame": 104,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000038",
+      "seconds": 3.0,
+      "frame": 176,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000038",
+      "seconds": 4.0,
+      "frame": 212,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000039",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000039",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000039",
+      "seconds": 3.0,
+      "frame": 170,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000039",
+      "seconds": 4.0,
+      "frame": 238,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000040",
+      "seconds": 1.0,
+      "frame": 39,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000040",
+      "seconds": 2.0,
+      "frame": 118,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000040",
+      "seconds": 3.0,
+      "frame": 178,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000040",
+      "seconds": 4.0,
+      "frame": null,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000041",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000041",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000041",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000041",
+      "seconds": 4.0,
+      "frame": null,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000042",
+      "seconds": 1.0,
+      "frame": 38,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000042",
+      "seconds": 2.0,
+      "frame": 100,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000042",
+      "seconds": 3.0,
+      "frame": 172,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000042",
+      "seconds": 4.0,
+      "frame": 239,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000043",
+      "seconds": 1.0,
+      "frame": 39,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000043",
+      "seconds": 2.0,
+      "frame": 111,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000043",
+      "seconds": 3.0,
+      "frame": 147,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000043",
+      "seconds": 4.0,
+      "frame": 219,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000044",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000044",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000044",
+      "seconds": 3.0,
+      "frame": 145,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000044",
+      "seconds": 4.0,
+      "frame": 217,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000045",
+      "seconds": 1.0,
+      "frame": 40,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000045",
+      "seconds": 2.0,
+      "frame": 112,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000045",
+      "seconds": 3.0,
+      "frame": 148,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000045",
+      "seconds": 4.0,
+      "frame": 220,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000046",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000046",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000046",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000046",
+      "seconds": 4.0,
+      "frame": 236,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000047",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000047",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000047",
+      "seconds": 3.0,
+      "frame": 165,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000047",
+      "seconds": 4.0,
+      "frame": 238,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000048",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000048",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000048",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000048",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000049",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000049",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000049",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000049",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000050",
+      "seconds": 1.0,
+      "frame": 31,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000050",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000050",
+      "seconds": 3.0,
+      "frame": 170,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000050",
+      "seconds": 4.0,
+      "frame": 232,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000051",
+      "seconds": 1.0,
+      "frame": 33,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000051",
+      "seconds": 2.0,
+      "frame": 105,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000051",
+      "seconds": 3.0,
+      "frame": 177,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000051",
+      "seconds": 4.0,
+      "frame": 213,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000052",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000052",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000052",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000052",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000053",
+      "seconds": 1.0,
+      "frame": 37,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000053",
+      "seconds": 2.0,
+      "frame": 104,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000053",
+      "seconds": 3.0,
+      "frame": 176,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000053",
+      "seconds": 4.0,
+      "frame": 212,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000054",
+      "seconds": 1.0,
+      "frame": 34,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000054",
+      "seconds": 2.0,
+      "frame": 119,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000054",
+      "seconds": 3.0,
+      "frame": null,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000054",
+      "seconds": 4.0,
+      "frame": null,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000055",
+      "seconds": 1.0,
+      "frame": 33,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000055",
+      "seconds": 2.0,
+      "frame": 105,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000055",
+      "seconds": 3.0,
+      "frame": 172,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000055",
+      "seconds": 4.0,
+      "frame": 208,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000056",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000056",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000056",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000056",
+      "seconds": 4.0,
+      "frame": 237,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000057",
+      "seconds": 1.0,
+      "frame": 35,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000057",
+      "seconds": 2.0,
+      "frame": 102,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000057",
+      "seconds": 3.0,
+      "frame": 174,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000057",
+      "seconds": 4.0,
+      "frame": 235,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000058",
+      "seconds": 1.0,
+      "frame": 37,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000058",
+      "seconds": 2.0,
+      "frame": 109,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000058",
+      "seconds": 3.0,
+      "frame": 176,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000058",
+      "seconds": 4.0,
+      "frame": 207,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000059",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000059",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000059",
+      "seconds": 3.0,
+      "frame": 170,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000059",
+      "seconds": 4.0,
+      "frame": 237,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000060",
+      "seconds": 1.0,
+      "frame": 37,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000060",
+      "seconds": 2.0,
+      "frame": 109,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000060",
+      "seconds": 3.0,
+      "frame": 145,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000060",
+      "seconds": 4.0,
+      "frame": 212,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000061",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000061",
+      "seconds": 2.0,
+      "frame": 99,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000061",
+      "seconds": 3.0,
+      "frame": 171,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000061",
+      "seconds": 4.0,
+      "frame": 238,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000062",
+      "seconds": 1.0,
+      "frame": 31,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000062",
+      "seconds": 2.0,
+      "frame": 98,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000062",
+      "seconds": 3.0,
+      "frame": 170,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000062",
+      "seconds": 4.0,
+      "frame": 237,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000063",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000063",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000063",
+      "seconds": 3.0,
+      "frame": 170,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000063",
+      "seconds": 4.0,
+      "frame": 206,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000064",
+      "seconds": 1.0,
+      "frame": 40,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000064",
+      "seconds": 2.0,
+      "frame": 112,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000064",
+      "seconds": 3.0,
+      "frame": 179,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000064",
+      "seconds": 4.0,
+      "frame": 239,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000065",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000065",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000065",
+      "seconds": 3.0,
+      "frame": 170,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000065",
+      "seconds": 4.0,
+      "frame": 207,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000066",
+      "seconds": 1.0,
+      "frame": 37,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000066",
+      "seconds": 2.0,
+      "frame": 104,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000066",
+      "seconds": 3.0,
+      "frame": 177,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000066",
+      "seconds": 4.0,
+      "frame": 208,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000067",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000067",
+      "seconds": 2.0,
+      "frame": 104,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000067",
+      "seconds": 3.0,
+      "frame": 171,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000067",
+      "seconds": 4.0,
+      "frame": 207,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000068",
+      "seconds": 1.0,
+      "frame": 57,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000068",
+      "seconds": 2.0,
+      "frame": null,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000068",
+      "seconds": 3.0,
+      "frame": null,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000068",
+      "seconds": 4.0,
+      "frame": null,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000069",
+      "seconds": 1.0,
+      "frame": 33,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000069",
+      "seconds": 2.0,
+      "frame": 105,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000069",
+      "seconds": 3.0,
+      "frame": 177,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000069",
+      "seconds": 4.0,
+      "frame": 213,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000070",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000070",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000070",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000070",
+      "seconds": 4.0,
+      "frame": 216,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000071",
+      "seconds": 1.0,
+      "frame": 40,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000071",
+      "seconds": 2.0,
+      "frame": 112,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000071",
+      "seconds": 3.0,
+      "frame": 148,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000071",
+      "seconds": 4.0,
+      "frame": 215,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000072",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000072",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000072",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000072",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000073",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000073",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000073",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000073",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000074",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000074",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000074",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000074",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000075",
+      "seconds": 1.0,
+      "frame": 39,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000075",
+      "seconds": 2.0,
+      "frame": 119,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000075",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000075",
+      "seconds": 4.0,
+      "frame": null,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000076",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000076",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000076",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000076",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000077",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000077",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000077",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000077",
+      "seconds": 4.0,
+      "frame": 216,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000078",
+      "seconds": 1.0,
+      "frame": 37,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000078",
+      "seconds": 2.0,
+      "frame": 110,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000078",
+      "seconds": 3.0,
+      "frame": 146,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000078",
+      "seconds": 4.0,
+      "frame": 213,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000079",
+      "seconds": 1.0,
+      "frame": 37,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000079",
+      "seconds": 2.0,
+      "frame": 109,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000079",
+      "seconds": 3.0,
+      "frame": 145,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000079",
+      "seconds": 4.0,
+      "frame": 217,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000080",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000080",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000080",
+      "seconds": 3.0,
+      "frame": 177,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000080",
+      "seconds": 4.0,
+      "frame": 239,
+      "betting_open": false
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000081",
+      "seconds": 1.0,
+      "frame": 37,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000081",
+      "seconds": 2.0,
+      "frame": 104,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000081",
+      "seconds": 3.0,
+      "frame": 177,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000081",
+      "seconds": 4.0,
+      "frame": 213,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000082",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000082",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000082",
+      "seconds": 3.0,
+      "frame": 175,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000082",
+      "seconds": 4.0,
+      "frame": 211,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000083",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000083",
+      "seconds": 2.0,
+      "frame": 103,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000083",
+      "seconds": 3.0,
+      "frame": 170,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000083",
+      "seconds": 4.0,
+      "frame": 207,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000084",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000084",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000084",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000084",
+      "seconds": 4.0,
+      "frame": 235,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000085",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000085",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000085",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000085",
+      "seconds": 4.0,
+      "frame": 234,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000086",
+      "seconds": 1.0,
+      "frame": 40,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000086",
+      "seconds": 2.0,
+      "frame": 112,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000086",
+      "seconds": 3.0,
+      "frame": 179,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000086",
+      "seconds": 4.0,
+      "frame": 215,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000087",
+      "seconds": 1.0,
+      "frame": 32,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000087",
+      "seconds": 2.0,
+      "frame": 104,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000087",
+      "seconds": 3.0,
+      "frame": 176,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000087",
+      "seconds": 4.0,
+      "frame": 212,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000088",
+      "seconds": 1.0,
+      "frame": 36,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000088",
+      "seconds": 2.0,
+      "frame": 108,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000088",
+      "seconds": 3.0,
+      "frame": 180,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000088",
+      "seconds": 4.0,
+      "frame": 216,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000089",
+      "seconds": 1.0,
+      "frame": 40,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000089",
+      "seconds": 2.0,
+      "frame": 112,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000089",
+      "seconds": 3.0,
+      "frame": 179,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000089",
+      "seconds": 4.0,
+      "frame": 215,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000090",
+      "seconds": 1.0,
+      "frame": 37,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000090",
+      "seconds": 2.0,
+      "frame": 109,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000090",
+      "seconds": 3.0,
+      "frame": 176,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000090",
+      "seconds": 4.0,
+      "frame": 212,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000091",
+      "seconds": 1.0,
+      "frame": 31,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000091",
+      "seconds": 2.0,
+      "frame": 98,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000091",
+      "seconds": 3.0,
+      "frame": 170,
+      "betting_open": true
+    },
+    {
+      "round_id": "69de60f2441e4a20903f857aa2fabd1a-000091",
+      "seconds": 4.0,
+      "frame": 237,
+      "betting_open": true
+    }
+  ],
+  "candidate_methods": [
+    "published-physics-original",
+    "published-physics-recent-recovery",
+    "native-shallow-original",
+    "native-shallow-recent-recovery",
+    "raw-shallow-original",
+    "raw-shallow-recent-recovery",
+    "fixed-d07-s43-original",
+    "fixed-d07-s43-recent-recovery"
+  ],
+  "admission": "Actual recorded market-open announcements; no retrospective close model",
+  "cadence": "Every intermediate announcement is replayed; scoring reads the already issued forecast at its cutoff",
+  "promotion": "Positive paired Brier interval, nondecreasing accuracy, at least 95-percent relative on-time availability"
+}

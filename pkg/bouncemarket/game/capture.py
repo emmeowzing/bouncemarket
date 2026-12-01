@@ -21,6 +21,7 @@ from bouncemarket.game.board import fetch_board
 from bouncemarket.game.client import watch_game
 from bouncemarket.game.models import GameState, PlayerConfig
 from bouncemarket.game.tracking import RoundTracker
+from bouncemarket.latency import processing_stage
 from bouncemarket.trajectories.records import Trajectory
 from bouncemarket.trajectories.serialization import load_trajectory, save_trajectory
 
@@ -246,7 +247,8 @@ def capture_rounds(
         updates = _watch_updates(config, seconds=seconds, reconnect=reconnect, on_account=on_account)
         with closing(updates) as stream:
             for state in stream:
-                pending = tracker.push(state, time.monotonic() - started)
+                with processing_stage("Track independent round and observed positions"):
+                    pending = tracker.push(state, time.monotonic() - started)
 
                 # A new drop can arrive before an abandoned predecessor is published; release its inference before observing the new one.
                 if pending is not None:
@@ -257,13 +259,16 @@ def capture_rounds(
                     and state.frame is not None
                     and all(frame in tracker.samples for frame in range(state.frame - 2, state.frame + 1))
                 ):
-                    snapshot = tracker.snapshot()
+                    with processing_stage("Build causal trajectory snapshot"):
+                        snapshot = tracker.snapshot()
                     if snapshot is not None:
                         observed_ids.add(snapshot.round_id)
                         if on_market is not None:
-                            on_market(snapshot, state.frame, state)
+                            with processing_stage("Forecast and decision callback"):
+                                on_market(snapshot, state.frame, state)
                         if on_prefix is not None:
-                            on_prefix(snapshot, state.frame)
+                            with processing_stage("Observed-prefix callback"):
+                                on_prefix(snapshot, state.frame)
                 if pending is None:
                     continue
                 save_trajectory(pending, output / f"round-{pending.round_id}.json")

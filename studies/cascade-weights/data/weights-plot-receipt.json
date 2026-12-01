@@ -6,15 +6,15 @@
     "learning/network.py": "6e291c0056f88031bad9a12eb5524331f00d6372a6b20ef37a110373b0fb206e",
     "learning/examples.py": "328485916d5e17fc9a5e1d1e4643069f774683fba6abee2a604f4331b38f01a9",
     "learning/features.py": "3bc028d1b34b416ab294067f1893ba74d91919d6a1f4572e75cb71e74cbcea37",
-    "visualization/weights.py": "d9c0bbd949235d32eb0c8b577b4f33802fffe5a469f57391bf51d5b171cfc558",
+    "visualization/weights.py": "6631372937b72f0a54735f74b124bd9c04e9d48dacb83c294af8cfebc6c6b949",
     "visualization/gif.py": "c5bc0263d6969305baab2b206a397b5fd2e23d4da8475fac68f7e4ea5d76d838",
     "visualization/style.py": "bfbc3f6b21e69ee85142504dbbf7812b54acf1ee64dc752d743368b60e5814a0",
     "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6"
   },
   "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
   "artifacts": {
-    "cascade-weights.gif": "be344393bf43c6c5a8a039755733b27b068cb881001f78950c8e43eeda1230d8",
-    "cascade-weights-final.png": "f949b78537e8bc295468ddd2e363a522884465f3f1ca8dc7422ac54df268165b"
+    "cascade-weights.gif": "ef19591b3e961774a3a9903a2c7f7b586f7bbd36005d880c33128d6eb7cde15e",
+    "cascade-weights-final.png": "105c22d6aaeda3395b92406b99c5d0275868bc57909bdf22e06fd002590ac954"
   },
   "frames": 101,
   "frame_durations_ms": [
@@ -125,6 +125,15 @@
     20.248294830322266
   ],
   "color_scale": "symmetric-log",
+  "signed_colors": {
+    "negative": "#C44A11",
+    "zero": "#FFFFFF",
+    "positive": "#0072B2"
+  },
+  "connection_sign_styles": {
+    "negative": "dashed",
+    "zero_or_positive": "solid"
+  },
   "linear_threshold": 0.1,
   "thickness_scale": "log1p(abs(weight) / 0.1), normalized by the global maximum",
   "connections": 722,

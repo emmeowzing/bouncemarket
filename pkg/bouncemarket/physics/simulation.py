@@ -1,5 +1,5 @@
 """
-Generate independently seeded synthetic rounds with declared force and noise truth.
+Generate independently seeded upstream-law rounds with declared observation perturbations.
 """
 
 from __future__ import annotations
@@ -18,6 +18,8 @@ from bouncemarket.game.board import Board
 from bouncemarket.physics.engine import trace_ball
 from bouncemarket.physics.parameters import PhysicsParameters
 from bouncemarket.physics.records import BallState
+from bouncemarket.physics.server.prior import LaunchPrior
+from bouncemarket.physics.server.records import STOCHASTIC_SOURCE_REVISION
 from bouncemarket.trajectories.records import Sample, Trajectory, bottom_contact
 from bouncemarket.trajectories.serialization import save_trajectory
 
@@ -32,7 +34,6 @@ def simulate_dataset(
     seed: int = 7,
     parameters: PhysicsParameters | None = None,
     measurement_noise: float = 0.0,
-    process_noise: float = 0.0,
     quantization: float = 0.1,
     sample_hz: int = 60,
 ) -> tuple[Trajectory, ...]:
@@ -46,9 +47,8 @@ def simulate_dataset(
         seed (int): Base seed; each round has an independent deterministic substream.
         parameters (PhysicsParameters | None): Known candidate physics; None selects the declared default model.
         measurement_noise (float): Gaussian coordinate noise standard deviation in pixels.
-        process_noise (float): Gaussian per-frame acceleration noise standard deviation in pixels/second squared.
         quantization (float): Coordinate rounding interval in pixels.
-        sample_hz (int): Synthetic measurement cadence, 60 through 1000 Hz; integration follows the declared smaller step.
+        sample_hz (int): Synthetic measurement cadence, 60, 120 or native 240 Hz.
 
     Returns:
         tuple[Trajectory, ...]: Retained complete or explicitly partial synthetic examples.
@@ -58,11 +58,10 @@ def simulate_dataset(
     """
     if (
         rounds < 1
-        or not 60 <= sample_hz <= 1000
+        or sample_hz not in {60, 120, 240}
         or not 0 <= seed < 2**32
-        or not all(math.isfinite(value) for value in (measurement_noise, process_noise, quantization))
+        or not all(math.isfinite(value) for value in (measurement_noise, quantization))
         or not 0 <= measurement_noise <= 10
-        or not 0 <= process_noise <= 10000
         or not 0 < quantization <= 10
     ):
         raise ValueError("Use bounded round count, seed, and finite synthetic noise/quantization inputs")
@@ -71,14 +70,15 @@ def simulate_dataset(
     parameters = parameters if parameters is not None else PhysicsParameters()
     output.mkdir(parents=True, exist_ok=True)
     metadata = {
-        "generator": "pymunk-independent-rounds-v1",
+        "generator": "upstream-law-independent-rounds-v2",
+        "upstream_revision": STOCHASTIC_SOURCE_REVISION,
         "seed": seed,
         "parameters": cattrs.unstructure(parameters),
         "board": cattrs.unstructure(board),
         "measurement_noise_pixels": measurement_noise,
-        "process_noise_acceleration": process_noise,
         "quantization_pixels": quantization,
         "sample_hz": sample_hz,
+        "launch_generator": "upstream-middle-two-thirds-53-bit",
     }
     identity = hashlib.sha256(json.dumps(metadata, sort_keys=True).encode()).hexdigest()[:12]
     result: list[Trajectory] = []
@@ -86,14 +86,13 @@ def simulate_dataset(
     logging.info("Generating %d independent synthetic CPU rounds", rounds)
     for index in range(rounds):
         random = np.random.default_rng(np.random.SeedSequence([seed, index]))
-        initial = BallState(float(random.uniform(board.width * 0.15, board.width * 0.85)), 0, float(random.uniform(-20, 20)), 0)
+        initial = BallState(LaunchPrior(board.width).start(int(random.integers(0, 2**53))), 0, 0, 0)
         trace = trace_ball(
             board,
             initial,
             parameters,
             fps=sample_hz,
             frames=min(10000, 30 * sample_hz),
-            acceleration_noise=process_noise,
             seed=(seed + index) % 2**32,
         )
         positions = np.asarray([(state.x, state.y) for state in trace.states])

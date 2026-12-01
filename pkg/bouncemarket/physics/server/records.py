@@ -9,9 +9,10 @@ from typing import Literal
 
 from attrs import frozen
 
-__all__ = ["ServerParameters", "ServerState", "ServerContact", "ServerTrace", "SOURCE_REVISION"]
+__all__ = ["ServerParameters", "ServerState", "ServerContact", "ServerTrace", "SOURCE_REVISION", "STOCHASTIC_SOURCE_REVISION"]
 
 SOURCE_REVISION = "e62155467f5b45fc75ac37625268618169ffd6db"
+STOCHASTIC_SOURCE_REVISION = "358d740e0eda35a06c280d2407e7735265223e81"
 
 
 @frozen
@@ -49,7 +50,7 @@ class ServerParameters:
 @frozen
 class ServerState:
     """
-    Retain the published solver's translational state without inventing spin.
+    Retain the published solver's translational state.
 
     Attributes:
         x (float): Horizontal center position in pixels.

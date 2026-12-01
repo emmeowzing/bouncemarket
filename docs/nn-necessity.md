@@ -5,6 +5,8 @@ zero fitted weights, a single shared contact coefficient, and a small shared con
 held-out drops, causal cutoffs, adaptive launch prior and forecast compute allowance.
 
 This is a bounded offline study of retained observations. It neither collects another live campaign nor places orders.
+Its adaptive-search controls deliberately use zero future pin nudge. The active trajectory tracer separately uses the upstream
+0.003-radian nudge. The learned contact laws below are experimental restitution corrections, not additional forces or the default classifier.
 
 ## The comparison
 
@@ -64,7 +66,7 @@ the same drop from entering another partition. Synthetic controls must be explic
 The contact fit uses isolated, geometry-supported pre/post-contact estimates. Observations with overlapping contact candidates,
 unsupported normal ratios or insufficient incoming speed are excluded. Each development drop has equal aggregate fitting weight.
 These finite-frame ratios have one-frame timing uncertainty and can absorb quantization, gravity and normal-estimation error;
-they do not identify exact microscopic restitution, friction or spin.
+they do not identify the original hidden pin-direction draws.
 
 The shared NN uses CPU float64, Adam at learning rate 0.01, weight decay 0.0001 and 200 iterations by default. Its output starts at zero.
 The network architecture and residual limits stay fixed throughout this ablation. Every resolved setting and final weight is retained.

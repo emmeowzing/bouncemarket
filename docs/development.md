@@ -3,13 +3,13 @@
 ## Package responsibilities
 
 `pkg/bouncemarket/` is organized by ownership. `game/` handles public protocol and transport,
-`trajectories/` owns independent motion records and storage, `physics/` computes candidate dynamics,
+`trajectories/` owns independent motion records and storage, `physics/` implements the upstream stepping law and bounded forecasts,
 and `learning/` trains and evaluates portable device-selected classifiers. `studies/` composes experiments from those layers;
 its Brier, distribution, model, and live subpackages separate measurements from rendering.
 `visualization/` provides shared figure styling and independent per-round chart builders.
 
 `cli/` owns executable configuration and process lifecycle. Its command modules register argument declarations
-without importing PyTorch, SciPy, Pymunk, or Matplotlib. Scientific code receives explicit inputs and does not
+without importing PyTorch, SciPy or Matplotlib. Scientific code receives explicit inputs and does not
 depend on CLI namespaces. The package-level environment mapping remains the single process-input owner.
 Exceptions remain centralized in `exceptions.py`; exclusive byte publication stays in `storage.py`.
 
@@ -28,7 +28,8 @@ Unknown extension fields are ignored; malformed required fields fail explicitly.
 `game.positions` can include positions buffered ahead of the currently displayed frame.
 Captures therefore preserve both `frame` and `first_position`. A later study must respect availability time
 and split complete rounds before deriving features; buffered future coordinates cannot be treated as observations already visible to a player.
-The included synthetic study does not train from live captures or claim server-physics fidelity.
+The offline study uses seeded drops under the pinned upstream stepping law and separate training/test generators.
+Its late-prefix accuracy is a pipeline control; it does not measure live-game accuracy.
 
 ## Resource and failure boundaries
 
@@ -44,6 +45,8 @@ which requires checking the game before another action. No command automatically
 Interactive play refreshes a public update before each prompt. The server price can move before execution.
 
 ## Reproduce checks
+
+The [repository tool guide](../scripts/README.md) documents validation, release setup and optional rate-limited GitHub object recovery.
 
 Install the locked documentation tools with `npm --prefix scripts/documentation ci --ignore-scripts` using the Node version in `.tool-versions`.
 Follow [the hook suite](hooks.md) for installation, individual check IDs, stage behavior, and supported input boundaries.

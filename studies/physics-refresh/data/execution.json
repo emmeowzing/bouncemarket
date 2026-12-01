@@ -1,0 +1,355 @@
+{
+  "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+  "accepted_generations": 19,
+  "retained_operational_failures": 2,
+  "fixed_default_sha256": "19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08",
+  "runs": [
+    {
+      "run": "bouncemarket-refresh-cascade-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "failed",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796129788552346000",
+      "finished_at_unix_ns": "1796129795364023000",
+      "artifacts": {},
+      "resolution": "Expected a nonexistent layout plot; completed fits were validated by the separate read-only acceptance."
+    },
+    {
+      "run": "bouncemarket-refresh-cascade-acceptance-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796130267800920000",
+      "finished_at_unix_ns": "1796130268304919000",
+      "artifacts": {
+        "cascade-accuracy/architecture-accuracy.png": "b952d9fbc575d647e68176955ce8461ad88c64c3c1832a97fd3bc0fdbf13dcdf",
+        "cascade-accuracy/data/architecture-plot-receipt.json": "7c340d5d487073daaff9e05fadd49b4f1b4ea54e5194e4130163d51c4bed6ad6",
+        "cascade-accuracy/data/architecture-report.json": "d1c5a26e5d557f651746aed7bc2143a5b4471b5086d361573085c31a0113d6e9",
+        "cascade-accuracy/data/model-baseline-19.json": "b2784226b9ace08de02f15ad50a4c5b174aaa84dc38c7a1be458433bd434cf0b",
+        "cascade-accuracy/data/model-baseline-43.json": "69b9e288a3aa8cf72052ee9c076654e0dee49072bf4facf8ef32cfc865cde561",
+        "cascade-accuracy/data/model-baseline-7.json": "404e188c4803da9f2f6d7b2b6f7adcca2573ccdd6ce1f4ac71f07ea3be841fdb",
+        "cascade-accuracy/data/model-cascade-19.json": "23d6be8ba91163e5dc73688e37a39182530fa07b74f299d0d6da66bd5cb67ab4",
+        "cascade-accuracy/data/model-cascade-43.json": "bc1e94e1e38c0693bdec8d30b67eb412c01be8f01bc2ed8e66a123bae6eeeda2",
+        "cascade-accuracy/data/model-cascade-7.json": "34424a5d9a037acdce0a6b1cf625c02d73e98408e7b35082ff8c64d63fb6ec0b",
+        "cascade-accuracy/data/model-same-depth-19.json": "b4db34ba77cced79642c69477ec10f57800cb333279f269c8d60994981c82cf3",
+        "cascade-accuracy/data/model-same-depth-43.json": "5d40ff90b67fce49136e694bdf6b915da78d3b5e63afcb2126b1030bef38e94e",
+        "cascade-accuracy/data/model-same-depth-7.json": "67c42475731a224c486c5d8d46a7895e53d49431c764afb5d1fd259e3a9e96aa",
+        "cascade-accuracy/data/model-same-parameters-19.json": "dfddead7180a70eee3d0ba206c6f70478806c561d19dc9ebbb57e896c4ad5ca9",
+        "cascade-accuracy/data/model-same-parameters-43.json": "017826de8b2b96136bc1d296f44b663525e874a351c6ed75ee5ecb54d7f0bfaf",
+        "cascade-accuracy/data/model-same-parameters-7.json": "ab49527cbdcbdd8b00521940b82c83e650966845f864b037464761526ce86c1d"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-pin-rows-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796130267889666000",
+      "finished_at_unix_ns": "1796130277863671000",
+      "artifacts": {
+        "pin-row-accuracy/architecture-accuracy.png": "7701921a1a91844ee0a9f55c9d37029f51fcefdf88fd72505b98137e4601596e",
+        "pin-row-accuracy/data/architecture-plot-receipt.json": "35cbd60a822ac88000fa5cab48d852c5b118a71b5ea18451a080fccaa26c840a",
+        "pin-row-accuracy/data/architecture-report.json": "60c9879bf5c295d7e34131d516101ca486bc231c72d1262c7138c425958c4823",
+        "pin-row-accuracy/data/model-baseline-19.json": "b2784226b9ace08de02f15ad50a4c5b174aaa84dc38c7a1be458433bd434cf0b",
+        "pin-row-accuracy/data/model-baseline-43.json": "69b9e288a3aa8cf72052ee9c076654e0dee49072bf4facf8ef32cfc865cde561",
+        "pin-row-accuracy/data/model-baseline-7.json": "404e188c4803da9f2f6d7b2b6f7adcca2573ccdd6ce1f4ac71f07ea3be841fdb",
+        "pin-row-accuracy/data/model-matched-parameters-19.json": "ea45448a91371971166cfcc2021684f3f4fbaf4b0d9fdc40c5bc2e05504da3a6",
+        "pin-row-accuracy/data/model-matched-parameters-43.json": "8f0234af305351016984b4ca3a4acffff2002798efd9579c2c8bcd22037892b5",
+        "pin-row-accuracy/data/model-matched-parameters-7.json": "801386aa13b0c3cda6a8e16b90360d3cb9e09dd6781a3ddf5035ad3a5ae868cf",
+        "pin-row-accuracy/data/model-pin-rows-19.json": "3ca2ded135295185680866a5a0509c331859ab8d251ea3d2e95ea1cd7f33e786",
+        "pin-row-accuracy/data/model-pin-rows-43.json": "65fae4103e893b48ecd8ae192967b3b651223d88c2d2c817eefc60714d36356e",
+        "pin-row-accuracy/data/model-pin-rows-7.json": "0da2ec189b903f1bb59e99415e42b9fcbcdf84e876dc48564d88ad6700db90a2",
+        "pin-row-accuracy/data/model-same-depth-19.json": "daf217c34e4e7d3b9798992f7e408541da762d50f3c72fdc0ff9e80aded4b50e",
+        "pin-row-accuracy/data/model-same-depth-43.json": "1301e3802229357fd41715a2c7ef3db513a91c65bdbfff2ab638ad45bf8921f1",
+        "pin-row-accuracy/data/model-same-depth-7.json": "0c541f1594215a9145ad12d307e5c386a8c8bab727904cf1b1ad44b4a8ef8b35"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-local-fields-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796130307477419000",
+      "finished_at_unix_ns": "1796130499595123000",
+      "artifacts": {
+        "local-receptive-fields/data/architecture-design.json": "de81e15f260495e81a54509e95023b14eb52bc3341a98afb1f7c9dbcbbfe00cd",
+        "local-receptive-fields/data/architecture-plot-receipt.json": "b56553f94032e52f8ac71f08a97a8a95c6a777d1ee3d91917a32b0f0582ff61d",
+        "local-receptive-fields/data/architecture-report.json": "f4bd32ddab3bf6417434e76bd91f65e8a5cb72910757e9d6e65f085e8aa112f9",
+        "local-receptive-fields/data/model-current-cascade-7.json": "8c1932d8e2f4b672f552c60f99161197d8a2c0e7cb622f0b7574c94272f59e3b",
+        "local-receptive-fields/data/model-local-receptive-fields-7.json": "83e96f5b5b0f85afa4aa8e711e961c0a012b3d566e1e7d73e9dc44a946aff1b8"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-stochastic-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796130532464611000",
+      "finished_at_unix_ns": "1796130855585496000",
+      "artifacts": {
+        "stochastic-replay/data/frozen-models.json": "bbfd688a8424275922408874dacb314f2b0c769f0c0916173e09cb30ad6612f6",
+        "stochastic-replay/data/mechanical-replays.json": "b0927e5a025fd545b99b8a24ff87c4dbb1b14bcefacb6b4e07f523e8b1cf2679",
+        "stochastic-replay/data/model-position-19.json": "4fd4d985b4ec55c3a3d698cf866f742afd823f56e8592238f198fd703eed0eff",
+        "stochastic-replay/data/model-position-43.json": "a972ebfa37776809161163f4080e4a4fb89a6772f6f8c2888476a4b8e45b6688",
+        "stochastic-replay/data/model-position-7.json": "8c1932d8e2f4b672f552c60f99161197d8a2c0e7cb622f0b7574c94272f59e3b",
+        "stochastic-replay/data/model-temporal-19.json": "59167ed302c21c6d78574ac9ba7b7aa70a4b64e972d5ec828b6538b8a1660258",
+        "stochastic-replay/data/model-temporal-43.json": "1f45311f4574e3c857087464950a434ba4e7321091114e4a68b0f9ba4ef7c139",
+        "stochastic-replay/data/model-temporal-7.json": "04090f486c40b7c4029d106b1cf7094dcd9a686c3144f9ee22f21cd043e996b2",
+        "stochastic-replay/data/model-velocity-19.json": "8b1834631236d0ee492ac812563ced2e1e646f78a3ab18da8d4d11f839ea7f18",
+        "stochastic-replay/data/model-velocity-43.json": "a20e094fbed96dafd179226a685169a65aedf9a678e7cbd932502cef67b5a942",
+        "stochastic-replay/data/model-velocity-7.json": "2a6ad085273a133f7604aa0a2d734a7889854ea70eb46db63443ca44e93d637d",
+        "stochastic-replay/data/study-plan.json": "ede96d187e4e8f5ac720bb31071032c41746243a40d8ddfe2c96f962438d545e",
+        "stochastic-replay/data/study-report.json": "d9645924894e3f988f61b6fc40a39196b8aadd44990e2e72e6091d3c01f91f05",
+        "stochastic-replay/data/test-forecasts.json": "52ff2a25cfea3d4a67ebd70fdaf1a5fe122336f2697a0712e72ff7f4312b2f8c",
+        "stochastic-replay/data/validation-forecasts.json": "7c0050788775d032309d66c60f6247aa1fb3de579e443a3537a54e89f547eecd",
+        "stochastic-replay/figures/contact-sensitivity.png": "8ba0d4c4876a44e986818590875d4fe32d44ab48191a91c30bb8996fc4fbbac0",
+        "stochastic-replay/figures/future-predictability.png": "dab09476b1de33d4e9dcd812a018ff722f5caffd462eb8e7bd89bf02addaf252",
+        "stochastic-replay/figures/noise-off-controls.png": "33e70371086e75c4b06f337d02137c036b19df7df76220569987b72a88ce1135",
+        "stochastic-replay/figures/observed-input-ablation.png": "77c8d7e84e8ffa065f26c4ed032c4477d8d16426d21563867c81694f697c6111",
+        "stochastic-replay/figures/plot-receipt.json": "9082a0bfebc42fbb7043f7e15ba79e004863b81bb200ce1130fb4279fa00bf87",
+        "stochastic-replay/figures/replay-convergence.png": "0b19f22543f253cbc8f0c1e58b62e8ccbedf6d23d3491f2942de744bbb10716f",
+        "stochastic-replay/figures/velocity-reconstruction.png": "3f21015fe4df637dce2442d27b4f5a0853eeb7504ca0ca25ceaf3df4644b9c30",
+        "stochastic-replay/latency/data/frame-latency.jsonl": "90a24efbe2cf6119d5530dc8e2b33faedeaefc3e133fceaaf1adf00e54ba315b",
+        "stochastic-replay/latency/data/latency-report.json": "d4babae3bcf2206f361e79cd8587243c0ef7c6faf20152dac9e92aff49b722eb",
+        "stochastic-replay/latency/data/model.json": "19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08",
+        "stochastic-replay/latency/figures/frame-timeline.png": "811189dc7356872dafd456ba04c2d48ad290c64fd0450d0b6a1a249e6f59380d",
+        "stochastic-replay/latency/figures/latency-distribution.png": "f9e39f96bea01c61d5e704f735d8b4a1c3790d24751e06406888b38a3d4a6486",
+        "stochastic-replay/latency/figures/latency-plot-receipt.json": "6c6e1702b41d3021425de09677f706e2c37ff8ae064d26396b877f3c1f65c6a0"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-necessity-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796130899305261000",
+      "finished_at_unix_ns": "1796130918573232000",
+      "artifacts": {
+        "nn-necessity/data/frozen-controls.json": "d497fd89573defff9de283e391d267ffa8532869dcc0e34e30c76b84624be1e3",
+        "nn-necessity/data/necessity-report.json": "d76afb0cab52c1a3bec8b965bba08ddbf11f4b32e48ad0ca76393547031203e6",
+        "nn-necessity/data/specification.json": "06bbf2cb4f7694bc7bd3ce7d5b539cec150d1d24bb7ed647c2d2ecbbdefb1847"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-minimal-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796130961675777000",
+      "finished_at_unix_ns": "1796130971168947000",
+      "artifacts": {
+        "minimal-nn/data/frozen-models.json": "70b246fa05e8f36376548ee17c7752b498f543eb5062e93f6d4ec7506a545afd",
+        "minimal-nn/data/minimal-report.json": "277788941fc24266cd8b9e7d485a6f9be02d6120bc2826a8b863b64c004a6085"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-hybrid-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796131006215414000",
+      "finished_at_unix_ns": "1796131537052130000",
+      "artifacts": {
+        "hybrid-contact/data/hybrid-report.json": "43a8b1e6c90df92655e61433316b25db05c61ccca0e321028b7397ca28397c72",
+        "hybrid-contact/data/specification.json": "d81b649d70664ecbfc173d5cde5575b61b83908565d0f4902650d841574f519d"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-refinement-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796131595373322000",
+      "finished_at_unix_ns": "1796131724207650000",
+      "artifacts": {
+        "hybrid-contact/refinement/candidate.json": "cc7a52a5d4bd41578b287ff16e7619e035f781edb51776b07939032836a3011c",
+        "hybrid-contact/refinement/refinement-report.json": "21bff700d121ab8f36e2dfa619e8e0d4a085d24329ec097fa8585fedbfc6a936",
+        "hybrid-contact/refinement/specification.json": "43707eb9034a7c8d79bc81846421d58fb03a855225ff258876c966dbedf391ce"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-boundary-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796131744641827000",
+      "finished_at_unix_ns": "1796131797013277000",
+      "artifacts": {
+        "boundary-sensitivity/data/boundary-report.json": "d8fedc89deae9dea22f1d291ad4d9c0b46ea575c8ffe35efef5d7e946d12f644",
+        "boundary-sensitivity/data/specification.json": "b9feb97a4539a7c379660e2b26c8febc4740286291b90336dfd78900e1444a7c"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-features-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796131895439412000",
+      "finished_at_unix_ns": "1796131900739706000",
+      "artifacts": {
+        "features/feature-comparison.png": "c011418c0f63ef0be908b1f2152576b089a701791b21f23d15f1d8ea13646e99",
+        "features/feature-study.json": "b0126381db74e85623c22facbe0d10d4d197933a6d48ab8021e1f3ae377b1c71",
+        "features/model-acceleration-3.json": "f7e3eeb1ff1926352932ae4496d8b5da4a60a19b2bc990da2469242a63ab937e",
+        "features/model-acceleration-9.json": "80dd21d1e46a848e06379d90c80bdd7d999bb378862f986c9d1452a5cd301cd2",
+        "features/model-position.json": "f862dd2327bd526b7ad0e47c8c6856a4b05cdb728ddb7fc6c2f5040b78d3107b",
+        "features/model-velocity-3.json": "167f1e4cb7044f8171d153000925be73ce19219fdacf3ebb6051e13b99420724",
+        "features/model-velocity-9.json": "fcf235842df8f7c3f01ba225e400987a1371fcaef2a31db24eee69cc06e7b45b"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-feature-position-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796131952001063000",
+      "finished_at_unix_ns": "1796131962471750000",
+      "artifacts": {
+        "features/position/accuracy-depth.png": "6b3da3bca155723ad52fc04f0cdc4825a5558f768ef2ec8f7e053cff751b5115",
+        "features/position/confidence-001.png": "77097f157cd87c7da783f23127028c252088aaaf3355382c32b21ee19f5e5898",
+        "features/position/confidence-002.png": "754930b85d3f02c053f532eb05e57b3f5a637e55c020da493c52566946c050bb",
+        "features/position/confidence-003.png": "15f363d232a01e8258cfefc07395346b9ff06271a7b3225a47d826675d45178f",
+        "features/position/confidence-004.png": "af6a9b668514943608cc4603f65d59e5cfd1c1c48c66e7164172fe60dcffadd5",
+        "features/position/confidence-005.png": "75690d8565a01cdf721cd2f3a7d3247e47a9f12aed6d49657e53534e6a34b4d1",
+        "features/position/confidence-006.png": "5842d9c4f02f7b2c17e6c468618fbe1e192c86b618c7208f73b222e9bb27bbae",
+        "features/position/confidence-007.png": "12c4df99c1405ad64b7d75203bb52df721e1a4fe0323d5601fc655ba0a7e94a6",
+        "features/position/model-study.json": "29e407d903ff2d69374d157f4ef464e599b1bc296765e3a010f7a1757cad7998"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-feature-acceleration-3-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796131952199339000",
+      "finished_at_unix_ns": "1796131963395596000",
+      "artifacts": {
+        "features/acceleration-3/accuracy-depth.png": "4d4b5f14a418e2ab6bb750b2a0175e6b2115cbe76d844dd672fd7a5e7cc2f63d",
+        "features/acceleration-3/confidence-001.png": "1323dc64046671dd44a8b420f72c47175c67b68e5a0dc86b8ab922724d0b84aa",
+        "features/acceleration-3/confidence-002.png": "9f7b954984985b9fe6fa2ba1a8596873d3448ad64da214288835536fbd3bd4c1",
+        "features/acceleration-3/confidence-003.png": "5a5f55535f5c9645b706385442d5061f86bf8163090f60a08ffb7007c85398b9",
+        "features/acceleration-3/confidence-004.png": "b08f1b94c5e5186111f228e96f1c495a82166ec54ccc4cac5919477301c6235c",
+        "features/acceleration-3/confidence-005.png": "b17ecd01414caa5c040a184c0e059c60fa3d8577911d7c95fddb4f7d25b5b1f4",
+        "features/acceleration-3/confidence-006.png": "bc282679e9074ff79cd80cfadbddc4851839b977655831ec9fa64743926137df",
+        "features/acceleration-3/confidence-007.png": "f69e3e3a227673306f0cf134b1cbf98c23c363194e9074e082470a19adeaad33",
+        "features/acceleration-3/model-study.json": "c9ff3817b30a581c56a5b39b325af5752caf3b1696c87696152f6d134d7e364d"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-feature-velocity-3-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796131952460482000",
+      "finished_at_unix_ns": "1796131963177683000",
+      "artifacts": {
+        "features/velocity-3/accuracy-depth.png": "c5d2bbb7b97fdcc753adfd7edea942bbb377d907f123b9324bea2a27892a8337",
+        "features/velocity-3/confidence-001.png": "c2d3dd8f8410aba348f2348d0cc3b3598024302cfd218623227638f93245aad7",
+        "features/velocity-3/confidence-002.png": "5463636d97e436b9ad12dab2e7ad667e0182d1545699c786b7a753e678c5c014",
+        "features/velocity-3/confidence-003.png": "0cbb35512e6925d51c8b68f564e3103d1377b37ac66f7e82b01694406f322202",
+        "features/velocity-3/confidence-004.png": "8a727d82ed38367c5cc4f4505fc78ba489b59dc7ac9e56082cd817c0efc8cf8c",
+        "features/velocity-3/confidence-005.png": "6f722277d13ea9cde51e8b297bcf309141ceddd0aaa6a1072306c0e8ebc6645f",
+        "features/velocity-3/confidence-006.png": "ea31f1e3c16ba10178461c63257556da763f35e29de315fe2ace9d961fdf2b1d",
+        "features/velocity-3/confidence-007.png": "02b8a8dda0af5627c80172e1886af4b9b89d4136c081075c4bbb5f4ee7733ea1",
+        "features/velocity-3/model-study.json": "6fa87d729651d688842fe9edd362161fffbbdff2a085014e6cd741a8633d57bf"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-feature-velocity-9-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796131952873499000",
+      "finished_at_unix_ns": "1796131963162533000",
+      "artifacts": {
+        "features/velocity-9/accuracy-depth.png": "7bf57f2d1242f2a686b086561d3f781602d32170021c86fa0c4912e21b1c68b9",
+        "features/velocity-9/confidence-001.png": "336e0e208c7cabe1154ee6478f36790f64321b71cedee37a631d5a4848cfef30",
+        "features/velocity-9/confidence-002.png": "48b8de9961107b4082960f6b4f45209039f1824c0a1460aa6170285d01b3e5d0",
+        "features/velocity-9/confidence-003.png": "59ef50233a75a676fc00100239dfc7ac20bb5a99c22167666d1059eb7c70813d",
+        "features/velocity-9/confidence-004.png": "21235de941cdf5cd8719d7f73986e52f2b7c633fe3f90d41572063a3bf5a1a83",
+        "features/velocity-9/confidence-005.png": "f42b154cc0ac736a10b1bcfc513f38559e71956ad93d62489480a7a44e5c05ec",
+        "features/velocity-9/confidence-006.png": "45e62426b8ac183498eace33dfd2a8d18f7b28ef3ba79c51624e8c1b3ddc84cf",
+        "features/velocity-9/confidence-007.png": "2966486afa058450e36d890541cf630cf515daf3efc7d521627b3237b96dc80b",
+        "features/velocity-9/model-study.json": "e19f7e089ca587a87a811c892876359443e35ae05e8ae49db82e0df98dc4ceb2"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-feature-acceleration-9-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796131954008444000",
+      "finished_at_unix_ns": "1796131964401085000",
+      "artifacts": {
+        "features/acceleration-9/accuracy-depth.png": "f20261de450334d32bd06d17003f0afb028c629936e861159acf5974fc3c51d9",
+        "features/acceleration-9/confidence-001.png": "fb921c7e4cea57263e7a723275c3c07a7e5946c9b63241f6a6add6e7cf881ffa",
+        "features/acceleration-9/confidence-002.png": "7b2f753219ee11155e2ab42e89b0ad65b4020f016ee9a54696b043908b0e243c",
+        "features/acceleration-9/confidence-003.png": "b58f71ca6cd041634427ddcd531fcf746d6f26a94d49e226d4c669bdab2f120d",
+        "features/acceleration-9/confidence-004.png": "5343ef679afaea7052eb5115a391769fb8a16ad1830df723096e87b2dbc6f812",
+        "features/acceleration-9/confidence-005.png": "5e51d05a2bf5846f5bddb25ab25b95df5a0e96b32405fd2ac039a093e5c5e79b",
+        "features/acceleration-9/confidence-006.png": "273f03f7ac6b5a615e0b31beb2881dc6c4fcaf30e6632328da003797cfcb8fbf",
+        "features/acceleration-9/confidence-007.png": "a7faa3eb8dae055773ea6b00c066d6af4a5b9676af4798c283499df6fa79098b",
+        "features/acceleration-9/model-study.json": "1e110ae2ea3729046435821f6ece86c227c02e8ff24510e02df6dbde1ff44b8b"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-endpoints-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796132061903004000",
+      "finished_at_unix_ns": "1796132116035945000",
+      "artifacts": {
+        "endpoint-likelihood/data/likelihood.json": "4db583ad3f63a73cf57ab0faa67e55028f88d77eb2dfd7ed0b8596a85b6488c5",
+        "endpoint-likelihood/endpoint-summary.png": "3178ba44058dc33026dd1eb9699aa164b9acfef87711f69acd5be25721d57542"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-neural-runtime-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "failed",
+      "command_exit_code": 2,
+      "started_at_unix_ns": "1796132203891449000",
+      "finished_at_unix_ns": "1796132211462708000",
+      "artifacts": {},
+      "resolution": "Measurements could not be saved because the output parent was absent; the same configuration was rerun after creating it."
+    },
+    {
+      "run": "bouncemarket-refresh-neural-runtime-saved-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796132305967421000",
+      "finished_at_unix_ns": "1796132312916403000",
+      "artifacts": {
+        "neural-runtime/data/mac-metal.json": "9e626c1b705e8b56c79263e7680cd299914d29d1b0f50fca46faca99d5bf4b04"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-runtime-plot-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796132327973431000",
+      "finished_at_unix_ns": "1796132333382766000",
+      "artifacts": {
+        "neural-runtime/data/summary-plot-index.json": "2601b9e84ffa4e39275b5ec91db25b78622150ef3a74d89fdea2be65cd040936",
+        "neural-runtime/neural-runtime-summary.png": "6a308ae56e44164b26f734c8b4fcb9ccafb336eb9574ffc405ba96a2dc6995c5"
+      }
+    },
+    {
+      "run": "bouncemarket-refresh-pipeline-latency-4a6ec25-20261201",
+      "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+      "state": "succeeded",
+      "command_exit_code": 0,
+      "started_at_unix_ns": "1796132366407891000",
+      "finished_at_unix_ns": "1796132446069224000",
+      "artifacts": {
+        "pipeline-latency/data/frame-latency.jsonl": "420c054158770dd4547176a3d7acd786af3bdc608154f029accf31fc1a9a7426",
+        "pipeline-latency/data/latency-report.json": "d11a31f06d7775315a61cb845583509d965879acb201d0d49392e01779f76f28",
+        "pipeline-latency/data/model.json": "19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08",
+        "pipeline-latency/figures/latency-plot-receipt.json": "112712c888e808cf8651e25854bcdf2b0931e52b145cc16773b7d690b8ab4787"
+      }
+    }
+  ],
+  "scope": "Command exit and output acceptance are separate. All successful receipts match the fixed source and current artifact hashes. Failed attempts remain explicit; no account, private stream or order actions occurred."
+}

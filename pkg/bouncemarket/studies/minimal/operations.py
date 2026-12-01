@@ -60,6 +60,7 @@ def runtime_digests() -> dict[str, str]:
             "studies/necessity/statistics.py",
             "studies/uncertainty.py",
             "learning/network.py",
+            "learning/kernels.py",
             "learning/devices.py",
             "learning/training.py",
             "learning/examples.py",

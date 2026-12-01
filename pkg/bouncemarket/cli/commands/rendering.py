@@ -23,9 +23,12 @@ def _index(arguments: argparse.Namespace) -> int:
     Returns:
         int: Zero after preserving manual guides and refreshing owned indexes.
     """
+    from bouncemarket.visualization.catalog import refresh_default_context
     from bouncemarket.visualization.organization import refresh_study_indexes
 
-    print(json.dumps({"study_indexes": refresh_study_indexes(arguments.input, preserve_manual=True)}))
+    count = refresh_study_indexes(arguments.input, preserve_manual=True)
+    context = refresh_default_context(arguments.input, include_manual=arguments.refresh_default_context)
+    print(json.dumps({"study_indexes": count, "default_context": context}))
     return 0
 
 
@@ -44,6 +47,13 @@ def _organize(arguments: argparse.Namespace) -> int:
     """
     from bouncemarket.visualization.organization import consolidate_studies, organize_studies
 
+    if arguments.retire_legacy_physics:
+        from bouncemarket.visualization.retirement import retire_legacy_physics
+
+        if arguments.dataset:
+            raise ValueError("Diagnostic retirement uses existing receipts without campaign datasets")
+        print(json.dumps(retire_legacy_physics(arguments.input)))
+        return 0
     if arguments.consolidate:
         if arguments.dataset:
             raise ValueError("Consolidation reuses organized evidence without campaign datasets")
@@ -152,7 +162,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     mode.add_argument(
         "--motion-only",
         action="store_true",
-        help="refresh only saved per-round motion and candidate-spin views with their original calibrations",
+        help="refresh only saved per-round linear-motion views with their original calibrations",
     )
     mode.add_argument(
         "--uncertainty-only",
@@ -164,8 +174,15 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     organize = commands.add_parser("organize-studies", help="restructure owned plots under named studies with nested data")
     organize.add_argument("--input", type=Path, default=Path("studies"))
     organize.add_argument("--dataset", type=Path, action="append")
-    organize.add_argument("--consolidate", action="store_true", help="merge organized feature variants and campaign metadata")
+    organization = organize.add_mutually_exclusive_group()
+    organization.add_argument("--consolidate", action="store_true", help="merge organized feature variants and campaign metadata")
+    organization.add_argument(
+        "--retire-legacy-physics", action="store_true", help="retire unsupported old physics studies with exact recovery copies"
+    )
     organize.set_defaults(handler=_organize)
     index = commands.add_parser("index-studies", help="refresh owned study README navigation without recalculation")
     index.add_argument("--input", type=Path, default=Path("studies"))
+    index.add_argument(
+        "--refresh-default-context", action="store_true", help="add a managed current-default notice to existing manual guides"
+    )
     index.set_defaults(handler=_index)

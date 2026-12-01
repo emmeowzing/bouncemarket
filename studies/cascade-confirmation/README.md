@@ -1,5 +1,13 @@
 # Confirm the cascade on fresh drops
 
+<!-- default-model-context start -->
+
+Current default: position MLP, seed 19, SHA-256 `19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08`.
+See the [current checkpoint and plots](../default-model/README.md) and [operational model contract](../../docs/auto-bet.md).
+Earlier figures retain their original frozen models, cohorts and measurement dates.
+
+<!-- default-model-context end -->
+
 Does the frozen cascade improve probability error without reducing accuracy?
 
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->
@@ -13,7 +21,7 @@ Does the frozen cascade improve probability error without reducing accuracy?
 ## Result
 
 The frozen cascade improved the observed point estimates on 100 fresh eligible drops, but failed the predeclared uncertainty gate.
-The frozen cascade is now the packaged default under the explicit `observed-accuracy` selection policy.
+The frozen cascade became the earlier packaged default under the explicit `observed-accuracy` policy; the current checkpoint is documented above.
 
 | Frozen model                     | Correct drops | Accuracy | Mean Brier error |
 | -------------------------------- | ------------: | -------: | ---------------: |

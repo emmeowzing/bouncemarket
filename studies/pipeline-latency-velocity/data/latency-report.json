@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "source_revision": "e0a7ea8fa567367201fdcec85708464ee618d156",
+  "recorded_at": "2026-11-30T18:12:29.074644+00:00",
+  "runtime": {
+    "python": "3.14.10",
+    "torch": "2.15.0",
+    "architecture": "arm64",
+    "threads": 1
+  },
+  "source_sha256": {
+    "latency.py": "3cafe9cc0d2e56be591fb3788a6eed7b59135ae08fc9c1bb1c688c8e97de4b32",
+    "learning/profiling.py": "db59ba1a0bd1243da084eabf7c8259843a6239fafd90830ee3a4b0f5b280a624",
+    "learning/inference.py": "e098fd7897bb3f02adb95aa991dd835a0d072bebc23c3539d36e8f2fac8c4ac7",
+    "learning/features.py": "3bc028d1b34b416ab294067f1893ba74d91919d6a1f4572e75cb71e74cbcea37",
+    "learning/network.py": "d17413778f314e6ddc2dfc9f3f1f7d78fd449ddb2ddca424c3df556a0cfbf05a",
+    "game/events.py": "ff53fef6885336e7a9f470a04a4f40a58acdcca2d20e8acf5b6ebb3d7cbcc85c",
+    "game/tracking.py": "dbad19508d5292e7db0344b41c7f6fecd61534ead43858c9efef182143486692",
+    "game/capture.py": "dba7fbde247c8ae17ca21fd290ff392b4fce887e5390c03946b817f17ae9bfba",
+    "game/client.py": "16f1f24bac2672148576677f6570bfb32ae33cf590b29bf0806b6b412593a62d",
+    "game/purchase.py": "d3c205989ef6eca8e82f872877f4da69ccf0c0735496a5242b0cb1228147d7c0",
+    "game/automation.py": "5159786aa7be32059da63d52cf28c0e40dcb64fd35597abde60b96ff0d257bdd",
+    "cli/commands/automation.py": "5d155c9f1661b9730344fa8658f2a052d1820b8ca50436a936bbcd10030310b6",
+    "studies/latency.py": "751e731f877c2082dc5ea1ca8123c6c9a15563c97a7782528aaf299b9885bec9",
+    "visualization/latency.py": "cc05736ccd39785a738c4953c2f9905f0a2118e5cf32d935824d08bc21f6a9de",
+    "visualization/style.py": "677ff813aaab16298be19d9bb00d066b97375502bc7f06ac6ceff6e1fda2f4d2",
+    "cli/commands/latency.py": "eb962666d646ea36eaa319844ed8d8951622db77fb8e2d3c0e3b26159ad7ac12",
+    "schemas/game.json": "2478e6f0714b0c61f7679b96ad1efbebafab14045febc50e32501431bb5d84f8"
+  },
+  "model_sha256": "2a6ad085273a133f7604aa0a2d734a7889854ea70eb46db63443ca44e93d637d",
+  "input_motion_sha256": [
+    "39a78578140b52fdeb13f1b1bafa1b38820769135c2c3113497fe68b2ab95d17",
+    "4f552e7c2f233f75ac4524d1dd492ffa7625f1394050b28b88869db803e4415d",
+    "8ec6fbfcc099c516ea6be0fd3530c9f9b1309ea32782c5a7560cf834770681e5"
+  ],
+  "buffer_frames": 120,
+  "frames_per_device": 1000,
+  "raw_sha256": "f9c6584a8aeb244ce2c2785badb1d17d19cf31dc9b8b54a13b0e650255eaf136",
+  "first_call_included": true,
+  "preload_ms_excluded_from_frame_latency": {
+    "cpu": 15.74125,
+    "mps": 23.226542
+  },
+  "warmup": 0,
+  "synthetic_quotes": {
+    "left": 0.5,
+    "right": 0.5
+  },
+  "orders": 0,
+  "records": 2000,
+  "decision_frames": 1988,
+  "incomplete_records": 0,
+  "devices": [
+    {
+      "device": "cpu",
+      "frames": 994,
+      "first_decision_ms_after_preload": 1.61675,
+      "steady_excluded_initial_decisions": 20,
+      "steady_frames": 974,
+      "steady_end_to_end_ms": {
+        "p50": 1.7314795,
+        "p95": 2.3242516499999994
+      },
+      "end_to_end_ms": {
+        "min": 0.307167,
+        "p50": 1.727313,
+        "p95": 2.3197205999999997,
+        "p99": 3.238535,
+        "max": 12.419709,
+        "mean": 1.6719995050301812
+      },
+      "exclusive_bucket_mean_ms": {
+        "cpu": 1.648149839034205,
+        "gpu": 0.0,
+        "transfer": 0.0,
+        "wait": 0.007198699195171026,
+        "overhead": 0.01665096680080483
+      },
+      "device_event_ms": {}
+    },
+    {
+      "device": "mps",
+      "frames": 994,
+      "first_decision_ms_after_preload": 2.376917,
+      "steady_excluded_initial_decisions": 20,
+      "steady_frames": 974,
+      "steady_end_to_end_ms": {
+        "p50": 2.5655,
+        "p95": 5.884435749999998
+      },
+      "end_to_end_ms": {
+        "min": 0.984708,
+        "p50": 2.556375,
+        "p95": 5.8719772,
+        "p99": 6.7613104399999955,
+        "max": 13.682625,
+        "mean": 2.8986661619718306
+      },
+      "exclusive_bucket_mean_ms": {
+        "cpu": 1.7900148299798795,
+        "gpu": 0.42615285311871226,
+        "transfer": 0.654650147887324,
+        "wait": 0.009751069416498994,
+        "overhead": 0.0180972615694165
+      },
+      "device_event_ms": {
+        "GPU neural forward and sigmoid": {
+          "p50": 0.1901250216178596,
+          "p95": 2.2721020912285885
+        },
+        "Input transfer: CPU to GPU": {
+          "p50": 0.2145000034943223,
+          "p95": 1.2270791863556945
+        },
+        "Output transfer: GPU to CPU": {
+          "p50": 0.1828958629630506,
+          "p95": 0.31863543845247366
+        }
+      }
+    }
+  ],
+  "scope": "Local receipt to processing completion. Exclusive deepest-stage wall buckets sum to total; GPU/transfer buckets include host dispatch and synchronization. Device events are separate stream intervals, not kernel utilization. CPU spans are wall time, not CPU core utilization. Trace serialization is excluded; instrumentation gaps are retained. Stored replay does not infer server clock, remote transport, actual order round trip or training-worker timing. All frames remain in the plots; steady summaries exclude the first 20 decisions per device. Model preload completes before the first local frame receipt."
+}

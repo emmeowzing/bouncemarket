@@ -50,9 +50,16 @@ def main() -> int:
     logging.basicConfig(level=logging.DEBUG if arguments.debug else logging.INFO, format="%(levelname)s %(message)s")
     target = arguments.target.resolve()
     sys.path.insert(0, str(target))
-    specification = importlib.util.find_spec("bouncemarket")
-    if specification is None or specification.origin is None or not Path(specification.origin).resolve().is_relative_to(target):
-        raise ValueError("Package smoke check resolved outside its isolated install target")
+    # Both maintained packages expose typed contracts; source-checkout imports cannot establish wheel ownership.
+    for package in ("bouncemarket", "bouncemarket_collector"):
+        specification = importlib.util.find_spec(package)
+        if (
+            specification is None
+            or specification.origin is None
+            or not Path(specification.origin).resolve().is_relative_to(target)
+            or not Path(specification.origin).with_name("py.typed").is_file()
+        ):
+            raise ValueError("Installed package ownership or its required typing marker is unavailable")
     if importlib.metadata.version("bouncemarket-research") != arguments.version:
         raise ValueError("Installed package version differs from the selected artifact")
     verify_runtime_dependencies(importlib.metadata.requires("bouncemarket-research") or [])

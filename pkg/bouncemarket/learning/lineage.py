@@ -16,7 +16,13 @@ import cattrs
 from attrs import field, frozen
 
 from bouncemarket.learning.fingerprints import motion_fingerprint
-from bouncemarket.learning.limits import MAX_COHORT_BYTES, MAX_LINEAGE_BYTES, MAX_LINEAGE_ENTRIES
+from bouncemarket.learning.limits import (
+    MAX_COHORT_BYTES,
+    MAX_LINEAGE_BYTES,
+    MAX_LINEAGE_ENTRIES,
+    MAX_TRAINING_ROUNDS,
+    MAX_VALIDATION_ROUNDS,
+)
 from bouncemarket.storage import publish_bytes
 from bouncemarket.trajectories.serialization import load_trajectory, record_converter
 
@@ -224,8 +230,8 @@ class OnlineCheckpoint:
         """
         inputs = (*self.training, *self.validation)
         if (
-            not 4 <= len(self.training) <= 512
-            or not 1 <= len(self.validation) <= 128
+            not 4 <= len(self.training) <= MAX_TRAINING_ROUNDS
+            or not 1 <= len(self.validation) <= MAX_VALIDATION_ROUNDS
             or not 4 <= len(self.anchors) <= len(self.training)
             or tuple(item.round_id for item in self.training[: len(self.anchors)]) != self.anchors
             or len({item.round_id for item in inputs}) != len(inputs)

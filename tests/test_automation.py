@@ -127,7 +127,7 @@ def test_minimum_point_quote_rejects_invalid_or_conflicting_limits(minimum: floa
     Returns:
         None: Invalid settings fail before any game interaction.
     """
-    with pytest.raises(ValueError, match="--min-bet-points"):
+    with pytest.raises(ValueError, match="--min-share-price"):
         PurchasePolicy(max_share_price=0.6, min_bet_points=minimum)
 
 

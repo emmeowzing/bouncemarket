@@ -17,12 +17,29 @@ __all__ = ["dataset_rounds", "combine_datasets", "split_rounds"]
 _LOGGER = logging.getLogger(__name__)
 
 
+def _source_bytes(directory: Path) -> int:
+    """
+    Resolve the selected dataset's allocation size without implicit acquisition.
+
+    Args:
+        directory (Path): Flat legacy dataset or owned archive directory.
+
+    Returns:
+        int: JSON file bytes or declared expanded SQLite member bytes.
+    """
+    if (directory / "manifest.json").is_file():
+        from bouncemarket.trajectories.history_archives import read_manifest
+
+        return sum(part.database_bytes + part.record_bytes for part in read_manifest(directory / "manifest.json").parts)
+    return sum(path.stat().st_size for path in directory.glob("round-*.json"))
+
+
 def dataset_rounds(directory: Path, *, max_bytes: int = 256 * 1024 * 1024) -> tuple[Trajectory, ...]:
     """
     Load a bounded inventory of complete independent examples from a dataset directory.
 
     Args:
-        directory (Path): Directory containing round-*.json files.
+        directory (Path): Directory containing round-*.json files or a verified SQLite archive manifest.
         max_bytes (int): Explicit aggregate source-byte budget, independent of the number of drops.
 
     Returns:
@@ -31,6 +48,10 @@ def dataset_rounds(directory: Path, *, max_bytes: int = 256 * 1024 * 1024) -> tu
     Raises:
         ValueError: If the inventory is empty, oversized, or contains duplicate round identities.
     """
+    if (directory / "manifest.json").is_file():
+        from bouncemarket.trajectories.history_archives import read_history
+
+        return read_history(directory, max_bytes=max_bytes)
     paths = sorted(directory.glob("round-*.json"))
     if not paths or max_bytes <= 0 or sum(path.stat().st_size for path in paths) > max_bytes:
         raise ValueError("A dataset needs round JSON files within its positive aggregate byte budget")
@@ -59,7 +80,7 @@ def combine_datasets(directories: tuple[Path, ...], *, max_bytes: int = 256 * 10
     by_id: dict[str, str] = {}
     unique: dict[str, Trajectory] = {}
     duplicates = 0
-    if max_bytes < 1 or sum(path.stat().st_size for directory in directories for path in directory.glob("round-*.json")) > max_bytes:
+    if max_bytes < 1 or sum(_source_bytes(directory) for directory in directories) > max_bytes:
         raise ValueError("Selected datasets exceed the positive aggregate source-byte budget")
     for directory in directories:
         for trajectory in dataset_rounds(directory, max_bytes=max_bytes):

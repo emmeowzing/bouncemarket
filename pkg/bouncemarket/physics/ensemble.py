@@ -25,7 +25,6 @@ def forecast_ensemble(
     members: int = 16,
     frames: int = 1800,
     quantization: float = 0.1,
-    process_noise: float = 0.0,
     seed: int = 7,
 ) -> dict[str, object]:
     """
@@ -38,7 +37,6 @@ def forecast_ensemble(
         members (int): Independent CPU traces, from two to 128.
         frames (int): Maximum future frame horizon per member.
         quantization (float): Assumed position rounding interval in pixels.
-        process_noise (float): Assumed per-frame acceleration standard deviation in pixels/second squared.
         seed (int): Explicit local uncertainty generator seed.
 
     Returns:
@@ -61,7 +59,6 @@ def forecast_ensemble(
             initial.y + float(position_error[1]),
             initial.vx + float(velocity_error[0]),
             initial.vy + float(velocity_error[1]),
-            initial.spin,
         )
         traces.append(
             trace_ball(
@@ -70,7 +67,6 @@ def forecast_ensemble(
                 parameters,
                 frames=frames,
                 fps=trajectory.fps,
-                acceleration_noise=process_noise,
                 seed=(seed + index) % 2**32,
             )
         )
@@ -95,10 +91,8 @@ def forecast_ensemble(
         "probability_right_lower": right / members,
         "probability_right_upper": (right + members - len(landed)) / members,
         "assumed_quantization_pixels": quantization,
-        "assumed_process_noise_acceleration": process_noise,
+        "upstream_pin_nudge_radians": parameters.nudge,
         "seed": seed,
         "envelope": envelope,
-        "limits": (
-            "Conditional on candidate physics and stated noise; hidden forces, spin, material, and solver uncertainty are not calibrated"
-        ),
+        "limits": "Conditional on rounded-prefix uncertainty and upstream gravity, shared bounce and independent future pin nudges.",
     }

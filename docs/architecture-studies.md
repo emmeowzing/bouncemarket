@@ -1,5 +1,9 @@
 # Classifier shape studies
 
+The [upstream physics refresh](../studies/physics-refresh/README.md#matched-architecture-and-input-results) reruns the retained cascade,
+pin-row, Gaussian-field and stochastic input comparisons from the reduced physical contract. Every matched validation and test forecast
+reproduces the earlier values; the original reports and fixed default provenance remain preserved.
+
 These two offline studies compare outcome accuracy for a decreasing-width network and a network shaped like the public pin rows.
 Both preserve the position-only inputs, one-logit head, tanh activation, Adam learning rate 0.02 and fixed 200-epoch budget.
 These offline comparisons preserve the earlier baseline; the subsequent fresh selection is described below.
@@ -29,10 +33,12 @@ From the repository root with `poetry sync` complete and reviewed source committ
 
 ```bash
 poetry run bouncemarket --device cpu architecture-study --output build/cascade-accuracy run \
-  --family cascade --dataset studies/development/data/2026-11-28 --dataset captures \
+  --family cascade --dataset studies/development/data/2026-11-28 --dataset studies/cascade-accuracy/data \
+  --reference-model studies/stochastic-replay/data/prior-default.json \
   --seeds 7 19 43 --epochs 200
 poetry run bouncemarket --device cpu architecture-study --output build/pin-row-accuracy run \
-  --family pin-rows --dataset studies/development/data/2026-11-28 --dataset captures \
+  --family pin-rows --dataset studies/development/data/2026-11-28 --dataset studies/cascade-accuracy/data \
+  --reference-model studies/stochastic-replay/data/prior-default.json \
   --seeds 7 19 43 --epochs 200
 ```
 
@@ -76,7 +82,9 @@ The shared [objective reference](model-objectives.md) defines fitting cross-entr
 
 ## Fresh cascade confirmation
 
-`confirm` freezes the exact packaged baseline and selects one cascade seed solely by the earlier validation Brier at 90% depth.
+`confirm` freezes the exact selected baseline and chooses one cascade seed solely by the earlier validation Brier at 90% depth.
+The historical reproduction below selects its original baseline explicitly. A new experiment against today's packaged model must
+supply its complete matching original training and validation archive; historical confirmation scores do not transfer to new weights.
 It copies both models and writes an immutable plan before opening the existing observer's public stream. Every tensor stays fixed.
 The candidate carries the original validation membership so a qualified promoted model remains usable by live learning.
 
@@ -143,7 +151,9 @@ Five causal position prefixes per trajectory supply the training examples. The o
 The GIF contains 101 actual checkpoints: the initial weights and one state after each admitted drop. Training runs on CPU with one
 thread. This command uses saved public data and performs local training and rendering.
 
-Line thickness represents absolute connection weight on a fixed `log1p` scale. Line color represents signed weight, and neuron fill represents bias.
+Line thickness represents absolute connection weight on a fixed `log1p` scale. The diverging scale runs from orange for negative values,
+through white at zero, to blue for positive values; neuron fills show biases on that same scale. Negative connections are also dashed,
+while nonnegative connections are solid, so sign is encoded beyond color. This follows [Color Universal Design](https://jfly.uni-koeln.de/color/).
 Five matrix panels expose every connection without line crossings. All frames retain the same neuron order and one global symmetric
 color scale with symmetric logarithmic normalization and a linear interval from -0.1 to 0.1. No weights or frames are interpolated.
 Playback pauses at the initial and final states. The numerical history retains
@@ -167,3 +177,63 @@ Training cross-entropy describes the growing fitting cohort, whose membership ch
 These 100 drops already informed selection of the winning architecture, so this retrospective replay provides no new independent
 generalization or betting-return evidence. It preserves the original comparison and packaged default. Interrupted training may
 leave the exclusive output directory and starting-model copy; complete numerical history is published only after every fit finishes.
+
+## Local receptive-field comparison
+
+The separate `board-resolution` study compares the refitted current cascade with the position-only
+`2 -> 267 local Gaussian fields -> 32 tanh units -> 1 logit` candidate. Its first layer learns 267 centers in normalized x/y
+coordinates and one positive radius per center. Fields overlap; subsequent connections are dense. The model contains 9410
+learned scalars: 534 center coordinates, 267 log radii, 8544 field-to-hidden weights, 32 hidden biases, 32 output weights and one
+output bias.
+
+Initialization uses only fitting coordinates: deterministic farthest-point coverage selects distinct centers, and local neighbor
+distances set overlapping initial radii. Optimization then learns centers, radii and dense weights together with binary cross-entropy.
+The normalized Gaussian radius is constrained to 0.005-2.0 during evaluation. The affine layers use tanh, Adam 0.02 and the same
+predeclared epoch budget as the refitted cascade. A 267-field fit requires at least 267 distinct fitting coordinates.
+
+From a clean committed checkout with an MPS-enabled PyTorch environment and a retained collector archive:
+
+```bash
+poetry run bouncemarket --device mps --dataset-byte-budget 2147483648 architecture-study \
+  --output build/local-receptive-fields run --family board-resolution \
+  --dataset datasets/upstream-10000 --seeds 7 --epochs 200
+```
+
+The split precedes feature extraction. A SHA-256 ordering with seed 7 reserves one quarter of complete unique drops for outer test;
+seed 19 reserves one quarter of the remaining development drops for validation. At 10000 drops this produces 5625 fitting,
+1875 validation and 2500 test drops. Every method uses identical partitions. A design file records the full plan before fitting;
+all portable models and their digest list freeze before any outer-test forecast. GPU requests refuse unavailable hardware or enabled
+Metal CPU fallback. Artifact metadata records actual fitting device and float32 precision; portable inference remains available on CPU.
+
+Query separate partitions and inspect exact parameters without fitting or acquisition:
+
+```bash
+poetry run bouncemarket architecture-study --output build/local-receptive-fields results --partition test --depth 0.9
+poetry run bouncemarket architecture-study --output build/local-receptive-fields parameters \
+  --method local-receptive-fields --seed 7 --tensor hidden_weight --limit 20
+```
+
+Portable artifacts explicitly tag `network.input_basis=local-rbf`. In that basis the legacy state slots `hidden_weight` and
+`hidden_bias` hold normalized centers and log radii. `additional_weights.0` and `additional_biases.0` hold the 267-to-32 affine
+layer. A missing basis field retains the established affine interpretation. Fixed-model coordinate-rounding bounds include the
+Gaussian stage. The old cascade weight-animation contract remains affine-only.
+
+Plots retain every neuron, dense weight and bias, plus a separate center/radius map for the local fields. Signed connection matrices
+use orange/white/blue with an exact white zero. Study data retains complete numerical weights and one forecast per drop at each
+predeclared depth; dataset records stay in their original `datasets/` tarballs. Generated data remains distinct from live observations.
+For one-seed comparisons, accuracy bands are pointwise exact 95% binomial intervals; Brier bands use 1000 seeded whole-drop
+bootstrap replicates. These describe sampling within the generating distribution, conditional on the frozen model, without joint
+coverage across depths or methods. Multi-seed bands retain the separate initialization min/max interpretation.
+This experiment does not replace the packaged default or establish live betting performance.
+
+The [retained 10000-drop native Metal run](../studies/local-receptive-fields/README.md) scored 88.08% local-field accuracy and
+0.104629 Brier on 2500 outer-test drops at 90% depth, versus 88.16% and 0.104742 for the refitted cascade. Both used 200 epochs
+and seed 7. This small accuracy/Brier tradeoff does not establish an advantage for the larger model.
+
+### Research interpretation
+
+[How does training shape the Riemannian geometry of neural network representations?](https://arxiv.org/html/2301.11375v4)
+studies how learned feature maps expand local areas near classification boundaries, including shallow two-dimensional examples.
+It does not prescribe 267 fields, 32 later units or a particular classifier topology. The local-field candidate is an experimental
+design choice. Its usefulness is decided by held-out Brier and accuracy against the refitted cascade; geometric diagnostics could
+explain a result but would not substitute for independent outcome evaluation.

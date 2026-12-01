@@ -16,29 +16,7 @@ from bouncemarket.trajectories.records import Trajectory
 if TYPE_CHECKING:
     from numpy.typing import NDArray
 
-__all__ = ["TrajectoryPlotData", "SpinEvidence"]
-
-
-@frozen
-class SpinEvidence:
-    """
-    Distinguish candidate angular state from unavailable observed rotation.
-
-    Attributes:
-        measured (bool): False for position-only captures, whose rotation is unavailable.
-        units (str): Angular velocity unit used by Pymunk and the exported series.
-        initial_radians_per_second (float): Explicit candidate assumption at its restart frame.
-        maximum_absolute_radians_per_second (float): Peak modeled angular speed over this bounded trace.
-        start_frame (int): Original round frame at which the candidate trace begins.
-        series (str): Study-relative CSV retaining every modeled angular-velocity sample.
-    """
-
-    measured: bool
-    units: str
-    initial_radians_per_second: float
-    maximum_absolute_radians_per_second: float
-    start_frame: int
-    series: str
+__all__ = ["TrajectoryPlotData"]
 
 
 @frozen

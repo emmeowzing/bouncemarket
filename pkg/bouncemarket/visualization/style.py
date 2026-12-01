@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
-__all__ = ["Theme", "create_figure", "save_figure", "theme"]
+__all__ = ["Theme", "create_figure", "save_figure", "theme", "check_layout_bounds"]
 
 
 @frozen
@@ -109,6 +109,34 @@ def create_figure(
         for spine in axis.spines.values():
             spine.set_color(palette.grid)
     return result, axes
+
+
+def check_layout_bounds(figure: Figure) -> None:
+    """
+    Check rendered axes, labels, captions and legends against the owned canvas without opening exported images.
+
+    Args:
+        figure (Figure): Owned Agg figure with its final text and layout.
+
+    Returns:
+        None: Draws the canvas and verifies every visible layout bounding rectangle within a one-pixel rounding tolerance.
+
+    Raises:
+        ValueError: If the canvas is unsupported or a visible layout element extends outside it.
+    """
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    if not isinstance(figure.canvas, FigureCanvasAgg):
+        raise ValueError("Layout verification requires an owned Agg canvas")
+    figure.draw_without_rendering()
+    bounds = figure.bbox
+    boxes = [axis.get_tightbbox() for axis in figure.axes if axis.get_visible()]
+    boxes.extend(artist.get_window_extent() for artist in (*figure.texts, *figure.legends) if artist.get_visible())
+    if any(
+        box is not None and (box.x0 < bounds.x0 - 1 or box.y0 < bounds.y0 - 1 or box.x1 > bounds.x1 + 1 or box.y1 > bounds.y1 + 1)
+        for box in boxes
+    ):
+        raise ValueError("A visible plot label or panel extends outside the exported canvas")
 
 
 def save_figure(figure: Figure, path: Path) -> str:

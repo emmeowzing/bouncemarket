@@ -53,9 +53,15 @@ Use [the default architecture and frame decision trees](docs/auto-bet.md) when e
 Use `--dry-run` for hypothetical purchase validation. Dry-run retains the same observer, model, filters and budgets but never calls
 the order transport. Keep hypothetical outcomes and quote-based net points separate from real acceptance and account profit.
 Both caps have no fixed upper ceiling; the point budget must remain finite. `--shares-per-round` defaults to one, while repeat
-purchases require a fresh frame, the configured `--bet-interval`, and all `--min-bet-points`, `--max-share-price`, `--min-win-probability`
+purchases require a fresh frame, the configured `--bet-interval`, and all `--min-share-price`, `--max-share-price`, `--min-win-probability`
 and `--min-edge` filters. Both price limits apply to observed one-share quotes, not final execution charges.
 Keep `--max-orders` and `--minimum-edge` as compatible aliases.
+`--min-points-per-round` defaults to zero. A positive target counts this invocation's reconciled execution charges and selects the
+most likely eligible side while bypassing probability/edge thresholds until met. Preserve price, cash, freshness, cooldown and
+share/point limits; never retry a refusal or uncertain order. Unpriced accepted charges pause forcing, and dry-run uses quoted
+paper spending. With --time-bets, the minimum follows the selected opportunity or close guard while preserving these gates.
+The historical offline tuner study preserves the same fixed target and rejects proposals that increase validation spending shortfall.
+Report target completion once per settled drop, including no-purchase drops; finite limits can leave it unmet.
 INFO bet actions and settled win/loss totals stream to stdout; root `--debug` adds
 causal positions and decision metrics there. Keep warnings/errors on stderr, preserve the JSONL evidence and unresolved outcomes,
 and never present decision-time quotes as actual account profit. Containers use the same streams without a TTY.
@@ -77,7 +83,9 @@ exact model hashes on forecasts, attempts and settlements. Cancel and reap owned
 By default, live learning creates and names a fresh random benchmark account, preserving the existing observer and encrypting new
 recovery inputs to its verified GnuPG recipient before the single name request. `--dry-run` disables purchase transport but naming still
 occurs. `--reuse-player` explicitly keeps the selected existing account and skips creation/naming; it conflicts with `--fresh-player`.
-`--training-window` defaults to 512 and pins original training examples while rolling recent live rounds through the remaining slots.
+`--training-window` pins original examples and defaults to 512 recent slots beyond those anchors, at least 512 total and at most 10000.
+The seed-19 packaged model uses 5625 original synthetic training anchors and 1875 fixed validation drops from `datasets/upstream-10000`;
+its default window is 6137. Installed consumers supply the retained archive with `--learning-data`.
 Lifetime duplicate checks and immutable replay files survive eviction. Omit `--seconds` to run until the requested complete live-drop target;
 retain the option for an overall deadline. Auto-bet reconnects bounded public reads under the same tracker and purchase budgets, with
 bounded backoff for transient read failures. The buyer records confirmed 409 conflicts and recognized 400 market/funds refusals,
@@ -93,6 +101,10 @@ and coalesce repeated termination requests while owned workers drain. Copy growi
 `architecture-study` provides offline `run`, `shapes`, `results`, and saved-data `render` operations for decreasing-width and public
 pin-row-shaped classifiers. Use [the architecture study guide](docs/architecture-studies.md); preserve shared cohorts, seeds,
 depth/parameter controls and exploratory reuse labels. Those offline leaves perform no collection, account actions or default promotion.
+The separate `board-resolution` run compares the current cascade with
+`2-267-local-Gaussian-32-1` using whole-drop fitting, validation and outer-test partitions. Require all models frozen before test
+forecasts and actual fitting-device metadata. Local centers and widths initialize from training coordinates only; tagged portable
+models retain their Gaussian basis and fixed-model rounding bounds. Use the guide's parameter queries for exact retained values.
 Its explicit `confirm` operation freezes the exact packaged baseline and one earlier-validation-selected cascade before a fixed fresh
 paired cohort, with zero orders or fitting. The default `confirmed-brier` promotion policy requires normal target completion,
 a strictly positive paired 95% Brier-gain interval and nondecreasing accuracy. Explicit `observed-accuracy` selection instead requires
@@ -101,9 +113,32 @@ normal target completion and strictly higher candidate accuracy, while preservin
 evidence without fresh inference. Preserve partial cancellation evidence, original validation metadata and the old baseline artifact.
 `architecture-study weights run` trains a separate CPU copy of the exact winning cascade on recorded confirmation drops in settlement
 order, pinning the original fitting cohort and excluding validation. Keep every initial/post-drop weight and bias, fixed signed scales,
-neuron order and source/data receipts. `weights results` queries bounded checkpoints and connections; `weights render` redraws only
+neuron order and source/data receipts. Keep the signed orange/white/blue scale and dashed negative connections accessible beyond color alone.
+`weights results` queries bounded checkpoints and connections; `weights render` redraws only
 saved states. Follow [the weight-training protocol](docs/architecture-studies.md#watch-the-winning-cascade-learn). This retrospective
 training replay neither changes the packaged default nor supplies new independent accuracy evidence.
+The separate `bouncemarket-collector` Python package lives under `pkg/bouncemarket-collector/`. Its `source fetch` operation downloads
+only two reviewed hash-pinned pure game modules into ignored cache. `generate` invokes those upstream drop and rounding functions
+directly in bounded CPU workers, without a server, countdown or HTTP during generation. Preserve seeded pin nudges, 240 Hz integration,
+60 Hz tenth-pixel observations and explicit synthetic labels. Keep full drops in resumable SQLite and publish only bounded independently
+valid tar.gz shards under `datasets/`. Use [dataset operations](docs/datasets.md), `scripts/local/collect-drops`, and the separate known-ID
+`scripts/local/pull-history` wrapper. Never turn source generation into a claim of observed live data or private history access.
+`replay-study` measures full-state fresh-future ensembles, one-contact sensitivity, deterministic noise-off controls and matched
+position/observed-velocity/temporal input models. Use [the replay protocol](docs/replay-studies.md). Preserve whole-drop uncertainty,
+finite Monte Carlo bias diagnostics, source-bound cached parents and all-model freezing before held-out scoring. Sensitivity is not
+the fraction of model errors caused by randomness; noise-off is not a live ceiling. Research runs perform no orders or promotion.
+The separate explicit `replay-study promote` leaf selects a position checkpoint by complete original-validation Brier, preserves the
+previous model and atomically replaces an exact expected baseline. `default-plots` draws its exact retained weights, topology and scores.
+An optional `--latency` stage preloads the packaged current default; `--latency-model PATH` selects an explicit frozen timing control.
+`latency-study` replays the actual decoder/tracker/causal inference/pure decision chain with resident preloaded weights and records
+completed CPU/GPU/transfer/wait spans. Its two saved-data views share exactly the same raw frame records. Use
+[latency operations](docs/latency-studies.md); separate weight preload, first inference, steady latency and device-event intervals.
+Optional `auto-bet --latency-trace` instruments an already authorized session and never grants player-action authority or restarts it.
+Keep local stored replay separate from live transport evidence, account for nested stages once and preserve incomplete traces.
+Use [the executed tensor operations](docs/gpu-kernels.md) for the default's named affine, activation, logit and sigmoid programs;
+PyTorch owns backend Metal/CUDA kernels and dispatch.
+The [upstream physics refresh](studies/physics-refresh/README.md) retains the matched reruns, current-default timing and explicit
+before/after receipts. Keep the original generations and packaged model fixed; repeated exposed test cohorts remain exploratory.
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.
@@ -113,11 +148,17 @@ The opportunity-study command evaluates the unchanged basic NN against public ex
 selection and later whole-drop cohorts. It exports price, edge and support maps, advisory calibration-only priorities and
 one-share paper exposure comparisons. Use [the opportunity guide](docs/opportunity-study.md); cohort-frequency intervals are
 not per-frame bounds and paper returns are not fills or account profit. Run requires clean committed source; queries do not collect.
-The explicit --tune-policy option initializes a separate loss-surrogate NN from the command's five purchase filters.
-It optimizes stressed shadow-bankroll growth with drawdown/downside penalties, checks historical validation and adopts
-at a new drop. Run share/point caps and the per-drop cap stay fixed. Its cancellable CPU worker admits only unique complete
-current-model motion. Use [runtime tuning](docs/runtime-tuner.md) and the separate tuner-study comparison; no actual execution
-ROI or globally optimal controls are established. Changed outcome-model scope resets tuner starts and warmup.
+Explicit --time-bets compares buying now with first-confidence-threshold stopping rules on bounded stochastic physical futures.
+Keep user probability, edge, prices, cooldown and caps fixed; --tune-policy is a compatibility alias for timing. This optional path
+requires CPU coordination and a resident position-only outcome model. Build continuations from only the last three measured
+positions at the announced cutoff, retain every unfinished member, and exclude the upstream 12-frame pre-close buffer.
+Evaluate the same current NN on rounded projected positions without retraining. Future quotes/funds are held at current values
+only for comparison and rechecked on every actual decision. Projected peaks are hindsight diagnostics, never known future prices
+or causal stopping values. A missed closed window contributes zero; unresolved tails retain explicit ranges. Preserve actual
+current probabilities on attempts, INFO decision transitions, and timing_decision evidence. --timing-config accepts only the new
+projection/decision groups; --tuner-config aliases it and must reject legacy objective/search files without overwriting them.
+Use [within-round timing](docs/bet-timing.md). The [old filter-tuner study](docs/runtime-tuner.md) stays available offline;
+auto-bet no longer starts its worker or adopts its controls. No globally optimal timing or live-profit improvement is established.
 
 `refresh` re-fetches explicitly selected historical segments, fits CPU methods on real development rounds,
 and commits all fixed methods' left/right forecasts during one later live collection before rendering local studies.
@@ -127,12 +168,13 @@ See [the complete local refresh](docs/research.md#complete-local-refresh) for th
 Keep plots directly under `studies/<study-name>/`, reports and raw records under that study's `data/`, and acquisition dates beneath `data/`.
 `render-studies` restyles saved measurements and fixed models without collection or training. `mesh-study` renders adaptive-launch
 and spatial-probability GIFs; resolution changes numerical budgets, while slowdown also increases sampled detail.
-`launch-study`, `contact-study`, and `corner-study` separate observed launch drift, material hypotheses, and symmetric reversal evidence.
+`launch-study`, `contact-study`, and `corner-study` separate observed launch drift, shared-bounce sensitivity and symmetric reversal evidence.
 See [the study guide](studies/README.md). Maintain white backgrounds and a separate readable title and question on every figure.
 `index-studies` refreshes owned per-study README navigation; preserve the manually authored root guide.
-`render-studies --motion-only` refreshes existing per-round motion/spin views with their saved calibrations and retained contact grids.
-Label angular velocity in radians per second as candidate simulation; position-only captures leave measured spin unavailable.
-Preserve launch-time alignment, the explicit initial-spin assumption, source bindings and the published solver's absence of spin state.
+`render-studies --motion-only` refreshes receipt-owned motion views from observed positions and upstream coefficients.
+Use only gravity, one shared bounce coefficient and seeded pin-direction nudge in the active physical model.
+`organize-studies --retire-legacy-physics` preserves exact ignored recovery copies before retiring extra-force/material studies.
+Migrated motion reports use fixed upstream defaults with no fitting; refresh all five bound figures. Keep neural scores and recorded real drops intact.
 `render-studies --staged-report PATH --output STUDY` replays all staged score prefixes and writes source/palette/artifact receipts.
 `render-studies --uncertainty-only` refreshes organized saved NN, live, corner, distribution, Brier and motion figures, checking
 original point measurements and owned artifact bindings. Keep coordinate-rounding sensitivity distinct from held-out sampling

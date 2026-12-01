@@ -127,8 +127,12 @@ export async function checkDocument(source, mode, context, standalone = false) {
   const findings = [];
   const tree = standalone ? { type: "code", lang: "mermaid", value: source } : parser.parse(source);
   if (mode === "structure") {
+    // Permit GitHub's requested disclosure controls while retaining the inline-HTML rule for other elements.
     // mdformat owns line wrapping and aligned tables; semantic Markdown rules stay enabled.
-    const results = context.lint({ strings: { document: source }, config: { default: true, MD013: false } });
+    const results = context.lint({
+      strings: { document: source },
+      config: { default: true, MD013: false, MD033: { allowed_elements: ["details", "summary"] } },
+    });
     return results.document.map((error) => ({ line: error.lineNumber, message: `${error.ruleNames[0]} ${error.ruleDescription}` }));
   }
   for (const node of nodes(tree)) {

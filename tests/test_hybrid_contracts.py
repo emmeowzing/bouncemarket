@@ -312,3 +312,13 @@ def test_study_catalog_progresses_from_basics_and_preserves_manual_content(tmp_p
     assert first.startswith("# Study guide\n\nManual introduction.") and first.endswith("Manual ending.\n")
     assert not update_catalog_index(tmp_path)
     assert readme.read_text() == first
+    from bouncemarket.visualization.catalog import refresh_default_context
+
+    manual = tmp_path / "historical/README.md"
+    manual.write_text("# Historical evidence\n\nOriginal model and scores.\n")
+    assert refresh_default_context(tmp_path) == 0
+    assert refresh_default_context(tmp_path, include_manual=True) == 1
+    contextualized = manual.read_text()
+    assert "Original model and scores." in contextualized and "seed 19" in contextualized
+    assert refresh_default_context(tmp_path) == 0
+    assert manual.read_text() == contextualized

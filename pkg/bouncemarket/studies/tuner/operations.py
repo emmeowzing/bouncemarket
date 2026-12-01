@@ -115,6 +115,7 @@ def run_campaign(
             shares_per_round=settings.shares_per_round,
             max_shares=settings.max_shares,
             max_points=settings.max_points,
+            min_points_per_round=settings.min_points_per_round,
             active=method != "cash",
         )
         steps.append(step)
@@ -133,6 +134,7 @@ def run_campaign(
                 shares_per_round=settings.shares_per_round,
                 max_shares=settings.max_shares,
                 max_points=settings.max_points,
+                min_points_per_round=settings.min_points_per_round,
                 method=method,
                 previous_center=previous_center,
                 previous_scale=previous_scale,
@@ -145,7 +147,7 @@ def run_campaign(
             current = proposal.selected
             if proposal.weights is not None:
                 initial, previous_center, previous_scale = proposal.weights, proposal.target_center, proposal.target_scale
-    path = ReplayPath(score_path(tuple(steps), tuner.objective), tuple(steps), state)
+    path = ReplayPath(score_path(tuple(steps), tuner.objective, min_points_per_round=settings.min_points_per_round), tuple(steps), state)
     return StudyArm(phase, method, seed, path, tuple(proposals), tuple(timings), adoptions)
 
 
@@ -236,6 +238,7 @@ def _surface(
                 shares_per_round=settings.shares_per_round,
                 max_shares=settings.max_shares,
                 max_points=settings.max_points,
+                min_points_per_round=settings.min_points_per_round,
             ).score.loss
             with torch.no_grad():
                 predicted = float(model.forward(torch.tensor(bounds.encode(value), dtype=torch.float64)).item())
@@ -460,6 +463,7 @@ def _validate_arm(arm: StudyArm, observations: tuple[QuoteRound, ...], settings:
             shares_per_round=settings.shares_per_round,
             max_shares=settings.max_shares,
             max_points=settings.max_points,
+            min_points_per_round=settings.min_points_per_round,
             active=arm.method != "cash",
         )
         if step != claimed:
@@ -477,6 +481,7 @@ def _validate_arm(arm: StudyArm, observations: tuple[QuoteRound, ...], settings:
         if (
             proposal.generation != proposal_index
             or proposal.incumbent != current
+            or proposal.min_points_per_round != settings.min_points_per_round
             or proposal.model_sha256 != row.model_sha256
             or proposal.round_ids != tuple(item.round_id for item in history)
             or proposal.validation_ids != tuple(item.round_id for item in validation)
@@ -516,6 +521,7 @@ def _validate_arm(arm: StudyArm, observations: tuple[QuoteRound, ...], settings:
                 shares_per_round=settings.shares_per_round,
                 max_shares=settings.max_shares,
                 max_points=settings.max_points,
+                min_points_per_round=settings.min_points_per_round,
             ).score
             if checked != point.score:
                 raise ValueError("Surrogate training scores do not match the earlier training prefix")
@@ -526,6 +532,7 @@ def _validate_arm(arm: StudyArm, observations: tuple[QuoteRound, ...], settings:
             shares_per_round=settings.shares_per_round,
             max_shares=settings.max_shares,
             max_points=settings.max_points,
+            min_points_per_round=settings.min_points_per_round,
         ).score
         checked = replay(
             validation,
@@ -534,11 +541,13 @@ def _validate_arm(arm: StudyArm, observations: tuple[QuoteRound, ...], settings:
             shares_per_round=settings.shares_per_round,
             max_shares=settings.max_shares,
             max_points=settings.max_points,
+            min_points_per_round=settings.min_points_per_round,
         ).score
         accepted = (
             checked.loss is not None
             and (reference.loss is None or checked.loss < reference.loss - 1e-6)
             and checked.maximum_drawdown <= settings.tuner.objective.maximum_drawdown
+            and checked.minimum_spending_shortfall <= reference.minimum_spending_shortfall + 1e-9
         )
         if (
             reference != proposal.reference
@@ -552,7 +561,7 @@ def _validate_arm(arm: StudyArm, observations: tuple[QuoteRound, ...], settings:
         proposal_index != len(arm.proposals)
         or adoptions != arm.adoptions
         or state != arm.path.state
-        or score_path(tuple(steps), settings.tuner.objective) != arm.path.score
+        or score_path(tuple(steps), settings.tuner.objective, min_points_per_round=settings.min_points_per_round) != arm.path.score
         or any(not math.isfinite(value) or value < 0 for value in arm.fit_seconds)
     ):
         raise ValueError("Tuner summary, final capital or fit coverage differs from its original path")

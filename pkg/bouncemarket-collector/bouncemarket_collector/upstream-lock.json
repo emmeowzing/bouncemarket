@@ -1,0 +1,23 @@
+{
+  "repository": "Minh-Anh/bouncemarket",
+  "revision": "358d740e0eda35a06c280d2407e7735265223e81",
+  "files": [
+    {
+      "name": "board.py",
+      "path": "bouncemarket/game/board.py",
+      "sha256": "4ad44cd9bc403f5a546c6f1013dd92a2172a435304e0c6548a42a3c047452dc3"
+    },
+    {
+      "name": "physics.py",
+      "path": "bouncemarket/game/physics.py",
+      "sha256": "0a2bf166c9b0818d0e60552293fd7017cbfb6d1b4d143e559372d23dc53c300a"
+    }
+  ],
+  "configuration_blob": "035068f5899789d8426fcd7fdd6152d35f4d002c",
+  "gravity": 400.0,
+  "bounce": 0.85,
+  "nudge": 0.003,
+  "physics_hz": 240,
+  "served_hz": 60,
+  "position_decimals": 1
+}

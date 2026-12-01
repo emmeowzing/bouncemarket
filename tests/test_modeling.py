@@ -196,15 +196,15 @@ def test_synthetic_batches_preserve_existing_examples(tmp_path: Path) -> None:
         tmp_path (Path): Isolated synthetic output directories.
 
     Returns:
-        None: Determinism, append invariance, and retained process-noise truth are asserted.
+        None: Determinism, append invariance, and retained upstream parameter truth are asserted.
     """
     board = analytic_round().board
-    first = simulate_dataset(board, tmp_path / "first", rounds=2, parameters=PhysicsParameters(gravity=200), process_noise=30)
-    larger = simulate_dataset(board, tmp_path / "larger", rounds=3, parameters=PhysicsParameters(gravity=200), process_noise=30)
+    first = simulate_dataset(board, tmp_path / "first", rounds=2, parameters=PhysicsParameters(gravity=200))
+    larger = simulate_dataset(board, tmp_path / "larger", rounds=3, parameters=PhysicsParameters(gravity=200))
     assert first == larger[:2]
     assert all(item.complete for item in first)
     metadata = json.loads((tmp_path / "first/simulation.json").read_text(encoding="utf-8"))
-    assert metadata["process_noise_acceleration"] == 30
+    assert metadata["parameters"] == {"gravity": 200, "restitution": 0.85, "nudge": 0.003}
     with pytest.raises(ValueError, match="empty"):
         simulate_dataset(board, tmp_path / "first", rounds=2)
 

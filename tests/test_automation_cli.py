@@ -44,15 +44,13 @@ def test_packaged_live_learning_starts_without_ignored_local_captures(
         capsys (pytest.CaptureFixture[str]): Final machine-readable session result.
 
     Returns:
-        None: Real source validation, tuner startup and plot cleanup succeed without ignored runtime training inputs.
+        None: Real source validation, timing startup and plot cleanup succeed without ignored runtime training inputs.
     """
     from bouncemarket.cli import configuration
 
-    source = Path(__file__).resolve().parents[1] / "studies/cascade-accuracy/data"
-    retained = tmp_path / "studies/cascade-accuracy/data"
-    retained.mkdir(parents=True)
-    for path in source.glob("round-*.json"):
-        shutil.copyfile(path, retained / path.name)
+    source = Path(__file__).resolve().parents[1] / "datasets/upstream-10000"
+    retained = tmp_path / "datasets/upstream-10000"
+    shutil.copytree(source, retained)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
         configuration,
@@ -117,7 +115,7 @@ def test_packaged_live_learning_starts_without_ignored_local_captures(
                 handler.close()
     assert status == 0 and collected == [True] and not (tmp_path / "captures").exists()
     validation = json.loads((tmp_path / "session/learning/validation.json").read_bytes())
-    assert validation["original_training_rounds"] == 16 and len(validation["rounds"]) == 5
+    assert validation["original_training_rounds"] == 5625 and len(validation["rounds"]) == 1875
     result = json.loads(next(line for line in capsys.readouterr().out.splitlines() if line.startswith("{")))
     assert result["learning"]["promotions"] == 0
     assert (tmp_path / "session/plots/accuracy.png").is_file()
@@ -287,7 +285,7 @@ def test_long_run_clock_is_optional_and_account_selection_is_explicit() -> None:
     continuous = parser.parse_args([*base, "--live-learn", "--training-device", "mps", "--reuse-player"])
     timed = parser.parse_args([*base, "--seconds", "1200"])
     assert continuous.seconds is None and continuous.rounds == 200000 and continuous.reuse_player
-    assert continuous.training_device == "mps" and continuous.training_window == 512
+    assert continuous.training_device == "mps" and continuous.training_window is None
     assert timed.seconds == 1200 and timed.rounds == 200000
     with pytest.raises(SystemExit):
         parser.parse_args([*base, "--reuse-player", "--fresh-player"])
@@ -328,6 +326,7 @@ def test_live_learning_adopts_only_between_rounds_and_scores_before_training(
         completed_fits = 1
         promotions = 1
         score = ValidationScore(0.1, 1.0)
+        window = 6
 
         def poll(self) -> None:
             """
@@ -486,7 +485,7 @@ def test_purchase_control_names_and_legacy_aliases(share_flag: str, edge_flag: s
             "1.5",
             "--max-share-price",
             "0.6",
-            "--min-bet-points",
+            "--min-share-price",
             "0.25",
             "--min-win-probability",
             "0.8",
@@ -499,6 +498,43 @@ def test_purchase_control_names_and_legacy_aliases(share_flag: str, edge_flag: s
     assert arguments.max_share_price == 0.6 and arguments.min_win_probability == 0.8
     assert arguments.min_bet_points == 0.25
     assert arguments.dry_run
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        (
+            "auto-bet",
+            "--base-url",
+            "https://example.test",
+            "--max-shares",
+            "1",
+            "--max-points",
+            "1",
+            "--output",
+            "build/synthetic-orders",
+        ),
+        ("tuner-study", "run", "--input", "build/synthetic-tuner.json"),
+    ],
+)
+def test_policy_floor_flag_replaces_old_name(command: tuple[str, ...], capsys: pytest.CaptureFixture[str]) -> None:
+    """
+    Accept the minimum share quote on both policy commands and reject the replaced spelling.
+
+    Args:
+        command (tuple[str, ...]): Runtime or offline-study command with its required synthetic arguments.
+        capsys (pytest.CaptureFixture[str]): Parser diagnostics from the removed flag.
+
+    Returns:
+        None: A 0.5 quote floor reaches the existing policy field without running either command.
+    """
+    arguments = build_parser().parse_args([*command, "--min-share-price", "0.5"])
+    assert arguments.min_bet_points == 0.5
+
+    with pytest.raises(SystemExit) as failure:
+        build_parser().parse_args([*command, "--min-bet-points", "0.5"])
+    assert failure.value.code == 2
+    assert "unrecognized arguments: --min-bet-points 0.5" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("dry_run", [False, True])
@@ -821,6 +857,7 @@ def test_automation_streams_results_and_preserves_unknown_orders(
         "max_share_price": 0.6,
         "min_win_probability": 0.9,
         "min_bet_points": 0.0,
+        "min_points_per_round": 0.0,
     }
     if dry_run:
         assert summary["mode"] == "dry-run"

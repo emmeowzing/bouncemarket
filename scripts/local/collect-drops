@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Launch direct upstream drop generation from the existing checkout.
+# argv::string[] -> ret::exit_code
+set -euo pipefail
+
+project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd -- "$project_root"
+exec "$project_root/.venv/bin/python" -m bouncemarket_collector generate "$@"

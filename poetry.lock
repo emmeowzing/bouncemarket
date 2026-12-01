@@ -158,7 +158,8 @@ version = "2.1.1"
 description = "Foreign Function Interface for Python calling C code."
 optional = false
 python-versions = ">=3.10"
-groups = ["main", "dev"]
+groups = ["dev"]
+markers = "platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and platform_python_implementation != \"PyPy\" and sys_platform == \"linux\""
 files = [
     {file = "cffi-2.1.1-cp310-cp310-macosx_10_15_x86_64.whl", hash = "sha256:baed1e86cc735622097354b9d1281406caf42ff42a886d29faa8e8d1630333be"},
     {file = "cffi-2.1.1-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:ca82be1a1d406ecfe1d25dc16cb33488e5a16bf4438c9fb590484ea29d92478b"},
@@ -261,7 +262,6 @@ files = [
     {file = "cffi-2.1.1-cp315-cp315t-win_arm64.whl", hash = "sha256:d18e5ac0f2f03f4f518d3e23db0f0cad7faa1da8620e9c09461d443bbf6e6692"},
     {file = "cffi-2.1.1.tar.gz", hash = "sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be"},
 ]
-markers = {dev = "platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and platform_python_implementation != \"PyPy\" and sys_platform == \"linux\""}
 
 [package.dependencies]
 pycparser = {version = "*", markers = "implementation_name != \"PyPy\""}
@@ -2627,7 +2627,7 @@ description = "cuFile GPUDirect libraries"
 optional = false
 python-versions = ">=3"
 groups = ["main"]
-markers = "sys_platform == \"linux\" and platform_machine == \"x86_64\" and platform_system == \"Linux\" and extra == \"cuda\""
+markers = "sys_platform == \"linux\" and platform_machine == \"x86_64\" and extra == \"cuda\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cufile-1.17.1.22-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:bec33d7f1f12691dce330275246587569c2ed90b1ce43b0f94b3e1ce9268744b"},
     {file = "nvidia_cufile-1.17.1.22-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:87feaf8c3ad20d3d03a01933181801ff6892bace5c8f0b1e4b48f319d3e62d36"},
@@ -2939,12 +2939,12 @@ version = "3.12"
 description = "C parser in Python"
 optional = false
 python-versions = ">=3.11"
-groups = ["main", "dev"]
+groups = ["dev"]
+markers = "platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and platform_python_implementation != \"PyPy\" and implementation_name != \"PyPy\" and sys_platform == \"linux\""
 files = [
     {file = "pycparser-3.12-py3-none-any.whl", hash = "sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"},
     {file = "pycparser-3.12.tar.gz", hash = "sha256:f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6"},
 ]
-markers = {main = "implementation_name != \"PyPy\"", dev = "platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and platform_python_implementation != \"PyPy\" and implementation_name != \"PyPy\" and sys_platform == \"linux\""}
 
 [[package]]
 name = "pydoclint"
@@ -2997,113 +2997,6 @@ files = [
 
 [package.extras]
 windows-terminal = ["colorama (>=0.4.6)"]
-
-[[package]]
-name = "pymunk"
-version = "7.4.0"
-description = "Pymunk is a easy-to-use pythonic 2D physics library"
-optional = false
-python-versions = ">=3.9"
-groups = ["main"]
-files = [
-    {file = "pymunk-7.4.0-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:553cd0cdceb96f76c7e88785976056c365f5ed2530888de4c5c2ce3ea621a007"},
-    {file = "pymunk-7.4.0-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:164595720e0e274d247930f1052540f0c82b3550b515ec4895197991f26da8c6"},
-    {file = "pymunk-7.4.0-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:dbf924d25c4eb79b39c6f47039f86af6ed0bc18357fbd975ce40d416104c915d"},
-    {file = "pymunk-7.4.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:dd715b4d1ecf12c5c0f451688e17d3dc5946475be18f71c8afa6649fc5d9ac63"},
-    {file = "pymunk-7.4.0-cp310-cp310-musllinux_1_2_aarch64.whl", hash = "sha256:ccfd5337a0d3c813ca074228a7c1be6653e5968799fcaa17a80d689d00251a0d"},
-    {file = "pymunk-7.4.0-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:a040713eb07a548b067d2efdba1e9f942e56154cd320d2e4a4c9644e7adfff6d"},
-    {file = "pymunk-7.4.0-cp310-cp310-win32.whl", hash = "sha256:7424c9f65314eb5188e657ed351c5e3ce19cbd0b430c62668f23a0fd34499fa2"},
-    {file = "pymunk-7.4.0-cp310-cp310-win_amd64.whl", hash = "sha256:b5392f3c5df1614ae40aefb2c793c2b3cdbc759e2d213c6a80db089eee66559b"},
-    {file = "pymunk-7.4.0-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:d5bea8620fdfab519267f74f556d3e92fb6d58c321761fea220e2f684112788c"},
-    {file = "pymunk-7.4.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:130d0114180d335b47f3bfb16aeb94b05df27f04acd574f06f7276ed8164369a"},
-    {file = "pymunk-7.4.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d4be0f6903bb175bb19dfa3dc1a9ae09fd0d13fa914a948df3d0bc2dcb98cc4d"},
-    {file = "pymunk-7.4.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:71de72e171ab30a1792db146670928c9b3758f1dfe83ea27344b704828c850e1"},
-    {file = "pymunk-7.4.0-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:46cfd73b4c9c91db862994d875e35f20eef6ee91d1aa97e56fc383887df1745f"},
-    {file = "pymunk-7.4.0-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:9e16d1c5d5135bc82d23e2485fa568f264cb0c000406c0a0935e666e3cbac1d2"},
-    {file = "pymunk-7.4.0-cp311-cp311-win32.whl", hash = "sha256:759d9bd38824eae18f992beed4d8bf49126abeb8c31abc6a7fe29e4597efe903"},
-    {file = "pymunk-7.4.0-cp311-cp311-win_amd64.whl", hash = "sha256:6cead72d33e356c216f2e82696606dae9d98e9217789855a6282b10d0ef218d4"},
-    {file = "pymunk-7.4.0-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:1f5df4ea016ec160401d2fc4994345584f7a6d521124463bda5c6477bdac4bfc"},
-    {file = "pymunk-7.4.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:41739661bf801ccb0114b4779447fb748e5d6c8fa2e18402d9e2c46dc55063f9"},
-    {file = "pymunk-7.4.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:88b1eb2fbbb857c71970be0bd0c0ca8987f1bc3806d05e23d38390ee355eb9b1"},
-    {file = "pymunk-7.4.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d1bb13da11be9b86bd1dfeeaf377b0aadba85921e0ad116067744642a0759742"},
-    {file = "pymunk-7.4.0-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:f31395b6f28b3db29cfb161b1c20b13c74b087aebe4e9b3b579631b4de1b1a70"},
-    {file = "pymunk-7.4.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:d69ddfad416890db09862dcfe56e3088e3ad41da39eee5edefcd0e5b065ef600"},
-    {file = "pymunk-7.4.0-cp312-cp312-win32.whl", hash = "sha256:62c12b22abcff004a4aa3694fec819d3b9e49e86601a7fed99048591a5e9e8e5"},
-    {file = "pymunk-7.4.0-cp312-cp312-win_amd64.whl", hash = "sha256:1d0310381fce2046f3d453b5eaa759a699c2dc150f7ad81a350461bb60f8043f"},
-    {file = "pymunk-7.4.0-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:7882a80c50e7588521659ed0697beda1706dae8938fb4b66bfca25d94a217edc"},
-    {file = "pymunk-7.4.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:78eab57b6fd1d52fb78c9c07aa8a278797ea5791447d2439abed196ab63403b0"},
-    {file = "pymunk-7.4.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:9a6f5ec844b30c9b67a7fcefba0600a163d6aa3ce2906dd2498cf012f61f146a"},
-    {file = "pymunk-7.4.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9c43706bf2a99c19aaec677b2f3ce91baf41e7516687e7c1af69f5d1d153c617"},
-    {file = "pymunk-7.4.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:248c8fbcccde701aefc64390ea9f040f2f4224a74285fa9f58646157bb58694a"},
-    {file = "pymunk-7.4.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:8105e3b389ac657e3718fefc0163eb126b506b7cc648903d9dde35578d5a53a9"},
-    {file = "pymunk-7.4.0-cp313-cp313-pyemscripten_2025_0_wasm32.whl", hash = "sha256:0601e17056f7c1b9ccfdf33a0fec32874b2be5f8b1b5b06539a122f7f71be682"},
-    {file = "pymunk-7.4.0-cp313-cp313-win32.whl", hash = "sha256:14c0c81161f284104dbb2005a7f83c21344583bb20c289678010fa8edc0ea2b9"},
-    {file = "pymunk-7.4.0-cp313-cp313-win_amd64.whl", hash = "sha256:25ea9ce80eec43f5e0367d5415c0ede0bcd2a8acf9d2f40d4f32cdf60911af14"},
-    {file = "pymunk-7.4.0-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:db48d74b995b5a12f5764612295b01d7899c12239ceadf398e8e4c9ba2d4b917"},
-    {file = "pymunk-7.4.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:a2d22471fe00ae770ec0b1f8b52bbc586ac772d92e80e3626daac2f48de34ed0"},
-    {file = "pymunk-7.4.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:77074f92501f59eaf16b1b7a9745e7506dbfbf0746a657ac00a5d46a4cd63369"},
-    {file = "pymunk-7.4.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:00eba9986bcc954334e5e9465fff379fbee8a398ca76c645185859eb8196107c"},
-    {file = "pymunk-7.4.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:b24ede814bf6d0f69a60a14aef7da651de2681ebc61cae7917e4294cff337dc2"},
-    {file = "pymunk-7.4.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:050c81eb5afa90b7e9c3263702b038eccd2876dc7a6e501aa87f173d49ca66b9"},
-    {file = "pymunk-7.4.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl", hash = "sha256:d8f36df8d680d67ec2662b011e575f6a9ee2c816432e98c069adaa2d714b2586"},
-    {file = "pymunk-7.4.0-cp314-cp314-win32.whl", hash = "sha256:d6614a1774cf20e2ba96a68e33facfe01f9bddedf9c1fc83799146c0d5203c94"},
-    {file = "pymunk-7.4.0-cp314-cp314-win_amd64.whl", hash = "sha256:3d49908d78f45b50289e8b11422b35ce9e60306ba4fe248a08231080c2a0ade8"},
-    {file = "pymunk-7.4.0-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:83cf4ed25339e31f448960f2fe249b8b986d8243dea01ed8ba91f86e8366a407"},
-    {file = "pymunk-7.4.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:640d368f4323fa2cac8a31a9ff431be2b41e79fa0dfc154448e7e4d6755bc2e6"},
-    {file = "pymunk-7.4.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:bee0c5dd8b06a7b8b39aff2a0c579aa0c03d81f506337c5704f2cfb41b57811e"},
-    {file = "pymunk-7.4.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:8ab873b28e43c9516a7f664aaf2e63bd67c4c3c74d05b3ea8d57555873b30604"},
-    {file = "pymunk-7.4.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:1070036bc8d8352261ef88f758894e2ee0f40e2fc2b409fce59f12fbcd0d7457"},
-    {file = "pymunk-7.4.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:9d66ee7ca599d8d75c0517108b37521ce947360d90356678e671e7c418c45a8d"},
-    {file = "pymunk-7.4.0-cp314-cp314t-win32.whl", hash = "sha256:00a78d693cff7386947795fbbfb6b08204a34231307956206403ad72f33bb563"},
-    {file = "pymunk-7.4.0-cp314-cp314t-win_amd64.whl", hash = "sha256:88ff154d09682ff3c4bdc16e6c018b8c1d77078288de28ce4b264f4e5f47ee4e"},
-    {file = "pymunk-7.4.0-cp315-cp315-ios_13_0_arm64_iphoneos.whl", hash = "sha256:d9eff849f20024a3d58cac8ff688395205d58a7569fad14cc982ff196a84f679"},
-    {file = "pymunk-7.4.0-cp315-cp315-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:1349e559f194312dd163c3127aaa636b3dd93293ef20f2ac234f885c476c4ac3"},
-    {file = "pymunk-7.4.0-cp315-cp315-ios_13_0_x86_64_iphonesimulator.whl", hash = "sha256:635f79258344c2ebe59f07386a86e5daca70eaa41a2d1508519d384852622456"},
-    {file = "pymunk-7.4.0-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:e32792f34f45e5312c3c78416ca89e7663e8f35ee2301e28f1cc474594c30ee2"},
-    {file = "pymunk-7.4.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:737bee5c3765886fd549d5aeadc6b3c5782c6562c73c73c765ecc1e6d1559c76"},
-    {file = "pymunk-7.4.0-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:3ce1e47793dd0d53cfd0436ee9e972826f0dfe336e5e6dc01514b31f1c36f85b"},
-    {file = "pymunk-7.4.0-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9b7bbddb8562b9a4aff512a6ca46e3a01e2b5d7df14664433aebfcf3a90a0b6d"},
-    {file = "pymunk-7.4.0-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:a6a7c10c422f30a46cf80173eb71cc9044621f4d9e99d28b4438eb1da29ae116"},
-    {file = "pymunk-7.4.0-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:a2febf9743491ac282cc1b589a923d137163943774c8622c7fb251a7ef83a439"},
-    {file = "pymunk-7.4.0-cp315-cp315-win32.whl", hash = "sha256:a369a71d1eadd45debdf0cf0743f611f0da619a8452c8d312cd5359730f1b5b9"},
-    {file = "pymunk-7.4.0-cp315-cp315-win_amd64.whl", hash = "sha256:e135523f8c2dced374f065d77b5ab8950215c28964a460c05c918af6fc07f8f6"},
-    {file = "pymunk-7.4.0-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:d42303fa1c57c3e0e700a22c18c6a6592a1d92cf3a4f6e48e16acc66fd939d87"},
-    {file = "pymunk-7.4.0-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:934053825a9a11e318e3827dbd6a1f513f096c3254be4af0115104211c79366b"},
-    {file = "pymunk-7.4.0-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d10e592db45c4d5c35f1d4687b7d0a7cc8cf9eca6c5fbab3b9685b88b56dd5b7"},
-    {file = "pymunk-7.4.0-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:ddd49e16d4a2832459a129c8782973101679404476bb70225f78227fba1d7c55"},
-    {file = "pymunk-7.4.0-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:b6522cf85e8b384e2469487c146e4a07831736fbd3564e562804665e5a058986"},
-    {file = "pymunk-7.4.0-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:a82b7bc22eec92224a5df9ff9121491043c618802bfe13cd0ecdbc2f654c0deb"},
-    {file = "pymunk-7.4.0-cp315-cp315t-win32.whl", hash = "sha256:3b9f0c566ef1ed0c6e8213a5a10658130cb9ac95c50dfe2a2f9b4865ff72df36"},
-    {file = "pymunk-7.4.0-cp315-cp315t-win_amd64.whl", hash = "sha256:dd6727603c08aed57d37c6784838b19d90478d168961dc221d95ab46359f309a"},
-    {file = "pymunk-7.4.0-cp39-cp39-macosx_10_9_x86_64.whl", hash = "sha256:5e397846487abd8ccd14f3a1b762c75565a850189447427e8edad70b67d5a688"},
-    {file = "pymunk-7.4.0-cp39-cp39-macosx_11_0_arm64.whl", hash = "sha256:64df3fa8a36671f58f2cb8194f5917e89822be044af81aeee7862feba198e41a"},
-    {file = "pymunk-7.4.0-cp39-cp39-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:14fb8769486b68ac248a00a7bd8f774d7fdc51a71cfae6cafd0bc4b5e79c0c55"},
-    {file = "pymunk-7.4.0-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c03d5975afacaf36b205ad2a76aa6b177d358aded47637cefd6e5016b7e84ee3"},
-    {file = "pymunk-7.4.0-cp39-cp39-musllinux_1_2_aarch64.whl", hash = "sha256:49c962e0e0414c1a58ab0be14123e6b25fedda6dc0db3bfba24f81ffda58dab4"},
-    {file = "pymunk-7.4.0-cp39-cp39-musllinux_1_2_x86_64.whl", hash = "sha256:bbe136b76e5aa1f0ec9b0f9e6a621ae61321f68294506c8de9ad144a36c8f74f"},
-    {file = "pymunk-7.4.0-cp39-cp39-win32.whl", hash = "sha256:40316b544107c8ddbb83bc434d757a1ded7b94071defe148f601fbe9751d7dcb"},
-    {file = "pymunk-7.4.0-cp39-cp39-win_amd64.whl", hash = "sha256:41e62534e3466c9e6513ba41a478e999f2b240f635fcbd16b1503ec883e26525"},
-    {file = "pymunk-7.4.0-pp311-pypy311_pp80-macosx_10_15_x86_64.whl", hash = "sha256:3af8dd4131c4367806cdec97a529a8fa22eca863278b839493e5c663eebfc775"},
-    {file = "pymunk-7.4.0-pp311-pypy311_pp80-macosx_11_0_arm64.whl", hash = "sha256:194653c21b5a4e502034341c1b3b955acc50183e767b7dbc1a9860bc774bc607"},
-    {file = "pymunk-7.4.0-pp311-pypy311_pp80-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:5180812a20d554de6ae8685fe036a9b3f442a269b9b9a42f82a10609d812696b"},
-    {file = "pymunk-7.4.0-pp311-pypy311_pp80-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e653aa62cdd9ed537460189588d9e180c6bf8da172de4d45706e9e9156da66dc"},
-    {file = "pymunk-7.4.0-pp311-pypy311_pp80-win_amd64.whl", hash = "sha256:f6d343b7e2386889e70bf0cd04a0d5d94a61a8d84d2cc5f00903397240cb741e"},
-    {file = "pymunk-7.4.0-pp312-pypy312_pp80-macosx_10_15_x86_64.whl", hash = "sha256:231612d72b6db2baf7f21d28568a4918e2b174bc03290e029069825818861c30"},
-    {file = "pymunk-7.4.0-pp312-pypy312_pp80-macosx_11_0_arm64.whl", hash = "sha256:3e331ee2e3bcb4825d53bc01ceed3cd5f07fe8e620f5d7a984e555c5909107b2"},
-    {file = "pymunk-7.4.0-pp312-pypy312_pp80-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:495b1f5b30293bd5e7c67a88ca8ced48dc6928b80dd5de47aef75176becb91b4"},
-    {file = "pymunk-7.4.0-pp312-pypy312_pp80-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9eeb9d4fb8c12e5f38e013d57ff7a7fbc5cdbcaf3e42c3f69ea3ae70a1709268"},
-    {file = "pymunk-7.4.0-pp312-pypy312_pp80-win_amd64.whl", hash = "sha256:1276226967ab902b48f91e4ae790e6197b90610359e7a2ac5afd62aa84b7fd79"},
-    {file = "pymunk-7.4.0.tar.gz", hash = "sha256:55cae33c60523e9120ac9004a074ea472af36f7a0be72bc4f4b93b25787c5689"},
-]
-
-[package.dependencies]
-cffi = [
-    {version = ">=2.0.0", markers = "platform_system != \"Emscripten\" and python_version >= \"3.14\""},
-    {version = ">1.14.0", markers = "platform_system == \"Emscripten\""},
-]
-
-[package.extras]
-dev = ["aafigure", "matplotlib", "numpy", "pillow", "pygame", "pyglet", "sphinx", "wheel"]
 
 [[package]]
 name = "pyparsing"
@@ -4128,4 +4021,4 @@ cuda = ["nvidia-cublas", "nvidia-cuda-nvrtc", "torch"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<3.16"
-content-hash = "74bab7e3ec6f9d3df95fe7c8bca19b2dbee37e12968c57a1b6cd0c0821d7ce80"
+content-hash = "a88deb49259e8815bf80e288ccb6f8698e76b84a1469cad2e46a8a061b28a6bb"

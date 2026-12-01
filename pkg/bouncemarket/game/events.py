@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 import logging
 import math
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Generator, Iterable
 from importlib.resources import files
 
 import cattrs
@@ -17,6 +17,7 @@ from jsonschema import Draft202012Validator, ValidationError
 from bouncemarket.exceptions import GameError
 from bouncemarket.game.account import AccountState, parse_account
 from bouncemarket.game.models import GameState
+from bouncemarket.latency import chunk_timestamp, processing_frame, processing_stage
 
 __all__ = ["decode_events"]
 
@@ -61,7 +62,7 @@ def _parse_game(data: bytes) -> GameState:
     return state
 
 
-def decode_events(chunks: Iterable[bytes], *, on_account: Callable[[AccountState], None] | None = None) -> Iterator[GameState]:
+def decode_events(chunks: Iterable[bytes], *, on_account: Callable[[AccountState], None] | None = None) -> Generator[GameState]:
     """
     Decode public records and optionally deliver only the requested numerical account projection.
 
@@ -79,9 +80,15 @@ def decode_events(chunks: Iterable[bytes], *, on_account: Callable[[AccountState
     event_type = b"message"
     data: list[bytes] = []
     event_size = 0
+    event_started_ns: int | None = None
     for chunk in chunks:
+        received_ns = chunk_timestamp()
+        if event_started_ns is None and chunk:
+            event_started_ns = received_ns
         pending.extend(chunk)
         while b"\n" in pending:
+            if event_started_ns is None:
+                event_started_ns = received_ns
             line_bytes, _, rest = pending.partition(b"\n")
             pending = bytearray(rest)
             line = bytes(line_bytes).rstrip(b"\r")
@@ -90,7 +97,13 @@ def decode_events(chunks: Iterable[bytes], *, on_account: Callable[[AccountState
                 raise GameError("SSE event exceeds 128 KiB")
             if not line:
                 if event_type == b"game" and data:
-                    yield _parse_game(b"\n".join(data))
+                    # The generator owns the frame through its synchronous caller's tracker/decision callback.
+                    with processing_frame(event_started_ns) as trace:
+                        with processing_stage("Decode and validate public update"):
+                            state = _parse_game(b"\n".join(data))
+                            if trace is not None:
+                                trace.frame = state.frame
+                        yield state
                 elif event_type == b"me" and data and on_account is not None:
                     # An invalid account projection must not turn an accepted order into an unknown outcome.
                     try:
@@ -100,6 +113,7 @@ def decode_events(chunks: Iterable[bytes], *, on_account: Callable[[AccountState
                     else:
                         on_account(account)
                 event_type, data, event_size = b"message", [], 0
+                event_started_ns = None
                 continue
             key, separator, value = line.partition(b":")
             if not separator:

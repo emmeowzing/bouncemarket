@@ -9,7 +9,7 @@ from typing import Literal
 
 from attrs import frozen
 
-__all__ = ["PurchasePolicy", "PurchaseChoice", "choose_purchase"]
+__all__ = ["PurchasePolicy", "PurchaseChoice", "choose_purchase", "spending_target_pending"]
 
 
 @frozen
@@ -23,6 +23,7 @@ class PurchasePolicy:
         max_share_price (float): Maximum observed one-share cost, without constraining the final server charge.
         min_win_probability (float): Minimum modeled win probability, using an available conservative endpoint.
         min_bet_points (float): Minimum observed one-share cost.
+        min_points_per_round (float): Fixed minimum spending target that bypasses probability and edge filters while unmet.
     """
 
     shares_per_round: int = 1
@@ -30,6 +31,7 @@ class PurchasePolicy:
     max_share_price: float = 1.0
     min_win_probability: float = 0.0
     min_bet_points: float = 0.0
+    min_points_per_round: float = 0.0
 
     def __attrs_post_init__(self) -> None:
         """
@@ -48,9 +50,11 @@ class PurchasePolicy:
         if not math.isfinite(self.max_share_price) or self.max_share_price < 0:
             raise ValueError("--max-share-price must be a finite quoted price of at least 0 game points")
         if not math.isfinite(self.min_bet_points) or not 0 <= self.min_bet_points <= self.max_share_price:
-            raise ValueError("--min-bet-points must be finite, at least 0 and no greater than --max-share-price")
+            raise ValueError("--min-share-price must be finite, at least 0 and no greater than --max-share-price")
         if not math.isfinite(self.min_win_probability) or not 0 <= self.min_win_probability <= 1:
             raise ValueError("--min-win-probability must be a finite probability between 0 and 1")
+        if not math.isfinite(self.min_points_per_round) or not 0 <= self.min_points_per_round <= self.shares_per_round:
+            raise ValueError("--min-points-per-round must be finite, nonnegative and no greater than --shares-per-round")
 
 
 @frozen
@@ -59,7 +63,7 @@ class PurchaseChoice:
     Retain one qualified side without reserving cash or placing an order.
 
     Attributes:
-        side (Literal["left", "right"]): Highest-edge qualifying side, with right winning an exact tie.
+        side (Literal["left", "right"]): Selected side, with right winning the final exact tie.
         cost (float): Observed executable quote.
         probability (float): Modeled win probability used by the filters.
         edge (float): Probability minus observed quote.
@@ -71,6 +75,25 @@ class PurchaseChoice:
     edge: float
 
 
+def spending_target_pending(spent: float | None, target: float) -> bool:
+    """
+    Share the numerical target comparison between execution tracking and hypothetical replay.
+
+    Args:
+        spent (float | None): Known nonnegative spending, or None when an accepted charge is unavailable.
+        target (float): Fixed nonnegative spending target.
+
+    Returns:
+        bool: Whether known spending is below target beyond roundoff; unavailable charges pause forced spending.
+
+    Raises:
+        ValueError: If a supplied amount is nonfinite or negative.
+    """
+    if not math.isfinite(target) or target < 0 or spent is not None and (not math.isfinite(spent) or spent < 0):
+        raise ValueError("Spending-target comparisons require finite nonnegative amounts")
+    return spent is not None and spent < target and not math.isclose(spent, target, rel_tol=1e-9, abs_tol=1e-9)
+
+
 def choose_purchase(
     left_probability: float,
     right_probability: float,
@@ -79,9 +102,12 @@ def choose_purchase(
     policy: PurchasePolicy,
     minimum_edge: float,
     available: float | None,
+    *,
+    force_minimum: bool = False,
+    prefer_probability: bool = False,
 ) -> PurchaseChoice | None:
     """
-    Apply the same pure probability, edge, price and cash filters to live and hypothetical quotes.
+    Choose under normal qualification or the explicit spending target, preserving price and cash filters.
 
     Args:
         left_probability (float): Modeled left win probability.
@@ -91,9 +117,11 @@ def choose_purchase(
         policy (PurchasePolicy): Immutable qualification settings.
         minimum_edge (float): Required strictly positive edge below one.
         available (float | None): Observed available cash, or absent for the established unconstrained caller.
+        force_minimum (bool): Bypass probability/edge thresholds and prefer the most likely affordable side for the spending target.
+        prefer_probability (bool): Rank normally qualifying sides by modeled confidence for within-round timing.
 
     Returns:
-        PurchaseChoice | None: Highest-edge qualifying share or abstention; quantity and cooldown remain caller-owned.
+        PurchaseChoice | None: Qualified share or abstention; quantity, spending progress and cooldown remain caller-owned.
 
     Raises:
         ValueError: If probabilities, quotes, edge or optional cash are invalid.
@@ -110,10 +138,18 @@ def choose_purchase(
     choices = []
     for side, probability, cost in (("left", left_probability, left_cost), ("right", right_probability, right_cost)):
         if (
-            probability - cost >= minimum_edge
+            (force_minimum or (probability - cost >= minimum_edge and probability >= policy.min_win_probability))
             and policy.min_bet_points <= cost <= policy.max_share_price
-            and probability >= policy.min_win_probability
             and (available is None or cost <= available)
         ):
             choices.append(PurchaseChoice("right" if side == "right" else "left", cost, probability, probability - cost))
-    return max(choices, key=lambda item: (item.edge, item.side)) if choices else None
+    return (
+        max(
+            choices,
+            key=lambda item: (
+                (item.probability, item.edge, item.side) if force_minimum or prefer_probability else (item.edge, 0.0, item.side)
+            ),
+        )
+        if choices
+        else None
+    )

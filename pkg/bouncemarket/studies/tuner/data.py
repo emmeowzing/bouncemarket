@@ -17,6 +17,7 @@ from bouncemarket.game.layout import require_canonical_layout
 from bouncemarket.learning.artifacts import load_model
 from bouncemarket.learning.fingerprints import MOTION_FINGERPRINT_CONTRACT, motion_fingerprint
 from bouncemarket.learning.inference import predict_probability
+from bouncemarket.learning.limits import MAX_MODEL_BYTES
 from bouncemarket.learning.tuning.records import QuoteRound, TuningQuote
 from bouncemarket.studies.opportunity.operations import read_opportunity_report
 from bouncemarket.studies.opportunity.records import PublicQuote
@@ -32,6 +33,7 @@ _FORECAST_SOURCES = (
     "learning/features.py",
     "learning/inference.py",
     "learning/network.py",
+    "learning/kernels.py",
     "learning/fingerprints.py",
     "studies/tuner/data.py",
 )
@@ -108,7 +110,7 @@ def prepare_tuner_input(
     prior = read_opportunity_report(source)
     forecast_sources = source_digests(_FORECAST_SOURCES)
     report_path, model_path = source / "data/opportunity-report.json", source / "data/model.json"
-    report_bytes, model_bytes = _read(report_path, max_bytes), _read(model_path, 1024**2)
+    report_bytes, model_bytes = _read(report_path, max_bytes), _read(model_path, MAX_MODEL_BYTES)
     model_sha = hashlib.sha256(model_bytes).hexdigest()
     model, training_ids = load_model(model_path, device="cpu")
     if (

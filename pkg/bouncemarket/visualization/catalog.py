@@ -4,13 +4,16 @@ Maintain reviewed plain-language study names and a progressive learning path wit
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
+from importlib.resources import files
 from itertools import groupby
 from pathlib import Path
 
 from attrs import frozen
 
-__all__ = ["StudyEntry", "study_catalog", "study_entry", "update_catalog_index"]
+__all__ = ["StudyEntry", "study_catalog", "study_entry", "update_catalog_index", "refresh_default_context"]
 
 
 @frozen
@@ -34,6 +37,34 @@ class StudyEntry:
 
 
 _ENTRIES = (
+    StudyEntry(
+        "physics-refresh",
+        "Recheck results against upstream physics",
+        "Which neural and timed physics results change after matching the upstream contract?",
+        "4. Evaluate forecasts before decisions",
+        224,
+    ),
+    StudyEntry(
+        "local-receptive-fields",
+        "Compare local receptive fields",
+        "Do overlapping learned Gaussian fields improve matched held-out forecasts?",
+        "3. Learn to predict outcomes",
+        194,
+    ),
+    StudyEntry(
+        "default-model",
+        "Inspect the exact current default",
+        "Which weights and retained scores belong to the active checkpoint?",
+        "3. Learn to predict outcomes",
+        196,
+    ),
+    StudyEntry(
+        "pipeline-latency-velocity",
+        "Retain the earlier velocity-model timing",
+        "How did the frozen four-input control process the same frames?",
+        "4. Evaluate forecasts before decisions",
+        229,
+    ),
     StudyEntry("historical", "Follow one real ball drop", "What does one complete measured path look like?", "1. Start with motion", 10),
     StudyEntry(
         "development",
@@ -48,38 +79,6 @@ _ENTRIES = (
         "Which motion and landing patterns recur across drops?",
         "1. Start with motion",
         30,
-    ),
-    StudyEntry(
-        "synthetic", "Follow a simulated drop", "What can we check when the generating physics is known?", "1. Start with motion", 40
-    ),
-    StudyEntry(
-        "synthetic-1000hz",
-        "Look between recorded frames",
-        "How does finer sampling expose motion hidden by a 60 Hz feed?",
-        "1. Start with motion",
-        50,
-    ),
-    StudyEntry(
-        "physics",
-        "Fit gravity and contact physics",
-        "How well do simple physical assumptions reproduce measured motion?",
-        "2. Understand the physics",
-        60,
-    ),
-    StudyEntry(
-        "launch-constrained",
-        "Check for drift before the first bounce",
-        "Is sideways launch drift observed or introduced by fitting?",
-        "2. Understand the physics",
-        70,
-    ),
-    StudyEntry("first-contact", "Study the first bounce", "What can a short collision window tell us?", "2. Understand the physics", 80),
-    StudyEntry(
-        "first-contact-restarted",
-        "Replay one collision",
-        "Does restarting just before contact improve a local fit?",
-        "2. Understand the physics",
-        90,
     ),
     StudyEntry(
         "corner-cases",
@@ -115,6 +114,20 @@ _ENTRIES = (
         "What can a few parameters do in classification and contact correction?",
         "3. Learn to predict outcomes",
         190,
+    ),
+    StudyEntry(
+        "stochastic-replay",
+        "Separate model error from future randomness",
+        "How do full-state fresh-future limits compare with causal observed-input models?",
+        "3. Learn to predict outcomes",
+        195,
+    ),
+    StudyEntry(
+        "pipeline-latency",
+        "Trace receive-to-decision latency with preloaded weights",
+        "Where do CPU, GPU, transfer and waiting time accumulate across the same processed frames?",
+        "4. Evaluate forecasts before decisions",
+        228,
     ),
     StudyEntry(
         "brier-replay",
@@ -210,6 +223,52 @@ _ENTRIES = (
 )
 _START = "<!-- study-catalog start -->"
 _END = "<!-- study-catalog end -->"
+
+
+def refresh_default_context(root: Path, *, include_manual: bool = False) -> int:
+    """
+    Keep every study guide's current-default reference distinct from its original frozen measurements.
+
+    Args:
+        root (Path): Existing study root containing immediate-child README files.
+        include_manual (bool): Explicitly admit a new managed notice in manual guides; False refreshes opted-in/generated guides only.
+
+    Returns:
+        int: Number of changed guides; plot bytes, scores and raw historical model identities remain untouched.
+
+    Raises:
+        ValueError: If a guide's managed context markers are malformed or its path is linked.
+    """
+    data = files("bouncemarket").joinpath("assets/default-model.json").read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    payload = json.loads(data)
+    start, end = "<!-- default-model-context start -->", "<!-- default-model-context end -->"
+    count = 0
+    for guide in sorted(root.glob("*/README.md")):
+        if guide.is_symlink() or guide.parent.is_symlink():
+            raise ValueError("Default context requires owned regular study guides")
+        content = guide.read_text(encoding="utf-8")
+        if start not in content and not include_manual and "<!-- Generated study index. -->" not in content:
+            continue
+        block = (
+            f"{start}\n\nCurrent default: position MLP, seed {payload['seed']}, "
+            f"SHA-256 `{digest}`.\n"
+            "See the [current checkpoint and plots](../default-model/README.md) and [operational model contract](../../docs/auto-bet.md).\n"
+            "Earlier figures retain their original frozen models, cohorts and measurement dates.\n\n"
+            f"{end}"
+        )
+        if start in content or end in content:
+            if content.count(start) != 1 or content.count(end) != 1 or content.index(start) >= content.index(end):
+                raise ValueError("Default context requires one ordered pair of ownership markers")
+            updated = content[: content.index(start)] + block + content[content.index(end) + len(end) :]
+        else:
+            title_end = content.index("\n")
+            updated = content[:title_end] + "\n\n" + block + content[title_end:]
+        if updated != content:
+            guide.write_text(updated, encoding="utf-8")
+            count += 1
+    logging.info("Refreshed current-default context in %d study guides without relabeling historical measurements", count)
+    return count
 
 
 def study_entry(directory: str) -> StudyEntry:

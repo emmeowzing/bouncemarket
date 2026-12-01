@@ -1,0 +1,601 @@
+{
+  "artifacts": {
+    "architecture-accuracy.png": "9df227bfbeb15647c13e3dba5b1492ddd89526ef4f522cf946882da438ca1f8c",
+    "architecture-test.png": "751991fbe09a3f121ba31ca3aad1a2f33011f37a9807d0303c9137aea797254c",
+    "receptive-fields-7.png": "816c3cac32c6729e7294eb1bcd1f610d1c80b0bde7e9144c776085ea36998de3",
+    "weights-current-cascade-7.png": "5a0d3715111c0dd64fd8c34858fcddd25152cf558fec7cff45c57d16775953a4",
+    "weights-local-receptive-fields-7.png": "40ba8b82d1f917f300905ba914c696b07ac8d513a8b119a7d67da1b17db967e8",
+    "architecture-layout.png": "1307b71e8a0fff5d2f902dcc9402b625e0dc6117f3d9bceb5a69c16a8d753ec1"
+  },
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "sampling_intervals": {
+    "validation": [
+      {
+        "method": "current-cascade",
+        "depth": 0.1,
+        "accuracy": {
+          "lower": 0.5051082397071605,
+          "upper": 0.5508040393354222,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24715234049698784,
+          "upper": 0.25026405906803656,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.2,
+        "accuracy": {
+          "lower": 0.5019056043465258,
+          "upper": 0.5476167003486068,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24684907382607843,
+          "upper": 0.25065189432150353,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.3,
+        "accuracy": {
+          "lower": 0.5061759914560864,
+          "upper": 0.5518662789999385,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.2456382435619083,
+          "upper": 0.2509252038826158,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.4,
+        "accuracy": {
+          "lower": 0.5339739612138444,
+          "upper": 0.5794480772025012,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24187236240715876,
+          "upper": 0.24950183680352006,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.5,
+        "accuracy": {
+          "lower": 0.5586235649597333,
+          "upper": 0.6037882470770269,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.23753674026921826,
+          "upper": 0.24868345990473584,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.6,
+        "accuracy": {
+          "lower": 0.6059386166341939,
+          "upper": 0.65019266958336,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.22038885261343555,
+          "upper": 0.23631808905023025,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.7,
+        "accuracy": {
+          "lower": 0.6550994956772135,
+          "upper": 0.6979460418686422,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.2030377706199228,
+          "upper": 0.22497564472917844,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.8,
+        "accuracy": {
+          "lower": 0.7734617883465975,
+          "upper": 0.8106851879115707,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.14828537667880867,
+          "upper": 0.1720394041882145,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.9,
+        "accuracy": {
+          "lower": 0.8649880184196799,
+          "upper": 0.8948767453509874,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.09376428442526771,
+          "upper": 0.11444794824414467,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.1,
+        "accuracy": {
+          "lower": 0.5024393123607978,
+          "upper": 0.5481479880695527,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24696527116115644,
+          "upper": 0.2533495506456954,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.2,
+        "accuracy": {
+          "lower": 0.4896374359963531,
+          "upper": 0.5353899658484519,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24913942410194878,
+          "upper": 0.253553184197705,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.3,
+        "accuracy": {
+          "lower": 0.49977103033521114,
+          "upper": 0.5454912913794218,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24690348245706117,
+          "upper": 0.2529915566881956,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.4,
+        "accuracy": {
+          "lower": 0.5318331540723485,
+          "upper": 0.5773289029403798,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24678103161973028,
+          "upper": 0.2574892110739141,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.5,
+        "accuracy": {
+          "lower": 0.5543326449867673,
+          "upper": 0.5995592082862059,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.23660386412797352,
+          "upper": 0.24752975752739076,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.6,
+        "accuracy": {
+          "lower": 0.6129466674582713,
+          "upper": 0.6570295269909487,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.22247681245717923,
+          "upper": 0.240015164727779,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.7,
+        "accuracy": {
+          "lower": 0.6648535674680518,
+          "upper": 0.7073617871484489,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.20302326139444446,
+          "upper": 0.2240393135390616,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.8,
+        "accuracy": {
+          "lower": 0.7608270995876719,
+          "upper": 0.7988254474859863,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.15041886234841606,
+          "upper": 0.1740554163815419,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.9,
+        "accuracy": {
+          "lower": 0.864427328937253,
+          "upper": 0.8943725057946343,
+          "samples": 1875,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.0939338595269705,
+          "upper": 0.1157299018537873,
+          "samples": 1875,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      }
+    ],
+    "test": [
+      {
+        "method": "current-cascade",
+        "depth": 0.1,
+        "accuracy": {
+          "lower": 0.49980214321920735,
+          "upper": 0.5393518888940698,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24754267705553762,
+          "upper": 0.25015037757737124,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.2,
+        "accuracy": {
+          "lower": 0.5058057383392157,
+          "upper": 0.5453342215407264,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24720740588823703,
+          "upper": 0.250461319626231,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.3,
+        "accuracy": {
+          "lower": 0.5210275280100126,
+          "upper": 0.5604767804808156,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24477712144805822,
+          "upper": 0.24938671626978487,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.4,
+        "accuracy": {
+          "lower": 0.5306506991583604,
+          "upper": 0.5700310909159786,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.2416428899196211,
+          "upper": 0.24825556856243824,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.5,
+        "accuracy": {
+          "lower": 0.568412502994802,
+          "upper": 0.6073810694677013,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.23494155273884007,
+          "upper": 0.24426072996515655,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.6,
+        "accuracy": {
+          "lower": 0.6175966716220164,
+          "upper": 0.6556823265584819,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.22076944698672218,
+          "upper": 0.23507242514410656,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.7,
+        "accuracy": {
+          "lower": 0.6560404124169228,
+          "upper": 0.6931492688760392,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.20865567807610563,
+          "upper": 0.22817322117336905,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.8,
+        "accuracy": {
+          "lower": 0.7780174419145031,
+          "upper": 0.8100899498073995,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.1471934736727542,
+          "upper": 0.1659466726944971,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "current-cascade",
+        "depth": 0.9,
+        "accuracy": {
+          "lower": 0.8682865287097385,
+          "upper": 0.8940120667833645,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.0967340562878702,
+          "upper": 0.1136659961231271,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.1,
+        "accuracy": {
+          "lower": 0.508608384420241,
+          "upper": 0.5481250083044866,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24832860268754836,
+          "upper": 0.25398764278884295,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.2,
+        "accuracy": {
+          "lower": 0.49340142321259844,
+          "upper": 0.5329676189947553,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24842269179273496,
+          "upper": 0.2526008446225299,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.3,
+        "accuracy": {
+          "lower": 0.508608384420241,
+          "upper": 0.5481250083044866,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24636716381350543,
+          "upper": 0.25169427220088886,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.4,
+        "accuracy": {
+          "lower": 0.541886998594241,
+          "upper": 0.5811685177305851,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.24435252603931387,
+          "upper": 0.25309468526728873,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.5,
+        "accuracy": {
+          "lower": 0.5672055684678936,
+          "upper": 0.6061908200965701,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.2355796010082516,
+          "upper": 0.24484895211752414,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.6,
+        "accuracy": {
+          "lower": 0.6115384632441041,
+          "upper": 0.6497546284961503,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.22144204174405863,
+          "upper": 0.2364234313020493,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.7,
+        "accuracy": {
+          "lower": 0.6605004548582132,
+          "upper": 0.6974788769344955,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.20883497460069006,
+          "upper": 0.22770102217389865,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.8,
+        "accuracy": {
+          "lower": 0.7698034251085393,
+          "upper": 0.8023229398406851,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.14870441497020812,
+          "upper": 0.16814090167536466,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      },
+      {
+        "method": "local-receptive-fields",
+        "depth": 0.9,
+        "accuracy": {
+          "lower": 0.8674506034976933,
+          "upper": 0.8932499344281348,
+          "samples": 2500,
+          "method": "exact-binomial-95"
+        },
+        "brier": {
+          "lower": 0.09636754268624784,
+          "upper": 0.11371510867107072,
+          "samples": 2500,
+          "method": "independent-drop-percentile-bootstrap-95"
+        }
+      }
+    ]
+  },
+  "report_sha256": "f4bd32ddab3bf6417434e76bd91f65e8a5cb72910757e9d6e65f085e8aa112f9",
+  "rendering_sha256": {
+    "studies/architectures.py": "3e6d237ea507e778aed2b4a86f770c1818b7b673188d4d2ebbd4268caa8a7602",
+    "visualization/architecture_weights.py": "3544c2e892b053a3749667aa8256e67e109a2ff3b76693b3fe690a4212ff9932",
+    "learning/receptive_fields.py": "8e5d6fd2920cddd2315beca0beddbd4a4ad56390407198524f42d197ebdb5adc",
+    "visualization/style.py": "677ff813aaab16298be19d9bb00d066b97375502bc7f06ac6ceff6e1fda2f4d2",
+    "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6"
+  }
+}

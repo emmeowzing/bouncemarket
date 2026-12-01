@@ -2,8 +2,9 @@
 
 `auto-bet` uses the packaged **position-only outcome classifier** unless `--model` selects another artifact.
 The default predicts the final left/right result directly from the ball's current normalized position.
-Contact reconstruction, a contact-correction NN, velocity estimation, and forward physics simulation are separate research methods;
-none participates in this default decision path. Live training is off unless `--live-learn` is supplied.
+With timing disabled, contact reconstruction, velocity estimation and forward physics simulation stay outside the default decision path.
+Explicit `--time-bets` adds conditional physical continuations for choosing when to buy; the outcome classifier and its inputs stay the same.
+Live training is off unless `--live-learn` is supplied.
 
 This guide describes the Python CLI's `auto-bet` command. The manual research workflow's `bet` mode uses the same packaged
 model through a separate collection/order implementation;
@@ -11,19 +12,19 @@ see [manual research CI](research-ci.md). Interactive `play` and explicit `buy` 
 
 ## Exactly which model is the default?
 
-| Component          | Packaged default                                                                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Artifact           | [`pkg/bouncemarket/assets/default-model.json`](../pkg/bouncemarket/assets/default-model.json), portable JSON version 3.                     |
-| Method             | Supervised binary outcome classification, using position features.                                                                          |
-| Inputs             | Two float32 values: `x / board.width`, `y / board.height` at the announced frame.                                                           |
-| Hidden layers      | Four tanh layers with 32, 16, 8 and 2 units.                                                                                                |
-| Output             | One linear logit, followed by sigmoid to produce `p = P(right)`; `P(left) = 1 - p`.                                                         |
-| Size               | 781 learned weights and biases, including the two-input layer and one-logit head.                                                           |
-| Training           | Seed 7, 200 epochs, Adam at learning rate 0.02, binary cross entropy with logits.                                                           |
-| Retained split     | 16 training rounds and five whole-round held-out rounds. Training rows use prefixes near 10%, 25%, 50%, 75%, and 90% of each training drop. |
-| Inference device   | CPU unless root `--device` or `BOUNCEMARKET_DEVICE` explicitly selects another backend.                                                     |
-| Adaptation         | Frozen for the run by default. Settlements update metrics, not weights.                                                                     |
-| Probability bounds | A point probability only; no contact-support interval or calibrated confidence bound is supplied.                                           |
+| Component          | Packaged default                                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Artifact           | [`pkg/bouncemarket/assets/default-model.json`](../pkg/bouncemarket/assets/default-model.json), portable JSON version 3. |
+| Method             | Supervised binary outcome classification, using position features.                                                      |
+| Inputs             | Two float32 values: `x / board.width`, `y / board.height` at the announced frame.                                       |
+| Hidden layers      | Four tanh layers with 32, 16, 8 and 2 units.                                                                            |
+| Output             | One linear logit, followed by sigmoid to produce `p = P(right)`; `P(left) = 1 - p`.                                     |
+| Size               | 781 learned weights and biases, including the two-input layer and one-logit head.                                       |
+| Training           | Seed 19, 200 epochs on Metal in float32, Adam at learning rate 0.02, binary cross entropy with logits.                  |
+| Retained split     | 5625 synthetic training drops, 1875 fixed validation drops and 2500 outer-test drops; whole-drop partitions.            |
+| Inference device   | CPU unless root `--device` or `BOUNCEMARKET_DEVICE` explicitly selects another backend.                                 |
+| Adaptation         | Frozen for the run by default. Settlements update metrics, not weights.                                                 |
+| Probability bounds | A point probability only; no contact-support interval or calibrated confidence bound is supplied.                       |
 
 The saved feature contract is `causal-prefix-polynomial-v2` with `kind: position` and `window: 3`.
 For this feature kind, extraction returns x/y immediately: the window does not add velocity, acceleration, or smoothing.
@@ -32,11 +33,20 @@ Thus an early frame can be buffered without a forecast even though the NN itself
 
 The [model loader](../pkg/bouncemarket/learning/artifacts.py) reads the saved version-three network specification.
 Legacy version-one/two artifacts retain their original 32-unit tanh architecture. The default artifact SHA-256 is
-`36c154e3be944340939a70f9be00287a501b975e6fec525209bb4b46f9e8bc60`.
-Its original reused five-round evaluation reports accuracy 0.68 and Brier 0.1947994977 across 25 prefixes.
-The separate [100-drop fresh comparison](../studies/cascade-confirmation/README.md) scored one last observed-open forecast per drop:
-88% accuracy and Brier 0.091133, versus 86% and 0.097221 for the previous default. Selection uses higher observed accuracy.
-The paired Brier-gain interval crosses zero, so statistical confirmation remains inconclusive. These cutoffs and cohorts stay distinct.
+`19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08`.
+It retains the exact seed-19 position weights from the [future-randomness input study](../studies/stochastic-replay/README.md),
+with original validation metadata added for later live-learning compatibility. The three position seeds were ranked solely by
+mean Brier across the five declared validation depths, with seed as the tie-breaker. Seed 19 scored 0.21141752 on that criterion.
+Its own already-examined synthetic outer test scored 88.24% accuracy and Brier 0.10448506 at 90% depth.
+The 88.21% study figure averages all three position seeds.
+
+The original archive admits 10000 synthetic paths after excluding 25 generation attempts under the existing bottom-contact rule.
+The outer test had been used in earlier architecture work, and no fresh live confirmation or betting-return trial followed this
+operator-requested promotion. The prior model and selection inputs are retained in the
+[promotion receipt](../studies/stochastic-replay/data/default-promotion.json).
+The [earlier 100-drop live comparison](../studies/cascade-confirmation/README.md) belongs to the previous checkpoint.
+Training uses five prefixes near 10%, 25%, 50%, 75% and 90% of each training drop's duration; reported test depths are floor crossings.
+See the [exact current weights and plots](../studies/default-model/README.md) and [executed GPU tensor operations](gpu-kernels.md).
 
 See [neural losses and selection criteria](model-objectives.md) for the cross-entropy training equation, Brier score,
 accuracy gate, symbol definitions and the separate physical and economic objectives.
@@ -98,39 +108,66 @@ flowchart TD
     Predict --> Valid{"p finite and between 0 and 1?"}
     Valid -->|No| Error
     Valid -->|Yes| Edges["Left: qL=1-p, edgeL=qL-costL<br/>Right: qR=p, edgeR=qR-costR"]
-    Edges --> Qualify{"At least one side passes all:<br/>edge >= min-edge<br/>min-bet-points <= cost <= max-share-price<br/>q >= min-win-probability<br/>cost <= observed live cash?"}
+    Edges --> Minimum{"Known spending remains below<br/>a positive min-points-per-round target?"}
+    Minimum -->|Yes| Forced{"Any side within price limits<br/>and observed available cash?"}
+    Forced -->|No| Wait
+    Forced -->|Yes| Likely["Choose most likely eligible side<br/>Then edge and right break ties"]
+    Minimum -->|No| Qualify{"At least one side passes all:<br/>edge >= min-edge<br/>min-share-price <= cost <= max-share-price<br/>q >= min-win-probability<br/>cost <= observed live cash?"}
     Qualify -->|No| Wait
-    Qualify -->|Yes| Cooldown{"Cooldown elapsed since<br/>last purchase finished?"}
+    Qualify -->|Yes| Choose["Choose eligible side<br/>Highest edge normally; highest confidence with time-bets"]
+    Choose --> Timing{"Timing disabled<br/>or conditional timing says buy now?"}
+    Likely --> Timing
+    Timing -->|No| Wait
+    Timing -->|Yes| Cooldown{"Cooldown elapsed since<br/>last purchase finished?"}
     Cooldown -->|No| Wait
-    Cooldown -->|Yes| Choose["Choose highest-edge qualifying side<br/>An exact edge tie chooses right"]
-    Choose --> Reserve["Reserve one attempt and one full point<br/>Record model hash and decision-time quote"]
+    Cooldown -->|Yes| Reserve["Reserve one attempt and one full point<br/>Record model hash and decision-time quote"]
     Reserve --> Mode{"Dry-run?"}
     Mode -->|Yes| Paper["Commit one hypothetical share<br/>at observed quote; no order request"]
     Mode -->|No| Send["Submit exactly one buy request<br/>See outcome lifecycle below"]
 ```
 
 For a default one-point winning payout, `edge = modeled win probability - quoted one-share cost` is modeled net value per share.
-The chosen side can differ from the most likely outcome: a cheaper side can have the larger qualifying edge.
+Without `--time-bets`, the chosen side can differ from the most likely outcome: a cheaper side can have the larger qualifying edge.
+Timing instead prefers the highest-confidence qualifying side, with edge then right breaking ties.
 Displayed marginal market prices are recorded for context; the filters use executable one-share **costs**.
 Cash is an observed snapshot, and the quote can change before the server processes the request.
-`--min-bet-points` and `--max-share-price` filter the observed one-share quote. They do not constrain the server's final charge.
+`--min-share-price` and `--max-share-price` filter the observed one-share quote. They do not constrain the server's final charge.
 
-| Control                                     | CLI default      | Effect                                                                                                               |
-| ------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `--max-shares`, `--max-points`              | Both required    | Before an attempt, `attempts < max_shares` and `attempts + 1 <= max_points` must hold.                               |
-| `--shares-per-round`                        | `1`              | One attempted share per drop, including a failed or unknown request.                                                 |
-| `--bet-interval`                            | `0` seconds      | No additional cooldown. When positive, timing is checked after inference and starts again after purchase completion. |
-| `--min-edge`                                | `0.05`           | Each side needs at least 0.05 modeled points of quoted edge.                                                         |
-| `--max-share-price`                         | `1` point        | Chosen side's observed cost must be at or below the ceiling.                                                         |
-| `--min-bet-points`                          | `0` points       | Chosen side's observed one-share cost must meet this floor; it cannot exceed the configured ceiling.                 |
-| `--min-win-probability`                     | `0`              | No additional probability floor beyond the positive edge requirement.                                                |
-| `--dry-run`                                 | Off              | Live orders are enabled by invoking this explicitly bounded command.                                                 |
-| `--rounds`, `--seconds`                     | `3`, no deadline | Stop after the complete-round target; an explicit `--seconds` adds an overall time limit.                            |
-| `--live-learn`, `--fresh-player`, `--plots` | Off              | Training, fresh named accounts, and background PNG exports require explicit flags.                                   |
+| Control                                     | CLI default      | Effect                                                                                                                                 |
+| ------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `--max-shares`, `--max-points`              | Both required    | Before an attempt, `attempts < max_shares` and `attempts + 1 <= max_points` must hold.                                                 |
+| `--shares-per-round`                        | `1`              | One attempted share per drop, including a failed or unknown request.                                                                   |
+| `--min-points-per-round`                    | `0` points       | Optional spending target; bypasses probability/edge filters until met, while all price, cash, timing and attempt limits remain active. |
+| `--bet-interval`                            | `0` seconds      | No additional cooldown. When positive, timing is checked after inference and starts again after purchase completion.                   |
+| `--min-edge`                                | `0.05`           | Each side needs at least 0.05 modeled points of quoted edge.                                                                           |
+| `--max-share-price`                         | `1` point        | Chosen side's observed cost must be at or below the ceiling.                                                                           |
+| `--min-share-price`                         | `0` points       | Chosen side's observed one-share cost must meet this floor; it cannot exceed the configured ceiling.                                   |
+| `--min-win-probability`                     | `0`              | No additional probability floor beyond the positive edge requirement.                                                                  |
+| `--dry-run`                                 | Off              | Live orders are enabled by invoking this explicitly bounded command.                                                                   |
+| `--time-bets`, `--tune-policy`              | Off              | Time purchases within each drop using conditional continuations; probability and edge filters stay fixed.                              |
+| `--rounds`, `--seconds`                     | `3`, no deadline | Stop after the complete-round target; an explicit `--seconds` adds an overall time limit.                                              |
+| `--live-learn`, `--fresh-player`, `--plots` | Off              | Training, fresh named accounts, and background PNG exports require explicit flags.                                                     |
 
 For a synthetic quote example, with `p = 0.80`, left cost `0.10`, and right cost `0.60`, the edges are `0.10` left and `0.20` right.
 Both pass the default filters if cash and attempt limits permit, so the buyer selects right. If the right quote becomes `0.78`,
 its edge falls to `0.02`, so only left qualifies and the buyer selects left despite right remaining the more likely outcome.
+
+### Minimum spending per round
+
+Add `--min-points-per-round 1 --shares-per-round 20` to target at least one game point of spending in each drop.
+While the target is unmet, fresh open-market frames select the most likely side within the current price limits and observed cash.
+The normal minimum-probability and minimum-edge tests resume once the target is met. The target is fixed for the invocation;
+`--time-bets` cannot change it. With timing enabled, the target follows the same selected opportunity or close-guard decision;
+it can bypass probability/edge filters at that point while preserving price, cash, cooldown and attempt limits.
+
+Live progress counts only this invocation's reconciled execution charges. Decision-time quotes and rejected requests do not count
+as actual spending. If an accepted charge cannot be attributed, forced spending pauses and normal qualification remains available.
+Dry-run uses hypothetical quoted spending and never places orders.
+
+Each request still buys exactly one share, so the last fill can overshoot the target. Closed markets, unavailable forecasts,
+price limits, funds, cooldowns and share/point caps can prevent completion. The target cannot exceed `--shares-per-round`, since
+one share costs at most one point. Every settled drop records `minimum_spending_result` and logs the target, spending, completion
+status and attempt count, including drops with no purchases. Unknown execution spending remains explicitly unavailable.
 
 ## Order acceptance and final outcomes
 
@@ -210,7 +247,11 @@ the selected existing account and skips creation and naming. Training and plotti
 the frame callback, while candidate adoption occurs inside that callback at a round boundary. Validation gates compare against the
 current incumbent; repeated use of the fixed cohort is selection evidence, not fresh future-performance evidence.
 Adopting a candidate changes the running session's model binding; it does not overwrite the packaged default artifact for future runs.
-The original training examples stay pinned inside `--training-window` (default 512); recent live examples roll through its remaining slots.
+The original examples stay pinned inside `--training-window`; recent live examples roll through its remaining slots.
+The default reserves 512 recent slots beyond the original anchors, with at least 512 total slots and a 10000-round cap.
+For this model the effective default is 6137 fitting drops, including all 5625 original anchors.
+The checkout resolves its source from `datasets/upstream-10000`; installed packages supply that archive through `--learning-data`.
+The fixed 1875-drop validation cohort remains excluded from every fit. Explicit window sizes must fit the original cohort.
 Each worker continues from copied adopted weights. `OUTPUT/learning/incumbent.json` tracks the last adopted checkpoint for explicit
 `--model` reuse in a new session; retain its sibling inputs and cumulative exclusion journal together.
 See [live learning](research.md#live-learning-during-betting) for source admission, worker cancellation, budgets, and account setup.
@@ -219,24 +260,29 @@ Contact models reach the default only after [separate selection, calibration and
 The refinement command keeps the current default in place and reports every qualification gate. It does not promote a model merely
 because it has more layers, a lower contact reconstruction error, or one favorable reused-data score.
 
-## Runtime purchase-control tuning
+## Within-round purchase timing
 
-The explicit --tune-policy option initializes a secondary NN from the command's five purchase filters. It changes filters
-between drops using stressed shadow-bankroll growth with drawdown/downside penalties. The outcome NN, hard authorization
-limits and order lifecycle keep their existing roles. See [the investor cost function and runtime guide](runtime-tuner.md)
-and the [separate cold-start study](../studies/runtime-tuner/README.md). Tuning is off by default.
+Explicit `--time-bets` compares the current eligible share with causal confidence-threshold rules on bounded stochastic continuations.
+It waits only when the resolved conditional waiting value exceeds current confidence by the configured margin, and buys at an
+observed threshold crossing, a currently better opportunity, or the modeled close guard. Purchase filters stay fixed across drops.
+The existing `--tune-policy` spelling is an alias for this behavior. Live outcome learning keeps its independent validation and
+round-boundary adoption gates.
+
+See [timing configuration and evidence limits](bet-timing.md). The previous filter learner and its
+[offline study](runtime-tuner.md) remain historical research; `auto-bet` no longer starts that worker.
 
 ## Implementation map
 
-| Stage                                                      | Owning source                                                                                                                                                        |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CLI defaults and callback order                            | [Automation command](../pkg/bouncemarket/cli/commands/automation.py)                                                                                                 |
-| Public stream and numerical account projection             | [Game client](../pkg/bouncemarket/game/client.py)                                                                                                                    |
-| Three-frame admission and settlement callbacks             | [Capture](../pkg/bouncemarket/game/capture.py)                                                                                                                       |
-| Independent drop ownership                                 | [Round tracking](../pkg/bouncemarket/game/tracking.py)                                                                                                               |
-| Default model selection                                    | [Forecast adapters](../pkg/bouncemarket/studies/live/predictors.py) and [artifact loader](../pkg/bouncemarket/learning/artifacts.py)                                 |
-| Position inputs and sigmoid inference                      | [Features](../pkg/bouncemarket/learning/features.py), [network](../pkg/bouncemarket/learning/network.py), and [inference](../pkg/bouncemarket/learning/inference.py) |
-| Quote commitment                                           | [Market recorder](../pkg/bouncemarket/studies/live/market.py)                                                                                                        |
-| Purchase filters, reservations, transport, and settlements | [Automatic buyer](../pkg/bouncemarket/game/automation.py)                                                                                                            |
-| Independent-drop accuracy                                  | [Session metrics](../pkg/bouncemarket/studies/live/session.py)                                                                                                       |
-| Optional validation and adoption                           | [Online learner](../pkg/bouncemarket/learning/online.py)                                                                                                             |
+| Stage                                                      | Owning source                                                                                                                                                                                    |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CLI defaults and callback order                            | [Automation command](../pkg/bouncemarket/cli/commands/automation.py)                                                                                                                             |
+| Public stream and numerical account projection             | [Game client](../pkg/bouncemarket/game/client.py)                                                                                                                                                |
+| Three-frame admission and settlement callbacks             | [Capture](../pkg/bouncemarket/game/capture.py)                                                                                                                                                   |
+| Independent drop ownership                                 | [Round tracking](../pkg/bouncemarket/game/tracking.py)                                                                                                                                           |
+| Default model selection                                    | [Forecast adapters](../pkg/bouncemarket/studies/live/predictors.py) and [artifact loader](../pkg/bouncemarket/learning/artifacts.py)                                                             |
+| Position inputs and sigmoid inference                      | [Features](../pkg/bouncemarket/learning/features.py), [network](../pkg/bouncemarket/learning/network.py), and [inference](../pkg/bouncemarket/learning/inference.py)                             |
+| Quote commitment                                           | [Market recorder](../pkg/bouncemarket/studies/live/market.py)                                                                                                                                    |
+| Purchase filters, reservations, transport, and settlements | [Automatic buyer](../pkg/bouncemarket/game/automation.py)                                                                                                                                        |
+| Optional within-round stopping and projected confidence    | [Timing controller](../pkg/bouncemarket/game/timing.py), [physical continuations](../pkg/bouncemarket/physics/opportunities.py), and [batched NN](../pkg/bouncemarket/learning/opportunities.py) |
+| Independent-drop accuracy                                  | [Session metrics](../pkg/bouncemarket/studies/live/session.py)                                                                                                                                   |
+| Optional validation and adoption                           | [Online learner](../pkg/bouncemarket/learning/online.py)                                                                                                                                         |

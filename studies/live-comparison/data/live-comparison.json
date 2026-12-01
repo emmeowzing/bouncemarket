@@ -59,7 +59,7 @@
     {
       "method": "physics",
       "source_sha256": "8bc7b97cd01e22cbf5aba52253f7f695386c9e61bcaf6f40718479a0c48c2deb",
-      "description": "Zero/one side conditional on candidate physics; hidden spin, forces, material and solver uncertainty are uncalibrated",
+      "description": "Zero/one side conditional on candidate physics; hidden forces, material and solver uncertainty are uncalibrated",
       "issued_predictions": 151,
       "abstentions": 0,
       "unseen_rounds": 10,

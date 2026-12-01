@@ -119,7 +119,7 @@ def test_full_fit_keeps_every_round_and_exact_architecture(tmp_path: Path, matri
     assert identities == tuple(item.round_id for item in rounds)
     assert model.network == network
     assert report["test_rounds"] == [] and report["evaluation"] is None
-    assert report["layer_widths"] == [4, *network.hidden_layers, 1]
+    assert report["layer_widths"] == [2, *network.hidden_layers, 1]
     assert len(model.training_fingerprints) == 4
     original = path.read_bytes()
     with pytest.raises(FileExistsError):
@@ -218,7 +218,7 @@ def test_train_cli_accepts_unequal_widths_without_mutating_defaults(
     )
     assert json.loads(capsys.readouterr().out)["training_overlap"] is False
     model, _ = load_model(model_path)
-    assert model.layer_widths == (4, 16, 8, 3, 1)
+    assert model.layer_widths == (2, 16, 8, 3, 1)
     assert model.network == NetworkSpec((16, 8, 3), "gelu", "sgd", 0.01)
     assert NETWORK_SETTINGS == defaults
 

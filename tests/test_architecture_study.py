@@ -14,6 +14,7 @@ from bouncemarket.learning.features import FeatureSpec
 from bouncemarket.learning.network import NetworkSpec
 from bouncemarket.learning.training import fit_model
 from bouncemarket.studies.architectures import architectures, parameter_count, read_report, render_report, run_study
+from bouncemarket.trajectories.records import Trajectory
 
 from tests.support import analytic_round
 
@@ -101,3 +102,66 @@ def test_architecture_report_retains_one_fixed_cohort_and_renders_saved_forecast
     path.write_text(json.dumps(payload))
     with pytest.raises(ValueError, match="Invalid architecture"):
         read_report(path)
+
+
+def test_board_resolution_freezes_all_models_before_disjoint_outer_test(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Verify exact requested capacity and retain separate validation/test evidence from immutable models.
+
+    Args:
+        tmp_path (Path): Exclusive controlled experiment output.
+        monkeypatch (pytest.MonkeyPatch): Observes the first outer-test evaluation boundary.
+
+    Returns:
+        None: Both model files and their full freeze receipt predate every outer-test forecast.
+    """
+    from bouncemarket.learning.network import PathClassifier
+    from bouncemarket.studies.architectures import scores
+    from bouncemarket.studies.models import metrics
+    from bouncemarket.studies.models.records import DepthPrediction
+
+    requested = architectures("board-resolution")[1]
+    assert requested.hidden_layers == (267, 32) and requested.input_basis == "local-rbf"
+    assert parameter_count(requested.hidden_layers) == 9410
+    output = tmp_path / "resolution"
+    rounds = tuple(analytic_round(f"resolution-{index:03d}", x=20 + index * 1.5) for index in range(80))
+    original = metrics.depth_predictions
+
+    def predict(model: PathClassifier, trajectories: tuple[Trajectory, ...]) -> tuple[DepthPrediction, ...]:
+        """
+        Require every predeclared model to be frozen before evaluating reserved test motion.
+
+        Args:
+            model (PathClassifier): Fixed model under evaluation.
+            trajectories (tuple[Trajectory, ...]): One explicit held-out partition.
+
+        Returns:
+            tuple[DepthPrediction, ...]: Original numerical first-crossing forecasts.
+        """
+        if trajectories == rounds[72:]:
+            frozen = json.loads((output / "data/frozen-models.json").read_bytes())
+            assert len(frozen) == 2 and all((output / item["model"]).is_file() for item in frozen)
+        return original(model, trajectories)
+
+    monkeypatch.setattr(metrics, "depth_predictions", predict)
+    report = run_study(
+        rounds[:64],
+        rounds[64:72],
+        output,
+        family="board-resolution",
+        seeds=(7,),
+        epochs=1,
+        source_revision="a" * 40,
+        recorded_at="2026-11-30T00:00:00Z",
+        clock=lambda: 1.0,
+        testing=rounds[72:],
+        device="cpu",
+    )
+    assert read_report(output / "data/architecture-report.json") == report
+    assert report.test_ids == tuple(item.round_id for item in rounds[72:])
+    assert all(run.training_device == "cpu" and run.training_dtype == "torch.float32" for run in report.runs)
+    assert len(scores(report, partition="test")) == 18
+    assert not tuple(output.glob("data/round-*.json"))
+    assert len(render_report(report, output)) == 6
+    with pytest.raises(ValueError, match="matched finite"):
+        evolve(report, test_ids=report.validation_ids)

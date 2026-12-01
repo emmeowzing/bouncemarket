@@ -1,0 +1,14 @@
+{
+  "source_sha256": {
+    "mac-metal.json": "9e626c1b705e8b56c79263e7680cd299914d29d1b0f50fca46faca99d5bf4b04"
+  },
+  "runtime_sha256": {
+    "visualization/summaries.py": "617ba0cc2ccbbb9eef8e2b97828b35a3b7bc2bc76921b09c15aa8cd675503279",
+    "visualization/style.py": "677ff813aaab16298be19d9bb00d066b97375502bc7f06ac6ceff6e1fda2f4d2"
+  },
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "artifacts": {
+    "../neural-runtime-summary.png": "6a308ae56e44164b26f734c8b4fcb9ccafb336eb9574ffc405ba96a2dc6995c5"
+  },
+  "recomputed": false
+}

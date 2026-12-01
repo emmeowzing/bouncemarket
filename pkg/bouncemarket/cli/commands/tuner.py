@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 
-from bouncemarket.cli.commands.automation import configure_policy_filters
+from bouncemarket.cli.commands.automation import configure_minimum_spending, configure_policy_filters
 
 __all__ = ["configure"]
 
@@ -58,6 +58,7 @@ def _run(arguments: argparse.Namespace) -> int:
         arguments.max_points,
         arguments.minimum_confirmation,
         arguments.bootstrap_samples,
+        arguments.min_points_per_round,
     )
     data = (
         prepare_tuner_input(arguments.source_study, tuple(arguments.market_events), max_bytes=arguments.dataset_byte_budget)
@@ -206,6 +207,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     run.add_argument("--tuner-config", type=Path)
     run.add_argument("--seeds", type=int, nargs="+", default=(7, 17, 29))
     run.add_argument("--shares-per-round", type=int, default=1)
+    configure_minimum_spending(run)
     run.add_argument("--max-shares", type=int, default=512)
     run.add_argument("--max-points", type=float, default=512.0)
     run.add_argument("--minimum-confirmation", type=int, default=20)

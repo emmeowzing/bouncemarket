@@ -104,41 +104,23 @@ the importer retrieves the explicitly selected cards. See the [endpoint inventor
 
 ## Physical model and identification
 
-The CPU tracer uses [Pymunk rigid-body contacts](https://www.pymunk.org/en/latest/pymunk.html): a finite-radius rotating ball,
-circular pins, leaning walls, and the bucket divider. Bounded integration substeps remain distinct from the unknown server solver.
+The tracer implements the [upstream gravity, shared bounce and seeded pin-direction nudge](https://github.com/Minh-Anh/bouncemarket/blob/358d740e0eda35a06c280d2407e7735265223e81/bouncemarket/game/physics.py).
+The only physical coefficients are `gravity` (default 400 pixels/second squared), `restitution` (0.85 for every collider),
+and `nudge` (0.003 radians). Integration stays at 240 Hz, independent of the retained 60, 120 or 240 Hz sample cadence.
+A nudge changes the travel direction at an incoming pin bounce while preserving speed. Its hidden original draw is not inferred from one rounded path.
 
-| Term                       | Model and units                                              | Identification boundary                                                         |
-| -------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Gravity                    | Downward pixels/second squared                               | Fitted from collision-free polynomial windows.                                  |
-| Horizontal forcing         | Constant pixels/second squared                               | Fitted; confounded with some wind effects.                                      |
-| Linear atmospheric drag    | Inverse seconds, acting on wind-relative velocity            | Fitted jointly with gravity and quadratic drag.                                 |
-| Quadratic atmospheric drag | Inverse pixels, multiplying relative speed and velocity      | Separate identification requires enough velocity variation.                     |
-| Wind                       | Horizontal/vertical pixels per second                        | Explicit model input; not independently resolved by the current fit.            |
-| Pin elasticity             | Normal restitution                                           | Estimated from geometry-supported pre/post-contact speeds.                      |
-| Wall/divider elasticity    | Separate normal restitution                                  | Estimated when suitable contacts exist.                                         |
-| Contact friction           | Coulomb coefficient with angular momentum exchange           | Explicit input; position-only data does not uniquely resolve friction and spin. |
-| Spin / Magnus lift         | Angular velocity and spin-relative-velocity lift             | Supported by tracing; unobserved spin remains an uncertainty.                   |
-| Process noise              | Optional synthetic per-frame acceleration standard deviation | An explicit experiment input, never silently declared present on the server.    |
-
-Coefficients describe acceleration or force per unit mass. Mass, air density, and drag coefficient cannot be recovered separately
-from position data alone. Inferred contact candidates have one-frame timing uncertainty. Pin coordinates and radii come from the board.
-The fit excludes windows whose travel could conceal a sub-frame collision; design rank, conditioning, residuals,
-contact counts, and unidentified terms remain in its report.
+`fit` estimates constant downward gravity and one shared normal-speed ratio from complete training drops, with a whole-drop evaluation split.
+The fit excludes windows that could conceal a collision and retains contact counts, rounding limits and residual error.
+Nudge stays at the reviewed upstream default. Motion plots use fixed upstream defaults unless an explicit fitted report is supplied.
 
 ```bash
 poetry run bouncemarket fit --input captures/history/round-imported.json --output build/one-round-fit.json
 poetry run bouncemarket fit --dataset captures/session --output build/physics-fit.json
 ```
 
-A single-round fit is retrospective. Dataset fitting splits complete rounds before evaluation.
-Neither establishes exact server physics merely by returning coefficients.
-
-`launch-study --dataset PATH --output build/launch-evidence.json` measures horizontal span and acceleration before the earliest possible
-pin contact. If every training round has at least twelve frame-zero constant-x positions, calibration constrains lateral acceleration
-to zero and records the unresolved sub-quantization forcing. Otherwise it keeps the lateral fit channel.
-`contact-study --input ROUND --parameters FIT --output studies/first-contact` compares original and zero-lateral-force paths,
-then restarts from measured precontact state for a restitution/friction grid and a separate following-window check.
-Position-only captures do not uniquely distinguish rolling, spin and contact friction.
+A single-round fit is retrospective. `launch-study` reports observed precontact position drift without adding a lateral force.
+`contact-study --input ROUND --parameters FIT --output build/bounce-comparison` compares five shared-bounce values
+from one measured precontact state, with a separate following-window error. This is local sensitivity, not independent prediction evidence.
 
 ## Forecast initial and live motion
 
@@ -156,9 +138,8 @@ poetry run bouncemarket watch \
 The first forecast needs three measured prefix frames. Later live updates use the same prefix contract.
 Only frames at or before the announced server frame enter features. Buffered future positions are excluded.
 Optional ensembles perturb initial position and derived velocity under the declared quantization assumption.
-An explicit `--process-noise` tests a hypothetical acceleration-noise alternative.
 Reports retain seeds, member counts, path quantiles, and landing probability bounds when some members do not land.
-These are conditional projections; force, material, hidden-spin, and solver uncertainty remain explicit.
+These are conditional projections over the rounded prefix and unknown future pin-direction draws.
 
 ## Train and test stored or new rounds
 
@@ -326,21 +307,21 @@ All methods share the received cutoffs and later drops. Training IDs and known m
 Per-method scores retain actual issued observations; the combined Brier curves use only the common eligible cohort and time interval.
 The command places no orders. Picks and probabilities are prediction evidence, not purchases or measured game-point profit.
 
-| Location under the output directory                | Contents                                                                                                                |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `board.json`, `history/`, `development/`           | Fresh geometry, re-fetched historical segments, and live development records.                                           |
-| `development-inputs.json`, `physics-fit.json`      | Required historical membership, exact development IDs, coefficients, fit diagnostics, and validation residuals.         |
-| `models/`                                          | Five CPU JSON models, identical partition evidence, and the internal feature-comparison plot.                           |
-| `forecast-methods.json`                            | Method bindings, training budget, and timestamp saved before live testing.                                              |
-| `live/rounds/`, `live/online-predictions.jsonl`    | One shared later collection and forecasts flushed before settlement, including abstentions and interval diagnostics.    |
-| `live/<method>/`, `live/brier/`                    | Per-method online confidence/depth plots and scores; matched common-cohort Brier components.                            |
-| `live/brier-complete-methods/`                     | Separate full-coverage time comparison when another method abstained; the all-method interval remains available.        |
-| `motion/<round>/`                                  | Trajectory, velocity, acceleration, receipt timing, residual plots, and full ephemerides for every complete real round. |
-| `neural/<method>/`, `evaluation/`, `brier-replay/` | Fixed-model retrospective traces, source/partition groups, later-sample scores, and matched replay Brier curves.        |
-| `distributions/`, `sample-sizes/`                  | Bounce, landing and speed histograms with means, including common available sample sizes 5/10/20.                       |
-| `historical-ensemble.json`                         | Sixteen-member quantization-uncertainty forecast from the selected historical prefix.                                   |
-| `synthetic-*`                                      | Separate reflecting-wall control, clean/noisy pin simulations, derivative comparison, and synthetic distributions.      |
-| `refresh.json`                                     | Actual counts, partition/input/source bindings, completion status, and artifact digests.                                |
+| Location under the output directory                | Contents                                                                                                                 |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `board.json`, `history/`, `development/`           | Fresh geometry, re-fetched historical segments, and live development records.                                            |
+| `development-inputs.json`, `physics-fit.json`      | Required historical membership, exact development IDs, coefficients, fit diagnostics, and validation residuals.          |
+| `models/`                                          | Five CPU JSON models, identical partition evidence, and the internal feature-comparison plot.                            |
+| `forecast-methods.json`                            | Method bindings, training budget, and timestamp saved before live testing.                                               |
+| `live/rounds/`, `live/online-predictions.jsonl`    | One shared later collection and forecasts flushed before settlement, including abstentions and interval diagnostics.     |
+| `live/<method>/`, `live/brier/`                    | Per-method online confidence/depth plots and scores; matched common-cohort Brier components.                             |
+| `live/brier-complete-methods/`                     | Separate full-coverage time comparison when another method abstained; the all-method interval remains available.         |
+| `motion/<round>/`                                  | Trajectory, velocity, acceleration, receipt timing, residual plots, and full ephemerides for every complete real round.  |
+| `neural/<method>/`, `evaluation/`, `brier-replay/` | Fixed-model retrospective traces, source/partition groups, later-sample scores, and matched replay Brier curves.         |
+| `distributions/`, `sample-sizes/`                  | Bounce, landing and speed histograms with means, including common available sample sizes 5/10/20.                        |
+| `historical-ensemble.json`                         | Sixteen-member quantization-uncertainty forecast from the selected historical prefix.                                    |
+| `synthetic-*`                                      | Canonical-board offline control, observation-sensitivity simulations, derivative comparison and synthetic distributions. |
+| `refresh.json`                                     | Actual counts, partition/input/source bindings, completion status, and artifact digests.                                 |
 
 An explicitly supplied `--development-dataset PATH` reuses an already acquired live collection instead of collecting it again.
 It must contain exactly `--development-rounds` complete live rounds with the fresh geometry; its original files remain in that selected location.
@@ -388,16 +369,16 @@ Speed is the nonnegative norm of vx/vy in pixels/second, including launch, so th
 Acceleration extrema are retained as well. Bounces are geometry-supported inferred pin/wall/divider contacts with
 one-frame timing uncertainty. They do not claim exact server impulse counts; bottom settlement is separate.
 
-Exercise the pipeline offline with known synthetic force/noise truth:
+Exercise the pipeline offline with the upstream law and explicit observation perturbations:
 
 ```bash
 poetry run bouncemarket simulate --rounds 8 --output build/synthetic
-poetry run bouncemarket simulate --rounds 8 --process-noise 500 --output build/synthetic-noisy
+poetry run bouncemarket simulate --rounds 8 --measurement-noise 0.5 --output build/synthetic-noisy
 poetry run bouncemarket train --dataset build/synthetic --output build/synthetic-model.json
 ```
 
 Each synthetic round has an independent seed. Growing a batch preserves earlier examples.
-`simulation.json` retains force parameters, measurement/process noise, quantization, and content digests.
+`simulation.json` retains the upstream source revision, three physical coefficients, observation perturbations and content digests.
 Synthetic scores do not measure live-game accuracy.
 
 ## Optional studies and play-by-play
@@ -410,28 +391,23 @@ poetry run bouncemarket replay --input captures/history/round-imported.json --mo
 
 Each complete round can produce:
 
-| Artifact             | Evidence                                                                                                       |
-| -------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `trajectory.png`     | Measured path, pin geometry, and candidate physical prediction.                                                |
-| `velocity.png`       | Full-round horizontal velocity, vertical velocity, speed, contact markers and a separate candidate-spin panel. |
-| `acceleration.png`   | Derived acceleration versus fitted continuous forces.                                                          |
-| `timing.png`         | Relative arrival jitter and future buffering; unavailable historical timing stays missing.                     |
-| `residuals.png`      | One-step flight discrepancies versus the assumed rounding scale.                                               |
-| `ephemerides.csv`    | Every frame's time, position, velocity, and acceleration.                                                      |
-| `candidate-spin.csv` | Candidate angular velocity in radians per second, aligned to time since the original launch.                   |
-| `study.json`         | Source/renderer/palette digests, parameters, contact identities, timing, residuals, and limits.                |
+| Artifact           | Evidence                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| `trajectory.png`   | Measured path, pin geometry, and candidate physical prediction.                                 |
+| `velocity.png`     | Full-round observed horizontal velocity, vertical velocity, speed and contact markers.          |
+| `acceleration.png` | Derived acceleration versus the upstream gravity law.                                           |
+| `timing.png`       | Relative arrival jitter and future buffering; unavailable historical timing stays missing.      |
+| `residuals.png`    | One-step flight discrepancies versus the assumed rounding scale.                                |
+| `ephemerides.csv`  | Every frame's time, position, velocity, and acceleration.                                       |
+| `study.json`       | Source/renderer/palette digests, parameters, contact identities, timing, residuals, and limits. |
 
 Velocity and acceleration are numerical estimates. Central differences near contacts average a discontinuity;
 they are not instantaneous impulse measurements. Each figure has a question subtitle below its title.
-Spin is the Pymunk candidate's [angular velocity](https://www.pymunk.org/en/latest/pymunk.html#pymunk.Body.angular_velocity),
-in radians per second. The panel retains its signed value; positive rotation appears clockwise on the downward-y board.
-Position-only captures contain no orientation or angular-velocity measurements. The model restarts at frame two with an assumed zero spin;
-that assumption and the CSV reference are retained in `study.json`. A flat zero trace is a model result, not observed absence of rotation.
-The published-step solver has no spin state. Contact-material grids separately display peak absolute simulated spin beside fit error.
+The model retains translational state only. Contact comparisons vary the single shared bounce coefficient.
 The cached Tiger Lily Plants palette lives under `pkg/bouncemarket/assets/`, with its public source digest and documented contrast adjustments.
 Agg rendering uses CPU. Set standard `MPLCONFIGDIR` to choose a cache; otherwise `.cache/matplotlib/` is used in the working directory.
 
-Refresh only existing per-round motion and contact-spin views from their retained calibrations and material measurements:
+Refresh existing per-round motion views from their bound observations and selected upstream coefficients:
 
 ```bash
 poetry run bouncemarket render-studies --input studies --motion-only \
@@ -439,20 +415,23 @@ poetry run bouncemarket render-studies --input studies --motion-only \
   --dataset studies/historical/data/2026-11-28 \
   --dataset studies/live-comparison/data/2026-11-28 \
   --dataset studies/corner-cases/data/2026-11-28 \
-  --dataset studies/synthetic/data/candidate-1000 \
-  --dataset studies/synthetic-1000hz/data/legacy-input \
   --output studies
 ```
 
-This mode checks original round and artifact bindings, replays fixed candidate traces and preserves the original material-grid numbers.
-It refreshes velocity/spin figures, retained contact grids, candidate-spin CSVs and their reports, while reusing other motion figures.
+This mode checks original round and artifact bindings and replays fixed upstream-law continuations.
+It refreshes velocity figures; reports migrated from the earlier extra-force model refresh all five motion figures.
 No calibration fitting, NN forecasting, collection or
 orders run. Changed or unowned source artifacts fail before replacement. Existing score reports and measured ephemerides remain intact.
 
 Delay analysis separates receipt cadence, relative jitter, and buffered lookahead. Absolute one-way latency
 requires a synchronized server clock or independently measured time origin.
 Noise diagnostics flag discrepancies above an assumed coordinate-rounding scale. Position traces alone cannot
-uniquely distinguish injected noise, incomplete forces, uncertain contacts, hidden spin, solver differences, and measurement noise.
+uniquely determine the original hidden pin draws from rounded measurements.
+
+To retire unsupported legacy physics, run `poetry run bouncemarket organize-studies --input studies --retire-legacy-physics`
+before the motion refresh. It verifies receipt-owned diagnostics, saves exact original files under ignored `.cache/studies/`,
+retires the earlier extra-force/material study families and explicitly migrates retained motion reports to unfitted upstream defaults.
+It preserves recorded real drops and neural model results. Historical forecast scores remain historical; rendering does not replace them with new predictions.
 
 ## Inputs
 
@@ -464,12 +443,12 @@ Existing reports are preserved. Choose a new destination for each study/model. C
 | `import-replay`   | Required `--base-url`, `--share-id`, `--output`; no player credential.                                                                                                                    |
 | `analyze`         | Required `--input` or `--dataset`, `--output`; optional `--parameters`, `--quantization 0.1` pixels.                                                                                      |
 | `fit`             | Required `--input` or `--dataset`, `--output`; `--seed 7` for round-level splitting.                                                                                                      |
-| `predict`         | Required `--input`, `--frame`, `--parameters`; optional `--model`, `--output`, `--horizon 1800`, `--ensemble 0`, `--quantization 0.1`, `--process-noise 0`, `--seed 7`.                   |
+| `predict`         | Required `--input`, `--frame`, `--parameters`; optional `--model`, `--output`, `--horizon 1800`, `--ensemble 0`, `--quantization 0.1`, `--seed 7`.                                        |
 | `replay`          | Required `--input`; `--every 1`, optional `--model`, `--plots DIRECTORY`.                                                                                                                 |
 | `train`           | Required `--dataset`, new `--output`; `--seed 7`, `--epochs 200` (1-1000).                                                                                                                |
 | `evaluate`        | Required `--dataset`, `--model`; optional new `--output`, otherwise JSON stdout.                                                                                                          |
 | `brier-study`     | Required `--input` online report or repeated `--model` with repeated `--dataset`; new `--output`, optional labels, `--time-step 0.25`, replay `--every 15`, and `--probability-decimals`. |
-| `simulate`        | Required new `--output`; optional `--board JSON`, `--rounds 8`, `--seed 7`, `--measurement-noise 0`, `--process-noise 0`, `--quantization 0.1`.                                           |
+| `simulate`        | Required new `--output`; optional `--board JSON`, `--rounds 8`, `--seed 7`, `--measurement-noise 0`, `--quantization 0.1`.                                                                |
 | `watch` forecasts | Optional `--parameters`, `--model`, `--prediction-stride 30` (1-3600 frames), `--horizon 1800`; stream count/time limits still apply.                                                     |
 | `MPLCONFIGDIR`    | Optional standard Matplotlib process setting; no automatic dotenv loading.                                                                                                                |
 
@@ -479,7 +458,7 @@ Root option `--dataset-byte-budget` defaults to 268435456 bytes across combined 
 This memory/input budget is separate from sample count; no fixed 100-drop or 1000-drop dataset limit is imposed.
 
 Trace horizons are bounded at 10000 frames, ensembles at 128 members, and individual round files at eight MiB.
-Integration rejects states beyond its supported travel/drag/lift budget.
+Integration rejects nonfinite or unsupported states and sample cadences.
 These workflows need a checkout and locked environment. Player actions require explicit `buy`, interactive `play`, or bounded `auto-bet` commands.
 
 ## Static network shape and training algorithm
@@ -612,7 +591,7 @@ single-share attempts across the whole invocation. `--max-orders` and `--minimum
 | `--shares-per-round`    | `1`         | Maximum share attempts in each drop. Values above one allow repeated purchases on fresh frames.                           |
 | `--bet-interval`        | `0` seconds | Minimum cooldown after an accepted request finishes, measured with a monotonic clock after inference.                     |
 | `--max-share-price`     | `1` point   | Finite nonnegative quote ceiling without an upper limit; the chosen side's observed cost must be at or below it.          |
-| `--min-bet-points`      | `0` points  | Minimum observed point cost per one-share purchase, no greater than `--max-share-price`; equality qualifies.              |
+| `--min-share-price`     | `0` points  | Minimum observed point cost per one-share purchase, no greater than `--max-share-price`; equality qualifies.              |
 | `--min-win-probability` | `0`         | Selected side's modeled win probability must reach this floor. Supplied conditional bounds use the lower win probability. |
 | `--min-edge`            | `0.05`      | Selected side's modeled win probability minus its observed cost must reach this threshold.                                |
 
@@ -638,7 +617,7 @@ For example, these optional controls allow up to five qualifying shares per drop
 poetry run bouncemarket --debug auto-bet --dry-run \
   --base-url https://bouncemarket.minhanhday.com \
   --max-shares 100 --max-points 100 --shares-per-round 5 --bet-interval 1 \
-  --min-bet-points 0.25 --max-share-price 0.6 --min-win-probability 0.7 --min-edge 0.05 \
+  --min-share-price 0.25 --max-share-price 0.6 --min-win-probability 0.7 --min-edge 0.05 \
   --plots --plot-interval 10 \
   --rounds 20 --seconds 1200 --output build/hypothetical-orders
 ```
@@ -665,7 +644,7 @@ poetry run bouncemarket --device cpu auto-bet \
   --base-url https://bouncemarket.minhanhday.com \
   --player-key .config/local/observer.gpg \
   --live-learn --training-device mps \
-  --learning-data studies/cascade-accuracy/data \
+  --learning-data datasets/upstream-10000 \
   --train-every 1 --train-epochs 200 \
   --max-shares 100 --max-points 10000 \
   --shares-per-round 5 --bet-interval 1 \
@@ -687,9 +666,9 @@ Add `--reuse-player` to continue using the selected existing observer without cr
 with `--fresh-player`; the selected browser environment UUID still takes precedence over an encrypted player key.
 
 The model's original training and validation records must all be present in `--learning-data`. Source digests and motion bindings are
-checked before account creation. The checkout default is `studies/cascade-accuracy/data`, which retains all 21 original examples
-in committed source and requires no local captures. Installed/container workflows must supply mounted data directories.
-The packaged model retains 16 training rounds and five fixed whole-round validation rounds.
+checked before account creation. The packaged-model checkout default is `datasets/upstream-10000`, which retains the exact source
+archive in committed source. Installed/container workflows supply the archive through mounted `--learning-data` directories.
+The seed-19 default retains 5625 original synthetic training drops and 1875 fixed whole-drop validation examples.
 
 Each complete, newly settled independent round is scored from its already issued pre-close forecast before joining the training set.
 Incomplete motion and duplicate training/validation motion are excluded. The worker continues from a copy of the currently adopted
@@ -697,9 +676,11 @@ weights, using the same feature contract and architecture on pinned original exa
 starts a fresh optimizer; Adam moments remain local to that batch. The initialization seed is retained for replay, and validation
 labels remain outside fitting. Active inference tensors stay unchanged while a candidate trains.
 `--train-every` accepts 1-100 new rounds per batch; `--train-epochs` accepts 1-1000 optimizer steps. At most one worker runs, and new
-settlements coalesce into its next batch. `--training-window` accepts 4-512 retained fitting rounds and defaults to 512. Once full, the oldest
-added live round leaves the fitting cohort while original examples remain pinned. Validation stays fixed at up to 128 rounds, and each
-worker's inputs stay within 256 MiB. The window must hold the original cohort; if that cohort fills it, live admission pauses with a warning.
+settlements coalesce into its next batch. `--training-window` accepts 4-10000 retained fitting rounds. Its default reserves 512 recent
+slots beyond the original anchors, with at least 512 total and at most 10000; this default model therefore uses 6137 slots.
+Once full, the oldest added live round leaves the fitting cohort while original examples remain pinned. Validation stays fixed at
+up to 2500 drops, and each worker's inputs stay within two GiB. The window must hold the original cohort; if that cohort fills it,
+live admission pauses with a warning.
 Lifetime duplicate and conflicting-label checks remain active after eviction. Immutable input files remain available to running workers
 and later replay.
 

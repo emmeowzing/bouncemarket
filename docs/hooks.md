@@ -20,6 +20,8 @@ the [optional CUDA extra](neural-runtime.md) is selected only for explicit Nvidi
 
 ## Hook coverage
 
+Markdown structure checks permit `details` and `summary` for GitHub study dropdowns. Other inline HTML remains subject to MD033.
+
 Each named check runs through `scripts/check.py`, which supplies the project interpreter, synthetic GitHub event context,
 and INFO audit logs on stderr. `--debug` enables diagnostic logging. The ownership validator has its own isolated hook environment.
 

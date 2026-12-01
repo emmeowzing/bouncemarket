@@ -1,0 +1,811 @@
+{
+  "schema_version": 1,
+  "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+  "purpose": "Rerun retained-data neural architecture and physics-dependent comparisons after upstream-only solver simplification.",
+  "protocol": {
+    "cohorts": "Original retained records and splits; no new live observation.",
+    "test_reuse": "Exploratory reuse; not fresh confirmation.",
+    "default": "Packaged position seed-19 model remains fixed; no promotion.",
+    "orders": 0,
+    "network_collection": false,
+    "timing": "Serialize fit/replay/benchmark jobs to avoid intentional measurement contention.",
+    "historical_controls": "Original zero-nudge solver controls remain separate from seeded upstream stochastic replay.",
+    "refinement": "Same public motion and announcement projection; original raw stream bytes are not required or republished.",
+    "hybrid_direct_control": "The older hybrid report froze the then-current 129-parameter position model. The refresh binds the present 781-parameter packaged model. Contact-law architecture/seeds and all motion cohorts remain matched; direct-control differences are not attributed to physics.",
+    "comparison_scope": "This compares the earlier published study generations with current source 4a6ec25. It is not an isolated causal ablation of the physics change; report-format/default/reference and earlier kernel changes are retained explicitly.",
+    "feature_evaluation": "The original internal 5-drop validation and separate 10-drop test labels are both retained. Model-study unseen groups contain 5 validation plus 10 test drops; training curves remain resubstitution."
+  },
+  "original_reports": {
+    "cascade": {
+      "path": "studies/cascade-accuracy/data/architecture-report.json",
+      "sha256": "72447a583fd17a01f7c1d97111075017ce457fafd5553a7156432eff78744834"
+    },
+    "pin-rows": {
+      "path": "studies/pin-row-accuracy/data/architecture-report.json",
+      "sha256": "f3c1e601fcd4925fb5b61850e4b69add5b7248bd46c1f12ac32f3c9bac869993"
+    },
+    "local-fields": {
+      "path": "studies/local-receptive-fields/data/architecture-report.json",
+      "sha256": "aaa60c06a196fab2a15f94c685eddf8f5a3e7a98ced1ab2aeb38ca8ee967b6cb"
+    },
+    "features": {
+      "path": "studies/features/data/feature-study.json",
+      "sha256": "dab8208de6a9c7a49b2e5499a56364a6d1717bbb6ff4d6bdf692a74e7e84c4b8"
+    },
+    "necessity": {
+      "path": "studies/nn-necessity/data/necessity-report.json",
+      "sha256": "8b2a2ca558dfee72f91ff8c61b09f1012ff0a7dabb2c3022787f9df8c7a4da87"
+    },
+    "minimal": {
+      "path": "studies/minimal-nn/data/minimal-report.json",
+      "sha256": "c814ac9c35d15c9f6edf9aa803f1e7568fbc3b34ec6dbd7a0506d16c4ca417bc"
+    },
+    "hybrid": {
+      "path": "studies/hybrid-contact/data/hybrid-report.json",
+      "sha256": "9c5f5eb8256f79a451499884a0a1e6b3c827744cde3e9a0dffec582c8e497d31"
+    },
+    "refinement": {
+      "path": "studies/hybrid-contact/data/refinement/refinement-report.json",
+      "sha256": "add630c74a00e70b2498fe1bf2a0dfdb112b4743a3d6621e0ed8e7ddad112565"
+    },
+    "boundary": {
+      "path": "studies/boundary-sensitivity/data/boundary-report.json",
+      "sha256": "77336e2df33ec8376fce99cb7ae8ad5315b72325081e00ef1b4f5a7b20bc6ed2"
+    },
+    "stochastic": {
+      "path": "studies/stochastic-replay/data/study-report.json",
+      "sha256": "85673bbf9729c240b503c7493d41940de5a9b45cea4d67801adcaa95c18b6f0e"
+    },
+    "neural-runtime": {
+      "path": "studies/neural-runtime/data/mac-metal.json",
+      "sha256": "77aacda2ec45a977a10c20f42b39a7b1676e13817063f22381aef86f0e8e43d5"
+    },
+    "pipeline-latency": {
+      "path": "studies/pipeline-latency/data/latency-report.json",
+      "sha256": "4d6c255f9bb000381dc4a3b0254448beac7ebd9d30068ae4a91e432b6b18e499"
+    },
+    "endpoints": {
+      "path": "studies/endpoint-likelihood/data/likelihood.json",
+      "sha256": "455ad0bd90ba0e08042b0baca09d7e5e8e806ea91e88f620004c119dabd100be"
+    }
+  },
+  "commands": [
+    {
+      "job": "bouncemarket-refresh-cascade-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "architecture-study",
+        "--output",
+        "build/physics-refresh-20261201/cascade-accuracy",
+        "run",
+        "--family",
+        "cascade",
+        "--dataset",
+        "studies/development/data/2026-11-28",
+        "--dataset",
+        "studies/cascade-accuracy/data",
+        "--reference-model",
+        "studies/stochastic-replay/data/prior-default.json",
+        "--seeds",
+        "7",
+        "19",
+        "43",
+        "--epochs",
+        "200"
+      ],
+      "timeout_seconds": 1800
+    },
+    {
+      "job": "bouncemarket-refresh-cascade-acceptance-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "architecture-study",
+        "--output",
+        "build/physics-refresh-20261201/cascade-accuracy",
+        "results",
+        "--limit",
+        "1",
+        "--depth",
+        "0.9"
+      ],
+      "timeout_seconds": 1800
+    },
+    {
+      "job": "bouncemarket-refresh-pin-rows-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "architecture-study",
+        "--output",
+        "build/physics-refresh-20261201/pin-row-accuracy",
+        "run",
+        "--family",
+        "pin-rows",
+        "--dataset",
+        "studies/development/data/2026-11-28",
+        "--dataset",
+        "studies/cascade-accuracy/data",
+        "--reference-model",
+        "studies/stochastic-replay/data/prior-default.json",
+        "--seeds",
+        "7",
+        "19",
+        "43",
+        "--epochs",
+        "200"
+      ],
+      "timeout_seconds": 1800
+    },
+    {
+      "job": "bouncemarket-refresh-local-fields-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "mps",
+        "architecture-study",
+        "--output",
+        "build/physics-refresh-20261201/local-receptive-fields",
+        "run",
+        "--family",
+        "board-resolution",
+        "--dataset",
+        "datasets/upstream-10000",
+        "--seeds",
+        "7",
+        "--epochs",
+        "200"
+      ],
+      "timeout_seconds": 1800
+    },
+    {
+      "job": "bouncemarket-refresh-stochastic-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "mps",
+        "replay-study",
+        "--output",
+        "build/physics-refresh-20261201/stochastic-replay",
+        "run",
+        "--dataset",
+        "datasets/upstream-10000",
+        "--snapshot-drops",
+        "128",
+        "--replays",
+        "128",
+        "--contact-pairs",
+        "16",
+        "--seeds",
+        "7",
+        "19",
+        "43",
+        "--epochs",
+        "200",
+        "--workers",
+        "4",
+        "--latency",
+        "--latency-devices",
+        "cpu",
+        "mps",
+        "--latency-frames",
+        "1000"
+      ],
+      "timeout_seconds": 7200
+    },
+    {
+      "job": "bouncemarket-refresh-necessity-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "necessity-study",
+        "--output",
+        "build/physics-refresh-20261201/nn-necessity",
+        "run",
+        "--dataset",
+        "studies/nn-necessity/data/rounds",
+        "--times",
+        "1",
+        "2",
+        "3",
+        "4",
+        "--primary-seconds",
+        "3",
+        "--forecast-ms",
+        "100",
+        "--seconds",
+        "300",
+        "--cost",
+        "0.5",
+        "--minimum-edge",
+        "0.02",
+        "--seed",
+        "7",
+        "--epochs",
+        "200",
+        "--minimum-test-drops",
+        "20"
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "job": "bouncemarket-refresh-minimal-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "minimal-study",
+        "--source-report",
+        "build/physics-refresh-20261201/nn-necessity/data/necessity-report.json",
+        "--output",
+        "build/physics-refresh-20261201/minimal-nn",
+        "--times",
+        "1",
+        "2",
+        "3",
+        "4",
+        "--primary-seconds",
+        "3",
+        "--epochs",
+        "200",
+        "--seed",
+        "7",
+        "--bootstrap-samples",
+        "1000",
+        "--quantization",
+        "0.1"
+      ],
+      "timeout_seconds": 1800
+    },
+    {
+      "job": "bouncemarket-refresh-hybrid-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "hybrid-study",
+        "--output",
+        "build/physics-refresh-20261201/hybrid-contact",
+        "run",
+        "--source-report",
+        "build/physics-refresh-20261201/nn-necessity/data/necessity-report.json",
+        "--depths",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "--seeds",
+        "7",
+        "19",
+        "43",
+        "--epochs",
+        "200",
+        "--forecast-ms",
+        "100",
+        "--candidates",
+        "64",
+        "--history-frames",
+        "30",
+        "--seconds",
+        "3600"
+      ],
+      "timeout_seconds": 4500
+    },
+    {
+      "job": "bouncemarket-refresh-refinement-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "hybrid-study",
+        "--output",
+        "build/physics-refresh-20261201/hybrid-contact/refinement",
+        "refine",
+        "--prior-report",
+        "build/physics-refresh-20261201/hybrid-contact/data/hybrid-report.json",
+        "--data",
+        "studies/hybrid-contact/data/refinement/rounds",
+        "--market-events",
+        "studies/hybrid-contact/data/refinement/market-announcements.jsonl",
+        "--selection-rounds",
+        "20",
+        "--calibration-rounds",
+        "10",
+        "--forecast-ms",
+        "100",
+        "--seconds",
+        "1200"
+      ],
+      "timeout_seconds": 1800
+    },
+    {
+      "job": "bouncemarket-refresh-boundary-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "boundary-study",
+        "--output",
+        "build/physics-refresh-20261201/boundary-sensitivity",
+        "run",
+        "--cohort-report",
+        "build/physics-refresh-20261201/nn-necessity/data/necessity-report.json",
+        "--times",
+        "0.5",
+        "1",
+        "2",
+        "--budgets-ms",
+        "25",
+        "100",
+        "250",
+        "--primary-seconds",
+        "1",
+        "--primary-ms",
+        "100",
+        "--seconds",
+        "300"
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "job": "bouncemarket-refresh-features-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "feature-study",
+        "--dataset",
+        "studies/development/data/2026-11-28",
+        "--dataset",
+        "studies/cascade-accuracy/data",
+        "--required-training-id",
+        "replay-FYv-qiLU",
+        "--windows",
+        "3",
+        "9",
+        "--seed",
+        "7",
+        "--epochs",
+        "200",
+        "--output",
+        "build/physics-refresh-20261201/features",
+        "--evaluation-dataset",
+        "studies/live-comparison/data/2026-11-28"
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "job": "bouncemarket-refresh-feature-position-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "model-study",
+        "--dataset",
+        "studies/development/data/2026-11-28",
+        "--dataset",
+        "studies/cascade-accuracy/data",
+        "--dataset",
+        "studies/live-comparison/data/2026-11-28",
+        "--model",
+        "build/physics-refresh-20261201/features/model-position.json",
+        "--examples",
+        "3",
+        "--every",
+        "3",
+        "--output",
+        "build/physics-refresh-20261201/features/position"
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "job": "bouncemarket-refresh-feature-acceleration-3-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "model-study",
+        "--dataset",
+        "studies/development/data/2026-11-28",
+        "--dataset",
+        "studies/cascade-accuracy/data",
+        "--dataset",
+        "studies/live-comparison/data/2026-11-28",
+        "--model",
+        "build/physics-refresh-20261201/features/model-acceleration-3.json",
+        "--examples",
+        "3",
+        "--every",
+        "3",
+        "--output",
+        "build/physics-refresh-20261201/features/acceleration-3"
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "job": "bouncemarket-refresh-feature-velocity-3-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "model-study",
+        "--dataset",
+        "studies/development/data/2026-11-28",
+        "--dataset",
+        "studies/cascade-accuracy/data",
+        "--dataset",
+        "studies/live-comparison/data/2026-11-28",
+        "--model",
+        "build/physics-refresh-20261201/features/model-velocity-3.json",
+        "--examples",
+        "3",
+        "--every",
+        "3",
+        "--output",
+        "build/physics-refresh-20261201/features/velocity-3"
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "job": "bouncemarket-refresh-feature-velocity-9-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "model-study",
+        "--dataset",
+        "studies/development/data/2026-11-28",
+        "--dataset",
+        "studies/cascade-accuracy/data",
+        "--dataset",
+        "studies/live-comparison/data/2026-11-28",
+        "--model",
+        "build/physics-refresh-20261201/features/model-velocity-9.json",
+        "--examples",
+        "3",
+        "--every",
+        "3",
+        "--output",
+        "build/physics-refresh-20261201/features/velocity-9"
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "job": "bouncemarket-refresh-feature-acceleration-9-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "model-study",
+        "--dataset",
+        "studies/development/data/2026-11-28",
+        "--dataset",
+        "studies/cascade-accuracy/data",
+        "--dataset",
+        "studies/live-comparison/data/2026-11-28",
+        "--model",
+        "build/physics-refresh-20261201/features/model-acceleration-9.json",
+        "--examples",
+        "3",
+        "--every",
+        "3",
+        "--output",
+        "build/physics-refresh-20261201/features/acceleration-9"
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "job": "bouncemarket-refresh-endpoints-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "likelihood-study",
+        "--input",
+        "studies/historical/data/2026-11-28/round-replay-FYv-qiLU.json",
+        "--runs",
+        "1000",
+        "--seed",
+        "7",
+        "--sample-hz",
+        "240",
+        "--columns",
+        "64",
+        "--rows",
+        "96",
+        "--minimum-visits",
+        "5",
+        "--output",
+        "build/physics-refresh-20261201/endpoint-likelihood"
+      ],
+      "timeout_seconds": 1800
+    },
+    {
+      "job": "bouncemarket-refresh-neural-runtime-saved-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "benchmark-neural",
+        "--devices",
+        "cpu",
+        "mps",
+        "--batches",
+        "1",
+        "64",
+        "4096",
+        "--iterations",
+        "200",
+        "--warmup",
+        "30",
+        "--threads",
+        "1",
+        "--model",
+        "pkg/bouncemarket/assets/default-model.json",
+        "--necessity-report",
+        "build/physics-refresh-20261201/nn-necessity/data/necessity-report.json",
+        "--trajectory",
+        "studies/historical/data/2026-11-28/round-replay-FYv-qiLU.json",
+        "--output",
+        "build/physics-refresh-20261201/neural-runtime/data/mac-metal.json"
+      ],
+      "timeout_seconds": 1800
+    },
+    {
+      "job": "bouncemarket-refresh-runtime-plot-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "render-studies",
+        "--input",
+        "build/physics-refresh-20261201",
+        "--output",
+        "build/physics-refresh-20261201",
+        "--summaries-only"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "job": "bouncemarket-refresh-pipeline-latency-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--dataset-byte-budget",
+        "2147483648",
+        "latency-study",
+        "--output",
+        "build/physics-refresh-20261201/pipeline-latency",
+        "run",
+        "--dataset",
+        "datasets/upstream-10000",
+        "--test-study",
+        "build/physics-refresh-20261201/stochastic-replay",
+        "--devices",
+        "cpu",
+        "mps",
+        "--frames",
+        "1000"
+      ],
+      "timeout_seconds": 1800
+    }
+  ],
+  "scope_decisions": [
+    {
+      "studies": [
+        "cascade-accuracy",
+        "pin-row-accuracy",
+        "local-receptive-fields",
+        "stochastic-replay"
+      ],
+      "action": "refit-and-score",
+      "reason": "Regenerate the requested neural architecture/input comparisons with original shapes, cohorts, seeds and budgets."
+    },
+    {
+      "studies": [
+        "nn-necessity",
+        "minimal-nn",
+        "hybrid-contact",
+        "boundary-sensitivity"
+      ],
+      "action": "refit-and-replay",
+      "reason": "Contact extraction and the native solver are source dependencies; per-forecast wall-clock limits can change support and fallback."
+    },
+    {
+      "studies": [
+        "hybrid-contact/refinement"
+      ],
+      "action": "replay-exploratory",
+      "reason": "Requalify frozen contact inference on the same public motion and open-market announcements. Exposed confirmation is reused exploratory evidence."
+    },
+    {
+      "studies": [
+        "features"
+      ],
+      "action": "current-default-feature-comparison",
+      "reason": "Regenerate the original split and feature windows using the current 781-parameter cascade default. The older feature study used a 129-parameter single hidden layer, so this is not a controlled physics-only difference."
+    },
+    {
+      "studies": [
+        "neural-runtime"
+      ],
+      "action": "remeasure",
+      "reason": "Benchmark the current frozen default and freshly fitted contact models. The older direct classifier benchmark used 129 parameters; report this shape difference."
+    },
+    {
+      "studies": [
+        "pipeline-latency"
+      ],
+      "action": "remeasure",
+      "reason": "Measure the same current frozen 781-parameter model through the current full frame pipeline."
+    },
+    {
+      "studies": [
+        "endpoint-likelihood"
+      ],
+      "action": "rerun-zero-noise-control",
+      "reason": "Recompute all 1000 fixed launch-prior runs and compare exact per-run evidence. This remains a deliberate zero-nudge control."
+    },
+    {
+      "studies": [
+        "historical/mesh"
+      ],
+      "action": "retain-historical-presentation",
+      "reason": "The saved animation is a numerical/presentation snapshot with frozen paths and timings. Its zero-nudge solver behavior is covered by full-path equivalence and the fresh likelihood runs; current timed mesh strategy outcomes are regenerated in the necessity and boundary studies."
+    },
+    {
+      "studies": [
+        "architecture-matrix",
+        "live-comparison",
+        "cascade-confirmation",
+        "staged-live-50",
+        "opportunity-edge",
+        "runtime-tuner",
+        "weights-evolution"
+      ],
+      "action": "retain-historical-or-unaffected",
+      "reason": "Retain causal live forecasts, fixed trained weights, policy comparisons and saved optimization trajectories. New acquisition/confirmation or changing frozen model history would not be a retained-data physics refresh."
+    },
+    {
+      "studies": [
+        "development",
+        "historical",
+        "live-comparison",
+        "corner-15"
+      ],
+      "action": "already-refreshed-at-source",
+      "reason": "The preceding 4a6ec25 simplification regenerated all 31 retained motion views and 186 artifacts; their source inputs are unchanged by this experiment-only refresh."
+    },
+    {
+      "studies": [
+        "first-contact",
+        "first-contact-restarted",
+        "launch-constrained",
+        "synthetic-1000hz",
+        "physics",
+        "synthetic"
+      ],
+      "action": "retired",
+      "reason": "These six obsolete extra-force families were retired by 4a6ec25 and are not recreated."
+    }
+  ],
+  "plan_revisions": [
+    {
+      "recorded_at": "2026-12-01T13:31:26.022274+00:00",
+      "before_run": "features",
+      "change": "Retain the original separate 10-drop external evaluation as well as internal validation; regenerate all five original model confidence/depth views on the same 31 records. Correct the expected feature report path to the actual CLI root output before execution.",
+      "previous_argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "--device",
+        "cpu",
+        "feature-study",
+        "--dataset",
+        "studies/development/data/2026-11-28",
+        "--dataset",
+        "studies/cascade-accuracy/data",
+        "--required-training-id",
+        "replay-FYv-qiLU",
+        "--windows",
+        "3",
+        "9",
+        "--seed",
+        "7",
+        "--epochs",
+        "200",
+        "--output",
+        "build/physics-refresh-20261201/features"
+      ],
+      "reason": "The original individual feature evaluation files and model-study groups include these retained records. This adds no new observed data and no outcome-based tuning."
+    },
+    {
+      "recorded_at": "2026-12-01T13:38:23.280532+00:00",
+      "before_run": "neural-runtime-saved",
+      "change": "Create the CLI output parent directory and retry identical benchmark arguments.",
+      "reason": "The first benchmark completed the measurements but exited 2 before publishing JSON because the selected nested parent directory did not exist. Preserve its failed receipt; only a complete saved report is accepted."
+    }
+  ],
+  "prerequisites": {
+    "output_directories": [
+      "build/physics-refresh-20261201/neural-runtime/data"
+    ],
+    "prepare": "mkdir -p build/physics-refresh-20261201/neural-runtime/data"
+  },
+  "operational_attempts": [
+    {
+      "job": "bouncemarket-refresh-neural-runtime-4a6ec25-20261201",
+      "argv": [
+        "python",
+        "-m",
+        "bouncemarket.cli",
+        "benchmark-neural",
+        "--devices",
+        "cpu",
+        "mps",
+        "--batches",
+        "1",
+        "64",
+        "4096",
+        "--iterations",
+        "200",
+        "--warmup",
+        "30",
+        "--threads",
+        "1",
+        "--model",
+        "pkg/bouncemarket/assets/default-model.json",
+        "--necessity-report",
+        "build/physics-refresh-20261201/nn-necessity/data/necessity-report.json",
+        "--trajectory",
+        "studies/historical/data/2026-11-28/round-replay-FYv-qiLU.json",
+        "--output",
+        "build/physics-refresh-20261201/neural-runtime/data/mac-metal.json"
+      ],
+      "timeout_seconds": 1800
+    }
+  ],
+  "fixed_default_sha256": "19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08"
+}

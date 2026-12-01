@@ -1,0 +1,2568 @@
+{
+  "version": 1,
+  "source_revision": "e0a7ea8fa567367201fdcec85708464ee618d156",
+  "plan_sha256": "c74850504ace4519136ffc21664912c292a7bb07167be579a3182704835daccb",
+  "input_sha256": "0f48d1b59b0ee557444ffb0413db4f5767c994475e9f4573544fd169f10caf20",
+  "cache_scope": "bed7327565187b402555c0637ca772174757b291761a72100729cae1b7b68350",
+  "models": [
+    {
+      "method": "position",
+      "seed": 7,
+      "path": "data/model-position-7.json",
+      "sha256": "8c1932d8e2f4b672f552c60f99161197d8a2c0e7cb622f0b7574c94272f59e3b",
+      "parameters": 781,
+      "fit_seconds": 31.410942999995314,
+      "training_device": "mps",
+      "training_dtype": "torch.float32"
+    },
+    {
+      "method": "position",
+      "seed": 19,
+      "path": "data/model-position-19.json",
+      "sha256": "4fd4d985b4ec55c3a3d698cf866f742afd823f56e8592238f198fd703eed0eff",
+      "parameters": 781,
+      "fit_seconds": 28.519598375016358,
+      "training_device": "mps",
+      "training_dtype": "torch.float32"
+    },
+    {
+      "method": "position",
+      "seed": 43,
+      "path": "data/model-position-43.json",
+      "sha256": "a972ebfa37776809161163f4080e4a4fb89a6772f6f8c2888476a4b8e45b6688",
+      "parameters": 781,
+      "fit_seconds": 28.941685917030554,
+      "training_device": "mps",
+      "training_dtype": "torch.float32"
+    },
+    {
+      "method": "velocity",
+      "seed": 7,
+      "path": "data/model-velocity-7.json",
+      "sha256": "2a6ad085273a133f7604aa0a2d734a7889854ea70eb46db63443ca44e93d637d",
+      "parameters": 845,
+      "fit_seconds": 32.71072983299382,
+      "training_device": "mps",
+      "training_dtype": "torch.float32"
+    },
+    {
+      "method": "velocity",
+      "seed": 19,
+      "path": "data/model-velocity-19.json",
+      "sha256": "8b1834631236d0ee492ac812563ced2e1e646f78a3ab18da8d4d11f839ea7f18",
+      "parameters": 845,
+      "fit_seconds": 30.62681116699241,
+      "training_device": "mps",
+      "training_dtype": "torch.float32"
+    },
+    {
+      "method": "velocity",
+      "seed": 43,
+      "path": "data/model-velocity-43.json",
+      "sha256": "a20e094fbed96dafd179226a685169a65aedf9a678e7cbd932502cef67b5a942",
+      "parameters": 845,
+      "fit_seconds": 29.66813554195687,
+      "training_device": "mps",
+      "training_dtype": "torch.float32"
+    },
+    {
+      "method": "temporal",
+      "seed": 7,
+      "path": "data/model-temporal-7.json",
+      "sha256": "04090f486c40b7c4029d106b1cf7094dcd9a686c3144f9ee22f21cd043e996b2",
+      "parameters": 1009,
+      "fit_seconds": 14.318081500008702,
+      "training_device": "mps",
+      "training_dtype": "torch.float32"
+    },
+    {
+      "method": "temporal",
+      "seed": 19,
+      "path": "data/model-temporal-19.json",
+      "sha256": "59167ed302c21c6d78574ac9ba7b7aa70a4b64e972d5ec828b6538b8a1660258",
+      "parameters": 1009,
+      "fit_seconds": 13.75967729097465,
+      "training_device": "mps",
+      "training_dtype": "torch.float32"
+    },
+    {
+      "method": "temporal",
+      "seed": 43,
+      "path": "data/model-temporal-43.json",
+      "sha256": "1f45311f4574e3c857087464950a434ba4e7321091114e4a68b0f9ba4ef7c139",
+      "parameters": 1009,
+      "fit_seconds": 13.726037624990568,
+      "training_device": "mps",
+      "training_dtype": "torch.float32"
+    }
+  ],
+  "files": {
+    "data/frozen-models.json": "e2e57631848770ff4ef89118dbb3c3c330ff959ee90060f8fa013c3759af48de",
+    "data/mechanical-replays.json": "b0927e5a025fd545b99b8a24ff87c4dbb1b14bcefacb6b4e07f523e8b1cf2679",
+    "data/validation-forecasts.json": "7c0050788775d032309d66c60f6247aa1fb3de579e443a3537a54e89f547eecd",
+    "data/test-forecasts.json": "52ff2a25cfea3d4a67ebd70fdaf1a5fe122336f2697a0712e72ff7f4312b2f8c"
+  },
+  "partition_scores": [
+    {
+      "method": "position",
+      "partition": "validation",
+      "depth": 0.1,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5237333333333334,
+        "lower": 0.5013244444444445,
+        "upper": 0.5463111111111111,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2487163269106071,
+        "lower": 0.2471882931616334,
+        "upper": 0.2502230434322188,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "partition": "validation",
+      "depth": 0.3,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5290666666666667,
+        "lower": 0.5066488888888889,
+        "upper": 0.5511155555555557,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.248341233517908,
+        "lower": 0.2458014929880038,
+        "upper": 0.2508119113274423,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "partition": "validation",
+      "depth": 0.5,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5804444444444445,
+        "lower": 0.5585688888888889,
+        "upper": 0.6030311111111111,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2429627601155426,
+        "lower": 0.2379052388683092,
+        "upper": 0.24835589366514282,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "partition": "validation",
+      "depth": 0.7,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.6768,
+        "lower": 0.6565288888888888,
+        "upper": 0.6963733333333334,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2134211142048689,
+        "lower": 0.20339807239716104,
+        "upper": 0.22305483595097672,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "partition": "validation",
+      "depth": 0.9,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.8798222222222222,
+        "lower": 0.865408888888889,
+        "upper": 0.894048888888889,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.10388434398170723,
+        "lower": 0.09367185695254673,
+        "upper": 0.11477894356391966,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "partition": "validation",
+      "depth": 0.1,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5306666666666666,
+        "lower": 0.5100399999999999,
+        "upper": 0.5530666666666667,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24870948708327079,
+        "lower": 0.2464183934563197,
+        "upper": 0.2507591188573767,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "partition": "validation",
+      "depth": 0.3,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5301333333333333,
+        "lower": 0.5116444444444445,
+        "upper": 0.5502266666666668,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24794209530259861,
+        "lower": 0.2457506996279833,
+        "upper": 0.25015164702972614,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "partition": "validation",
+      "depth": 0.5,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5802666666666667,
+        "lower": 0.5598222222222222,
+        "upper": 0.6012444444444444,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24163162630450752,
+        "lower": 0.235654516118006,
+        "upper": 0.24731461283325892,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "partition": "validation",
+      "depth": 0.7,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.6929777777777777,
+        "lower": 0.6741288888888889,
+        "upper": 0.7125333333333334,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.20864150185540778,
+        "lower": 0.19915357388082897,
+        "upper": 0.2185530671501853,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "partition": "validation",
+      "depth": 0.9,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.877511111111111,
+        "lower": 0.8624,
+        "upper": 0.8919111111111111,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.10554930160443728,
+        "lower": 0.09580998814808225,
+        "upper": 0.11575283613956011,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "partition": "validation",
+      "depth": 0.1,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5228444444444444,
+        "lower": 0.5061288888888889,
+        "upper": 0.5400933333333333,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24902737608017025,
+        "lower": 0.24755229519899105,
+        "upper": 0.2503983927851362,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "partition": "validation",
+      "depth": 0.3,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5345777777777777,
+        "lower": 0.5148444444444444,
+        "upper": 0.5555555555555555,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2485391441817643,
+        "lower": 0.24611397287232198,
+        "upper": 0.2507886626836518,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "partition": "validation",
+      "depth": 0.5,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5761777777777779,
+        "lower": 0.5569733333333332,
+        "upper": 0.5973377777777779,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24341675082741904,
+        "lower": 0.23893634986764836,
+        "upper": 0.24784567198063057,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "partition": "validation",
+      "depth": 0.7,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.6737777777777777,
+        "lower": 0.6550977777777779,
+        "upper": 0.6931555555555556,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.21241335879945134,
+        "lower": 0.20386240951256218,
+        "upper": 0.22043575225377318,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "partition": "validation",
+      "depth": 0.9,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.8652444444444445,
+        "lower": 0.8506666666666667,
+        "upper": 0.8796444444444446,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.10904983703397936,
+        "lower": 0.09961042758468781,
+        "upper": 0.11873328075681824,
+        "parent_drops": 1875,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "partition": "test",
+      "depth": 0.1,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5225333333333333,
+        "lower": 0.5042533333333334,
+        "upper": 0.5404033333333333,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2488910786614465,
+        "lower": 0.2476276390684511,
+        "upper": 0.2502413113556057,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "partition": "test",
+      "depth": 0.3,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5408,
+        "lower": 0.5219966666666667,
+        "upper": 0.5592,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24714582748937897,
+        "lower": 0.2448167922802798,
+        "upper": 0.24952876080170616,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "partition": "test",
+      "depth": 0.5,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5881333333333333,
+        "lower": 0.5699966666666666,
+        "upper": 0.6065333333333333,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2398176846947954,
+        "lower": 0.23517764021021972,
+        "upper": 0.24433701647369332,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "partition": "test",
+      "depth": 0.7,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.6745333333333334,
+        "lower": 0.6558666666666667,
+        "upper": 0.6913366666666667,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2188129797189455,
+        "lower": 0.20979049347141993,
+        "upper": 0.22824757583153799,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "partition": "test",
+      "depth": 0.9,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.8821333333333334,
+        "lower": 0.8698666666666668,
+        "upper": 0.8945366666666668,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.10468723817019632,
+        "lower": 0.09569499446271283,
+        "upper": 0.11341991538181063,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "partition": "test",
+      "depth": 0.1,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5281333333333333,
+        "lower": 0.5106599999999999,
+        "upper": 0.54627,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24929006519904715,
+        "lower": 0.24729839644829768,
+        "upper": 0.2514060269657293,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "partition": "test",
+      "depth": 0.3,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5464,
+        "lower": 0.5291966666666666,
+        "upper": 0.5645466666666666,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2472127885194959,
+        "lower": 0.24506806974759837,
+        "upper": 0.24927208636297785,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "partition": "test",
+      "depth": 0.5,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5874666666666666,
+        "lower": 0.56986,
+        "upper": 0.6054766666666666,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.23913084275789237,
+        "lower": 0.2341339644617102,
+        "upper": 0.24370283996903844,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "partition": "test",
+      "depth": 0.7,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.6808,
+        "lower": 0.6629299999999999,
+        "upper": 0.6992,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.21915608716209808,
+        "lower": 0.20998594522779285,
+        "upper": 0.2283255395791119,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "partition": "test",
+      "depth": 0.9,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.8789333333333332,
+        "lower": 0.8669266666666665,
+        "upper": 0.8912,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.10603883461470127,
+        "lower": 0.0974500312833509,
+        "upper": 0.11444658970471905,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "partition": "test",
+      "depth": 0.1,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5229333333333334,
+        "lower": 0.5078599999999999,
+        "upper": 0.5372,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2490684915641476,
+        "lower": 0.24781885501550804,
+        "upper": 0.25041049578781804,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "partition": "test",
+      "depth": 0.3,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5454666666666667,
+        "lower": 0.5289299999999999,
+        "upper": 0.5621366666666666,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24745102113978745,
+        "lower": 0.2451950856141752,
+        "upper": 0.24972155266244347,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "partition": "test",
+      "depth": 0.5,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.5858666666666666,
+        "lower": 0.5682633333333332,
+        "upper": 0.6032,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24065081482572204,
+        "lower": 0.23660669542971316,
+        "upper": 0.24455573046453558,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "partition": "test",
+      "depth": 0.7,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.6706666666666666,
+        "lower": 0.6519933333333333,
+        "upper": 0.6880099999999999,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2168954063692498,
+        "lower": 0.2090736781537716,
+        "upper": 0.22470487314144846,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "partition": "test",
+      "depth": 0.9,
+      "seeds": 3,
+      "accuracy": {
+        "value": 0.8652,
+        "lower": 0.8526633333333334,
+        "upper": 0.87774,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.10933943810270463,
+        "lower": 0.10083587278993812,
+        "upper": 0.1174616706520271,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    }
+  ],
+  "paired_gains": [
+    {
+      "method": "velocity",
+      "depth": 0.1,
+      "accuracy_gain": {
+        "value": 0.005599999999999998,
+        "lower": -3.3333333333358253e-06,
+        "upper": 0.011199999999999996,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_gain": {
+        "value": -0.00039898653760064075,
+        "lower": -0.0012787560115571296,
+        "upper": 0.0004100716560233401,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "depth": 0.3,
+      "accuracy_gain": {
+        "value": 0.00559999999999999,
+        "lower": -0.005736666666666675,
+        "upper": 0.015873333333333323,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_gain": {
+        "value": -6.696103011693415e-05,
+        "lower": -0.0011334354110544924,
+        "upper": 0.0009846316389451675,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "depth": 0.5,
+      "accuracy_gain": {
+        "value": -0.0006666666666666736,
+        "lower": -0.016400000000000005,
+        "upper": 0.01373666666666666,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_gain": {
+        "value": 0.0006868419369029964,
+        "lower": -0.0014252311902584588,
+        "upper": 0.0029088892539321717,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "depth": 0.7,
+      "accuracy_gain": {
+        "value": 0.006266666666666666,
+        "lower": -0.004800000000000003,
+        "upper": 0.017866666666666663,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_gain": {
+        "value": -0.00034310744315260743,
+        "lower": -0.0035265615106215282,
+        "upper": 0.0026716758937665613,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "depth": 0.9,
+      "accuracy_gain": {
+        "value": -0.0032000000000000006,
+        "lower": -0.006536666666666668,
+        "upper": 0.00026666666666666614,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_gain": {
+        "value": -0.0013515964445049505,
+        "lower": -0.0029119983307986422,
+        "upper": 0.00023701240675664276,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "depth": 0.1,
+      "accuracy_gain": {
+        "value": 0.0003999999999999897,
+        "lower": -0.007736666666666675,
+        "upper": 0.008136666666666655,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_gain": {
+        "value": -0.00017741290270109476,
+        "lower": -0.0006213274233752029,
+        "upper": 0.00021588700690290547,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "depth": 0.3,
+      "accuracy_gain": {
+        "value": 0.004666666666666661,
+        "lower": -0.0026666666666666735,
+        "upper": 0.011206666666666653,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_gain": {
+        "value": -0.00030519365040853296,
+        "lower": -0.000780124965317218,
+        "upper": 0.0001511781005250149,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "depth": 0.5,
+      "accuracy_gain": {
+        "value": -0.00226666666666667,
+        "lower": -0.009470000000000004,
+        "upper": 0.004803333333333326,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_gain": {
+        "value": -0.0008331301309266161,
+        "lower": -0.0019953739893881542,
+        "upper": 0.00026184400127940254,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "depth": 0.7,
+      "accuracy_gain": {
+        "value": -0.003866666666666667,
+        "lower": -0.008533333333333334,
+        "upper": 0.0005333333333333328,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_gain": {
+        "value": 0.0019175733496956853,
+        "lower": -3.5799306226646844e-05,
+        "upper": 0.003893164314101337,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "depth": 0.9,
+      "accuracy_gain": {
+        "value": -0.01693333333333334,
+        "lower": -0.022266666666666667,
+        "upper": -0.011463333333333338,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_gain": {
+        "value": -0.004652199932508316,
+        "lower": -0.00644287940399859,
+        "upper": -0.0027323354827357327,
+        "parent_drops": 2500,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    }
+  ],
+  "ceilings": [
+    {
+      "depth": 0.1,
+      "replays": 128,
+      "accuracy": {
+        "value": 0.58221435546875,
+        "lower": 0.5723861694335938,
+        "upper": 0.592413330078125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_floor": {
+        "value": 0.24167182501845472,
+        "lower": 0.23906672920767716,
+        "upper": 0.24397224966935288,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.56549072265625,
+        "lower": 0.5516921997070312,
+        "upper": 0.578497314453125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "accuracy_mc": [
+        0.5042335570709888,
+        0.72977974095967
+      ],
+      "brier_mc": [
+        0.1946224615741508,
+        0.2495929067831209
+      ]
+    },
+    {
+      "depth": 0.3,
+      "replays": 128,
+      "accuracy": {
+        "value": 0.58782958984375,
+        "lower": 0.5758041381835938,
+        "upper": 0.6009536743164062,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_floor": {
+        "value": 0.2390285702202264,
+        "lower": 0.23392245074895424,
+        "upper": 0.2430011418860728,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.57000732421875,
+        "lower": 0.55499267578125,
+        "upper": 0.5869171142578125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "accuracy_mc": [
+        0.5096085618615207,
+        0.7338862147232552
+      ],
+      "brier_mc": [
+        0.1919310273598536,
+        0.24797498218352781
+      ]
+    },
+    {
+      "depth": 0.5,
+      "replays": 128,
+      "accuracy": {
+        "value": 0.62579345703125,
+        "lower": 0.6098602294921875,
+        "upper": 0.6438018798828125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_floor": {
+        "value": 0.226505309578002,
+        "lower": 0.2195576585183932,
+        "upper": 0.23286692701925443,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.61273193359375,
+        "lower": 0.59466552734375,
+        "upper": 0.6333724975585937,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "accuracy_mc": [
+        0.5300251256685251,
+        0.764709218200971
+      ],
+      "brier_mc": [
+        0.17398777683064104,
+        0.24359150537451993
+      ]
+    },
+    {
+      "depth": 0.7,
+      "replays": 128,
+      "accuracy": {
+        "value": 0.703857421875,
+        "lower": 0.6827987670898438,
+        "upper": 0.72479248046875,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_floor": {
+        "value": 0.19524041123277558,
+        "lower": 0.18510511503444882,
+        "upper": 0.20513990507351135,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.69287109375,
+        "lower": 0.6685760498046875,
+        "upper": 0.7157760620117187,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "accuracy_mc": [
+        0.5850075785701321,
+        0.8255609151315146
+      ],
+      "brier_mc": [
+        0.13584027489482664,
+        0.22921034212258884
+      ]
+    },
+    {
+      "depth": 0.9,
+      "replays": 128,
+      "accuracy": {
+        "value": 0.91815185546875,
+        "lower": 0.8934249877929688,
+        "upper": 0.9404922485351562,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier_floor": {
+        "value": 0.05947659710260826,
+        "lower": 0.04475435271976501,
+        "upper": 0.0739109069343627,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.91717529296875,
+        "lower": 0.8920852661132812,
+        "upper": 0.93934326171875,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "accuracy_mc": [
+        0.842008054178296,
+        0.9579992535826433
+      ],
+      "brier_mc": [
+        0.03390277387964387,
+        0.10814476067565992
+      ]
+    }
+  ],
+  "expected_scores": [
+    {
+      "method": "position",
+      "depth": 0.1,
+      "accuracy": {
+        "value": 0.5380655924479167,
+        "lower": 0.5227574666341146,
+        "upper": 0.5535746256510417,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2477747140752266,
+        "lower": 0.24670338542720294,
+        "upper": 0.24883169174367664,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.0061028890567718895,
+        "lower": 0.003658237793913388,
+        "upper": 0.009022351075456753,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "depth": 0.3,
+      "accuracy": {
+        "value": 0.54180908203125,
+        "lower": 0.5236785888671875,
+        "upper": 0.5607955932617188,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2466151704030196,
+        "lower": 0.2441908427104763,
+        "upper": 0.24871526424661944,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.007586600182793276,
+        "lower": 0.0043872222499706124,
+        "upper": 0.01121536991490639,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "depth": 0.5,
+      "accuracy": {
+        "value": 0.5899454752604167,
+        "lower": 0.5672348022460938,
+        "upper": 0.6123072306315104,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24075250763930345,
+        "lower": 0.23546119577003405,
+        "upper": 0.24622647266326644,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.014247198061301486,
+        "lower": 0.009470487680780616,
+        "upper": 0.019580520863354555,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "depth": 0.7,
+      "accuracy": {
+        "value": 0.66357421875,
+        "lower": 0.6339080810546875,
+        "upper": 0.6940933227539062,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.22620036028280538,
+        "lower": 0.21116482884600518,
+        "upper": 0.24048385299911462,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.030959949050029814,
+        "lower": 0.022212347354182694,
+        "upper": 0.040894492651829185,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "position",
+      "depth": 0.9,
+      "accuracy": {
+        "value": 0.87188720703125,
+        "lower": 0.828790283203125,
+        "upper": 0.911627197265625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.10731531830900212,
+        "lower": 0.07892330374561549,
+        "upper": 0.13763171002861352,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.04783872120639386,
+        "lower": 0.027825724383510084,
+        "upper": 0.07339171588590757,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "depth": 0.1,
+      "accuracy": {
+        "value": 0.54449462890625,
+        "lower": 0.5299667358398438,
+        "upper": 0.5577621459960936,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24767562881583885,
+        "lower": 0.24627920671207065,
+        "upper": 0.2491304834421458,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.006003803797384152,
+        "lower": 0.003584589180164296,
+        "upper": 0.00903304130210794,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "depth": 0.3,
+      "accuracy": {
+        "value": 0.54327392578125,
+        "lower": 0.5267400105794271,
+        "upper": 0.562261454264323,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24689109878367296,
+        "lower": 0.24498752798668563,
+        "upper": 0.24852191615106425,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.007862528563446611,
+        "lower": 0.004452841670699887,
+        "upper": 0.011807873064792461,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "depth": 0.5,
+      "accuracy": {
+        "value": 0.5655721028645834,
+        "lower": 0.5420293172200521,
+        "upper": 0.5887659708658853,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24368900686181175,
+        "lower": 0.23698224135520313,
+        "upper": 0.24996305724759973,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.0171836972838098,
+        "lower": 0.01233279204997571,
+        "upper": 0.02307047974540343,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "depth": 0.7,
+      "accuracy": {
+        "value": 0.6548258463541667,
+        "lower": 0.6242645263671875,
+        "upper": 0.6877517700195312,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.23051990103706224,
+        "lower": 0.21460488637642855,
+        "upper": 0.24598778256711556,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.03527948980428665,
+        "lower": 0.025949412152224315,
+        "upper": 0.045947354506202874,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "velocity",
+      "depth": 0.9,
+      "accuracy": {
+        "value": 0.8686319986979167,
+        "lower": 0.8257512410481771,
+        "upper": 0.9086140950520833,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.1090532572188984,
+        "lower": 0.08026802126237853,
+        "upper": 0.1386418808957336,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.049576660116290125,
+        "lower": 0.029060569565662622,
+        "upper": 0.07548525719347529,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "depth": 0.1,
+      "accuracy": {
+        "value": 0.5357869466145833,
+        "lower": 0.523151143391927,
+        "upper": 0.5481577555338542,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2481528302365219,
+        "lower": 0.24708498219614639,
+        "upper": 0.24922957294362588,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.006481005218067195,
+        "lower": 0.004025854984137969,
+        "upper": 0.009391554084969984,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "depth": 0.3,
+      "accuracy": {
+        "value": 0.5475056966145833,
+        "lower": 0.5317133585611978,
+        "upper": 0.5647196451822917,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.24646006577702811,
+        "lower": 0.24393037340803822,
+        "upper": 0.24861953127254535,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.007431495556801766,
+        "lower": 0.004323228908166088,
+        "upper": 0.010949000335070885,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "depth": 0.5,
+      "accuracy": {
+        "value": 0.5824991861979166,
+        "lower": 0.5604441324869791,
+        "upper": 0.6044153849283854,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.2412386672370662,
+        "lower": 0.2365403489654961,
+        "upper": 0.24609458163809458,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.014733357659064233,
+        "lower": 0.009793142743271789,
+        "upper": 0.02017087775619384,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "depth": 0.7,
+      "accuracy": {
+        "value": 0.663818359375,
+        "lower": 0.6347351074218751,
+        "upper": 0.6934885660807292,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.22115167383809992,
+        "lower": 0.2083417558052109,
+        "upper": 0.23351162394746805,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.02591126260532433,
+        "lower": 0.01849394597075501,
+        "upper": 0.033888027625785105,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "method": "temporal",
+      "depth": 0.9,
+      "accuracy": {
+        "value": 0.8653767903645833,
+        "lower": 0.8209665934244792,
+        "upper": 0.9068842569986979,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "brier": {
+        "value": 0.10884086255049648,
+        "lower": 0.0827906862941106,
+        "upper": 0.13680270950668927,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "excess_brier": {
+        "value": 0.049364265447888224,
+        "lower": 0.03148078066516977,
+        "upper": 0.07165797824472385,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    }
+  ],
+  "contacts": [
+    {
+      "depth": 0.1,
+      "contact": 1,
+      "eligible_pairs": 2048,
+      "total_pairs": 2048,
+      "eligible_parents": 128,
+      "flips": 967,
+      "flip_rate": {
+        "value": 0.47216796875,
+        "lower": 0.45164794921875,
+        "upper": 0.49219970703125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.11389543707817999
+    },
+    {
+      "depth": 0.1,
+      "contact": 2,
+      "eligible_pairs": 2048,
+      "total_pairs": 2048,
+      "eligible_parents": 128,
+      "flips": 930,
+      "flip_rate": {
+        "value": 0.4541015625,
+        "lower": 0.4326171875,
+        "upper": 0.4765625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.1323459312223357
+    },
+    {
+      "depth": 0.1,
+      "contact": 3,
+      "eligible_pairs": 2038,
+      "total_pairs": 2048,
+      "eligible_parents": 128,
+      "flips": 926,
+      "flip_rate": {
+        "value": 0.45436702649656524,
+        "lower": 0.43439803439803437,
+        "upper": 0.4744177756195139,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.14704919821097415
+    },
+    {
+      "depth": 0.3,
+      "contact": 1,
+      "eligible_pairs": 2048,
+      "total_pairs": 2048,
+      "eligible_parents": 128,
+      "flips": 989,
+      "flip_rate": {
+        "value": 0.48291015625,
+        "lower": 0.46142578125,
+        "upper": 0.50439453125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.1179982846209672
+    },
+    {
+      "depth": 0.3,
+      "contact": 2,
+      "eligible_pairs": 2033,
+      "total_pairs": 2048,
+      "eligible_parents": 128,
+      "flips": 970,
+      "flip_rate": {
+        "value": 0.47712739793408754,
+        "lower": 0.4575178440017062,
+        "upper": 0.49658754933249816,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.13797823797823797
+    },
+    {
+      "depth": 0.3,
+      "contact": 3,
+      "eligible_pairs": 2025,
+      "total_pairs": 2048,
+      "eligible_parents": 128,
+      "flips": 961,
+      "flip_rate": {
+        "value": 0.4745679012345679,
+        "lower": 0.4528512361987552,
+        "upper": 0.4953149791803638,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.15209437765997164
+    },
+    {
+      "depth": 0.5,
+      "contact": 1,
+      "eligible_pairs": 2016,
+      "total_pairs": 2048,
+      "eligible_parents": 126,
+      "flips": 904,
+      "flip_rate": {
+        "value": 0.44841269841269843,
+        "lower": 0.42311507936507936,
+        "upper": 0.47195009842519686,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.15390952666267227
+    },
+    {
+      "depth": 0.5,
+      "contact": 2,
+      "eligible_pairs": 2016,
+      "total_pairs": 2048,
+      "eligible_parents": 126,
+      "flips": 901,
+      "flip_rate": {
+        "value": 0.4469246031746032,
+        "lower": 0.4237204724409449,
+        "upper": 0.4675248281592875,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.17279151943462898
+    },
+    {
+      "depth": 0.5,
+      "contact": 3,
+      "eligible_pairs": 2012,
+      "total_pairs": 2048,
+      "eligible_parents": 126,
+      "flips": 865,
+      "flip_rate": {
+        "value": 0.42992047713717696,
+        "lower": 0.40773492828528507,
+        "upper": 0.45325016404199475,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.1878096702545703
+    },
+    {
+      "depth": 0.7,
+      "contact": 1,
+      "eligible_pairs": 1984,
+      "total_pairs": 2048,
+      "eligible_parents": 124,
+      "flips": 811,
+      "flip_rate": {
+        "value": 0.40877016129032256,
+        "lower": 0.3825,
+        "upper": 0.4365202380952381,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.22862058496103632
+    },
+    {
+      "depth": 0.7,
+      "contact": 2,
+      "eligible_pairs": 1984,
+      "total_pairs": 2048,
+      "eligible_parents": 124,
+      "flips": 764,
+      "flip_rate": {
+        "value": 0.3850806451612903,
+        "lower": 0.3569963709677419,
+        "upper": 0.412604045683314,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.24311511212912162
+    },
+    {
+      "depth": 0.7,
+      "contact": 3,
+      "eligible_pairs": 1955,
+      "total_pairs": 2048,
+      "eligible_parents": 123,
+      "flips": 690,
+      "flip_rate": {
+        "value": 0.35294117647058826,
+        "lower": 0.32807731434384535,
+        "upper": 0.37877755209026154,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.27300213421863884
+    },
+    {
+      "depth": 0.9,
+      "contact": 1,
+      "eligible_pairs": 1648,
+      "total_pairs": 2048,
+      "eligible_parents": 103,
+      "flips": 212,
+      "flip_rate": {
+        "value": 0.12864077669902912,
+        "lower": 0.09314903846153846,
+        "upper": 0.16342204566140778,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.5329087048832272
+    },
+    {
+      "depth": 0.9,
+      "contact": 2,
+      "eligible_pairs": 1488,
+      "total_pairs": 2048,
+      "eligible_parents": 93,
+      "flips": 176,
+      "flip_rate": {
+        "value": 0.11827956989247312,
+        "lower": 0.09020432040151927,
+        "upper": 0.14629554473304474,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.5778195488721805
+    },
+    {
+      "depth": 0.9,
+      "contact": 3,
+      "eligible_pairs": 1262,
+      "total_pairs": 2048,
+      "eligible_parents": 82,
+      "flips": 138,
+      "flip_rate": {
+        "value": 0.10935023771790808,
+        "lower": 0.08320185421605421,
+        "upper": 0.14091200466200465,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-ratio-percentile-bootstrap-95"
+      },
+      "physical_pin_match_rate": 0.5927622537792029
+    }
+  ],
+  "noise_off": [
+    {
+      "depth": 0.1,
+      "parent_drops": 128,
+      "same_state_exact_pairs": 128,
+      "separate_path_exact_pairs": 128,
+      "accuracy_ceiling": 1.0,
+      "brier_floor": 0.0
+    },
+    {
+      "depth": 0.3,
+      "parent_drops": 128,
+      "same_state_exact_pairs": 128,
+      "separate_path_exact_pairs": 128,
+      "accuracy_ceiling": 1.0,
+      "brier_floor": 0.0
+    },
+    {
+      "depth": 0.5,
+      "parent_drops": 128,
+      "same_state_exact_pairs": 128,
+      "separate_path_exact_pairs": 128,
+      "accuracy_ceiling": 1.0,
+      "brier_floor": 0.0
+    },
+    {
+      "depth": 0.7,
+      "parent_drops": 128,
+      "same_state_exact_pairs": 128,
+      "separate_path_exact_pairs": 128,
+      "accuracy_ceiling": 1.0,
+      "brier_floor": 0.0
+    },
+    {
+      "depth": 0.9,
+      "parent_drops": 128,
+      "same_state_exact_pairs": 128,
+      "separate_path_exact_pairs": 128,
+      "accuracy_ceiling": 1.0,
+      "brier_floor": 0.0
+    }
+  ],
+  "convergence": [
+    {
+      "depth": 0.1,
+      "replays": 4,
+      "plugin_accuracy": {
+        "value": 0.70703125,
+        "lower": 0.681640625,
+        "upper": 0.734375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.50390625,
+        "lower": 0.44921875,
+        "upper": 0.556640625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.24348958333333334,
+        "lower": 0.2265625,
+        "upper": 0.25978190104166665,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.1,
+      "replays": 8,
+      "plugin_accuracy": {
+        "value": 0.650390625,
+        "lower": 0.6279052734375,
+        "upper": 0.6728759765625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.55078125,
+        "lower": 0.5107421875,
+        "upper": 0.5898681640625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.2393973214285714,
+        "lower": 0.22795410156249996,
+        "upper": 0.24972098214285712,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.1,
+      "replays": 16,
+      "plugin_accuracy": {
+        "value": 0.61962890625,
+        "lower": 0.6044921875,
+        "upper": 0.63477783203125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.52294921875,
+        "lower": 0.4931640625,
+        "upper": 0.55517578125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.24254557291666667,
+        "lower": 0.23665364583333337,
+        "upper": 0.24768880208333335,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.1,
+      "replays": 32,
+      "plugin_accuracy": {
+        "value": 0.6044921875,
+        "lower": 0.59251708984375,
+        "upper": 0.61767578125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.5517578125,
+        "lower": 0.53076171875,
+        "upper": 0.57325439453125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.24099042338709675,
+        "lower": 0.23718517672631045,
+        "upper": 0.2443698021673387,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.1,
+      "replays": 64,
+      "plugin_accuracy": {
+        "value": 0.5897216796875,
+        "lower": 0.5783660888671875,
+        "upper": 0.6011962890625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.5535888671875,
+        "lower": 0.5346588134765625,
+        "upper": 0.572021484375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.2412128751240079,
+        "lower": 0.23801753937251985,
+        "upper": 0.2440636528862847,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.1,
+      "replays": 128,
+      "plugin_accuracy": {
+        "value": 0.58221435546875,
+        "lower": 0.5723861694335938,
+        "upper": 0.592413330078125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.56549072265625,
+        "lower": 0.5516921997070312,
+        "upper": 0.578497314453125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.24167182501845472,
+        "lower": 0.23906672920767716,
+        "upper": 0.24397224966935288,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.3,
+      "replays": 4,
+      "plugin_accuracy": {
+        "value": 0.693359375,
+        "lower": 0.666015625,
+        "upper": 0.72265625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.537109375,
+        "lower": 0.486279296875,
+        "upper": 0.587890625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.248046875,
+        "lower": 0.22916666666666669,
+        "upper": 0.2643229166666667,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.3,
+      "replays": 8,
+      "plugin_accuracy": {
+        "value": 0.640625,
+        "lower": 0.6200927734375,
+        "upper": 0.6640625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.521484375,
+        "lower": 0.48046875,
+        "upper": 0.564453125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.2438616071428571,
+        "lower": 0.23325892857142855,
+        "upper": 0.25334821428571425,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.3,
+      "replays": 16,
+      "plugin_accuracy": {
+        "value": 0.62451171875,
+        "lower": 0.60838623046875,
+        "upper": 0.64208984375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.54443359375,
+        "lower": 0.51512451171875,
+        "upper": 0.57569580078125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.23942057291666669,
+        "lower": 0.2320939127604167,
+        "upper": 0.24567220052083333,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.3,
+      "replays": 32,
+      "plugin_accuracy": {
+        "value": 0.60791015625,
+        "lower": 0.59423828125,
+        "upper": 0.622076416015625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.56005859375,
+        "lower": 0.536865234375,
+        "upper": 0.582769775390625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.23858051915322578,
+        "lower": 0.23271307176159273,
+        "upper": 0.24370097498739918,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.3,
+      "replays": 64,
+      "plugin_accuracy": {
+        "value": 0.591796875,
+        "lower": 0.5797088623046875,
+        "upper": 0.60546875,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.561279296875,
+        "lower": 0.5418701171875,
+        "upper": 0.5804443359375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.2396763392857143,
+        "lower": 0.23424309624565973,
+        "upper": 0.24401274181547622,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.3,
+      "replays": 128,
+      "plugin_accuracy": {
+        "value": 0.58782958984375,
+        "lower": 0.5758041381835938,
+        "upper": 0.6009536743164062,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.57000732421875,
+        "lower": 0.55499267578125,
+        "upper": 0.5869171142578125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.2390285702202264,
+        "lower": 0.23392245074895424,
+        "upper": 0.2430011418860728,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.5,
+      "replays": 4,
+      "plugin_accuracy": {
+        "value": 0.71875,
+        "lower": 0.6875,
+        "upper": 0.750048828125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.5859375,
+        "lower": 0.53125,
+        "upper": 0.640625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.2265625,
+        "lower": 0.20442708333333334,
+        "upper": 0.24609375000000003,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.5,
+      "replays": 8,
+      "plugin_accuracy": {
+        "value": 0.6884765625,
+        "lower": 0.6640380859375,
+        "upper": 0.71484375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.6044921875,
+        "lower": 0.5625,
+        "upper": 0.646484375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.21944754464285712,
+        "lower": 0.20438058035714285,
+        "upper": 0.23325892857142855,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.5,
+      "replays": 16,
+      "plugin_accuracy": {
+        "value": 0.65771484375,
+        "lower": 0.63818359375,
+        "upper": 0.67774658203125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.58447265625,
+        "lower": 0.5517578125,
+        "upper": 0.61767578125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.2271158854166667,
+        "lower": 0.21744628906250002,
+        "upper": 0.2354508463541667,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.5,
+      "replays": 32,
+      "plugin_accuracy": {
+        "value": 0.640625,
+        "lower": 0.624005126953125,
+        "upper": 0.659686279296875,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.59423828125,
+        "lower": 0.56663818359375,
+        "upper": 0.621844482421875,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.22670425907258063,
+        "lower": 0.2179333102318548,
+        "upper": 0.23386368290070564,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.5,
+      "replays": 64,
+      "plugin_accuracy": {
+        "value": 0.63037109375,
+        "lower": 0.614007568359375,
+        "upper": 0.6478271484375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.606689453125,
+        "lower": 0.5856903076171875,
+        "upper": 0.6286651611328125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.2273414248511905,
+        "lower": 0.219536626906622,
+        "upper": 0.2336941189236111,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.5,
+      "replays": 128,
+      "plugin_accuracy": {
+        "value": 0.62579345703125,
+        "lower": 0.6098602294921875,
+        "upper": 0.6438018798828125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.61273193359375,
+        "lower": 0.59466552734375,
+        "upper": 0.6333724975585937,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.226505309578002,
+        "lower": 0.2195576585183932,
+        "upper": 0.23286692701925443,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.7,
+      "replays": 4,
+      "plugin_accuracy": {
+        "value": 0.765625,
+        "lower": 0.732421875,
+        "upper": 0.796923828125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.6171875,
+        "lower": 0.55859375,
+        "upper": 0.671923828125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.19401041666666669,
+        "lower": 0.170556640625,
+        "upper": 0.21744791666666666,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.7,
+      "replays": 8,
+      "plugin_accuracy": {
+        "value": 0.744140625,
+        "lower": 0.716796875,
+        "upper": 0.771484375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.654296875,
+        "lower": 0.6064453125,
+        "upper": 0.701171875,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.18889508928571427,
+        "lower": 0.17229352678571427,
+        "upper": 0.20507812499999997,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.7,
+      "replays": 16,
+      "plugin_accuracy": {
+        "value": 0.72607421875,
+        "lower": 0.7021484375,
+        "upper": 0.75146484375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.68017578125,
+        "lower": 0.64404296875,
+        "upper": 0.71533203125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.19202473958333335,
+        "lower": 0.17913248697916667,
+        "upper": 0.20458984375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.7,
+      "replays": 32,
+      "plugin_accuracy": {
+        "value": 0.7158203125,
+        "lower": 0.693359375,
+        "upper": 0.738525390625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.689453125,
+        "lower": 0.660888671875,
+        "upper": 0.718511962890625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.19272933467741934,
+        "lower": 0.18111198179183466,
+        "upper": 0.20375051190776208,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.7,
+      "replays": 64,
+      "plugin_accuracy": {
+        "value": 0.709716796875,
+        "lower": 0.688232421875,
+        "upper": 0.730712890625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.6962890625,
+        "lower": 0.6714996337890625,
+        "upper": 0.71998291015625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.19447157118055558,
+        "lower": 0.18415711418030753,
+        "upper": 0.20455380394345235,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.7,
+      "replays": 128,
+      "plugin_accuracy": {
+        "value": 0.703857421875,
+        "lower": 0.6827987670898438,
+        "upper": 0.72479248046875,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.69287109375,
+        "lower": 0.6685760498046875,
+        "upper": 0.7157760620117187,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.19524041123277558,
+        "lower": 0.18510511503444882,
+        "upper": 0.20513990507351135,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.9,
+      "replays": 4,
+      "plugin_accuracy": {
+        "value": 0.931640625,
+        "lower": 0.90625,
+        "upper": 0.955078125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.896484375,
+        "lower": 0.853515625,
+        "upper": 0.93359375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.05794270833333333,
+        "lower": 0.0390625,
+        "upper": 0.07942708333333331,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.9,
+      "replays": 8,
+      "plugin_accuracy": {
+        "value": 0.9248046875,
+        "lower": 0.8994140625,
+        "upper": 0.9472900390625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.9169921875,
+        "lower": 0.8857421875,
+        "upper": 0.943359375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.058175223214285705,
+        "lower": 0.040876116071428575,
+        "upper": 0.07548130580357142,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.9,
+      "replays": 16,
+      "plugin_accuracy": {
+        "value": 0.92724609375,
+        "lower": 0.90283203125,
+        "upper": 0.94971923828125,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.91552734375,
+        "lower": 0.88377685546875,
+        "upper": 0.94384765625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.054003906250000004,
+        "lower": 0.03867024739583333,
+        "upper": 0.06937174479166666,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.9,
+      "replays": 32,
+      "plugin_accuracy": {
+        "value": 0.921142578125,
+        "lower": 0.89990234375,
+        "upper": 0.94287109375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.910888671875,
+        "lower": 0.88232421875,
+        "upper": 0.93922119140625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.05937342489919356,
+        "lower": 0.04426013577368952,
+        "upper": 0.07452668220766129,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.9,
+      "replays": 64,
+      "plugin_accuracy": {
+        "value": 0.9210205078125,
+        "lower": 0.8980712890625,
+        "upper": 0.943115234375,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.9202880859375,
+        "lower": 0.8969696044921875,
+        "upper": 0.942144775390625,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.058010525173611105,
+        "lower": 0.043698265438988096,
+        "upper": 0.0723627484033978,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    },
+    {
+      "depth": 0.9,
+      "replays": 128,
+      "plugin_accuracy": {
+        "value": 0.91815185546875,
+        "lower": 0.8934249877929688,
+        "upper": 0.9404922485351562,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "crossfit_accuracy": {
+        "value": 0.91717529296875,
+        "lower": 0.8920852661132812,
+        "upper": 0.93934326171875,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      },
+      "unbiased_brier_floor": {
+        "value": 0.05947659710260826,
+        "lower": 0.04475435271976501,
+        "upper": 0.0739109069343627,
+        "parent_drops": 128,
+        "method": "whole-parent-drop-percentile-bootstrap-95; conditional on fixed fits/retained future samples"
+      }
+    }
+  ],
+  "velocity": [
+    {
+      "depth": 0.1,
+      "parent_drops": 128,
+      "vx_rmse": {
+        "value": 0.0,
+        "lower": 0.0,
+        "upper": 0.0,
+        "parent_drops": 128,
+        "method": "sqrt of whole-parent-drop mean-square percentile-bootstrap-95"
+      },
+      "vy_rmse": {
+        "value": 0.33333142598436893,
+        "lower": 0.33333142598436893,
+        "upper": 0.33333142598436893,
+        "parent_drops": 128,
+        "method": "sqrt of whole-parent-drop mean-square percentile-bootstrap-95"
+      },
+      "near_pin_drops": 0
+    },
+    {
+      "depth": 0.3,
+      "parent_drops": 128,
+      "vx_rmse": {
+        "value": 2.4724013891113903,
+        "lower": 1.8943442798160655,
+        "upper": 2.935655089417433,
+        "parent_drops": 128,
+        "method": "sqrt of whole-parent-drop mean-square percentile-bootstrap-95"
+      },
+      "vy_rmse": {
+        "value": 4.961333095521271,
+        "lower": 4.762717850992381,
+        "upper": 5.1539254187252395,
+        "parent_drops": 128,
+        "method": "sqrt of whole-parent-drop mean-square percentile-bootstrap-95"
+      },
+      "near_pin_drops": 0
+    },
+    {
+      "depth": 0.5,
+      "parent_drops": 128,
+      "vx_rmse": {
+        "value": 25.56696740533826,
+        "lower": 3.825448122890546,
+        "upper": 43.57464593881617,
+        "parent_drops": 128,
+        "method": "sqrt of whole-parent-drop mean-square percentile-bootstrap-95"
+      },
+      "vy_rmse": {
+        "value": 5.231021208539945,
+        "lower": 3.9087628373639234,
+        "upper": 6.79256202267903,
+        "parent_drops": 128,
+        "method": "sqrt of whole-parent-drop mean-square percentile-bootstrap-95"
+      },
+      "near_pin_drops": 1
+    },
+    {
+      "depth": 0.7,
+      "parent_drops": 128,
+      "vx_rmse": {
+        "value": 6.505624236249738,
+        "lower": 4.270124254262644,
+        "upper": 9.340298045300623,
+        "parent_drops": 128,
+        "method": "sqrt of whole-parent-drop mean-square percentile-bootstrap-95"
+      },
+      "vy_rmse": {
+        "value": 4.4340726990672525,
+        "lower": 3.9834926044606562,
+        "upper": 4.849798039882937,
+        "parent_drops": 128,
+        "method": "sqrt of whole-parent-drop mean-square percentile-bootstrap-95"
+      },
+      "near_pin_drops": 0
+    },
+    {
+      "depth": 0.9,
+      "parent_drops": 128,
+      "vx_rmse": {
+        "value": 4.6645949665084485,
+        "lower": 4.2676067519565,
+        "upper": 5.06950141344811,
+        "parent_drops": 128,
+        "method": "sqrt of whole-parent-drop mean-square percentile-bootstrap-95"
+      },
+      "vy_rmse": {
+        "value": 4.520734861369017,
+        "lower": 4.098167693287787,
+        "upper": 4.909324534585072,
+        "parent_drops": 128,
+        "method": "sqrt of whole-parent-drop mean-square percentile-bootstrap-95"
+      },
+      "near_pin_drops": 0
+    }
+  ],
+  "noise_off_launch_flips": 56,
+  "scope": "Exploratory reuse of a retained admitted synthetic distribution. Whole-drop fitting/validation/test partitions remain disjoint; all model seeds freeze before evaluation. Mechanical state excludes hidden PRNG state and conditions on fresh future pin uniforms under the pinned source law. Plugin accuracy ceiling has finite-ensemble upward bias; variance floor is unbiased but finite estimates are unclipped. Colored score intervals resample whole parents conditional on fixed fits and retained futures. Exact Bonferroni MC envelopes cover the finite retained-state mean at each checkpoint, separately from parent sampling; no joint coverage across checkpoints or models. Zero-future-reflection states are source-deterministic. One-contact flip sensitivity is not the fraction of neural errors caused by randomness. Noise-off is a control, not a live-game ceiling. No orders, default promotion or live performance claim."
+}

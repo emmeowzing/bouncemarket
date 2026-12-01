@@ -13,7 +13,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from bouncemarket.visualization.catalog import study_entry, update_catalog_index
+from bouncemarket.visualization.catalog import refresh_default_context, study_entry, update_catalog_index
 from bouncemarket.visualization.saved import _read, _write
 
 __all__ = ["consolidate_studies", "copy_study_inputs", "organize_studies", "refresh_study_indexes"]
@@ -196,6 +196,7 @@ def refresh_study_indexes(root: Path, *, preserve_manual: bool = False) -> int:
         count += 1
     logging.info("Refreshed %d owned study indexes without recalculation", count)
     update_catalog_index(root)
+    refresh_default_context(root)
     return count
 
 

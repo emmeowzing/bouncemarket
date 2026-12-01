@@ -1,5 +1,5 @@
 """
-Evaluate the classifier against independent synthetic reflecting trajectories.
+Evaluate the classifier against independent seeded canonical-board drops.
 """
 
 from __future__ import annotations
@@ -120,7 +120,12 @@ def run_study(config: StudyConfig) -> StudyResult:
     test_features, test_labels = synthetic_paths(config.test_samples, config.seed + 1)
     x_test = torch.tensor(test_features, device=device)
     y_test = torch.tensor(test_labels, device=device)
-    model = train_classifier(train_features, train_labels, seed=config.seed, epochs=config.epochs, device=device.type)
+    from bouncemarket.learning.features import FeatureSpec
+
+    # This synthetic control defines four inputs independently of the active packaged model's two-input contract.
+    model = train_classifier(
+        train_features, train_labels, seed=config.seed, epochs=config.epochs, specification=FeatureSpec("velocity", 3), device=device.type
+    )
     with torch.inference_mode():
         probability = torch.sigmoid(model.forward(x_test))
         accuracy = ((probability >= 0.5) == (y_test >= 0.5)).float().mean().item()

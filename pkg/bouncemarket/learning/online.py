@@ -23,7 +23,7 @@ from bouncemarket.learning.datasets import combine_datasets
 from bouncemarket.learning.devices import resolve_device
 from bouncemarket.learning.evaluation import evaluate_model
 from bouncemarket.learning.fingerprints import dataset_fingerprint, motion_fingerprint
-from bouncemarket.learning.limits import MAX_MODEL_BYTES
+from bouncemarket.learning.limits import MAX_COHORT_BYTES, MAX_MODEL_BYTES, MAX_TRAINING_ROUNDS, MAX_VALIDATION_ROUNDS
 from bouncemarket.learning.lineage import LineageJournal, checkpoint_metadata, checkpoint_rounds, entry_from_round
 from bouncemarket.learning.online_worker import TrainingRequest
 from bouncemarket.storage import publish_bytes, replace_bytes
@@ -101,7 +101,15 @@ class OnlineLearner:
     checkpoint: Path
 
     def __init__(
-        self, model: Path | None, directories: tuple[Path, ...], output: Path, *, device: str, epochs: int, every: int, window: int = 512
+        self,
+        model: Path | None,
+        directories: tuple[Path, ...],
+        output: Path,
+        *,
+        device: str,
+        epochs: int,
+        every: int,
+        window: int | None = None,
     ) -> None:
         """
         Validate original partitions and retain immutable local inputs before opening any game connection.
@@ -113,7 +121,7 @@ class OnlineLearner:
             device (str): Requested accelerator; auto resolves once without silently substituting an explicit GPU.
             epochs (int): One-to-1000 optimizer steps per batch.
             every (int): New settled independent rounds per batch, from one to 100.
-            window (int): Four-to-512 retained training rounds, including the pinned original training cohort.
+            window (int | None): Four-to-10000 retained training rounds; None reserves 512 recent slots beyond original anchors.
 
         Raises:
             ValueError: If source bindings, independent cohorts or workload limits are unavailable.
@@ -122,12 +130,11 @@ class OnlineLearner:
             not 1 <= epochs <= 1000
             or not 1 <= every <= 100
             # Reject boolean capacities before comparing the bounded number of retained fitting inputs.
-            or type(window) is not int
-            or not 4 <= window <= 512
+            or (window is not None and (type(window) is not int or not 4 <= window <= MAX_TRAINING_ROUNDS))
         ):
-            raise ValueError("Use --train-epochs 1-1000, --train-every 1-100 and --training-window 4-512")
+            raise ValueError("Use --train-epochs 1-1000, --train-every 1-100 and --training-window 4-10000")
         self.device = resolve_device(device).type
-        self.epochs, self.every, self.window = epochs, every, window
+        self.epochs, self.every = epochs, every
         original, identities = load_model(model, device="cpu")
         data = model.read_bytes() if model is not None else files("bouncemarket").joinpath("assets/default-model.json").read_bytes()
         payload = json.loads(data)
@@ -142,16 +149,18 @@ class OnlineLearner:
         records = (
             checkpoint_rounds(model.parent, checkpoint)
             if checkpoint is not None and model is not None
-            else {item.round_id: item for item in combine_datasets(directories)}
+            else {item.round_id: item for item in combine_datasets(directories, max_bytes=MAX_COHORT_BYTES)}
         )
         if not set((*fitting_ids, *validation_ids)) <= set(records):
             raise ValueError("Supply --learning-data containing every original training and fixed validation round")
         training = tuple(records[key] for key in fitting_ids)
         self._validation = tuple(records[key] for key in validation_ids)
+        anchor_count = len(checkpoint.anchors) if checkpoint is not None else len(training)
+        self.window = window if window is not None else min(MAX_TRAINING_ROUNDS, max(512, len(training), anchor_count + 512))
         if (
-            not 4 <= len(training) <= 512
-            or len(training) > window
-            or not 1 <= len(self._validation) <= 128
+            not 4 <= len(training) <= MAX_TRAINING_ROUNDS
+            or len(training) > self.window
+            or not 1 <= len(self._validation) <= MAX_VALIDATION_ROUNDS
             or set(identities).intersection(validation_ids)
             or tuple(motion_fingerprint(item) for item in training) != tuple(expected_fingerprints)
             or len({motion_fingerprint(item) for item in (*training, *self._validation)}) != len(training) + len(self._validation)
@@ -204,7 +213,7 @@ class OnlineLearner:
                 "validation_sha256": self._validation_sha,
                 "rounds": validation_ids,
                 "score": asdict(self.score),
-                "training_window": window,
+                "training_window": self.window,
                 "original_training_rounds": self._original_count,
                 "original_training_ids": self._anchors,
             },

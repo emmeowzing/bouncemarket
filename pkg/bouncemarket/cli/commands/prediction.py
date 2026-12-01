@@ -66,7 +66,6 @@ def _predict(arguments: argparse.Namespace) -> int:
             members=arguments.ensemble,
             frames=arguments.horizon,
             quantization=arguments.quantization,
-            process_noise=arguments.process_noise,
             seed=arguments.seed,
         )
     _save_report(report, arguments.output)
@@ -92,6 +91,5 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     predict.add_argument("--output", type=Path)
     predict.add_argument("--ensemble", type=int, default=0, help="optional 2-128 member uncertainty forecast")
     predict.add_argument("--quantization", type=float, default=0.1)
-    predict.add_argument("--process-noise", type=float, default=0.0)
     predict.add_argument("--seed", type=int, default=7)
     predict.set_defaults(handler=_predict)

@@ -1,5 +1,5 @@
 """
-Initialize and fit the small explicitly seeded CPU neural network.
+Initialize private CPU-seeded parameters and fit the declared neural network on an explicit backend.
 """
 
 from __future__ import annotations
@@ -16,7 +16,9 @@ from torch import nn
 
 from bouncemarket.learning.devices import resolve_device, selected_device
 from bouncemarket.learning.features import DEFAULT_FEATURE_SPEC, FeatureSpec
+from bouncemarket.learning.kernels import affine_activation, binary_logits, gaussian_fields
 from bouncemarket.learning.limits import MAX_HIDDEN_LAYERS, MAX_NETWORK_PARAMETERS
+from bouncemarket.learning.receptive_fields import receptive_initialization
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
@@ -37,6 +39,7 @@ class NetworkSettings(TypedDict):
     activation: Literal["tanh", "relu", "gelu"]
     optimizer: Literal["adam", "sgd"]
     learning_rate: float
+    input_basis: Literal["affine", "local-rbf"]
 
 
 # Supply one width per hidden layer, for example (64, 32, 16) for three hidden layers.
@@ -47,6 +50,7 @@ NETWORK_SETTINGS: NetworkSettings = {
     "activation": "tanh",
     "optimizer": "adam",
     "learning_rate": 0.02,
+    "input_basis": "affine",
 }
 
 
@@ -57,15 +61,17 @@ class NetworkSpec:
 
     Attributes:
         hidden_layers (tuple[int, ...]): One through sixteen hidden widths, each one through 512.
-        activation (Literal["tanh", "relu", "gelu"]): Hidden-layer nonlinear function.
+        activation (Literal["tanh", "relu", "gelu"]): Affine hidden-layer nonlinearity; a local-RBF first layer always uses Gaussians.
         optimizer (Literal["adam", "sgd"]): Training update algorithm.
         learning_rate (float): Finite positive learning rate, at most one.
+        input_basis (Literal["affine", "local-rbf"]): First affine activation or overlapping Gaussian fields with trainable centers/widths.
     """
 
     hidden_layers: tuple[int, ...]
     activation: Literal["tanh", "relu", "gelu"]
     optimizer: Literal["adam", "sgd"]
     learning_rate: float
+    input_basis: Literal["affine", "local-rbf"] = "affine"
 
     def __attrs_post_init__(self) -> None:
         """
@@ -84,6 +90,7 @@ class NetworkSpec:
             or self.optimizer not in {"adam", "sgd"}
             or not math.isfinite(self.learning_rate)
             or not 0 < self.learning_rate <= 1
+            or self.input_basis not in {"affine", "local-rbf"}
         ):
             raise ValueError("Use bounded hidden widths, a supported activation/optimizer and a positive learning rate")
 
@@ -125,6 +132,8 @@ class PathClassifier(nn.Module):
         super().__init__()
         self.specification = specification
         self.network = network if network is not None else NetworkSpec(**NETWORK_SETTINGS)
+        if self.network.input_basis == "local-rbf" and specification.kind != "position":
+            raise ValueError("Local receptive fields require the position-only x/y feature contract")
         widths = (specification.dimensions, *self.network.hidden_layers, 1)
         if sum(left * right + right for left, right in zip(widths, widths[1:], strict=False)) > MAX_NETWORK_PARAMETERS:
             raise ValueError(f"Network exceeds the {MAX_NETWORK_PARAMETERS}-parameter JSON model budget")
@@ -163,10 +172,14 @@ class PathClassifier(nn.Module):
             torch.Tensor: A one-dimensional logit for each trajectory.
         """
         activation = {"tanh": torch.tanh, "relu": torch.relu, "gelu": nn.functional.gelu}[self.network.activation]
-        hidden = activation(features @ self.hidden_weight + self.hidden_bias)
+        if self.network.input_basis == "local-rbf":
+            # The portable first-layer slots hold centers and log widths for this explicitly tagged basis.
+            hidden = gaussian_fields(features, self.hidden_weight, self.hidden_bias)
+        else:
+            hidden = affine_activation(features, self.hidden_weight, self.hidden_bias, activation)
         for weight, bias in zip(self.additional_weights, self.additional_biases, strict=True):
-            hidden = activation(hidden @ weight + bias)
-        return (hidden @ self.output_weight + self.output_bias).squeeze(1)
+            hidden = affine_activation(hidden, weight, bias, activation)
+        return binary_logits(hidden, self.output_weight, self.output_bias)
 
 
 def train_classifier(
@@ -225,6 +238,11 @@ def train_classifier(
     if initial_model is not None:
         # Copy parameter tensors so fitting never changes caller-owned inference weights or optimizer state.
         model.load_state_dict({key: value.detach().to("cpu").clone() for key, value in initial_model.state_dict().items()}, strict=True)
+    elif selected_network.input_basis == "local-rbf":
+        centers, log_widths = receptive_initialization(features, selected_network.hidden_layers[0], seed)
+        with torch.no_grad():
+            model.hidden_weight.copy_(torch.tensor(centers, dtype=torch.float32, device="cpu"))
+            model.hidden_bias.copy_(torch.tensor(log_widths, dtype=torch.float32, device="cpu"))
     execution = resolve_device(device) if device is not None else selected_device()
     x_train = torch.tensor(features, dtype=torch.float32, device=execution)
     y_train = torch.tensor(labels, dtype=torch.float32, device=execution)

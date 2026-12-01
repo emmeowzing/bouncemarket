@@ -1,0 +1,2197 @@
+{
+  "bindings": [
+    {
+      "study": "cascade-accuracy",
+      "previous_report": "studies/cascade-accuracy/data/architecture-report.json",
+      "previous_sha256": "72447a583fd17a01f7c1d97111075017ce457fafd5553a7156432eff78744834",
+      "current_report": "studies/physics-refresh/cascade-accuracy/data/architecture-report.json",
+      "current_sha256": "d1c5a26e5d557f651746aed7bc2143a5b4471b5086d361573085c31a0113d6e9",
+      "same_design_and_cohorts": true,
+      "identical_validation_forecasts": true,
+      "identical_test_forecasts": true
+    },
+    {
+      "study": "pin-row-accuracy",
+      "previous_report": "studies/pin-row-accuracy/data/architecture-report.json",
+      "previous_sha256": "f3c1e601fcd4925fb5b61850e4b69add5b7248bd46c1f12ac32f3c9bac869993",
+      "current_report": "studies/physics-refresh/pin-row-accuracy/data/architecture-report.json",
+      "current_sha256": "60c9879bf5c295d7e34131d516101ca486bc231c72d1262c7138c425958c4823",
+      "same_design_and_cohorts": true,
+      "identical_validation_forecasts": true,
+      "identical_test_forecasts": true
+    },
+    {
+      "study": "local-receptive-fields",
+      "previous_report": "studies/local-receptive-fields/data/architecture-report.json",
+      "previous_sha256": "aaa60c06a196fab2a15f94c685eddf8f5a3e7a98ced1ab2aeb38ca8ee967b6cb",
+      "current_report": "studies/physics-refresh/local-receptive-fields/data/architecture-report.json",
+      "current_sha256": "f4bd32ddab3bf6417434e76bd91f65e8a5cb72910757e9d6e65f085e8aa112f9",
+      "same_design_and_cohorts": true,
+      "identical_validation_forecasts": true,
+      "identical_test_forecasts": true
+    }
+  ],
+  "rows": [
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.1,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.17692105927206517,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.17692105927206517,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.2,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.1650813558805994,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.1650813558805994,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.3,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.15781924482090273,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.15781924482090273,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.4,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.12592468126350162,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.12592468126350162,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.5,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.18436734364815158,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.18436734364815158,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.6,
+      "previous": {
+        "accuracy": 0.4666666666666666,
+        "brier": 0.23996765426275735,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.4666666666666666,
+        "brier": 0.23996765426275735,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.7,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.24093919798363772,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.24093919798363772,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.8,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.2601337116165202,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.2601337116165202,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.9,
+      "previous": {
+        "accuracy": 0.7333333333333334,
+        "brier": 0.13503963849421016,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.7333333333333334,
+        "brier": 0.13503963849421016,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "cascade",
+      "depth": 0.1,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.21124707864171288,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.21124707864171288,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "cascade",
+      "depth": 0.2,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.2112721903665722,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.2112721903665722,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "cascade",
+      "depth": 0.3,
+      "previous": {
+        "accuracy": 0.7333333333333334,
+        "brier": 0.1575654693503397,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.7333333333333334,
+        "brier": 0.1575654693503397,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "cascade",
+      "depth": 0.4,
+      "previous": {
+        "accuracy": 0.7333333333333334,
+        "brier": 0.14580357420990758,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.7333333333333334,
+        "brier": 0.14580357420990758,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "cascade",
+      "depth": 0.5,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.2388222606393101,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.2388222606393101,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "cascade",
+      "depth": 0.6,
+      "previous": {
+        "accuracy": 0.5333333333333333,
+        "brier": 0.28201465104396894,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.5333333333333333,
+        "brier": 0.28201465104396894,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "cascade",
+      "depth": 0.7,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.23916999913904413,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.23916999913904413,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "cascade",
+      "depth": 0.8,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.26039771623459346,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.26039771623459346,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "cascade",
+      "depth": 0.9,
+      "previous": {
+        "accuracy": 0.8666666666666667,
+        "brier": 0.10843283994556692,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8666666666666667,
+        "brier": 0.10843283994556692,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.1,
+      "previous": {
+        "accuracy": 0.4666666666666666,
+        "brier": 0.4942372527659163,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.4666666666666666,
+        "brier": 0.4942372527659163,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.2,
+      "previous": {
+        "accuracy": 0.9333333333333332,
+        "brier": 0.03470652555856349,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.9333333333333332,
+        "brier": 0.03470652555856349,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.3,
+      "previous": {
+        "accuracy": 1.0,
+        "brier": 0.03533889200349013,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 1.0,
+        "brier": 0.03533889200349013,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.4,
+      "previous": {
+        "accuracy": 0.9333333333333332,
+        "brier": 0.033939331644120274,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.9333333333333332,
+        "brier": 0.033939331644120274,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.5,
+      "previous": {
+        "accuracy": 0.6666666666666666,
+        "brier": 0.2508850861115147,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6666666666666666,
+        "brier": 0.2508850861115147,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.6,
+      "previous": {
+        "accuracy": 0.4666666666666666,
+        "brier": 0.410624834928845,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.4666666666666666,
+        "brier": 0.410624834928845,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.7,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.3233674933909821,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.3233674933909821,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.8,
+      "previous": {
+        "accuracy": 0.6666666666666666,
+        "brier": 0.25223382902747943,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6666666666666666,
+        "brier": 0.25223382902747943,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.9,
+      "previous": {
+        "accuracy": 0.6666666666666666,
+        "brier": 0.30240711073244475,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6666666666666666,
+        "brier": 0.30240711073244475,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-parameters",
+      "depth": 0.1,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.16102271510914737,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.16102271510914737,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-parameters",
+      "depth": 0.2,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.1711732994311579,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.1711732994311579,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-parameters",
+      "depth": 0.3,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.1687796137233082,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.1687796137233082,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-parameters",
+      "depth": 0.4,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.12690368733775773,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.12690368733775773,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-parameters",
+      "depth": 0.5,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.18697377425867293,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.18697377425867293,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-parameters",
+      "depth": 0.6,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.23899947054003956,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.23899947054003956,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-parameters",
+      "depth": 0.7,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.2287620763759406,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.2287620763759406,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-parameters",
+      "depth": 0.8,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.23831651615088068,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.23831651615088068,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "cascade-accuracy",
+      "partition": "validation",
+      "method": "same-parameters",
+      "depth": 0.9,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.10088823827590108,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.10088823827590108,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.1,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.17692105927206517,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.17692105927206517,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.2,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.1650813558805994,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.1650813558805994,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.3,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.15781924482090273,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.15781924482090273,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.4,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.12592468126350162,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.12592468126350162,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.5,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.18436734364815158,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.18436734364815158,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.6,
+      "previous": {
+        "accuracy": 0.4666666666666666,
+        "brier": 0.23996765426275735,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.4666666666666666,
+        "brier": 0.23996765426275735,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.7,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.24093919798363772,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.24093919798363772,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.8,
+      "previous": {
+        "accuracy": 0.6,
+        "brier": 0.2601337116165202,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.6,
+        "brier": 0.2601337116165202,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "baseline",
+      "depth": 0.9,
+      "previous": {
+        "accuracy": 0.7333333333333334,
+        "brier": 0.13503963849421016,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.7333333333333334,
+        "brier": 0.13503963849421016,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "pin-rows",
+      "depth": 0.1,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595339876668251,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595339876668251,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "pin-rows",
+      "depth": 0.2,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.2159533808680372,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.2159533808680372,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "pin-rows",
+      "depth": 0.3,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595334833041227,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595334833041227,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "pin-rows",
+      "depth": 0.4,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595329093113494,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595329093113494,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "pin-rows",
+      "depth": 0.5,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595329165062302,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595329165062302,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "pin-rows",
+      "depth": 0.6,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595329664041507,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595329664041507,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "pin-rows",
+      "depth": 0.7,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.2159532777513021,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.2159532777513021,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "pin-rows",
+      "depth": 0.8,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595326210323063,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595326210323063,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "pin-rows",
+      "depth": 0.9,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595320194933584,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21595320194933584,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.1,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21643371376025247,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21643371376025247,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.2,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21642676285574405,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21642676285574405,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.3,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21641080977569782,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21641080977569782,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.4,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21635829769662984,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21635829769662984,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.5,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21637581396805772,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21637581396805772,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.6,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21638342398241162,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21638342398241162,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.7,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21637184229292727,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21637184229292727,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.8,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21636065921697126,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21636065921697126,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "same-depth",
+      "depth": 0.9,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21632144673844134,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21632144673844134,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "matched-parameters",
+      "depth": 0.1,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918837655489484,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918837655489484,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "matched-parameters",
+      "depth": 0.2,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918840861048802,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918840861048802,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "matched-parameters",
+      "depth": 0.3,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918847494166385,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918847494166385,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "matched-parameters",
+      "depth": 0.4,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918822883491296,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918822883491296,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "matched-parameters",
+      "depth": 0.5,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918822241139835,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918822241139835,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "matched-parameters",
+      "depth": 0.6,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918823707769333,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918823707769333,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "matched-parameters",
+      "depth": 0.7,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.2191882701169554,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.2191882701169554,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "matched-parameters",
+      "depth": 0.8,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918830417116444,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918830417116444,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "pin-row-accuracy",
+      "partition": "validation",
+      "method": "matched-parameters",
+      "depth": 0.9,
+      "previous": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918811948215455,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "current": {
+        "accuracy": 0.8000000000000002,
+        "brier": 0.21918811948215455,
+        "independent_drops": 5,
+        "seeds": 3
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "current-cascade",
+      "depth": 0.1,
+      "previous": {
+        "accuracy": 0.528,
+        "brier": 0.24866491120737755,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.528,
+        "brier": 0.24866491120737755,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "current-cascade",
+      "depth": 0.2,
+      "previous": {
+        "accuracy": 0.5248,
+        "brier": 0.24866237704182304,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5248,
+        "brier": 0.24866237704182304,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "current-cascade",
+      "depth": 0.3,
+      "previous": {
+        "accuracy": 0.5290666666666667,
+        "brier": 0.24829572152139945,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5290666666666667,
+        "brier": 0.24829572152139945,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "current-cascade",
+      "depth": 0.4,
+      "previous": {
+        "accuracy": 0.5568,
+        "brier": 0.24573769031353287,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5568,
+        "brier": 0.24573769031353287,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "current-cascade",
+      "depth": 0.5,
+      "previous": {
+        "accuracy": 0.5813333333333334,
+        "brier": 0.24308920331095882,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5813333333333334,
+        "brier": 0.24308920331095882,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "current-cascade",
+      "depth": 0.6,
+      "previous": {
+        "accuracy": 0.6282666666666666,
+        "brier": 0.22777114629696507,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.6282666666666666,
+        "brier": 0.22777114629696507,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "current-cascade",
+      "depth": 0.7,
+      "previous": {
+        "accuracy": 0.6768,
+        "brier": 0.21347908844236718,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.6768,
+        "brier": 0.21347908844236718,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "current-cascade",
+      "depth": 0.8,
+      "previous": {
+        "accuracy": 0.7925333333333333,
+        "brier": 0.1598682359783136,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.7925333333333333,
+        "brier": 0.1598682359783136,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "current-cascade",
+      "depth": 0.9,
+      "previous": {
+        "accuracy": 0.8805333333333333,
+        "brier": 0.10382642258513888,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.8805333333333333,
+        "brier": 0.10382642258513888,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "local-receptive-fields",
+      "depth": 0.1,
+      "previous": {
+        "accuracy": 0.5253333333333333,
+        "brier": 0.24989343608224066,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5253333333333333,
+        "brier": 0.24989343608224066,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "local-receptive-fields",
+      "depth": 0.2,
+      "previous": {
+        "accuracy": 0.5125333333333333,
+        "brier": 0.2512723610275495,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5125333333333333,
+        "brier": 0.2512723610275495,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "local-receptive-fields",
+      "depth": 0.3,
+      "previous": {
+        "accuracy": 0.5226666666666666,
+        "brier": 0.2500092013188406,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5226666666666666,
+        "brier": 0.2500092013188406,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "local-receptive-fields",
+      "depth": 0.4,
+      "previous": {
+        "accuracy": 0.5546666666666666,
+        "brier": 0.25225533553801927,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5546666666666666,
+        "brier": 0.25225533553801927,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "local-receptive-fields",
+      "depth": 0.5,
+      "previous": {
+        "accuracy": 0.5770666666666666,
+        "brier": 0.24210539866154995,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5770666666666666,
+        "brier": 0.24210539866154995,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "local-receptive-fields",
+      "depth": 0.6,
+      "previous": {
+        "accuracy": 0.6352,
+        "brier": 0.23069148421238525,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.6352,
+        "brier": 0.23069148421238525,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "local-receptive-fields",
+      "depth": 0.7,
+      "previous": {
+        "accuracy": 0.6864,
+        "brier": 0.21308972174387306,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.6864,
+        "brier": 0.21308972174387306,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "local-receptive-fields",
+      "depth": 0.8,
+      "previous": {
+        "accuracy": 0.7802666666666667,
+        "brier": 0.16193030285713433,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.7802666666666667,
+        "brier": 0.16193030285713433,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "validation",
+      "method": "local-receptive-fields",
+      "depth": 0.9,
+      "previous": {
+        "accuracy": 0.88,
+        "brier": 0.1041946390550329,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.88,
+        "brier": 0.1041946390550329,
+        "independent_drops": 1875,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "current-cascade",
+      "depth": 0.1,
+      "previous": {
+        "accuracy": 0.5196,
+        "brier": 0.24883819449201397,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5196,
+        "brier": 0.24883819449201397,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "current-cascade",
+      "depth": 0.2,
+      "previous": {
+        "accuracy": 0.5256,
+        "brier": 0.24884908655487215,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5256,
+        "brier": 0.24884908655487215,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "current-cascade",
+      "depth": 0.3,
+      "previous": {
+        "accuracy": 0.5408,
+        "brier": 0.2470627043833721,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5408,
+        "brier": 0.2470627043833721,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "current-cascade",
+      "depth": 0.4,
+      "previous": {
+        "accuracy": 0.5504,
+        "brier": 0.24505002387857008,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5504,
+        "brier": 0.24505002387857008,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "current-cascade",
+      "depth": 0.5,
+      "previous": {
+        "accuracy": 0.588,
+        "brier": 0.23991334273209058,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.588,
+        "brier": 0.23991334273209058,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "current-cascade",
+      "depth": 0.6,
+      "previous": {
+        "accuracy": 0.6368,
+        "brier": 0.22804498385738645,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.6368,
+        "brier": 0.22804498385738645,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "current-cascade",
+      "depth": 0.7,
+      "previous": {
+        "accuracy": 0.6748,
+        "brier": 0.21877006556715137,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.6748,
+        "brier": 0.21877006556715137,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "current-cascade",
+      "depth": 0.8,
+      "previous": {
+        "accuracy": 0.7944,
+        "brier": 0.15655887838188462,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.7944,
+        "brier": 0.15655887838188462,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "current-cascade",
+      "depth": 0.9,
+      "previous": {
+        "accuracy": 0.8816,
+        "brier": 0.10474183717645867,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.8816,
+        "brier": 0.10474183717645867,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "local-receptive-fields",
+      "depth": 0.1,
+      "previous": {
+        "accuracy": 0.5284,
+        "brier": 0.2511454144567962,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5284,
+        "brier": 0.2511454144567962,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "local-receptive-fields",
+      "depth": 0.2,
+      "previous": {
+        "accuracy": 0.5132,
+        "brier": 0.25060724950545266,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5132,
+        "brier": 0.25060724950545266,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "local-receptive-fields",
+      "depth": 0.3,
+      "previous": {
+        "accuracy": 0.5284,
+        "brier": 0.24911343419087198,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5284,
+        "brier": 0.24911343419087198,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "local-receptive-fields",
+      "depth": 0.4,
+      "previous": {
+        "accuracy": 0.5616,
+        "brier": 0.24878949736117179,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5616,
+        "brier": 0.24878949736117179,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "local-receptive-fields",
+      "depth": 0.5,
+      "previous": {
+        "accuracy": 0.5868,
+        "brier": 0.24034098987044236,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.5868,
+        "brier": 0.24034098987044236,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "local-receptive-fields",
+      "depth": 0.6,
+      "previous": {
+        "accuracy": 0.6308,
+        "brier": 0.22903030992568688,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.6308,
+        "brier": 0.22903030992568688,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "local-receptive-fields",
+      "depth": 0.7,
+      "previous": {
+        "accuracy": 0.6792,
+        "brier": 0.21853839641586295,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.6792,
+        "brier": 0.21853839641586295,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "local-receptive-fields",
+      "depth": 0.8,
+      "previous": {
+        "accuracy": 0.7864,
+        "brier": 0.1585336739658061,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.7864,
+        "brier": 0.1585336739658061,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    },
+    {
+      "study": "local-receptive-fields",
+      "partition": "test",
+      "method": "local-receptive-fields",
+      "depth": 0.9,
+      "previous": {
+        "accuracy": 0.8808,
+        "brier": 0.10462859809049964,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "current": {
+        "accuracy": 0.8808,
+        "brier": 0.10462859809049964,
+        "independent_drops": 2500,
+        "seeds": 1
+      },
+      "accuracy_change": 0.0,
+      "brier_change": 0.0
+    }
+  ],
+  "scope": "Per-seed means on the same previously examined whole-drop cohorts. Independent counts are drops, not seeds or prefixes."
+}

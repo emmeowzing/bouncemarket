@@ -1,12 +1,20 @@
 # Combine physics, history and learned contacts
 
+<!-- default-model-context start -->
+
+Current default: position MLP, seed 19, SHA-256 `19d7ffd820fa9ba2876bc74d2052f8f670bd9021d689fa7f6e8fd25f98bccb08`.
+See the [current checkpoint and plots](../default-model/README.md) and [operational model contract](../../docs/auto-bet.md).
+Earlier figures retain their original frozen models, cohorts and measurement dates.
+
+<!-- default-model-context end -->
+
 [Study guide](../README.md) / 5. Refine physical hypotheses
 
 Can a better description of collisions turn recent ball motion into useful outcome probabilities before betting closes?
 This study connects three ideas: reconstruct a collision from measured positions, learn a small shared correction, and keep
 separate possible futures as each new position arrives.
 
-For background, start with [Replay one collision](../first-contact-restarted/README.md),
+For background, start with [the upstream physics contract](../../docs/research.md#physical-model-and-identification),
 [Try the smallest neural models](../minimal-nn/README.md) and [Test whether learned contacts help](../nn-necessity/README.md).
 
 <!-- mdformat-toc start --slug=github --no-anchors --maxlevel=3 --minlevel=2 -->

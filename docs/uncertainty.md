@@ -14,11 +14,10 @@ calculation, not a formal floating-point proof or an interval over fitted networ
 
 Motion plots propagate coordinate boxes through the actual finite-difference stencils. The animation uses three observed
 positions and backward derivatives, with per-component velocity radius `2 * step * fps` and acceleration radius
-`2 * step * fps^2`. Vector trails contain past samples only. Fixed full-round axis limits stabilize the display. Position-only
-records do not measure spin. Candidate spin remains a model result, and the published-step solver has no spin state.
+`2 * step * fps^2`. Vector trails contain past samples only. Fixed full-round axis limits stabilize the display.
 
 Contact MSE ranges hold admitted contact identity, normal direction and timing fixed. They omit contact-selection and one-frame
-timing ambiguity. Input sensitivity does not enclose all physical-model error or hidden forces.
+timing ambiguity. Input sensitivity does not enclose all physical-model error, hidden state or future pin draws.
 
 ## Statistical intervals
 
@@ -65,8 +64,6 @@ poetry run bouncemarket render-studies --input studies --uncertainty-only \
   --dataset studies/historical/data/2026-11-28 \
   --dataset studies/live-comparison/data/2026-11-28 \
   --dataset studies/corner-cases/data/2026-11-28 \
-  --dataset studies/synthetic/data/candidate-1000 \
-  --dataset studies/synthetic-1000hz/data/legacy-input \
   --output build/uncertainty-replay
 poetry run bouncemarket likelihood-study \
   --report studies/endpoint-likelihood/data/likelihood.json \

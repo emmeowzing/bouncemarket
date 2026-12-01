@@ -1,0 +1,92 @@
+[
+  {
+    "method": "position",
+    "seed": 7,
+    "path": "data/model-position-7.json",
+    "sha256": "8c1932d8e2f4b672f552c60f99161197d8a2c0e7cb622f0b7574c94272f59e3b",
+    "parameters": 781,
+    "fit_seconds": 25.289209833019413,
+    "training_device": "mps",
+    "training_dtype": "torch.float32"
+  },
+  {
+    "method": "position",
+    "seed": 19,
+    "path": "data/model-position-19.json",
+    "sha256": "4fd4d985b4ec55c3a3d698cf866f742afd823f56e8592238f198fd703eed0eff",
+    "parameters": 781,
+    "fit_seconds": 23.486588582978584,
+    "training_device": "mps",
+    "training_dtype": "torch.float32"
+  },
+  {
+    "method": "position",
+    "seed": 43,
+    "path": "data/model-position-43.json",
+    "sha256": "a972ebfa37776809161163f4080e4a4fb89a6772f6f8c2888476a4b8e45b6688",
+    "parameters": 781,
+    "fit_seconds": 22.793600416975096,
+    "training_device": "mps",
+    "training_dtype": "torch.float32"
+  },
+  {
+    "method": "velocity",
+    "seed": 7,
+    "path": "data/model-velocity-7.json",
+    "sha256": "2a6ad085273a133f7604aa0a2d734a7889854ea70eb46db63443ca44e93d637d",
+    "parameters": 845,
+    "fit_seconds": 23.973110041988548,
+    "training_device": "mps",
+    "training_dtype": "torch.float32"
+  },
+  {
+    "method": "velocity",
+    "seed": 19,
+    "path": "data/model-velocity-19.json",
+    "sha256": "8b1834631236d0ee492ac812563ced2e1e646f78a3ab18da8d4d11f839ea7f18",
+    "parameters": 845,
+    "fit_seconds": 24.665544916002546,
+    "training_device": "mps",
+    "training_dtype": "torch.float32"
+  },
+  {
+    "method": "velocity",
+    "seed": 43,
+    "path": "data/model-velocity-43.json",
+    "sha256": "a20e094fbed96dafd179226a685169a65aedf9a678e7cbd932502cef67b5a942",
+    "parameters": 845,
+    "fit_seconds": 23.216454957961105,
+    "training_device": "mps",
+    "training_dtype": "torch.float32"
+  },
+  {
+    "method": "temporal",
+    "seed": 7,
+    "path": "data/model-temporal-7.json",
+    "sha256": "04090f486c40b7c4029d106b1cf7094dcd9a686c3144f9ee22f21cd043e996b2",
+    "parameters": 1009,
+    "fit_seconds": 12.444582708005328,
+    "training_device": "mps",
+    "training_dtype": "torch.float32"
+  },
+  {
+    "method": "temporal",
+    "seed": 19,
+    "path": "data/model-temporal-19.json",
+    "sha256": "59167ed302c21c6d78574ac9ba7b7aa70a4b64e972d5ec828b6538b8a1660258",
+    "parameters": 1009,
+    "fit_seconds": 12.465477916994132,
+    "training_device": "mps",
+    "training_dtype": "torch.float32"
+  },
+  {
+    "method": "temporal",
+    "seed": 43,
+    "path": "data/model-temporal-43.json",
+    "sha256": "1f45311f4574e3c857087464950a434ba4e7321091114e4a68b0f9ba4ef7c139",
+    "parameters": 1009,
+    "fit_seconds": 12.477918249962386,
+    "training_device": "mps",
+    "training_dtype": "torch.float32"
+  }
+]

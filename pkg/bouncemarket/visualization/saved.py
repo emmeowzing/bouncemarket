@@ -405,66 +405,6 @@ def render_saved_studies(
         return organize_studies(output, datasets)
 
 
-def _contact_spin_replay(path: Path, old: dict[str, object], root: Path, output: Path) -> dict[str, str]:
-    """
-    Refresh an existing material grid from its retained spin measurements.
-
-    Args:
-        path (Path): Original contact report within the selected study root.
-        old (dict[str, object]): Retained material measurements and owned image references.
-        root (Path): Resolved existing study boundary.
-        output (Path): New presentation staging root.
-
-    Returns:
-        dict[str, str]: Refreshed grid, reused first-contact view and new report digests.
-
-    Raises:
-        ValueError: If references are ambiguous, changed, symlinked or outside their study boundary.
-    """
-    from bouncemarket.studies.contact import ContactMaterialTrial, render_contact_grid
-    from bouncemarket.trajectories.serialization import record_converter
-    from bouncemarket.visualization.provenance import source_digests
-
-    materials = record_converter().structure(old["material_grid"], tuple[ContactMaterialTrial, ...])
-    artifacts = {}
-    references = dict(_object(old["artifacts"]))
-    matched = 0
-    for reference, expected in references.items():
-        original = path.parent / reference
-        if (
-            original.is_symlink()
-            or not original.resolve().is_relative_to(root)
-            or hashlib.sha256(original.read_bytes()).hexdigest() != expected
-        ):
-            raise ValueError("A contact-spin replay requires unchanged owned study figures")
-        relative = original.resolve().relative_to(root)
-        destination = output / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        if destination.exists():
-            raise ValueError("Contact-spin replay destinations must be unique and unused")
-        if original.name == "contact-sensitivity.png" or original.name.endswith("-contact-sensitivity.png"):
-            references[reference] = render_contact_grid(materials, destination)
-            matched += 1
-        else:
-            shutil.copyfile(original, destination)
-        artifacts[str(relative)] = str(references[reference])
-    if matched != 1:
-        raise ValueError("A contact-spin replay requires one owned material-sensitivity figure")
-    report = dict(old)
-    report["artifacts"] = references
-    report["spin"] = {"measured": False, "units": "radians/second", "displayed_quantity": "maximum absolute candidate angular velocity"}
-    report["presentation_replay"] = {
-        "previous_report_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-        "renderer_inputs": source_digests(("studies/contact.py", "visualization/style.py", "visualization/saved.py")),
-        "simulations_recomputed": False,
-        "refreshed_figure": "contact-sensitivity.png",
-    }
-    relative_report = path.resolve().relative_to(root)
-    _write(output / relative_report, report)
-    artifacts[str(relative_report)] = hashlib.sha256((output / relative_report).read_bytes()).hexdigest()
-    return artifacts
-
-
 def render_motion_studies(
     source: Path, datasets: tuple[Path, ...], output: Path, *, max_bytes: int = 256 * 1024**2, all_figures: bool = False
 ) -> dict[str, object]:
@@ -507,16 +447,12 @@ def render_motion_studies(
     root = source.resolve()
     artifacts: dict[str, str] = {}
     count = 0
-    contacts = 0
     output.mkdir(parents=True, exist_ok=True)
     for path in sorted(source.rglob("*study.json")):
         if path.is_symlink() or not path.resolve().is_relative_to(root):
             raise ValueError("Motion-study replay requires owned regular report files")
         old = _read(path)
         if not {"calibration", "round_id", "input_sha256", "renderer_inputs", "artifacts"} <= old.keys():
-            if {"material_grid", "artifacts", "round_id", "first_velocity_change_frame"} <= old.keys():
-                artifacts.update(_contact_spin_replay(path, old, root, output))
-                contacts += 1
             continue
         round_id = old["round_id"]
         if not isinstance(round_id, str) or round_id not in rounds:
@@ -547,18 +483,11 @@ def render_motion_studies(
             owned[name] = target.resolve().relative_to(root)
             verified[name] = previous[references[0]]
         prefix = owned["velocity.png"].name.removesuffix("velocity.png")
-        csv_directory = path.parent if path.parent.name == "data" else path.parent / "data"
-        owned["candidate-spin.csv"] = (csv_directory / f"{prefix}candidate-spin.csv").resolve().relative_to(root)
-        existing_csv = root / owned["candidate-spin.csv"]
-        if existing_csv.exists():
-            reference = os.path.relpath(existing_csv, path.parent)
-            if existing_csv.is_symlink() or hashlib.sha256(existing_csv.read_bytes()).hexdigest() != previous.get(reference):
-                raise ValueError("Preserve changed or unowned candidate-spin data before refreshing it")
 
         # Replay fixed candidate parameters only; all score reports, source rounds and fitted weights remain separate.
         with tempfile.TemporaryDirectory(prefix="motion-replay-", dir=output.parent) as temporary:
             generated = Path(temporary) / "study"
-            figures = tuple(verified) if all_figures else ("velocity.png",)
+            figures = tuple(verified) if all_figures or old.get("physics_migration") else ("velocity.png",)
             fresh = render_study(
                 trajectory,
                 generated,
@@ -585,9 +514,8 @@ def render_motion_studies(
                 new_references[os.path.relpath(relative, relative_report.parent)] = artifact_digest
                 artifacts[str(relative)] = artifact_digest
             fresh["artifacts"] = new_references
-            spin = _object(fresh["spin"])
-            spin["series"] = os.path.relpath(owned["candidate-spin.csv"], relative_report.parent)
-            fresh["spin"] = spin
+            if "physics_migration" in old:
+                fresh["physics_migration"] = old["physics_migration"]
             fresh["presentation_replay"] = {
                 "previous_report_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                 "original_input_sha256": old["input_sha256"],
@@ -604,8 +532,8 @@ def render_motion_studies(
             if all_figures and (root / position).is_file():
                 artifacts[str(position)] = render_position_plot(trajectory, output / position)
         count += 1
-        _LOGGER.info("Refreshed motion and candidate-spin view %d from its saved calibration", count)
-    if not count and not contacts:
+        _LOGGER.info("Refreshed linear-motion view %d from its saved calibration", count)
+    if not count:
         raise ValueError("No supported saved per-round motion reports were found")
-    _LOGGER.info("Refreshed %d saved motion views and %d retained contact-spin grids", count, contacts)
-    return {"round_studies": count, "contact_studies": contacts, "artifacts": artifacts, "retrained": False, "recollected": False}
+    _LOGGER.info("Refreshed %d saved upstream-law motion views", count)
+    return {"round_studies": count, "contact_studies": 0, "artifacts": artifacts, "retrained": False, "recollected": False}

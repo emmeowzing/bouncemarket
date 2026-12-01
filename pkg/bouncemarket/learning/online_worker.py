@@ -13,7 +13,7 @@ from time import monotonic
 
 from attrs import frozen
 
-from bouncemarket.learning.limits import MAX_COHORT_BYTES, MAX_MODEL_BYTES
+from bouncemarket.learning.limits import MAX_COHORT_BYTES, MAX_MODEL_BYTES, MAX_TRAINING_ROUNDS, MAX_VALIDATION_ROUNDS
 from bouncemarket.learning.lineage import LineageReference, OnlineCheckpoint, RoundInput, read_lineage
 from bouncemarket.storage import publish_bytes
 
@@ -79,15 +79,15 @@ def run_request(request: TrainingRequest, cancelled: Event) -> None:
 
     torch.set_num_threads(1)
     if (
-        not 4 <= len(request.training) <= 512
-        or not 1 <= len(request.validation) <= 128
+        not 4 <= len(request.training) <= MAX_TRAINING_ROUNDS
+        or not 1 <= len(request.validation) <= MAX_VALIDATION_ROUNDS
         or request.device not in {"cpu", "mps", "cuda"}
         or not 1 <= request.epochs <= 1000
     ):
         raise ValueError("Use bounded independent training/validation cohorts and an explicit supported device")
     paths = (*request.training, *request.validation)
     if sum(Path(path).stat().st_size for path in paths) > MAX_COHORT_BYTES:
-        raise ValueError("Online training inputs exceed 256 MiB")
+        raise ValueError("Online training inputs exceed the shared bounded cohort byte budget")
     training = tuple(load_trajectory(Path(path)) for path in request.training)
     validation = tuple(load_trajectory(Path(path)) for path in request.validation)
     fingerprints = [motion_fingerprint(item) for item in (*training, *validation)]

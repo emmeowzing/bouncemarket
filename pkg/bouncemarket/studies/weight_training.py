@@ -237,6 +237,7 @@ def train_history(
     rounds = (*original, *replay)
     if (
         initial_model.layer_widths != _CASCADE
+        or initial_model.network.input_basis != "affine"
         or initial_model.network.activation != "tanh"
         or initial_model.network.optimizer != "adam"
         or initial_model.output_bias.device.type != "cpu"

@@ -9,6 +9,7 @@ import logging
 import math
 import time
 from collections.abc import Callable, Generator, Iterator
+from contextlib import closing
 from http import HTTPStatus
 from typing import Literal
 
@@ -18,6 +19,7 @@ from bouncemarket.exceptions import GameError, OrderError, OrderFailureReason
 from bouncemarket.game.account import MAX_ACCOUNT_BYTES, AccountState, parse_account
 from bouncemarket.game.events import decode_events
 from bouncemarket.game.models import GameState, PlayerConfig
+from bouncemarket.latency import chunk_received
 
 __all__ = ["watch_game", "buy_share"]
 
@@ -87,6 +89,7 @@ def _timed_chunks(response: httpx.Response, deadline: float) -> Iterator[bytes]:
     for chunk in response.iter_bytes():
         if time.monotonic() >= deadline:
             return
+        chunk_received()
         yield chunk
 
 
@@ -131,10 +134,11 @@ def watch_game(
             response.raise_for_status()
             if response.headers.get("content-type", "").split(";", 1)[0].strip() != "text/event-stream":
                 raise GameError("Expected a server-sent event stream")
-            for count, state in enumerate(decode_events(_timed_chunks(response, started + seconds), on_account=on_account), start=1):
-                yield state
-                if count >= events or time.monotonic() - started >= seconds:
-                    break
+            with closing(decode_events(_timed_chunks(response, started + seconds), on_account=on_account)) as decoded:
+                for count, state in enumerate(decoded, start=1):
+                    yield state
+                    if count >= events or time.monotonic() - started >= seconds:
+                        break
     except httpx.HTTPError as error:
         raise GameError("Game stream ended or was unavailable; reconnect explicitly") from error
     finally:

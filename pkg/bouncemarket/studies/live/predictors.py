@@ -98,6 +98,7 @@ class ForecastMethod:
         source_sha256 (str): Exact saved model or calibration digest; empty for the fixed neutral baseline.
         description (str): Meaning and material uncertainty of this method's output.
         release_round (Callable[[str], None] | None): Optional idempotent release of round-owned inference caches.
+        position_model (PathClassifier | None): Resident position-only weights exposed for read-only projected inference.
     """
 
     key: str
@@ -108,6 +109,7 @@ class ForecastMethod:
     source_sha256: str
     description: str
     release_round: Callable[[str], None] | None = field(default=None, repr=False)
+    position_model: PathClassifier | None = field(default=None, repr=False)
 
     def __attrs_post_init__(self) -> None:
         """
@@ -209,6 +211,7 @@ def neural_method(path: Path | None, *, key: str, lineage: LineageSnapshot | Non
             path.read_bytes() if path is not None else files("bouncemarket").joinpath("assets/default-model.json").read_bytes()
         ).hexdigest(),
         "Fixed CPU neural probability; no fitting or model selection during the live sample",
+        position_model=model if model.specification.kind == "position" else None,
     )
 
 
@@ -238,7 +241,7 @@ def physical_method(path: Path, rounds: tuple[Trajectory, ...], *, horizon: int 
         tuple(motion_fingerprint(item) for item in selected),
         MOTION_FINGERPRINT_CONTRACT,
         hashlib.sha256(path.read_bytes()).hexdigest(),
-        "Zero/one side conditional on candidate physics; hidden spin, forces, material and solver uncertainty are uncalibrated",
+        "Zero/one side conditional on candidate physics; hidden forces, material and solver uncertainty are uncalibrated",
     )
 
 

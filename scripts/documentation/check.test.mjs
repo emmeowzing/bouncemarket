@@ -63,6 +63,18 @@ test("Markdown structure rejects skipped heading levels and ragged tables", asyn
   }
 });
 
+test("Markdown structure accepts disclosure controls and rejects other inline HTML", async () => {
+  const context = await createContext("structure");
+  try {
+    const disclosure = "# Study\n\n<details>\n<summary>Saved evidence</summary>\n\nA retained result.\n\n</details>\n";
+    assert.deepEqual(await checkDocument(disclosure, "structure", context), []);
+    const unsupported = "# Study\n\n<script>untrusted()</script>\n";
+    assert.ok((await checkDocument(unsupported, "structure", context)).some((finding) => finding.message.startsWith("MD033")));
+  } finally {
+    context.close();
+  }
+});
+
 test("prose checks grammar without joining words across literal code", async () => {
   const context = await createContext("prose");
   try {

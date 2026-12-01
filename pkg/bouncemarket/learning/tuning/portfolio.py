@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 
-from bouncemarket.game.purchase import choose_purchase
+from bouncemarket.game.purchase import choose_purchase, spending_target_pending
 from bouncemarket.learning.tuning.records import (
     ObjectiveSettings,
     PaperState,
@@ -29,6 +29,7 @@ def advance(
     shares_per_round: int,
     max_shares: int,
     max_points: float,
+    min_points_per_round: float = 0.0,
     active: bool = True,
 ) -> tuple[PaperStep, PaperState]:
     """
@@ -42,6 +43,7 @@ def advance(
         shares_per_round (int): Fixed user attempt cap per drop.
         max_shares (int): Fixed run-wide attempt cap.
         max_points (float): Fixed cumulative worst-case one-point reservation budget.
+        min_points_per_round (float): Fixed spending target before probability and edge filters resume.
         active (bool): False for the explicit all-cash benchmark.
 
     Returns:
@@ -66,7 +68,7 @@ def advance(
         and not math.isfinite(state.last_finished)
     ):
         raise ValueError("Shadow portfolios require finite capital and unchanged explicit share/point authorization")
-    policy = parameters.purchase_policy(shares_per_round)
+    policy = parameters.purchase_policy(shares_per_round, min_points_per_round=min_points_per_round)
     cash, reserved, last_finished = state.cash, state.reserved, state.last_finished
     purchases: list[tuple[bool, float]] = []
     last_frame = -1
@@ -93,6 +95,7 @@ def advance(
             policy,
             parameters.min_edge,
             cash,
+            force_minimum=spending_target_pending(math.fsum(cost for _, cost in purchases), min_points_per_round),
         )
         if choice is None:
             continue
@@ -128,13 +131,14 @@ def advance(
     return step, updated
 
 
-def score_path(steps: tuple[PaperStep, ...], objective: ObjectiveSettings) -> PortfolioScore:
+def score_path(steps: tuple[PaperStep, ...], objective: ObjectiveSettings, *, min_points_per_round: float = 0.0) -> PortfolioScore:
     """
     Score every independent drop, including abstentions, without dividing utility by spent points.
 
     Args:
         steps (tuple[PaperStep, ...]): Chronological complete shadow path starting at the declared capital.
         objective (ObjectiveSettings): Dimensionless investor penalty weights.
+        min_points_per_round (float): Fixed nonnegative per-drop spending target.
 
     Returns:
         PortfolioScore: Exact economic loss, both ROI denominators and explicit undefined growth after ruin.
@@ -142,7 +146,12 @@ def score_path(steps: tuple[PaperStep, ...], objective: ObjectiveSettings) -> Po
     Raises:
         ValueError: If ownership, chronology or numerical capital consistency is invalid.
     """
-    if not steps or len({step.round_id for step in steps}) != len(steps):
+    if (
+        not steps
+        or len({step.round_id for step in steps}) != len(steps)
+        or not math.isfinite(min_points_per_round)
+        or min_points_per_round < 0
+    ):
         raise ValueError("Investor utility requires at least one unique independent drop, including abstentions")
     previous = objective.initial_points
     peak = objective.initial_points
@@ -183,6 +192,7 @@ def score_path(steps: tuple[PaperStep, ...], objective: ObjectiveSettings) -> Po
         downside,
         loss,
         ruined,
+        math.fsum(min_points_per_round - step.spent for step in steps if spending_target_pending(step.spent, min_points_per_round)),
     )
 
 
@@ -194,6 +204,7 @@ def replay(
     shares_per_round: int,
     max_shares: int,
     max_points: float,
+    min_points_per_round: float = 0.0,
     active: bool = True,
 ) -> ReplayPath:
     """
@@ -206,6 +217,7 @@ def replay(
         shares_per_round (int): Fixed per-drop attempt limit.
         max_shares (int): Fixed cumulative run share limit.
         max_points (float): Fixed cumulative worst-case reservation limit.
+        min_points_per_round (float): Fixed per-drop spending target shared with the buyer.
         active (bool): False for the all-cash benchmark.
 
     Returns:
@@ -232,7 +244,8 @@ def replay(
             shares_per_round=shares_per_round,
             max_shares=max_shares,
             max_points=max_points,
+            min_points_per_round=min_points_per_round,
             active=active,
         )
         steps.append(step)
-    return ReplayPath(score_path(tuple(steps), objective), tuple(steps), state)
+    return ReplayPath(score_path(tuple(steps), objective, min_points_per_round=min_points_per_round), tuple(steps), state)
