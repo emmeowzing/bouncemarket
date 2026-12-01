@@ -1,7 +1,11 @@
-# Runtime purchase-control tuning
+# Historical filter-tuner research
 
-The optional secondary NN learns which filters improve **allocated bankroll growth with drawdown control**.
-The existing outcome NN still predicts landing side. The new NN estimates investor loss for five filter settings.
+`auto-bet` now uses [within-round timing](bet-timing.md) for both `--time-bets` and its `--tune-policy` alias. It keeps
+the user-supplied filters fixed and no longer starts this filter-learning worker. This page preserves the earlier algorithm,
+objective and reproducible offline study.
+
+The secondary NN learns which filters improve **allocated bankroll growth with drawdown control**.
+The outcome NN predicts landing side; the secondary NN estimates investor loss for five filter settings.
 The [separate study](../studies/runtime-tuner/README.md) compares cold-start NN tuning, fixed controls, non-neural search
 and cash, retaining every sequential control vector, historical validation gate and paper result.
 
@@ -49,9 +53,9 @@ settled drawdown, and the third penalizes repeated losses.
 Lower is better. All assigned drops count, including abstentions. Cash has zero loss. Reaching zero capital makes
 log growth unavailable and rejects the candidate; the surrogate uses a finite training label of 100 for that case.
 
-With the default zero spending target, this objective can prefer controls that place no bets. Command-line probability and edge
-values initialize the tuner; they do not stay fixed after adoption. Adoption logs include the issued filters and validation trade
-count, including an explicit notice for a zero-trade validation choice.
+With the default zero spending target, this objective can prefer controls that place no bets. Starting probability and edge
+values initialize the offline tuner and can change after simulated adoption. This is distinct from the fixed filters used by
+current live timing. Proposal evidence includes the issued filters and validation trade count, including zero-trade choices.
 
 Default drawdown weight is 0.1, downside weight is 1, and historical validation drawdown ceiling is 20%.
 These are declared empirical choices, without a probability bound on future drawdown. Drawdown uses settled portfolio
@@ -77,7 +81,7 @@ At most two NN candidates are checked by exact replay on a separate historical v
 Only strict utility improvement within the observed drawdown limit permits later adoption. With a positive
 `--min-points-per-round`, validation must also avoid increasing the summed per-drop spending shortfall. Extra spending in one drop
 cannot compensate for missing the target in another. The same target and forced-choice rules apply to every training probe,
-validation replay and live decision; tighter price filters cannot qualify merely by evading an otherwise attainable target.
+validation replay; tighter price filters cannot qualify merely by evading an otherwise attainable target.
 
 ```mermaid
 flowchart LR
@@ -103,26 +107,10 @@ per-drop attempt cap stay fixed. The optional per-drop spending target also stay
 inputs. See [minimum spending](auto-bet.md#minimum-spending-per-round) for execution attribution and hard-limit behavior.
 Existing fresh-frame, cash, completion-time cooldown, reservation and no-retry rules apply.
 
-## Runtime command and configuration
+## Offline configuration and historical worker
 
-From this checkout with its locked Poetry environment and existing observer supplied through the established secret-manager
-environment, this explicit dry run creates no orders or account:
-
-```bash
-poetry run bouncemarket --device cpu auto-bet \
-    --base-url https://bouncemarket.minhanhday.com \
-    --max-shares 30 --max-points 30 --shares-per-round 1 \
-    --min-win-probability 0 --min-edge 0.05 \
-    --max-share-price 1 --min-share-price 0 --bet-interval 0 \
-    --tune-policy --dry-run --rounds 30 --seconds 900 \
-    --output build/tuned-dry-run
-```
-
-Use a new output directory. Initial weights, command controls, proposal receipts and shutdown state live in its private
-tuning directory. Attempts and settlements retain separate forecast-model and control-vector hashes. INFO uses the existing
-stdout progress feed; warnings/errors use stderr. Root --debug enables diagnostics.
-
-Export the authoritative optional configuration, edit its objective/search groups, and pass --tuner-config with its path:
+From this checkout with its locked Poetry environment, export the authoritative offline configuration and edit its
+`objective`/`search` groups. Pass this file only to `tuner-study run --tuner-config`:
 
 ```bash
 mkdir -p build
@@ -133,7 +121,8 @@ Defaults retain 40 drops, require 12 complete drops, hold out the latest four, a
 A fit uses at most 32 probes, 80 regression steps and 32 input-search steps. The seed is 7.
 Unknown keys, coercible numeric strings, unsafe files and unbounded workloads are rejected.
 
-Every invocation initializes afresh. One worker runs, completed results are polled without waiting, and changes occur only
+The retained historical runtime implementation initialized afresh for every invocation. One worker ran, completed results were polled
+without waiting, and changes occurred only
 before a new drop's first decision. Pending work is coalesced. Shutdown stops admission, requests cooperative cancellation
 and joins the owned thread.
 
@@ -143,7 +132,10 @@ target normalization changes, preserving predicted economic units before further
 
 Only complete unique motion outside the issuing model's training set enters tuning. Partial settlements still update
 existing betting metrics. A changed outcome-model hash resets controls and requires a new model-scoped history.
-Frequent --live-learn promotions can therefore delay tuner warmup. The separate study freezes the outcome NN.
+Frequent outcome-model promotions could therefore delay the historical worker's warmup. The offline study freezes the outcome NN.
+
+The current live `--tuner-config` spelling aliases the new timing configuration and rejects these legacy groups without
+modifying the file. Create a separate [timing configuration](bet-timing.md#configuration) when migrating a live command.
 
 ## New study and saved replay
 
@@ -172,7 +164,7 @@ poetry run bouncemarket tuner-study render --destination build/tuner-figures
 The earlier 90-drop and later 27-drop campaigns each start fresh. Seeds 7, 17 and 29 share the same independent drops.
 Only later seed 7 owns the primary NN-versus-fixed comparison; other seeds and non-neural search assess sensitivity.
 
-This is completed-between-drop algorithm replay. Runtime adoption waits for an actually ready worker and may lag this
+This is completed-between-drop algorithm replay. Historical runtime adoption waited for an actually ready worker and could lag this
 idealized cadence. Measured completed-fit durations are separate from simulated quote timestamps. Each drop is scored
 before its label reaches a later fitting window.
 

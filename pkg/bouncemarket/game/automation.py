@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from typing import TextIO
 
     from bouncemarket.game.models import GameState, PlayerConfig
+    from bouncemarket.game.timing import WithinRoundTiming
     from bouncemarket.learning.network import PathClassifier
     from bouncemarket.trajectories.records import Trajectory
 
@@ -179,6 +180,7 @@ class AutomaticBuyer:
         dry_run (bool): Fixed invocation mode that simulates quote-based purchases and outcomes without calling the order transport.
         require_account (bool): Wait for an initial numerical account snapshot before live orders; standalone callers may opt out.
         policy_sha256 (str): Optional issuing tuner-control digest, separate from the forecast model.
+        timing (WithinRoundTiming | None): Explicit within-round stopping controller; never changes purchase filters or weights.
     """
 
     config: PlayerConfig = field(repr=False)
@@ -194,6 +196,7 @@ class AutomaticBuyer:
     dry_run: bool = field(default=False, kw_only=True, on_setattr=setters.frozen)
     require_account: bool = field(default=False, kw_only=True)
     policy_sha256: str = field(default="", kw_only=True)
+    timing: WithinRoundTiming | None = field(default=None, kw_only=True, repr=False)
 
     # Derive totals from immutable attempt states so interruption cannot split updates to separate counters.
     _bets: dict[str, tuple[_BetRecord, ...]] = field(factory=dict, init=False, repr=False)
@@ -208,6 +211,7 @@ class AutomaticBuyer:
     _receipt_round: str | None = field(default=None, init=False, repr=False)
     _minimum_reported: set[str] = field(factory=set, init=False, repr=False)
     _unpriced_minimum_round: str | None = field(default=None, init=False, repr=False)
+    _last_timing_action: tuple[str, str, str] | None = field(default=None, init=False, repr=False)
 
     def __attrs_post_init__(self) -> None:
         """
@@ -397,6 +401,7 @@ class AutomaticBuyer:
                 self.minimum_edge,
                 available,
                 force_minimum=force_minimum,
+                prefer_probability=self.timing is not None,
             )
         if choice is None:
             _LOGGER.debug(
@@ -404,6 +409,54 @@ class AutomaticBuyer:
                 "quoted-price and observed-funds" if force_minimum else "edge, quoted-price, win-probability and observed-funds",
             )
             return
+        timing_decision = None
+        if self.timing is not None:
+            if not isinstance(self.model, ForecastMethod):
+                raise ValueError("Within-round timing requires the shared resident forecast binding")
+            # Avoid physical work while a prior accepted share still owns the cooldown.
+            if self.clock is not None and self._last_purchase_finished_seconds is not None:
+                elapsed = self.clock() - self._last_purchase_finished_seconds
+                if not math.isfinite(elapsed) or elapsed < 0:
+                    raise ValueError("The purchase clock must advance monotonically with finite elapsed seconds")
+                if elapsed < self.policy.bet_interval:
+                    return
+            with processing_stage("Within-round conditional opportunity timing"):
+                timing_decision = self.timing.decide(
+                    trajectory,
+                    frame,
+                    self.model,
+                    choice,
+                    self.policy,
+                    self.minimum_edge,
+                    costs.left,
+                    costs.right,
+                    available,
+                    force_minimum=force_minimum,
+                )
+            self._record(
+                {
+                    "event": "timing_decision",
+                    "round_id": trajectory.round_id,
+                    "frame": frame,
+                    "model_sha256": self.model.source_sha256,
+                    "timing": asdict(timing_decision),
+                }
+            )
+            status = (trajectory.round_id, timing_decision.action, timing_decision.reason)
+            if status != self._last_timing_action:
+                self._last_timing_action = status
+                _LOGGER.info(
+                    "Bet timing: action=%s reason=%s frame=%d current_probability=%.6f threshold=%s waiting=[%s,%s]",
+                    timing_decision.action,
+                    timing_decision.reason,
+                    frame,
+                    timing_decision.current_probability,
+                    timing_decision.threshold,
+                    timing_decision.waiting_lower,
+                    timing_decision.waiting_upper,
+                )
+            if timing_decision.action == "wait":
+                return
         # Inference can be slow, so spacing uses the actual attempt clock rather than the earlier observation timestamp.
         now = self.clock() if self.clock is not None else None
         if now is not None and not math.isfinite(now):
@@ -461,6 +514,7 @@ class AutomaticBuyer:
             "modeled_win_probability": left_probability if side == "left" else right_probability,
             "purchase_policy": asdict(self.policy),
             "forced_minimum": force_minimum,
+            "timing": asdict(timing_decision) if timing_decision is not None else None,
             "round_spent_points_before": spent,
             "spending_basis": "quoted" if self.dry_run else "execution",
             "reserved_points": self.orders,

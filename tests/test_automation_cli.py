@@ -44,7 +44,7 @@ def test_packaged_live_learning_starts_without_ignored_local_captures(
         capsys (pytest.CaptureFixture[str]): Final machine-readable session result.
 
     Returns:
-        None: Real source validation, tuner startup and plot cleanup succeed without ignored runtime training inputs.
+        None: Real source validation, timing startup and plot cleanup succeed without ignored runtime training inputs.
     """
     from bouncemarket.cli import configuration
 

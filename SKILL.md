@@ -59,8 +59,9 @@ Keep `--max-orders` and `--minimum-edge` as compatible aliases.
 `--min-points-per-round` defaults to zero. A positive target counts this invocation's reconciled execution charges and selects the
 most likely eligible side while bypassing probability/edge thresholds until met. Preserve price, cash, freshness, cooldown and
 share/point limits; never retry a refusal or uncertain order. Unpriced accepted charges pause forcing, and dry-run uses quoted
-paper spending. The tuner and offline study preserve the same fixed target and reject proposals that increase validation spending
-shortfall. Report target completion once per settled drop, including no-purchase drops; finite limits can leave it unmet.
+paper spending. With --time-bets, the minimum follows the selected opportunity or close guard while preserving these gates.
+The historical offline tuner study preserves the same fixed target and rejects proposals that increase validation spending shortfall.
+Report target completion once per settled drop, including no-purchase drops; finite limits can leave it unmet.
 INFO bet actions and settled win/loss totals stream to stdout; root `--debug` adds
 causal positions and decision metrics there. Keep warnings/errors on stderr, preserve the JSONL evidence and unresolved outcomes,
 and never present decision-time quotes as actual account profit. Containers use the same streams without a TTY.
@@ -147,11 +148,17 @@ The opportunity-study command evaluates the unchanged basic NN against public ex
 selection and later whole-drop cohorts. It exports price, edge and support maps, advisory calibration-only priorities and
 one-share paper exposure comparisons. Use [the opportunity guide](docs/opportunity-study.md); cohort-frequency intervals are
 not per-frame bounds and paper returns are not fills or account profit. Run requires clean committed source; queries do not collect.
-The explicit --tune-policy option initializes a separate loss-surrogate NN from the command's five purchase filters.
-It optimizes stressed shadow-bankroll growth with drawdown/downside penalties, checks historical validation and adopts
-at a new drop. Run share/point caps and the per-drop cap stay fixed. Its cancellable CPU worker admits only unique complete
-current-model motion. Use [runtime tuning](docs/runtime-tuner.md) and the separate tuner-study comparison; no actual execution
-ROI or globally optimal controls are established. Changed outcome-model scope resets tuner starts and warmup.
+Explicit --time-bets compares buying now with first-confidence-threshold stopping rules on bounded stochastic physical futures.
+Keep user probability, edge, prices, cooldown and caps fixed; --tune-policy is a compatibility alias for timing. This optional path
+requires CPU coordination and a resident position-only outcome model. Build continuations from only the last three measured
+positions at the announced cutoff, retain every unfinished member, and exclude the upstream 12-frame pre-close buffer.
+Evaluate the same current NN on rounded projected positions without retraining. Future quotes/funds are held at current values
+only for comparison and rechecked on every actual decision. Projected peaks are hindsight diagnostics, never known future prices
+or causal stopping values. A missed closed window contributes zero; unresolved tails retain explicit ranges. Preserve actual
+current probabilities on attempts, INFO decision transitions, and timing_decision evidence. --timing-config accepts only the new
+projection/decision groups; --tuner-config aliases it and must reject legacy objective/search files without overwriting them.
+Use [within-round timing](docs/bet-timing.md). The [old filter-tuner study](docs/runtime-tuner.md) stays available offline;
+auto-bet no longer starts its worker or adopts its controls. No globally optimal timing or live-profit improvement is established.
 
 `refresh` re-fetches explicitly selected historical segments, fits CPU methods on real development rounds,
 and commits all fixed methods' left/right forecasts during one later live collection before rendering local studies.

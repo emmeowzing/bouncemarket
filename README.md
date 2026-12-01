@@ -331,11 +331,15 @@ entry only seven later drops had timely open quotes, and its two hypothetical sh
 </details>
 
 <details>
-<summary>Runtime purchase-policy tuner</summary>
+<summary>Within-round timing and earlier filter-tuner research</summary>
 
-The optional [runtime policy tuner](docs/runtime-tuner.md) initializes a secondary NN from the command's five purchase
-filters and updates them between drops. Its cost function rewards shadow-bankroll growth and penalizes drawdown and
-downside returns. Hard share/point limits stay fixed. The [separate study](studies/runtime-tuner/README.md) compares this NN
+Optional [within-round timing](docs/bet-timing.md), enabled with `--time-bets`, compares buying now with conditional
+future confidence thresholds while keeping user filters fixed. `--tune-policy` is a compatible spelling for timing.
+It uses the same outcome NN on projected positions, with bounded physical work and a market-close guard.
+
+The earlier [filter-tuner research](docs/runtime-tuner.md) initialized a secondary NN from five purchase filters and
+updated them between drops. Its cost function rewarded shadow-bankroll growth and penalized drawdown and downside returns.
+It remains available as an offline study. The [separate study](studies/runtime-tuner/README.md) compares this NN
 with fixed controls, non-neural search and cash on the same causal quote tapes. On 27 later replay drops, the NN lost
 0.25 stressed quoted points versus 0.50 for fixed controls, with 20.8% maximum settled drawdown. It failed qualification;
 the eight figures and retained decisions document this negative result.

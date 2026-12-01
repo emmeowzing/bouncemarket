@@ -1,4 +1,4 @@
-# Python 3.15 compatibility work graph
+# Board and live decision work graph
 
 <!-- witful-work-graph:begin -->
 
@@ -9,34 +9,34 @@ config: {"flowchart": {"rankSpacing": 90, "subGraphTitleMargin": {"bottom": 24, 
 flowchart TB
     subgraph nbd248f2e8c6818e61a1877ab0e10dd320df466541afa10be97301f709d9cbcb4["`organization: Lavenvale`"]
         subgraph ne8423c345eda1541cc801b8b69a629b7eb799e209ad254c6fcbb7cfdf8f22b87["`project: Bounce Market`"]
-            n56b3cb6cacf16aa1b93213ff7329ee0aabf858ab974c33ac6e6c517b7b5714dc["review #35;3: Metal and CUDA runtime, PR 3 (merged#59; done)"]
+            n7798e1ba861b26677b8d360141a8784b11c2237576216fad36ff3ee7717b6185["branch: study/board-resolution (active#59; active)"]
+            n1a31ef0d87309c04ba45f1d42f3fc23cb716991537dd2420de7d951f7769ddcb["review #35;7: Board resolution and live decisions, PR 7 (open#59; review)"]
             nfc613b4dfd6736a7bd268c8a0e74ed0d1c04a959f59dd74ef2874983fd443fc9["branch: master"]
-            n185053842a18a35c95a1fb3b3ec197287ac1b102981c60c5142a10fd882afde4["branch: Python 3.15 patch releases (active#59; active)"]
         end
     end
-    n185053842a18a35c95a1fb3b3ec197287ac1b102981c60c5142a10fd882afde4 -->|based on| nfc613b4dfd6736a7bd268c8a0e74ed0d1c04a959f59dd74ef2874983fd443fc9
-    n185053842a18a35c95a1fb3b3ec197287ac1b102981c60c5142a10fd882afde4 ---|correlates| n56b3cb6cacf16aa1b93213ff7329ee0aabf858ab974c33ac6e6c517b7b5714dc
-    click n56b3cb6cacf16aa1b93213ff7329ee0aabf858ab974c33ac6e6c517b7b5714dc href "https://github.com/lavenvale/bouncemarket/pull/3" "Open recorded work" _blank
+    n7798e1ba861b26677b8d360141a8784b11c2237576216fad36ff3ee7717b6185 ---|correlates| n1a31ef0d87309c04ba45f1d42f3fc23cb716991537dd2420de7d951f7769ddcb
+    n7798e1ba861b26677b8d360141a8784b11c2237576216fad36ff3ee7717b6185 -->|based on| nfc613b4dfd6736a7bd268c8a0e74ed0d1c04a959f59dd74ef2874983fd443fc9
+    click n7798e1ba861b26677b8d360141a8784b11c2237576216fad36ff3ee7717b6185 href "https://github.com/lavenvale/bouncemarket/tree/study/board-resolution" "Open recorded work" _blank
+    click n1a31ef0d87309c04ba45f1d42f3fc23cb716991537dd2420de7d951f7769ddcb href "https://github.com/lavenvale/bouncemarket/pull/7" "Open recorded work" _blank
     click nfc613b4dfd6736a7bd268c8a0e74ed0d1c04a959f59dd74ef2874983fd443fc9 href "https://github.com/lavenvale/bouncemarket/tree/master" "Open recorded work" _blank
-    click n185053842a18a35c95a1fb3b3ec197287ac1b102981c60c5142a10fd882afde4 href "https://github.com/lavenvale/bouncemarket/tree/fix/python315-patch-support" "Open recorded work" _blank
     classDef work fill:#F8F9F4,stroke:#647D8B,color:#243746
+    class n7798e1ba861b26677b8d360141a8784b11c2237576216fad36ff3ee7717b6185 work
+    class n1a31ef0d87309c04ba45f1d42f3fc23cb716991537dd2420de7d951f7769ddcb work
     style ne8423c345eda1541cc801b8b69a629b7eb799e209ad254c6fcbb7cfdf8f22b87 fill:#F8F9F4,stroke:#829B85,color:#243746
-    class n56b3cb6cacf16aa1b93213ff7329ee0aabf858ab974c33ac6e6c517b7b5714dc work
     style nbd248f2e8c6818e61a1877ab0e10dd320df466541afa10be97301f709d9cbcb4 fill:#F8F9F4,stroke:#829B85,color:#243746
     class nfc613b4dfd6736a7bd268c8a0e74ed0d1c04a959f59dd74ef2874983fd443fc9 work
-    class n185053842a18a35c95a1fb3b3ec197287ac1b102981c60c5142a10fd882afde4 work
-    linkStyle 0 stroke:#829B85,color:#243746
-    linkStyle 1 stroke:#B77E79,color:#243746
+    linkStyle 0 stroke:#B77E79,color:#243746
+    linkStyle 1 stroke:#829B85,color:#243746
 ```
 
 Containment shows ownership; arrows name recorded relationships.
 
 Associated work:
 
+- [branch: study/board-resolution](https://github.com/lavenvale/bouncemarket/tree/study/board-resolution)
+- [review #7: Board resolution and live decisions, PR 7](https://github.com/lavenvale/bouncemarket/pull/7)
 - [project: Bounce Market](https://github.com/lavenvale/bouncemarket)
-- [review #3: Metal and CUDA runtime, PR 3](https://github.com/lavenvale/bouncemarket/pull/3)
 - [organization: Lavenvale](https://github.com/lavenvale)
 - [branch: master](https://github.com/lavenvale/bouncemarket/tree/master)
-- [branch: Python 3.15 patch releases](https://github.com/lavenvale/bouncemarket/tree/fix/python315-patch-support)
 
 <!-- witful-work-graph:end -->

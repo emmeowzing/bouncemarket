@@ -5,6 +5,7 @@ Declare explicit bounded game-point automation with the portable default model.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -25,7 +26,7 @@ if TYPE_CHECKING:
     from bouncemarket.game.account import AccountState
     from bouncemarket.game.automation import PurchasePolicy
     from bouncemarket.game.models import GameState
-    from bouncemarket.learning.tuning.records import PolicyParameters, TunerSettings
+    from bouncemarket.game.timing import TimingSettings
     from bouncemarket.studies.live.plotting import SessionPlotter
     from bouncemarket.studies.live.predictors import ForecastMethod
     from bouncemarket.studies.live.session import SessionMetrics, SessionSnapshot
@@ -42,8 +43,7 @@ class _PreparedSession:
     Attributes:
         method (ForecastMethod): Selected initial outcome model.
         policy (PurchasePolicy): Validated starting purchase controls.
-        parameters (PolicyParameters): Equivalent initial tuner coordinates.
-        tuner_settings (TunerSettings | None): Explicit optional secondary-worker settings.
+        timing_settings (TimingSettings | None): Explicit optional within-round projection and decision settings.
         metrics (SessionMetrics): Session-owned independent forecasting evidence.
         plotter (SessionPlotter | None): Entered plot worker owned by the outer resource stack.
         stream (TextIO): Entered private numerical evidence sink.
@@ -52,8 +52,7 @@ class _PreparedSession:
 
     method: ForecastMethod
     policy: PurchasePolicy
-    parameters: PolicyParameters
-    tuner_settings: TunerSettings | None
+    timing_settings: TimingSettings | None
     metrics: SessionMetrics
     plotter: SessionPlotter | None
     stream: TextIO
@@ -123,30 +122,28 @@ def _prepare(arguments: argparse.Namespace, owners: ExitStack) -> _PreparedSessi
         _PreparedSession: Entered local sinks and zero-observation evidence without account requests.
 
     Raises:
-        ValueError: If timing, adaptive device selection or tuner selection is invalid.
+        ValueError: If timing, adaptive device selection or the selected timing model is invalid.
     """
     if not math.isfinite(arguments.plot_interval) or arguments.plot_interval < 1:
         raise ValueError("--plot-interval must be a finite number of seconds of at least 1")
     import torch
 
     from bouncemarket.game.automation import BettingSummary, PurchasePolicy
+    from bouncemarket.game.timing import load_timing_settings
     from bouncemarket.learning.devices import selected_device
-    from bouncemarket.learning.tuning.records import PolicyParameters
-    from bouncemarket.learning.tuning.runtime import load_tuner_settings
     from bouncemarket.studies.live.plotting import SessionPlotter
     from bouncemarket.studies.live.predictors import neural_method
     from bouncemarket.studies.live.session import SessionMetrics
 
     torch.set_num_threads(1)
-    if (arguments.live_learn or arguments.tune_policy) and selected_device().type != "cpu":
+    if (arguments.live_learn or arguments.time_bets) and selected_device().type != "cpu":
         raise ValueError("Use --device cpu for adaptive live coordination and --training-device for the separate outcome learner")
-    if arguments.tuner_config is not None and not arguments.tune_policy:
-        raise ValueError("--tuner-config requires explicit --tune-policy")
-    tuner_settings = load_tuner_settings(arguments.tuner_config) if arguments.tune_policy else None
-    starting_parameters = PolicyParameters(
-        arguments.min_win_probability, arguments.min_edge, arguments.max_share_price, arguments.bet_interval, arguments.min_bet_points
-    )
+    if arguments.timing_config is not None and not arguments.time_bets:
+        raise ValueError("--timing-config (--tuner-config) requires explicit --time-bets (--tune-policy)")
+    timing_settings = load_timing_settings(arguments.timing_config) if arguments.time_bets else None
     method = neural_method(arguments.model, key="selected")
+    if timing_settings is not None and method.position_model is None:
+        raise ValueError("--time-bets requires a position-only outcome model; use the packaged model or a position checkpoint")
     policy = PurchasePolicy(
         arguments.shares_per_round,
         arguments.bet_interval,
@@ -169,7 +166,7 @@ def _prepare(arguments: argparse.Namespace, owners: ExitStack) -> _PreparedSessi
         _record_sample(stream, initial)
         if plotter is not None:
             plotter.request(initial)
-    return _PreparedSession(method, policy, starting_parameters, tuner_settings, metrics, plotter, stream, started)
+    return _PreparedSession(method, policy, timing_settings, metrics, plotter, stream, started)
 
 
 def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cancellation: CancellationState | None) -> int:
@@ -192,13 +189,13 @@ def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cance
     from bouncemarket.game.automation import AutomaticBuyer
     from bouncemarket.game.benchmark_player import fresh_player
     from bouncemarket.game.capture import capture_rounds
+    from bouncemarket.game.timing import WithinRoundTiming
     from bouncemarket.interruptions import defer_cancellation
     from bouncemarket.learning.online import OnlineLearner
-    from bouncemarket.learning.tuning.runtime import RuntimePolicyTuner, parameters_digest
     from bouncemarket.studies.live.market import MarketRecorder
 
     method, policy, metrics, started = session.method, session.policy, session.metrics, session.started
-    tuner_settings, starting_parameters = session.tuner_settings, session.parameters
+    timing = WithinRoundTiming(session.timing_settings, monotonic) if session.timing_settings is not None else None
     with (
         nullcontext(session.stream) as stream,
         OnlineLearner(
@@ -216,18 +213,6 @@ def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cance
         if arguments.live_learn
         else nullcontext(None) as learner,
         nullcontext(session.plotter) as plotter,
-        RuntimePolicyTuner(
-            starting_parameters,
-            tuner_settings,
-            arguments.output / "tuning",
-            stream,
-            shares_per_round=arguments.shares_per_round,
-            max_shares=arguments.max_shares,
-            max_points=arguments.max_points,
-            min_points_per_round=arguments.min_points_per_round,
-        )
-        if tuner_settings is not None
-        else nullcontext(None) as tuner,
         cleanup_scope(cancellation),
     ):
         config = player_config(arguments)
@@ -241,6 +226,18 @@ def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cance
             clock=monotonic,
             dry_run=arguments.dry_run,
             require_account=True,
+            timing=timing,
+            policy_sha256=hashlib.sha256(
+                json.dumps(
+                    {
+                        "purchase": asdict(policy),
+                        "minimum_edge": arguments.min_edge,
+                        "timing": asdict(session.timing_settings) if session.timing_settings is not None else None,
+                    },
+                    sort_keys=True,
+                    allow_nan=False,
+                ).encode()
+            ).hexdigest(),
         )
         # Fresh-account creation follows model/cohort admission and preserves recovery before its single remote name request.
         if arguments.fresh_player or (arguments.live_learn and not arguments.reuse_player):
@@ -306,8 +303,6 @@ def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cance
             Returns:
                 None: Records a forecast, then delegates at most one qualified share attempt on this fresh frame.
 
-            Raises:
-                ValueError: If a tuner attempts to change purchase controls inside the current drop.
             """
             nonlocal active_round, method
             if learner is not None:
@@ -323,25 +318,12 @@ def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cance
                             + "\n"
                         )
                         stream.flush()
-            if tuner is not None:
-                parameters = tuner.begin_round(trajectory.round_id, method)
-                digest = parameters_digest(parameters)
-                if digest != buyer.policy_sha256:
-                    if active_round == trajectory.round_id and buyer.policy_sha256:
-                        raise ValueError("Tuned purchase controls cannot change inside a drop")
-                    buyer.policy = parameters.purchase_policy(
-                        arguments.shares_per_round, min_points_per_round=arguments.min_points_per_round
-                    )
-                    buyer.minimum_edge = parameters.min_edge
-                    buyer.policy_sha256 = digest
             active_round = trajectory.round_id
             seen.add(trajectory.round_id)
             with processing_stage("Commit causal forecast and quote evidence"):
                 quote = recorder.observe(trajectory, frame, state)
             if quote is not None:
                 metrics.observe(quote)
-                if tuner is not None:
-                    tuner.observe(quote)
             with processing_stage("Order admission and decision filters"):
                 buyer.observe(trajectory, frame, state)
             with processing_stage("Publish numerical session metrics"):
@@ -359,6 +341,8 @@ def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cance
             """
             if method.release_round is not None:
                 method.release_round(round_id)
+            if timing is not None:
+                timing.release_round(round_id)
             seen.discard(round_id)
 
         def settle(trajectory: Trajectory) -> None:
@@ -389,8 +373,6 @@ def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cance
             buyer.settle(trajectory)
             metrics.settle(trajectory)
             publish_metrics()
-            if tuner is not None:
-                tuner.settle(trajectory)
 
         publish_metrics()
         try:
@@ -436,14 +418,14 @@ def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cance
                 **asdict(summary),
                 "forecast_metrics": asdict(metrics.summary()),
                 "learning": learning,
-                "tuning": {
-                    "completed_fits": tuner.completed_fits,
-                    "adoptions": tuner.adoptions,
-                    "parameters": asdict(tuner.current),
-                    "basis": "stressed quoted shadow bankroll",
+                "timing": {
+                    "projections": timing.projections,
+                    "settings": asdict(timing.settings),
+                    "basis": "conditional model-confidence stopping rules at current quotes",
                 }
-                if tuner is not None
+                if timing is not None
                 else None,
+                "tuning": None,
             }
         ),
         flush=True,
@@ -469,14 +451,18 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     command.add_argument("--latency-trace", action="store_true", help="record bounded per-frame receipt, CPU, GPU and transfer spans")
     command.add_argument("--latency-max-frames", type=int, default=10000, help="retain at most this many public-event timing records")
     command.add_argument(
+        "--time-bets",
         "--tune-policy",
+        dest="time_bets",
         action="store_true",
-        help="initialize a secondary NN from command filters and tune between drops using past stressed-quote shadow growth",
+        help="time purchases within each drop using bounded conditional futures; fixed filters; --tune-policy is a compatibility alias",
     )
     command.add_argument(
+        "--timing-config",
         "--tuner-config",
+        dest="timing_config",
         type=Path,
-        help="optional grouped objective/search JSON; requires --tune-policy and never changes share or point authorization",
+        help="optional projection/decision JSON for --time-bets; legacy objective/search settings must be migrated to a new file",
     )
     command.add_argument(
         "--live-learn",

@@ -104,6 +104,7 @@ def choose_purchase(
     available: float | None,
     *,
     force_minimum: bool = False,
+    prefer_probability: bool = False,
 ) -> PurchaseChoice | None:
     """
     Choose under normal qualification or the explicit spending target, preserving price and cash filters.
@@ -117,6 +118,7 @@ def choose_purchase(
         minimum_edge (float): Required strictly positive edge below one.
         available (float | None): Observed available cash, or absent for the established unconstrained caller.
         force_minimum (bool): Bypass probability/edge thresholds and prefer the most likely affordable side for the spending target.
+        prefer_probability (bool): Rank normally qualifying sides by modeled confidence for within-round timing.
 
     Returns:
         PurchaseChoice | None: Qualified share or abstention; quantity, spending progress and cooldown remain caller-owned.
@@ -142,7 +144,12 @@ def choose_purchase(
         ):
             choices.append(PurchaseChoice("right" if side == "right" else "left", cost, probability, probability - cost))
     return (
-        max(choices, key=lambda item: (item.probability, item.edge, item.side) if force_minimum else (item.edge, 0.0, item.side))
+        max(
+            choices,
+            key=lambda item: (
+                (item.probability, item.edge, item.side) if force_minimum or prefer_probability else (item.edge, 0.0, item.side)
+            ),
+        )
         if choices
         else None
     )
