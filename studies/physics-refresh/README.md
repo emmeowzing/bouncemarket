@@ -47,6 +47,18 @@ The nine-model stochastic rerun also reproduces every validation/test forecast a
 
 The unchanged mechanical cache scope permits reuse of the exact source-bound future replay evidence. The nine fitting runs and subsequent forecast generation were executed again. The [comparison receipt](data/stochastic-comparison.json) distinguishes the cached mechanics from those fresh fits.
 
+![Matched decreasing-width architecture controls](https://raw.githubusercontent.com/lavenvale/bouncemarket/c8033f96df58d2c438aef869f492e231f51ed895/studies/physics-refresh/cascade-accuracy/architecture-accuracy.png)
+
+**Figure 1. Decreasing-width controls.** Five original real validation drops are shared across three fixed initialization seeds.
+
+![Cascade and local Gaussian fields on the same synthetic test drops](https://raw.githubusercontent.com/lavenvale/bouncemarket/c8033f96df58d2c438aef869f492e231f51ed895/studies/physics-refresh/local-receptive-fields/architecture-test.png)
+
+**Figure 2. Local receptive fields.** Both frozen seed-7 models use the same 2,500-drop synthetic outer test partition.
+
+![Matched position, velocity and causal temporal input scores](https://raw.githubusercontent.com/lavenvale/bouncemarket/c8033f96df58d2c438aef869f492e231f51ed895/studies/physics-refresh/stochastic-replay/figures/observed-input-ablation.png)
+
+**Figure 3. Observed-input ablation.** Shared whole-drop partitions keep repeated initialization seeds separate from independent sample counts.
+
 ## Real-data feature comparison
 
 Five feature models were refitted on the original 16 training drops, with five fixed validation drops and the same ten later evaluation drops. These models use the current decreasing-width cascade. The earlier feature study used one 32-unit hidden layer, so this comparison includes an architecture change.
@@ -63,6 +75,10 @@ Each drop supplies five declared elapsed-prefix forecasts. Those prefixes are co
 
 The five child model views retain confidence traces, coordinate-rounding sensitivity, calibration references and depth curves. Their unseen groups contain the five validation and ten later drops; training curves remain resubstitution evidence.
 
+![Refitted feature contracts on the original later evaluation drops](https://raw.githubusercontent.com/lavenvale/bouncemarket/c8033f96df58d2c438aef869f492e231f51ed895/studies/physics-refresh/features/feature-comparison.png)
+
+**Figure 4. Real-data feature inputs.** Ten retained evaluation drops each supply five correlated elapsed-prefix forecasts.
+
 ## Contact laws and timed search
 
 The necessity rerun retains the same frozen contact laws and original 45/15/20 whole-drop assignments. At the primary three-second cutoff, only one matched forecast is available across the three methods, below the predeclared 20-drop requirement. Neural necessity remains unestablished.
@@ -77,11 +93,19 @@ At the boundary study's primary one-second cutoff and 100-ms update allowance, b
 
 [Complete contact, minimal, hybrid, refinement and boundary comparisons](data/contact-comparison.json) retain all metric rows and original conclusions. Timed support depends on finite work allowances and local scheduling. These before/after generations do not isolate a causal speed effect from the physics change.
 
+![Contact refinement comparison and qualification on retained records](https://raw.githubusercontent.com/lavenvale/bouncemarket/c8033f96df58d2c438aef869f492e231f51ed895/studies/physics-refresh/hybrid-contact/refinement/refinement-confirmation.png)
+
+**Figure 5. Reused contact confirmation.** The frozen recovery candidate fails the retained qualification checks.
+
 ## Deterministic endpoint control
 
 All 1,000 original launch-prior runs were executed again. Per-run outcomes, endpoints, pre-close cell visits, spatial counts and uncertainty intervals reproduce the earlier values exactly. The [comparison receipt](data/endpoint-comparison.json) covers every numerical block.
 
 This remains an explicit zero-nudge control. The stochastic study separately uses the reviewed upstream random pin-direction law.
+
+![Deterministic endpoint likelihood and sampling uncertainty maps](https://raw.githubusercontent.com/lavenvale/bouncemarket/c8033f96df58d2c438aef869f492e231f51ed895/studies/physics-refresh/endpoint-likelihood/endpoint-summary.png)
+
+**Figure 6. Zero-nudge endpoint control.** All 1,000 launch runs and their spatial evidence reproduce the earlier numerical results.
 
 ## CPU and Metal runtime
 
@@ -105,6 +129,14 @@ The separate-process full-frame benchmark uses the same frozen default and order
 The [runtime comparison receipt](data/runtime-comparison.json) preserves both generations. Frame replay excludes remote network transport and order execution. Phase synchronization adds profiling overhead.
 
 Fitting, timed replay and benchmark jobs were serialized. Independent untimed feature views used separate output directories. Local timing variation and earlier implementation changes remain part of this generation comparison.
+
+![Completed neural calls by device, transfer mode and batch size](https://raw.githubusercontent.com/lavenvale/bouncemarket/c8033f96df58d2c438aef869f492e231f51ed895/studies/physics-refresh/neural-runtime/neural-runtime-summary.png)
+
+**Figure 7. Neural microbenchmark.** Synchronized medians and p95 durations retain all measured classifier and contact-law workloads.
+
+![Full-frame latency distributions and exclusive processing buckets](https://raw.githubusercontent.com/lavenvale/bouncemarket/c8033f96df58d2c438aef869f492e231f51ed895/studies/physics-refresh/pipeline-latency/figures/latency-distribution.png)
+
+**Figure 8. Full-frame processing.** The same preloaded checkpoint and ordered frames retain their first decisions and profiling overhead.
 
 ## Reports and plots
 

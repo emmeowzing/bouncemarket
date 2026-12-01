@@ -201,11 +201,11 @@ The earlier [100-drop weight-training animation](studies/cascade-weights/README.
 
 The [local receptive-field comparison](docs/architecture-studies.md#local-receptive-field-comparison) trains
 `(x,y) -> 267 overlapping Gaussian fields -> 32 -> 1` on Metal against a refitted cascade, with separate whole-drop fitting,
-validation and test partitions. Its 9410 learned scalars include trainable centers and widths. This comparison retains its original frozen fits.
-The [retained 10000-drop Metal comparison](studies/local-receptive-fields/README.md) measured 88.08% local-field test accuracy
+validation and test partitions. Its 9410 learned scalars include trainable centers and widths. Both the original frozen fits and matched rerun remain retained.
+The [refreshed 10000-drop Metal comparison](studies/physics-refresh/README.md#matched-architecture-and-input-results) measured 88.08% local-field test accuracy
 versus 88.16% for the cascade at 90% depth, with Brier errors 0.10463 and 0.10474 respectively.
 
-![Frozen cascade and local-field test accuracy and Brier over board depth](https://raw.githubusercontent.com/lavenvale/bouncemarket/5e622927061aee77f762688392d088bef5632b71/studies/local-receptive-fields/architecture-test.png)
+![Refreshed cascade and local-field test accuracy and Brier over board depth](https://raw.githubusercontent.com/lavenvale/bouncemarket/c8033f96df58d2c438aef869f492e231f51ed895/studies/physics-refresh/local-receptive-fields/architecture-test.png)
 
 The [future-randomness study](studies/stochastic-replay/README.md) compares complete mechanical snapshots with fresh future pin draws,
 one-contact interventions, noise-off controls and matched position, observed-velocity and temporal input models.
@@ -215,15 +215,16 @@ Its matched neural forecasts reproduce the earlier results; all original study g
 
 ### Processing latency
 
-The [current-default latency study](studies/pipeline-latency/README.md) measures labeled receive-to-decision CPU, GPU, transfer and waiting stages with
+The [current-default latency refresh](studies/physics-refresh/README.md#cpu-and-metal-runtime) measures labeled receive-to-decision CPU, GPU, transfer and waiting stages with
 preloaded resident weights. Its timeline and frame-latency distributions use the same raw timing records, with first-inference
-and steady-state summaries kept separate. For the promoted two-input default, steady median latency was 1.75 ms on CPU and 3.09 ms
-on Metal, with p95 values of 3.08 and 5.80 ms. Metal's first measured decision took 660.90 ms after completed weight preload;
+and steady-state summaries kept separate. For the promoted two-input default, steady median latency was 1.68 ms on CPU and 2.58 ms
+on Metal, with p95 values of 2.67 and 4.12 ms. Metal's first measured decision took 476.99 ms after completed weight preload;
 all first calls remain in the plots. Profiling synchronizes phases, and remote network latency is excluded.
 
-![Current-default receive-to-decision latency distributions and exclusive processing buckets on CPU and Metal](https://raw.githubusercontent.com/lavenvale/bouncemarket/add0ed12ceeaaaaabac67959c800342789f301be/studies/pipeline-latency/latency-distribution.png)
+![Current-default receive-to-decision latency distributions and exclusive processing buckets on CPU and Metal](https://raw.githubusercontent.com/lavenvale/bouncemarket/c8033f96df58d2c438aef869f492e231f51ed895/studies/physics-refresh/pipeline-latency/figures/latency-distribution.png)
 
-The [labeled processing timeline](studies/pipeline-latency/frame-timeline.png) shows actual median and p95 frames.
+The [labeled processing timeline](studies/physics-refresh/pipeline-latency/figures/frame-timeline.png) shows actual median and p95 frames.
+The [earlier position-model timing](studies/pipeline-latency/README.md) retains its original measurements.
 The [earlier four-input control](studies/pipeline-latency-velocity/README.md) remains retained with its original weights and process state.
 The [GPU operation definitions](docs/gpu-kernels.md) connect the executed affine, activation and sigmoid code to resident tensors.
 
