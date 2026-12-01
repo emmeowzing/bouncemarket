@@ -1,5 +1,9 @@
 # Classifier shape studies
 
+The [upstream physics refresh](../studies/physics-refresh/README.md#matched-architecture-and-input-results) reruns the retained cascade,
+pin-row, Gaussian-field and stochastic input comparisons from the reduced physical contract. Every matched validation and test forecast
+reproduces the earlier values; the original reports and fixed default provenance remain preserved.
+
 These two offline studies compare outcome accuracy for a decreasing-width network and a network shaped like the public pin rows.
 Both preserve the position-only inputs, one-logit head, tanh activation, Adam learning rate 0.02 and fixed 200-epoch budget.
 These offline comparisons preserve the earlier baseline; the subsequent fresh selection is described below.

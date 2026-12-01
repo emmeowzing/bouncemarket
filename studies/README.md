@@ -66,6 +66,7 @@ shared board and frozen-method records live with the live comparison.
 | [Compare frozen models on fresh drops](live-comparison/README.md)                      | How do fixed methods perform on the same later live observations?                         |
 | [Confirm the cascade on fresh drops](cascade-confirmation/README.md)                   | Does the frozen cascade improve probability error without reducing accuracy?              |
 | [Score first, then learn between batches](staged-live-50/README.md)                    | Does updating between independent live batches improve the frozen incumbent?              |
+| [Recheck results against upstream physics](physics-refresh/README.md)                  | Which neural and timed physics results change after matching the upstream contract?       |
 | [Measure neural inference on CPU and GPU](neural-runtime/README.md)                    | How long does completed neural inference take separately from physical branch search?     |
 | [Map prices, uncertainty and betting opportunity](opportunity-edge/README.md)          | Where is the basic NN's quoted edge supported by independent calibration evidence?        |
 | [Tune purchase controls from runtime starting points](runtime-tuner/README.md)         | Does a secondary NN improve whole-bankroll growth after drawdown and downside penalties?  |

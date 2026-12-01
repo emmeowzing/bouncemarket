@@ -1,5 +1,9 @@
 # Receive-to-decision latency
 
+The [upstream physics refresh](../studies/physics-refresh/README.md#cpu-and-metal-runtime) reruns the same 1,000-frame workload and frozen
+default in a separate process. Its [raw timings and report](../studies/physics-refresh/pipeline-latency/data/) retain first decisions,
+steady percentiles and the original model digest alongside the earlier generation.
+
 `latency-study` records one monotonic timeline for each processed public frame, then draws two views of the same records:
 a labeled CPU/GPU/transfer timeline and the absolute end-to-end latency/bucket distributions. Weights load once onto each requested
 device and complete their transfer before the first frame's receipt timer starts. The first inference remains in the raw data;

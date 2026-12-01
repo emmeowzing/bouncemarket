@@ -1,5 +1,9 @@
 # Neural runtime and GPU execution
 
+The [upstream physics refresh](../studies/physics-refresh/README.md#cpu-and-metal-runtime) retains new CPU/Metal timings for the current
+781-parameter classifier and freshly fitted contact laws. The earlier neural microbenchmark remains available with its 129-parameter
+classifier; both model identities and measurement generations are explicit in the comparison receipt.
+
 ## What the uncertainty chart measures
 
 [The uncertainty-budget chart](../studies/nn-necessity/uncertainty-budget.png) measures a complete adaptive physics forecast:

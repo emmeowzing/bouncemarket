@@ -131,6 +131,8 @@ Optional `auto-bet --latency-trace` instruments an already authorized session an
 Keep local stored replay separate from live transport evidence, account for nested stages once and preserve incomplete traces.
 Use [the executed tensor operations](docs/gpu-kernels.md) for the default's named affine, activation, logit and sigmoid programs;
 PyTorch owns backend Metal/CUDA kernels and dispatch.
+The [upstream physics refresh](studies/physics-refresh/README.md) retains the matched reruns, current-default timing and explicit
+before/after receipts. Keep the original generations and packaged model fixed; repeated exposed test cohorts remain exploratory.
 The [manual research pipeline](docs/research-ci.md) exposes separate refresh, live, train, and bet dispatches. It does not run on pushes
 or a schedule. Only an explicit bet dispatch admits orders, with two required limits and no collection rerun within that dispatch.
 `compare`, `model-study`, and `feature-study` retain run/sample-size distributions, source/partition labels, and causal feature contracts.

@@ -1,0 +1,20 @@
+{
+  "report_sha256": "d76afb0cab52c1a3bec8b965bba08ddbf11f4b32e48ad0ca76393547031203e6",
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "renderer_sha256": {
+    "studies/necessity/rendering.py": "e0674cc394fcfbcd872294b125190242de4e537d1896c928e2057039d40bf98e",
+    "visualization/style.py": "677ff813aaab16298be19d9bb00d066b97375502bc7f06ac6ceff6e1fda2f4d2",
+    "visualization/provenance.py": "aaf175051b5abee08629615d634aabb809dd254671611078ea661c0ed3cb3ea6"
+  },
+  "artifacts": {
+    "decision-value.png": "c1ee7456654a1ab995273b6eceb43db153ecd9fc395edb68f44cdf8683e33d91",
+    "paired-gains.png": "1594b8047f7fa17cdc41ca74265bef45caaa0e8f41a906b1cf0d6a04623c491a",
+    "uncertainty-budget.png": "139cf1267cc5ccee8b3f647d9e266a0a07be2cd1f879a635d6afa7ae5b6f0543",
+    "contact-residuals.png": "855d133cf38d61c040962bc4e79aeb98aeb0843aa6b9f98c86eec20522c00af9",
+    "metrics.csv": "681db61a14c62ba392d355738a5c644727c6a1e39e6bad7eaa0710a3d6dad3b3",
+    "README.md": "f8c3053052f8011121eaa3f645e320eca696ec704776708d51413b14454257ee"
+  },
+  "retrained": false,
+  "recollected": false,
+  "forecasts_recomputed": false
+}

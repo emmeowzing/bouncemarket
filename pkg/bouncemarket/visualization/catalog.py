@@ -38,6 +38,13 @@ class StudyEntry:
 
 _ENTRIES = (
     StudyEntry(
+        "physics-refresh",
+        "Recheck results against upstream physics",
+        "Which neural and timed physics results change after matching the upstream contract?",
+        "4. Evaluate forecasts before decisions",
+        224,
+    ),
+    StudyEntry(
         "local-receptive-fields",
         "Compare local receptive fields",
         "Do overlapping learned Gaussian fields improve matched held-out forecasts?",

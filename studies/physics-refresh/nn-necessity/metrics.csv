@@ -1,0 +1,13 @@
+method,seconds,eligible_drops,forecast_drops,accuracy,brier,mean_interval_width,mean_unresolved_mass,calls,call_accuracy,utility_per_drop,elapsed_p95,late_drops,learned_parameters,method_available
+published-physics,1.0,20,18,0.2777777777777778,0.25,1.0,1.0,0,,0.0,0.11429600803821814,2,0,True
+published-physics,2.0,20,18,0.2777777777777778,0.25,1.0,1.0,0,,0.0,0.10302133158547803,0,0,True
+published-physics,3.0,17,15,0.26666666666666666,0.25,1.0,1.0,0,,0.0,0.10150053378893062,0,0,True
+published-physics,4.0,16,11,0.18181818181818182,0.25,1.0,1.0,0,,0.0,0.11807893724471796,3,0,True
+calibrated-contact,1.0,20,9,0.3333333333333333,0.25,1.0,1.0,0,,0.0,0.10051479584362824,0,1,True
+calibrated-contact,2.0,20,2,0.0,0.25,1.0,1.0,0,,0.0,0.1074101319158217,2,1,True
+calibrated-contact,3.0,17,1,0.0,0.25,1.0,1.0,0,,0.0,0.1005821084138006,0,1,True
+calibrated-contact,4.0,16,1,0.0,0.25,1.0,1.0,0,,0.0,0.025138063036138192,0,1,True
+contact-nn,1.0,20,9,0.3333333333333333,0.25,1.0,1.0,0,,0.0,0.10507707884535195,1,34,True
+contact-nn,2.0,20,2,0.0,0.25,1.0,1.0,0,,0.0,0.10039446938899346,0,34,True
+contact-nn,3.0,17,1,0.0,0.25,1.0,1.0,0,,0.0,0.020176016783807354,0,34,True
+contact-nn,4.0,16,1,0.0,0.25,1.0,1.0,0,,0.0,0.02552100026514381,0,34,True

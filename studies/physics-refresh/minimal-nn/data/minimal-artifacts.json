@@ -1,0 +1,18 @@
+{
+  "source_revision": "4a6ec2572ff8733d84624521608bb310df9a2760",
+  "source_sha256": {
+    "studies/minimal/rendering.py": "63688be88e01b6322fa33729f5df47a5c7f2f9c32b9d966ca36ebb49921cc279",
+    "visualization/style.py": "677ff813aaab16298be19d9bb00d066b97375502bc7f06ac6ceff6e1fda2f4d2",
+    "visualization/uncertainty.py": "148ed7d30d13eb88ab5a30eb5b769e8ce94372fc075bb1ee5d28506a97275812"
+  },
+  "palette_sha256": "4b52cf5d42217788b96d259c8e8c925ca43a4bd0728ad536008b262f21bd8664",
+  "artifacts": {
+    "standalone-capacity.png": "37c49e682d5819a54a14b8172c504e08745666ff8d45c854c4866cd5119ab26d",
+    "standalone-time.png": "30b5169e664ed02f1d2583a456c0ee511ffc212df1ef7001347de48343d85c90",
+    "contact-only.png": "f6c1ef54e2388126404f832ff71121e424678d57c1979aea51f8bb7798376502",
+    "standalone-case-001.png": "deebdbb42e6fe07ab1af5eeb728a67bbd94d3b1bebbde65490b961b2a8f12b26",
+    "standalone-case-002.png": "e733bfc7215bb213804eea1facd6a47318c986933a134490eb247fb32a87df5f",
+    "standalone-case-003.png": "1693584eed1e8469147af79996053553a589eca5f36edba25d8b07f5ba4c269b",
+    "README.md": "097bab60b60d3ae8ff17cb8d7c714e57cf1e3b398ed6b6646de7fb4f353bf312"
+  }
+}

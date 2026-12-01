@@ -210,6 +210,9 @@ versus 88.16% for the cascade at 90% depth, with Brier errors 0.10463 and 0.1047
 The [future-randomness study](studies/stochastic-replay/README.md) compares complete mechanical snapshots with fresh future pin draws,
 one-contact interventions, noise-off controls and matched position, observed-velocity and temporal input models.
 
+The [upstream physics refresh](studies/physics-refresh/README.md) reruns the retained architecture, input, contact and runtime comparisons.
+Its matched neural forecasts reproduce the earlier results; all original study generations and the packaged default remain preserved.
+
 ### Processing latency
 
 The [current-default latency study](studies/pipeline-latency/README.md) measures labeled receive-to-decision CPU, GPU, transfer and waiting stages with

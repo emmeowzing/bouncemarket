@@ -1,0 +1,25 @@
+{
+  "previous_report": "studies/endpoint-likelihood/data/likelihood.json",
+  "current_report": "studies/physics-refresh/endpoint-likelihood/data/likelihood.json",
+  "previous_sha256": "455ad0bd90ba0e08042b0baca09d7e5e8e806ea91e88f620004c119dabd100be",
+  "current_sha256": "4db583ad3f63a73cf57ab0faa67e55028f88d77eb2dfd7ed0b8596a85b6488c5",
+  "numerical_equality": {
+    "runs": true,
+    "unresolved_runs": true,
+    "seed": true,
+    "sample_hz": true,
+    "physics_hz": true,
+    "columns": true,
+    "rows": true,
+    "minimum_visits": true,
+    "board": true,
+    "parameters": true,
+    "run_records": true,
+    "visiting_runs": true,
+    "right_endpoint_runs": true,
+    "endpoint_histogram": true,
+    "endpoint_bin_edges": true,
+    "uncertainty": true
+  },
+  "scope": "All 1000 original deterministic launch-prior runs were executed again. This remains a zero-nudge control, distinct from the actual stochastic source."
+}
