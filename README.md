@@ -117,6 +117,8 @@ Pass `--model` to select another safe JSON export. `live-test` records forecasts
 requires both `--max-shares` and `--max-points`, defaults to one share per drop and reserves a full point per attempt.
 Configure repeat purchases, spacing, minimum share price (`--min-share-price`), quoted-price ceilings and probability/edge thresholds through the linked guide.
 Add `--dry-run` to simulate purchases and report hypothetical outcomes at observed quotes without placing orders.
+Add `--min-points-per-round 1` to target one point of spending per drop, bypassing probability/edge filters until met while
+retaining price, cash, timing and attempt limits. Use a sufficient `--shares-per-round` cap; see [minimum spending](docs/auto-bet.md#minimum-spending-per-round).
 Live sessions report starting/current points, cash change, share win rate and average gains/losses from reconciled execution charges.
 Add `--plots --plot-interval 10` for refreshed accuracy, balance and betting PNGs under the session's `plots/` directory.
 For [learning during play](docs/research.md#live-learning-during-betting), keep `--device cpu` and add `--live-learn --training-device mps`

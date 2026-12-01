@@ -49,6 +49,10 @@ settled drawdown, and the third penalizes repeated losses.
 Lower is better. All assigned drops count, including abstentions. Cash has zero loss. Reaching zero capital makes
 log growth unavailable and rejects the candidate; the surrogate uses a finite training label of 100 for that case.
 
+With the default zero spending target, this objective can prefer controls that place no bets. Command-line probability and edge
+values initialize the tuner; they do not stay fixed after adoption. Adoption logs include the issued filters and validation trade
+count, including an explicit notice for a zero-trade validation choice.
+
 Default drawdown weight is 0.1, downside weight is 1, and historical validation drawdown ceiling is 20%.
 These are declared empirical choices, without a probability bound on future drawdown. Drawdown uses settled portfolio
 value; unresolved shares consume available cash rather than count as settled losses.
@@ -70,7 +74,10 @@ Regression MSE is distinct from investor loss.
 Hard filters and cooldowns are discontinuous. The tuner scores a completed drop before admitting its label, samples
 bounded controls on an earlier training prefix, fits outside the live thread, and searches the surrogate's inputs.
 At most two NN candidates are checked by exact replay on a separate historical validation suffix.
-Only strict utility improvement within the observed drawdown limit permits later adoption.
+Only strict utility improvement within the observed drawdown limit permits later adoption. With a positive
+`--min-points-per-round`, validation must also avoid increasing the summed per-drop spending shortfall. Extra spending in one drop
+cannot compensate for missing the target in another. The same target and forced-choice rules apply to every training probe,
+validation replay and live decision; tighter price filters cannot qualify merely by evading an otherwise attainable target.
 
 ```mermaid
 flowchart LR
@@ -92,7 +99,9 @@ starting interval. The stake floor cannot exceed the ceiling. Default maximum mo
 coordinates.
 
 Starting values remain exact until adoption. Filters can tighten or loosen. Run-wide share/point authorization and the
-per-drop attempt cap stay fixed. Existing fresh-frame, cash, completion-time cooldown, reservation and no-retry rules apply.
+per-drop attempt cap stay fixed. The optional per-drop spending target also stays fixed and is excluded from the five learned
+inputs. See [minimum spending](auto-bet.md#minimum-spending-per-round) for execution attribution and hard-limit behavior.
+Existing fresh-frame, cash, completion-time cooldown, reservation and no-retry rules apply.
 
 ## Runtime command and configuration
 

@@ -112,6 +112,42 @@ def test_shadow_reserves_cooldown_fresh_frames_and_cash_before_payout() -> None:
     assert no_cash.trades == 1
 
 
+def test_spending_floor_rejects_a_cash_optimum_that_evades_its_target() -> None:
+    """
+    Reject a lower-loss zero-trade proposal when stricter price filters evade an immutable spending target.
+
+    Returns:
+        None: The candidate's one-point validation shortfall prevents adoption despite its lower investor loss.
+    """
+    rows = tuple(
+        evolve(
+            row,
+            quotes=tuple(evolve(quote, left_cost=0.95, right_cost=0.95) for quote in row.quotes),
+        )
+        for row in (_round(index, won=False) for index in range(8))
+    )
+    start = PolicyParameters(min_win_probability=0.88, min_edge=0.01)
+    result = propose_controls(
+        rows,
+        start,
+        start,
+        _settings(),
+        None,
+        generation=1,
+        shares_per_round=3,
+        max_shares=100,
+        max_points=100,
+        min_points_per_round=0.5,
+        method="grid",
+    )
+    assert result.validation.loss is not None and result.reference.loss is not None
+    assert result.validation.loss < result.reference.loss
+    assert result.validation.trades == 0
+    assert result.reference.minimum_spending_shortfall == 0
+    assert result.validation.minimum_spending_shortfall == 1
+    assert not result.accepted and result.selected == start and result.min_points_per_round == 0.5
+
+
 def test_neural_training_excludes_validation_labels_and_is_reproducible() -> None:
     """
     Flip held-out labels and require unchanged sampled training scores and fitted neural weights.

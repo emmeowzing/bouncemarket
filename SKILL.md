@@ -56,6 +56,11 @@ Both caps have no fixed upper ceiling; the point budget must remain finite. `--s
 purchases require a fresh frame, the configured `--bet-interval`, and all `--min-share-price`, `--max-share-price`, `--min-win-probability`
 and `--min-edge` filters. Both price limits apply to observed one-share quotes, not final execution charges.
 Keep `--max-orders` and `--minimum-edge` as compatible aliases.
+`--min-points-per-round` defaults to zero. A positive target counts this invocation's reconciled execution charges and selects the
+most likely eligible side while bypassing probability/edge thresholds until met. Preserve price, cash, freshness, cooldown and
+share/point limits; never retry a refusal or uncertain order. Unpriced accepted charges pause forcing, and dry-run uses quoted
+paper spending. The tuner and offline study preserve the same fixed target and reject proposals that increase validation spending
+shortfall. Report target completion once per settled drop, including no-purchase drops; finite limits can leave it unmet.
 INFO bet actions and settled win/loss totals stream to stdout; root `--debug` adds
 causal positions and decision metrics there. Keep warnings/errors on stderr, preserve the JSONL evidence and unresolved outcomes,
 and never present decision-time quotes as actual account profit. Containers use the same streams without a TTY.

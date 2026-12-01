@@ -158,6 +158,7 @@ def propose_controls(
     shares_per_round: int,
     max_shares: int,
     max_points: float,
+    min_points_per_round: float = 0.0,
     method: Literal["neural", "grid"] = "neural",
     cancelled: Callable[[], bool] | None = None,
     previous_center: float | None = None,
@@ -176,6 +177,7 @@ def propose_controls(
         shares_per_round (int): Immutable user per-drop share authorization.
         max_shares (int): Immutable user run share authorization.
         max_points (float): Immutable user worst-case point authorization.
+        min_points_per_round (float): Fixed spending target that proposals cannot reduce or evade with stricter filters.
         method (Literal["neural", "grid"]): NN proposal or matched non-neural diagnostic control.
         cancelled (Callable[[], bool] | None): Explicit cooperative cancellation checked between bounded work units.
         previous_center (float | None): Earlier fitted target mean, absent only at command initialization.
@@ -236,6 +238,7 @@ def propose_controls(
             shares_per_round=shares_per_round,
             max_shares=max_shares,
             max_points=max_points,
+            min_points_per_round=min_points_per_round,
         ).score
 
     points = []
@@ -301,6 +304,7 @@ def propose_controls(
         checked.loss is not None
         and (reference.loss is None or checked.loss < reference.loss - 1e-6)
         and checked.maximum_drawdown <= settings.objective.maximum_drawdown
+        and checked.minimum_spending_shortfall <= reference.minimum_spending_shortfall + 1e-9
     )
     return TuningProposal(
         generation,
@@ -313,12 +317,13 @@ def propose_controls(
         reference,
         checked,
         accepted,
-        "Strict historical validation utility improvement within the observed drawdown limit"
+        "Strict historical validation utility improvement within the observed drawdown and minimum-spending limits"
         if accepted
-        else "No strict supported historical utility improvement within the drawdown limit; retain current controls",
+        else "No strict supported historical utility improvement within the drawdown and minimum-spending limits; retain current controls",
         tuple(points),
         weights,
         fit_mse,
         target_center,
         target_scale,
+        min_points_per_round,
     )

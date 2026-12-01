@@ -29,10 +29,12 @@ if TYPE_CHECKING:
     from bouncemarket.studies.live.market import MarketQuote
 
 
+@pytest.mark.parametrize("minimum_points", [0.0, 0.25])
 def test_runtime_command_initializes_tuner_and_issues_only_new_drop_controls(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
+    minimum_points: float,
 ) -> None:
     """
     Preserve exact command starts, fixed caps, score-before-learning and dry-run transport while issuing changed filters.
@@ -41,9 +43,10 @@ def test_runtime_command_initializes_tuner_and_issues_only_new_drop_controls(
         tmp_path (Path): Exclusive synthetic session output.
         monkeypatch (pytest.MonkeyPatch): Controlled tuner and public stream.
         capsys (pytest.CaptureFixture[str]): Actual structured CLI summary.
+        minimum_points (float): Disabled target or fixed floor surviving the stricter next-drop controls.
 
     Returns:
-        None: One first-drop hypothetical share is issued and a stricter next-drop probability filter abstains.
+        None: The stricter next-drop filter abstains only when the fixed spending floor is disabled.
     """
     start = PolicyParameters(0.7, 0.2, 0.6, 0.0, 0.1)
     changed = evolve(start, min_win_probability=0.9)
@@ -112,6 +115,7 @@ def test_runtime_command_initializes_tuner_and_issues_only_new_drop_controls(
         shares_per_round: int,
         max_shares: int,
         max_points: float,
+        min_points_per_round: float,
     ) -> nullcontext[ControlledTuner]:
         """
         Observe initialization by the real runtime command without starting a trainer.
@@ -124,12 +128,14 @@ def test_runtime_command_initializes_tuner_and_issues_only_new_drop_controls(
             shares_per_round (int): Immutable user per-drop cap.
             max_shares (int): Immutable user run cap.
             max_points (float): Immutable user point reservations.
+            min_points_per_round (float): Immutable per-drop spending target.
 
         Returns:
             nullcontext[ControlledTuner]: Controlled entered owner.
         """
         assert initial == start and output == tmp_path / "session/tuning"
         assert shares_per_round == 1 and max_shares == 5 and max_points == 5
+        assert min_points_per_round == minimum_points
         assert settings.objective.drawdown_weight == 0.1 and not stream.closed
         return nullcontext(ControlledTuner())
 
@@ -191,6 +197,8 @@ def test_runtime_command_initializes_tuner_and_issues_only_new_drop_controls(
             "5",
             "--shares-per-round",
             "1",
+            "--min-points-per-round",
+            str(minimum_points),
             "--min-win-probability",
             "0.7",
             "--min-edge",
@@ -208,8 +216,12 @@ def test_runtime_command_initializes_tuner_and_issues_only_new_drop_controls(
     assert status == 0 and observed == ["first", "first", "second", "second"]
     records = [json.loads(line) for line in (tmp_path / "session/automation-events.jsonl").read_text().splitlines()]
     attempts = [row for row in records if row["event"] == "hypothetical_order_attempt"]
-    assert len(attempts) == 1 and attempts[0]["round_id"] == "first"
+    assert len(attempts) == (2 if minimum_points else 1) and attempts[0]["round_id"] == "first"
     assert attempts[0]["policy_sha256"] == parameters_digest(start) and attempts[0]["minimum_edge"] == 0.2
+    assert all(row["purchase_policy"]["min_points_per_round"] == minimum_points for row in attempts)
+    if minimum_points:
+        assert attempts[1]["round_id"] == "second" and attempts[1]["forced_minimum"]
+        assert attempts[1]["policy_sha256"] == parameters_digest(changed)
     final = json.loads(next(line for line in capsys.readouterr().out.splitlines() if line.startswith("{")))
-    assert final["order_attempts"] == 0 and final["hypothetical"]["simulated_shares"] == 1
+    assert final["order_attempts"] == 0 and final["hypothetical"]["simulated_shares"] == (2 if minimum_points else 1)
     assert final["tuning"]["parameters"]["min_win_probability"] == 0.9

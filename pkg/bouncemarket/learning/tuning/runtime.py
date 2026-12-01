@@ -96,6 +96,7 @@ class RuntimePolicyTuner:
         shares_per_round: int,
         max_shares: int,
         max_points: float,
+        min_points_per_round: float = 0.0,
     ) -> None:
         """
         Initialize the secondary NN and exact starting controls without opening a game connection.
@@ -108,10 +109,13 @@ class RuntimePolicyTuner:
             shares_per_round (int): Fixed user per-drop attempt cap.
             max_shares (int): Fixed user run share cap.
             max_points (float): Fixed user worst-case point cap.
+            min_points_per_round (float): Fixed per-drop spending target, outside the five learned filters.
         """
         self.current = self._start = start
         self._settings, self._output, self._stream = settings, output, stream
         self._shares_per_round, self._max_shares, self._max_points = shares_per_round, max_shares, max_points
+        start.purchase_policy(shares_per_round, min_points_per_round=min_points_per_round)
+        self._min_points_per_round = min_points_per_round
         self._initial = LossSurrogate(settings.search.seed).export()
         self._weights = self._initial
         self._center: float | None = None
@@ -154,6 +158,7 @@ class RuntimePolicyTuner:
             "max_shares": self._max_shares,
             "max_points": self._max_points,
             "shares_per_round": self._shares_per_round,
+            "min_points_per_round": self._min_points_per_round,
             "objective_basis": "stressed quoted shadow capital; not attributable live execution profit",
         }
         publish_bytes((json.dumps(payload, indent=2, allow_nan=False) + "\n").encode(), self._output / "initialization.json")
@@ -208,6 +213,8 @@ class RuntimePolicyTuner:
             artifact_sha256=digest,
             validation_loss=proposal.validation.loss,
             reference_loss=proposal.reference.loss,
+            validation_trades=proposal.validation.trades,
+            minimum_spending_shortfall=proposal.validation.minimum_spending_shortfall,
         )
         _LOGGER.info(
             "Policy NN proposal: generation=%d historical_validation_loss=%s reference_loss=%s accepted=%s",
@@ -254,7 +261,20 @@ class RuntimePolicyTuner:
                 parameters=self.current,
                 parameters_sha256=parameters_digest(self.current),
             )
-            _LOGGER.info("Adopted policy NN controls between drops: generation=%d", ready.generation)
+            _LOGGER.info(
+                "Adopted policy NN controls between drops: generation=%d min_win_probability=%g min_edge=%g "
+                "max_share_price=%g min_share_price=%g bet_interval=%g validation_trades=%d min_points_per_round=%g",
+                ready.generation,
+                self.current.min_win_probability,
+                self.current.min_edge,
+                self.current.max_share_price,
+                self.current.min_bet_points,
+                self.current.bet_interval,
+                ready.validation.trades,
+                self._min_points_per_round,
+            )
+            if ready.validation.trades == 0 and self._min_points_per_round == 0:
+                _LOGGER.info("Tuned validation selected no bets; participation is optional without --min-points-per-round")
 
         # Only the latest two observed drops can still await an immediately following settlement callback.
         while len(self._buffers) >= 2 and round_id not in self._buffers:
@@ -361,6 +381,7 @@ class RuntimePolicyTuner:
                 shares_per_round=self._shares_per_round,
                 max_shares=self._max_shares,
                 max_points=self._max_points,
+                min_points_per_round=self._min_points_per_round,
                 cancelled=self._stop.is_set,
                 previous_center=self._center,
                 previous_scale=self._scale,

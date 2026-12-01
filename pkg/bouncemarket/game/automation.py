@@ -17,7 +17,7 @@ from attrs import asdict, define, evolve, field, frozen, setters
 from bouncemarket.exceptions import GameError, OrderError
 from bouncemarket.game.account import AccountState, AccountSummary, execution_cost
 from bouncemarket.game.client import buy_share
-from bouncemarket.game.purchase import PurchasePolicy, choose_purchase
+from bouncemarket.game.purchase import PurchasePolicy, choose_purchase, spending_target_pending
 from bouncemarket.latency import processing_stage
 from bouncemarket.learning.inference import predict_probability
 from bouncemarket.studies.live.predictors import ForecastMethod
@@ -206,6 +206,8 @@ class AutomaticBuyer:
     _account_source: Literal["stream", "order_response"] = field(default="stream", init=False)
     _receipt_account: AccountState | None = field(default=None, init=False, repr=False)
     _receipt_round: str | None = field(default=None, init=False, repr=False)
+    _minimum_reported: set[str] = field(factory=set, init=False, repr=False)
+    _unpriced_minimum_round: str | None = field(default=None, init=False, repr=False)
 
     def __attrs_post_init__(self) -> None:
         """
@@ -233,7 +235,7 @@ class AutomaticBuyer:
             raise ValueError("--bet-interval requires an explicit monotonic clock in the buyer runtime")
         _LOGGER.info(
             "Purchase controls: mode=%s max_shares=%d max_points=%g shares_per_round=%d bet_interval=%g "
-            "min_bet_points=%g max_share_price=%g min_win_probability=%g min_edge=%g",
+            "min_bet_points=%g max_share_price=%g min_win_probability=%g min_edge=%g min_points_per_round=%g",
             "dry-run" if self.dry_run else "live",
             self.max_orders,
             self.max_points,
@@ -243,6 +245,7 @@ class AutomaticBuyer:
             self.policy.max_share_price,
             self.policy.min_win_probability,
             self.minimum_edge,
+            self.policy.min_points_per_round,
         )
         if self.require_account and not self.dry_run:
             _LOGGER.info("Waiting for the initial server account balance before live purchases")
@@ -318,7 +321,7 @@ class AutomaticBuyer:
         if not state.dropping or not state.betting_open or state.costs is None:
             _LOGGER.debug("Betting decision: wait for an open dropping market with executable costs")
             return
-        if self.require_account and not self.dry_run and self._account is None:
+        if (self.require_account or self.policy.min_points_per_round > 0) and not self.dry_run and self._account is None:
             _LOGGER.debug("Betting decision: wait for the initial numerical account snapshot")
             return
         bets = self._bets.get(trajectory.round_id, ())
@@ -379,12 +382,27 @@ class AutomaticBuyer:
             self.policy.shares_per_round,
         )
         available = self._account.points if not self.dry_run and self._account is not None else None
+        spent = self._round_spent_points(trajectory.round_id) if self.policy.min_points_per_round > 0 else None
+        force_minimum = spending_target_pending(spent, self.policy.min_points_per_round)
+        if self.policy.min_points_per_round > 0 and spent is None and self._unpriced_minimum_round != trajectory.round_id:
+            self._unpriced_minimum_round = trajectory.round_id
+            _LOGGER.info("Minimum spending paused for this drop: an accepted execution charge is unavailable; normal filters remain active")
         with processing_stage("Policy: probability, edge, price and funds filters"):
             choice = choose_purchase(
-                left_probability, right_probability, costs.left, costs.right, self.policy, self.minimum_edge, available
+                left_probability,
+                right_probability,
+                costs.left,
+                costs.right,
+                self.policy,
+                self.minimum_edge,
+                available,
+                force_minimum=force_minimum,
             )
         if choice is None:
-            _LOGGER.debug("Betting decision: wait; neither side meets all edge, quoted-price, win-probability and observed-funds filters")
+            _LOGGER.debug(
+                "Betting decision: wait; neither side meets the %s filters",
+                "quoted-price and observed-funds" if force_minimum else "edge, quoted-price, win-probability and observed-funds",
+            )
             return
         # Inference can be slow, so spacing uses the actual attempt clock rather than the earlier observation timestamp.
         now = self.clock() if self.clock is not None else None
@@ -399,6 +417,9 @@ class AutomaticBuyer:
                 return
         side = choice.side
         quoted_cost = choice.cost
+        # Resolve pre-order spending before the dry-run reservation becomes a paper fill.
+        if self.policy.min_points_per_round == 0:
+            spent = self._round_spent_points(trajectory.round_id)
 
         # A failed response may follow acceptance; reserve the attempt and full-point budget before any transport effect.
         self.attempted.add(trajectory.round_id)
@@ -439,11 +460,15 @@ class AutomaticBuyer:
             else None,
             "modeled_win_probability": left_probability if side == "left" else right_probability,
             "purchase_policy": asdict(self.policy),
+            "forced_minimum": force_minimum,
+            "round_spent_points_before": spent,
+            "spending_basis": "quoted" if self.dry_run else "execution",
             "reserved_points": self.orders,
         }
         self._record(event)
         _LOGGER.info(
-            "%s: round=%s frame=%d side=%s probability_right=%.6f quoted_cost=%.6f edge=%.6f attempts=%d/%d reserved=%d budget=%g",
+            "%s: round=%s frame=%d side=%s probability_right=%.6f quoted_cost=%.6f edge=%.6f attempts=%d/%d reserved=%d budget=%g "
+            "forced_minimum=%s",
             "Hypothetical bet attempt" if self.dry_run else "Bet attempt",
             trajectory.round_id,
             frame,
@@ -455,6 +480,7 @@ class AutomaticBuyer:
             self.max_orders,
             self.orders,
             self.max_points,
+            force_minimum,
         )
         # Dry-run commits a paper fill at the observed quote; all order transport stays inside the live-only branch.
         if not self.dry_run:
@@ -539,6 +565,65 @@ class AutomaticBuyer:
         self._last_purchase_finished_seconds = finished
         return finished - self._first_decision_seconds if self._first_decision_seconds is not None else None
 
+    def _round_spent_points(self, round_id: str) -> float | None:
+        """
+        Count this invocation's accepted charges without treating quotes or refusals as actual spending.
+
+        Args:
+            round_id (str): Independent drop whose accepted shares are counted.
+
+        Returns:
+            float | None: Reconciled execution spending, paper quoted spending in dry-run, or None for any unpriced accepted share.
+        """
+        charges = tuple(
+            bet.quoted_cost if bet.simulated else bet.execution_cost
+            for bet in self._bets.get(round_id, ())
+            if bet.accepted or bet.simulated
+        )
+        if any(cost is None for cost in charges):
+            return None
+        return math.fsum(cost for cost in charges if cost is not None)
+
+    def _report_minimum(self, round_id: str) -> None:
+        """
+        Report spending-target completion once per settled drop, including drops with no orders.
+
+        Args:
+            round_id (str): Independent settled drop.
+
+        Returns:
+            None: Emits bounded numerical evidence and preserves unavailable execution attribution.
+        """
+        target = self.policy.min_points_per_round
+        if target <= 0 or round_id in self._minimum_reported:
+            return
+        self._minimum_reported.add(round_id)
+        spent = self._round_spent_points(round_id)
+        met = None if spent is None else not spending_target_pending(spent, target)
+        attempts = len(self._bets.get(round_id, ()))
+        self._record(
+            {
+                "event": "minimum_spending_result",
+                "round_id": round_id,
+                "basis": "quoted" if self.dry_run else "execution",
+                "target_points": target,
+                "spent_points": spent,
+                "met": met,
+                "shortfall_points": (0.0 if met else max(0.0, target - spent)) if spent is not None else None,
+                "round_attempts": attempts,
+                "shares_per_round": self.policy.shares_per_round,
+            }
+        )
+        _LOGGER.info(
+            "Round minimum spending: target=%g spent=%s met=%s attempts=%d/%d basis=%s",
+            target,
+            _number(spent),
+            met,
+            attempts,
+            self.policy.shares_per_round,
+            "quoted" if self.dry_run else "execution",
+        )
+
     def settle(self, trajectory: Trajectory) -> None:
         """
         Report an accepted bet's win or loss once a new settlement is observed, independently of motion completeness.
@@ -554,6 +639,7 @@ class AutomaticBuyer:
         """
         if not trajectory.result_added or trajectory.outcome is None:
             raise ValueError("Bet results require a newly observed settlement for this round")
+        self._report_minimum(trajectory.round_id)
         bets = self._bets.get(trajectory.round_id, ())
         pending = tuple(bet for bet in bets if (bet.accepted or bet.simulated) and bet.outcome is None)
         if not pending:

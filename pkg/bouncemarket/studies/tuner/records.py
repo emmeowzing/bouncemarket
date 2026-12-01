@@ -79,6 +79,7 @@ class TunerStudySettings:
         max_points (float): Fixed cumulative one-point reservation cap.
         minimum_confirmation (int): Required independent later drops for the primary evidence gate.
         bootstrap_samples (int): Bounded paired-drop descriptive bootstrap replicates.
+        min_points_per_round (float): Fixed per-drop spending target shared by the active policies.
     """
 
     start: PolicyParameters
@@ -89,6 +90,7 @@ class TunerStudySettings:
     max_points: float = 512.0
     minimum_confirmation: int = 20
     bootstrap_samples: int = 2000
+    min_points_per_round: float = 0.0
 
     def __attrs_post_init__(self) -> None:
         """
@@ -102,7 +104,7 @@ class TunerStudySettings:
         """
         import math
 
-        self.start.purchase_policy(self.shares_per_round)
+        self.start.purchase_policy(self.shares_per_round, min_points_per_round=self.min_points_per_round)
         if (
             not 1 <= len(self.seeds) <= 5
             or len(set(self.seeds)) != len(self.seeds)

@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from bouncemarket.studies.live.session import SessionMetrics, SessionSnapshot
     from bouncemarket.trajectories.records import Trajectory
 
-__all__ = ["configure", "configure_policy_filters"]
+__all__ = ["configure", "configure_policy_filters", "configure_minimum_spending"]
 
 
 @frozen
@@ -153,6 +153,7 @@ def _prepare(arguments: argparse.Namespace, owners: ExitStack) -> _PreparedSessi
         arguments.max_share_price,
         arguments.min_win_probability,
         arguments.min_bet_points,
+        min_points_per_round=arguments.min_points_per_round,
     )
     arguments.output.mkdir(parents=True, exist_ok=True, mode=0o700)
     descriptor = os.open(arguments.output / "automation-events.jsonl", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -223,6 +224,7 @@ def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cance
             shares_per_round=arguments.shares_per_round,
             max_shares=arguments.max_shares,
             max_points=arguments.max_points,
+            min_points_per_round=arguments.min_points_per_round,
         )
         if tuner_settings is not None
         else nullcontext(None) as tuner,
@@ -327,7 +329,9 @@ def _run_session(arguments: argparse.Namespace, session: _PreparedSession, cance
                 if digest != buyer.policy_sha256:
                     if active_round == trajectory.round_id and buyer.policy_sha256:
                         raise ValueError("Tuned purchase controls cannot change inside a drop")
-                    buyer.policy = parameters.purchase_policy(arguments.shares_per_round)
+                    buyer.policy = parameters.purchase_policy(
+                        arguments.shares_per_round, min_points_per_round=arguments.min_points_per_round
+                    )
                     buyer.minimum_edge = parameters.min_edge
                     buyer.policy_sha256 = digest
             active_round = trajectory.round_id
@@ -526,6 +530,7 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
         "--max-points", type=float, required=True, help="finite worst-case budget of at least 1 point, without an upper limit"
     )
     command.add_argument("--shares-per-round", type=int, default=1, help="maximum single-share attempts per drop (default: 1)")
+    configure_minimum_spending(command)
     configure_policy_filters(command)
     command.add_argument("--rounds", type=int, default=3)
     command.add_argument(
@@ -533,6 +538,25 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
     )
     command.add_argument("--output", type=Path, required=True)
     command.set_defaults(handler=_run, progress_stdout=True)
+
+
+def configure_minimum_spending(command: argparse.ArgumentParser) -> None:
+    """
+    Declare the fixed spending target separately from tunable purchase filters.
+
+    Args:
+        command (argparse.ArgumentParser): Owning live or offline-study leaf parser.
+
+    Returns:
+        None: Adds one optional nonnegative spending target, disabled by default.
+    """
+    command.add_argument(
+        "--min-points-per-round",
+        type=float,
+        default=0.0,
+        help="force a per-drop spending target by bypassing probability/edge filters; "
+        "price, funds, timing and caps still apply (default: 0)",
+    )
 
 
 def configure_policy_filters(command: argparse.ArgumentParser) -> None:

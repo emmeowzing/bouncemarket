@@ -857,6 +857,7 @@ def test_automation_streams_results_and_preserves_unknown_orders(
         "max_share_price": 0.6,
         "min_win_probability": 0.9,
         "min_bet_points": 0.0,
+        "min_points_per_round": 0.0,
     }
     if dry_run:
         assert summary["mode"] == "dry-run"

@@ -61,17 +61,20 @@ class PolicyParameters:
         if not math.isfinite(self.min_edge) or not 0 < self.min_edge < 1:
             raise ValueError("A tuning edge must be finite, positive and below one")
 
-    def purchase_policy(self, shares_per_round: int) -> PurchasePolicy:
+    def purchase_policy(self, shares_per_round: int, *, min_points_per_round: float = 0.0) -> PurchasePolicy:
         """
-        Compose current filters with a caller-owned immutable per-drop attempt cap.
+        Compose current filters with the fixed per-drop attempt cap and spending target.
 
         Args:
             shares_per_round (int): Explicit authorization that the tuner never increases.
+            min_points_per_round (float): Fixed caller-owned spending target, outside the tunable control vector.
 
         Returns:
             PurchasePolicy: Existing buyer controls with this cap and the current filters.
         """
-        return PurchasePolicy(shares_per_round, self.bet_interval, self.max_share_price, self.min_win_probability, self.min_bet_points)
+        return PurchasePolicy(
+            shares_per_round, self.bet_interval, self.max_share_price, self.min_win_probability, self.min_bet_points, min_points_per_round
+        )
 
     def values(self) -> tuple[float, ...]:
         """
@@ -451,6 +454,7 @@ class PortfolioScore:
         downside_mean (float): Mean squared negative one-drop capital return.
         loss (float | None): Negative mean log growth plus declared risk penalties, absent after ruin.
         ruined (bool): Whether capital reached zero at any observed point.
+        minimum_spending_shortfall (float): Sum of each drop's unmet spending target, without credit for excess spending elsewhere.
     """
 
     rounds: int
@@ -464,6 +468,7 @@ class PortfolioScore:
     downside_mean: float
     loss: float | None
     ruined: bool
+    minimum_spending_shortfall: float = 0.0
 
 
 @frozen
@@ -556,13 +561,14 @@ class TuningProposal:
         selected (PolicyParameters): Candidate or unchanged incumbent.
         reference (PortfolioScore): Incumbent's exact validation score.
         validation (PortfolioScore): Candidate's exact validation score.
-        accepted (bool): Strict validation-loss improvement and stated drawdown gate hold.
+        accepted (bool): Strict validation-loss improvement, the drawdown limit and nonincreasing spending shortfall all hold.
         reason (str): Explicit acceptance or abstention explanation.
         training (tuple[TrainingPoint, ...]): Every exact training probe and score.
         weights (SurrogateWeights | None): Learned secondary network, absent for the non-neural search control.
         fit_mse (float | None): Final standardized regression loss, absent for the non-neural control.
         target_center (float | None): Training-only target mean used to restore economic loss units.
         target_scale (float | None): Training-only target scale, bounded away from zero.
+        min_points_per_round (float): Immutable spending target used by every probe and validation replay.
     """
 
     generation: int
@@ -581,3 +587,4 @@ class TuningProposal:
     fit_mse: float | None
     target_center: float | None
     target_scale: float | None
+    min_points_per_round: float = 0.0

@@ -107,12 +107,17 @@ flowchart TD
     Predict --> Valid{"p finite and between 0 and 1?"}
     Valid -->|No| Error
     Valid -->|Yes| Edges["Left: qL=1-p, edgeL=qL-costL<br/>Right: qR=p, edgeR=qR-costR"]
-    Edges --> Qualify{"At least one side passes all:<br/>edge >= min-edge<br/>min-share-price <= cost <= max-share-price<br/>q >= min-win-probability<br/>cost <= observed live cash?"}
+    Edges --> Minimum{"Known spending remains below<br/>a positive min-points-per-round target?"}
+    Minimum -->|Yes| Forced{"Any side within price limits<br/>and observed available cash?"}
+    Forced -->|No| Wait
+    Forced -->|Yes| Likely["Choose most likely eligible side<br/>Then edge and right break ties"]
+    Minimum -->|No| Qualify{"At least one side passes all:<br/>edge >= min-edge<br/>min-share-price <= cost <= max-share-price<br/>q >= min-win-probability<br/>cost <= observed live cash?"}
     Qualify -->|No| Wait
-    Qualify -->|Yes| Cooldown{"Cooldown elapsed since<br/>last purchase finished?"}
+    Qualify -->|Yes| Choose["Choose highest-edge qualifying side<br/>An exact edge tie chooses right"]
+    Choose --> Cooldown{"Cooldown elapsed since<br/>last purchase finished?"}
+    Likely --> Cooldown
     Cooldown -->|No| Wait
-    Cooldown -->|Yes| Choose["Choose highest-edge qualifying side<br/>An exact edge tie chooses right"]
-    Choose --> Reserve["Reserve one attempt and one full point<br/>Record model hash and decision-time quote"]
+    Cooldown -->|Yes| Reserve["Reserve one attempt and one full point<br/>Record model hash and decision-time quote"]
     Reserve --> Mode{"Dry-run?"}
     Mode -->|Yes| Paper["Commit one hypothetical share<br/>at observed quote; no order request"]
     Mode -->|No| Send["Submit exactly one buy request<br/>See outcome lifecycle below"]
@@ -124,22 +129,39 @@ Displayed marginal market prices are recorded for context; the filters use execu
 Cash is an observed snapshot, and the quote can change before the server processes the request.
 `--min-share-price` and `--max-share-price` filter the observed one-share quote. They do not constrain the server's final charge.
 
-| Control                                     | CLI default      | Effect                                                                                                               |
-| ------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `--max-shares`, `--max-points`              | Both required    | Before an attempt, `attempts < max_shares` and `attempts + 1 <= max_points` must hold.                               |
-| `--shares-per-round`                        | `1`              | One attempted share per drop, including a failed or unknown request.                                                 |
-| `--bet-interval`                            | `0` seconds      | No additional cooldown. When positive, timing is checked after inference and starts again after purchase completion. |
-| `--min-edge`                                | `0.05`           | Each side needs at least 0.05 modeled points of quoted edge.                                                         |
-| `--max-share-price`                         | `1` point        | Chosen side's observed cost must be at or below the ceiling.                                                         |
-| `--min-share-price`                         | `0` points       | Chosen side's observed one-share cost must meet this floor; it cannot exceed the configured ceiling.                 |
-| `--min-win-probability`                     | `0`              | No additional probability floor beyond the positive edge requirement.                                                |
-| `--dry-run`                                 | Off              | Live orders are enabled by invoking this explicitly bounded command.                                                 |
-| `--rounds`, `--seconds`                     | `3`, no deadline | Stop after the complete-round target; an explicit `--seconds` adds an overall time limit.                            |
-| `--live-learn`, `--fresh-player`, `--plots` | Off              | Training, fresh named accounts, and background PNG exports require explicit flags.                                   |
+| Control                                     | CLI default      | Effect                                                                                                                                 |
+| ------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `--max-shares`, `--max-points`              | Both required    | Before an attempt, `attempts < max_shares` and `attempts + 1 <= max_points` must hold.                                                 |
+| `--shares-per-round`                        | `1`              | One attempted share per drop, including a failed or unknown request.                                                                   |
+| `--min-points-per-round`                    | `0` points       | Optional spending target; bypasses probability/edge filters until met, while all price, cash, timing and attempt limits remain active. |
+| `--bet-interval`                            | `0` seconds      | No additional cooldown. When positive, timing is checked after inference and starts again after purchase completion.                   |
+| `--min-edge`                                | `0.05`           | Each side needs at least 0.05 modeled points of quoted edge.                                                                           |
+| `--max-share-price`                         | `1` point        | Chosen side's observed cost must be at or below the ceiling.                                                                           |
+| `--min-share-price`                         | `0` points       | Chosen side's observed one-share cost must meet this floor; it cannot exceed the configured ceiling.                                   |
+| `--min-win-probability`                     | `0`              | No additional probability floor beyond the positive edge requirement.                                                                  |
+| `--dry-run`                                 | Off              | Live orders are enabled by invoking this explicitly bounded command.                                                                   |
+| `--rounds`, `--seconds`                     | `3`, no deadline | Stop after the complete-round target; an explicit `--seconds` adds an overall time limit.                                              |
+| `--live-learn`, `--fresh-player`, `--plots` | Off              | Training, fresh named accounts, and background PNG exports require explicit flags.                                                     |
 
 For a synthetic quote example, with `p = 0.80`, left cost `0.10`, and right cost `0.60`, the edges are `0.10` left and `0.20` right.
 Both pass the default filters if cash and attempt limits permit, so the buyer selects right. If the right quote becomes `0.78`,
 its edge falls to `0.02`, so only left qualifies and the buyer selects left despite right remaining the more likely outcome.
+
+### Minimum spending per round
+
+Add `--min-points-per-round 1 --shares-per-round 20` to target at least one game point of spending in each drop.
+While the target is unmet, fresh open-market frames select the most likely side within the current price limits and observed cash.
+The normal minimum-probability and minimum-edge tests resume once the target is met. The target is fixed for the invocation;
+`--tune-policy` cannot change it.
+
+Live progress counts only this invocation's reconciled execution charges. Decision-time quotes and rejected requests do not count
+as actual spending. If an accepted charge cannot be attributed, forced spending pauses and normal qualification remains available.
+Dry-run uses hypothetical quoted spending and never places orders.
+
+Each request still buys exactly one share, so the last fill can overshoot the target. Closed markets, unavailable forecasts,
+price limits, funds, cooldowns and share/point caps can prevent completion. The target cannot exceed `--shares-per-round`, since
+one share costs at most one point. Every settled drop records `minimum_spending_result` and logs the target, spending, completion
+status and attempt count, including drops with no purchases. Unknown execution spending remains explicitly unavailable.
 
 ## Order acceptance and final outcomes
 
