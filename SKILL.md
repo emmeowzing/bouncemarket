@@ -47,7 +47,9 @@ Alternatively select the encrypted observer with `--player-key` or `BOUNCEMARKET
 `live-test`, `evaluate`, and explicit `auto-bet` default to `assets/default-model.json`; preserve its portable JSON provenance.
 `staged-study` scores fresh batches before fitting their labels, keeps the original validation cohort fixed and exports only improved
 validation checkpoints. `--commit-best` requires a clean checkout and signs local stage checkpoints, without pushing or placing orders.
-`auto-bet` requires explicit `--max-shares` and worst-case `--max-points` limits. Live orders require explicit player-action authorization;
+`auto-bet` defaults to 60 attempted shares, 60 worst-case reserved points and 20 complete captures; all limits are overridable.
+It defaults to the public upstream game, resolves explicit player configuration before `.config/local/observer.gpg`, and creates a
+unique private `build/live-bet-TIMESTAMP-SUFFIX` output when omitted. Live orders require explicit player-action authorization;
 the packaged default is a position-only 2-32-16-8-2-1 tanh outcome classifier, with no contact reconstruction or physics rollout.
 Use [the default architecture and frame decision trees](docs/auto-bet.md) when explaining its model, purchase gates, and outcomes.
 Use `--dry-run` for hypothetical purchase validation. Dry-run retains the same observer, model, filters and budgets but never calls
@@ -60,6 +62,9 @@ Keep `--max-orders` and `--minimum-edge` as compatible aliases.
 most likely eligible side while bypassing probability/edge thresholds until met. Preserve price, cash, freshness, cooldown and
 share/point limits; never retry a refusal or uncertain order. Unpriced accepted charges pause forcing, and dry-run uses quoted
 paper spending. With --time-bets, the minimum follows the selected opportunity or close guard while preserving these gates.
+`betting-results --input SESSION` reads bounded local evidence without network actions and reports execution-time quality and
+net points per all settled games separately from last-open forecast accuracy. Preserve incomplete, unpriced and unknown coverage.
+The [bounded live comparisons](docs/live-betting-validation.md) did not establish profitable settings; keep that negative result explicit.
 The historical offline tuner study preserves the same fixed target and rejects proposals that increase validation spending shortfall.
 Report target completion once per settled drop, including no-purchase drops; finite limits can leave it unmet.
 INFO bet actions and settled win/loss totals stream to stdout; root `--debug` adds

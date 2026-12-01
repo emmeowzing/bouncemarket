@@ -6,6 +6,12 @@ With timing disabled, contact reconstruction, velocity estimation and forward ph
 Explicit `--time-bets` adds conditional physical continuations for choosing when to buy; the outcome classifier and its inputs stay the same.
 Live training is off unless `--live-learn` is supplied.
 
+With the locked environment and an existing encrypted `.config/local/observer.gpg`, run `poetry run bouncemarket auto-bet`.
+An explicit `--player-key`, `BOUNCEMARKET_PLAYER_KEY` or `BOUNCEMARKET_PLAYER_ID` retains its established precedence over that
+local fallback. The command defaults to the public game, 20 complete captures, 60 attempts and 60 worst-case reserved points,
+with a unique private output directory under `build/`. A separate `--seconds` limit remains optional. Every setting is overridable.
+The [live comparisons](live-betting-validation.md) did not establish the requested profitable profile.
+
 This guide describes the Python CLI's `auto-bet` command. The manual research workflow's `bet` mode uses the same packaged
 model through a separate collection/order implementation;
 see [manual research CI](research-ci.md). Interactive `play` and explicit `buy` place user-selected orders.
@@ -41,8 +47,9 @@ Its own already-examined synthetic outer test scored 88.24% accuracy and Brier 0
 The 88.21% study figure averages all three position seeds.
 
 The original archive admits 10000 synthetic paths after excluding 25 generation attempts under the existing bottom-contact rule.
-The outer test had been used in earlier architecture work, and no fresh live confirmation or betting-return trial followed this
-operator-requested promotion. The prior model and selection inputs are retained in the
+The outer test had been used in earlier architecture work, and the operator-requested promotion initially had no fresh live
+confirmation or betting-return trial. The later [bounded betting trials](live-betting-validation.md) retain their negative
+confirmation result. The prior model and selection inputs are retained in the
 [promotion receipt](../studies/stochastic-replay/data/default-promotion.json).
 The [earlier 100-drop live comparison](../studies/cascade-confirmation/README.md) belongs to the previous checkpoint.
 Training uses five prefixes near 10%, 25%, 50%, 75% and 90% of each training drop's duration; reported test depths are floor crossings.
@@ -133,20 +140,20 @@ Displayed marginal market prices are recorded for context; the filters use execu
 Cash is an observed snapshot, and the quote can change before the server processes the request.
 `--min-share-price` and `--max-share-price` filter the observed one-share quote. They do not constrain the server's final charge.
 
-| Control                                     | CLI default      | Effect                                                                                                                                 |
-| ------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `--max-shares`, `--max-points`              | Both required    | Before an attempt, `attempts < max_shares` and `attempts + 1 <= max_points` must hold.                                                 |
-| `--shares-per-round`                        | `1`              | One attempted share per drop, including a failed or unknown request.                                                                   |
-| `--min-points-per-round`                    | `0` points       | Optional spending target; bypasses probability/edge filters until met, while all price, cash, timing and attempt limits remain active. |
-| `--bet-interval`                            | `0` seconds      | No additional cooldown. When positive, timing is checked after inference and starts again after purchase completion.                   |
-| `--min-edge`                                | `0.05`           | Each side needs at least 0.05 modeled points of quoted edge.                                                                           |
-| `--max-share-price`                         | `1` point        | Chosen side's observed cost must be at or below the ceiling.                                                                           |
-| `--min-share-price`                         | `0` points       | Chosen side's observed one-share cost must meet this floor; it cannot exceed the configured ceiling.                                   |
-| `--min-win-probability`                     | `0`              | No additional probability floor beyond the positive edge requirement.                                                                  |
-| `--dry-run`                                 | Off              | Live orders are enabled by invoking this explicitly bounded command.                                                                   |
-| `--time-bets`, `--tune-policy`              | Off              | Time purchases within each drop using conditional continuations; probability and edge filters stay fixed.                              |
-| `--rounds`, `--seconds`                     | `3`, no deadline | Stop after the complete-round target; an explicit `--seconds` adds an overall time limit.                                              |
-| `--live-learn`, `--fresh-player`, `--plots` | Off              | Training, fresh named accounts, and background PNG exports require explicit flags.                                                     |
+| Control                                     | CLI default       | Effect                                                                                                                                 |
+| ------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `--max-shares`, `--max-points`              | `60`, `60`        | Before an attempt, `attempts < max_shares` and `attempts + 1 <= max_points` must hold.                                                 |
+| `--shares-per-round`                        | `1`               | One attempted share per drop, including a failed or unknown request.                                                                   |
+| `--min-points-per-round`                    | `0` points        | Optional spending target; bypasses probability/edge filters until met, while all price, cash, timing and attempt limits remain active. |
+| `--bet-interval`                            | `0` seconds       | No additional cooldown. When positive, timing is checked after inference and starts again after purchase completion.                   |
+| `--min-edge`                                | `0.05`            | Each side needs at least 0.05 modeled points of quoted edge.                                                                           |
+| `--max-share-price`                         | `1` point         | Chosen side's observed cost must be at or below the ceiling.                                                                           |
+| `--min-share-price`                         | `0` points        | Chosen side's observed one-share cost must meet this floor; it cannot exceed the configured ceiling.                                   |
+| `--min-win-probability`                     | `0`               | No additional probability floor beyond the positive edge requirement.                                                                  |
+| `--dry-run`                                 | Off               | Live orders are enabled by invoking this explicitly bounded command.                                                                   |
+| `--time-bets`, `--tune-policy`              | Off               | Time purchases within each drop using conditional continuations; probability and edge filters stay fixed.                              |
+| `--rounds`, `--seconds`                     | `20`, no deadline | Stop after the complete-round target; an explicit `--seconds` adds an overall time limit.                                              |
+| `--live-learn`, `--fresh-player`, `--plots` | Off               | Training, fresh named accounts, and background PNG exports require explicit flags.                                                     |
 
 For a synthetic quote example, with `p = 0.80`, left cost `0.10`, and right cost `0.60`, the edges are `0.10` left and `0.20` right.
 Both pass the default filters if cash and attempt limits permit, so the buyer selects right. If the right quote becomes `0.78`,

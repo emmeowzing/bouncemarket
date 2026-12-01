@@ -1,0 +1,412 @@
+{
+  "inputs": {
+    "renderer/image_provenance/__init__.py": "4f6fbee00f2aaec7b9603b4501711ecad6481df8dea44c2061e59c80aef7fdd6",
+    "renderer/image_provenance/cli.py": "8bf7fd1726fc851d2b1c2f52b262886a7065b39cbe2934a77cc813119a447fc6",
+    "renderer/image_provenance/core.py": "19d15d127c0b30fff8d3c3ff19763375a0acbad3c3145b535d42af742e4e5e3f",
+    "renderer/pr_files/__init__.py": "8ba23c3c18fb2390baa4b588062636cc4c347be53500b388084edc94b81df1e0",
+    "renderer/pr_files/cli.py": "c12da118d495408b93c63c68d0618819228e642ee182781584a42fb10ca8def8",
+    "renderer/pr_files/complete.py": "06ce1d778ead4a9b5d01e841a402f1a5a3bd96d1e54a5019701c3a5b42c7e229",
+    "renderer/pr_files/descriptions.py": "38f75acbd8a930cc9bdb82a6ba1537dc1bb77550a998924216262dec8dc8636d",
+    "renderer/pr_files/grouping.py": "f32cc09ecbca42a26a978c7e2dfa8aa36353cc2c0ae4c43a03faaaf51f9fc750",
+    "renderer/pr_files/models.py": "1543595d1fac65d569f225d02714c5ab13231753181ade47622a3fb515c97b5d",
+    "renderer/pr_files/plotting.py": "abf126ccde82612feaa305b5d05d6144e66c0b345dc1aecf5dc6626f1b11931a",
+    "renderer/pr_intent/__init__.py": "0cc1ccc65f5e7f158bb61bbb067e64990a4e45763ce03e4747fe04200a09adfc",
+    "renderer/pr_intent/cli.py": "38d15c347145e3d3af18553fec00555fb4f05f63bd8bf0e6409c581c6da7ce80",
+    "renderer/pr_intent/client.py": "ee8132f0c830e4514610cc1769c25eba126f02083f6aeb5ae6fefdde37ea8e67",
+    "renderer/pr_intent/graph.py": "487f8897e19e1cfc4b6ed9c0041746fc3c7170573bc732c296b03572270dd586",
+    "renderer/pr_intent/plotting.py": "38591921ebcc5d8a29a2e5b18c62404e283964498ed16b8924632626bad231f6",
+    "renderer/pr_intent/source.py": "9f91202a3047b8c8ae17822dc9f4cd5ed10f392b64d87d03894437eb1928bb9a",
+    "renderer/pr_language.py": "432083a1b472452a34dbc2495d4a459028bb1bdf67d4073859eb97523a543a9d",
+    "renderer/pr_presentation.py": "e1502b1ceea631fe8f631e65b55655a4d14613fd8eb2a885b1df44edc0f8982f",
+    "renderer/resources/fonts/EBGaramond-Regular.otf": "d3e1471a4a0f836716bad35326d3c0ab5caddb74ae5c1917f99f8225abf43a7d",
+    "renderer/resources/intent-result.schema.json": "19e00a10d5a159220f5035bd378da53110017ece9e6286aeb2438b858f01f9a4",
+    "renderer/review_paths/core.py": "192487505ae783c2a2fc42c38cb121b7b65f187e9f54266febffa67f640e3227",
+    "environment/poetry.lock": "2cd3b89141edfdf8f61a3e50006d806c839dab1ae7060bb408d922c0b8b2b6b1",
+    "data/palette": "37e71aaa01e304d30b79aee20d08b1c9f02af99856fbadaac4382eeb02ad67c3"
+  },
+  "source": {
+    "target": "549f5e20a8ea2a29e40486983241fe8a13db30bc",
+    "base": "549f5e20a8ea2a29e40486983241fe8a13db30bc",
+    "head": "b0d73b584807334a46672d3294d5758755116a69",
+    "tree": "af6c14fc9f4fcf19f939d4b2c295a13212b9a80c",
+    "staged": false,
+    "deltas": [
+      {
+        "before": "README.md",
+        "after": "README.md",
+        "added": 21,
+        "deleted": 15
+      },
+      {
+        "before": "SKILL.md",
+        "after": "SKILL.md",
+        "added": 6,
+        "deleted": 1
+      },
+      {
+        "before": "docs/auto-bet.md",
+        "after": "docs/auto-bet.md",
+        "added": 23,
+        "deleted": 16
+      },
+      {
+        "before": "docs/bet-timing.md",
+        "after": "docs/bet-timing.md",
+        "added": 17,
+        "deleted": 9
+      },
+      {
+        "before": "docs/live-betting-validation.md",
+        "after": "docs/live-betting-validation.md",
+        "added": 66,
+        "deleted": 0
+      },
+      {
+        "before": "docs/research.md",
+        "after": "docs/research.md",
+        "added": 2,
+        "deleted": 2
+      },
+      {
+        "before": "pkg/bouncemarket/cli/commands/automation.py",
+        "after": "pkg/bouncemarket/cli/commands/automation.py",
+        "added": 17,
+        "deleted": 8
+      },
+      {
+        "before": "pkg/bouncemarket/cli/commands/betting_results.py",
+        "after": "pkg/bouncemarket/cli/commands/betting_results.py",
+        "added": 92,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/cli/configuration.py",
+        "after": "pkg/bouncemarket/cli/configuration.py",
+        "added": 8,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/cli/online_worker.py",
+        "after": "pkg/bouncemarket/cli/online_worker.py",
+        "added": 6,
+        "deleted": 3
+      },
+      {
+        "before": "pkg/bouncemarket/cli/parser.py",
+        "after": "pkg/bouncemarket/cli/parser.py",
+        "added": 2,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/game/automation.py",
+        "after": "pkg/bouncemarket/game/automation.py",
+        "added": 6,
+        "deleted": 1
+      },
+      {
+        "before": "pkg/bouncemarket/game/betting_report.py",
+        "after": "pkg/bouncemarket/game/betting_report.py",
+        "added": 469,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/game/timing.py",
+        "after": "pkg/bouncemarket/game/timing.py",
+        "added": 26,
+        "deleted": 10
+      },
+      {
+        "before": "pkg/bouncemarket/learning/limits.py",
+        "after": "pkg/bouncemarket/learning/limits.py",
+        "added": 4,
+        "deleted": 0
+      },
+      {
+        "before": "pkg/bouncemarket/learning/online.py",
+        "after": "pkg/bouncemarket/learning/online.py",
+        "added": 2,
+        "deleted": 2
+      },
+      {
+        "before": "pkg/bouncemarket/learning/online_worker.py",
+        "after": "pkg/bouncemarket/learning/online_worker.py",
+        "added": 29,
+        "deleted": 6
+      },
+      {
+        "before": "tests/test_automation_defaults.py",
+        "after": "tests/test_automation_defaults.py",
+        "added": 162,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_betting_report.py",
+        "after": "tests/test_betting_report.py",
+        "added": 247,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_online_request.py",
+        "after": "tests/test_online_request.py",
+        "added": 63,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_package_boundaries.py",
+        "after": "tests/test_package_boundaries.py",
+        "added": 1,
+        "deleted": 0
+      },
+      {
+        "before": "tests/test_timing.py",
+        "after": "tests/test_timing.py",
+        "added": 56,
+        "deleted": 0
+      }
+    ],
+    "excluded_root": ".github/review-evidence/"
+  },
+  "view": {
+    "nodes": [
+      {
+        "id": "F1",
+        "label": "README.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 36.0,
+        "group": ".",
+        "context": false
+      },
+      {
+        "id": "F2",
+        "label": "SKILL.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 7.0,
+        "group": ".",
+        "context": false
+      },
+      {
+        "id": "F3",
+        "label": "docs/auto-bet.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 39.0,
+        "group": "docs",
+        "context": false
+      },
+      {
+        "id": "F4",
+        "label": "docs/bet-timing.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 26.0,
+        "group": "docs",
+        "context": false
+      },
+      {
+        "id": "F5",
+        "label": "docs/live-betting-validation.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 66.0,
+        "group": "docs",
+        "context": false
+      },
+      {
+        "id": "F6",
+        "label": "docs/research.md",
+        "kind": "file",
+        "status": "changed",
+        "weight": 4.0,
+        "group": "docs",
+        "context": false
+      },
+      {
+        "id": "F7",
+        "label": "pkg/bouncemarket/cli/commands/automation.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 25.0,
+        "group": "pkg/bouncemarket/cli/commands",
+        "context": false
+      },
+      {
+        "id": "F8",
+        "label": "pkg/bouncemarket/cli/commands/betting_results.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 92.0,
+        "group": "pkg/bouncemarket/cli/commands",
+        "context": false
+      },
+      {
+        "id": "F9",
+        "label": "pkg/bouncemarket/cli/configuration.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 9.0,
+        "group": "pkg/bouncemarket/cli",
+        "context": false
+      },
+      {
+        "id": "F10",
+        "label": "pkg/bouncemarket/cli/online_worker.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 9.0,
+        "group": "pkg/bouncemarket/cli",
+        "context": false
+      },
+      {
+        "id": "F11",
+        "label": "pkg/bouncemarket/cli/parser.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 2.0,
+        "group": "pkg/bouncemarket/cli",
+        "context": false
+      },
+      {
+        "id": "F12",
+        "label": "pkg/bouncemarket/game/automation.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 7.0,
+        "group": "pkg/bouncemarket/game",
+        "context": false
+      },
+      {
+        "id": "F13",
+        "label": "pkg/bouncemarket/game/betting_report.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 469.0,
+        "group": "pkg/bouncemarket/game",
+        "context": false
+      },
+      {
+        "id": "F14",
+        "label": "pkg/bouncemarket/game/timing.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 36.0,
+        "group": "pkg/bouncemarket/game",
+        "context": false
+      },
+      {
+        "id": "F15",
+        "label": "pkg/bouncemarket/learning/limits.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 4.0,
+        "group": "pkg/bouncemarket/learning",
+        "context": false
+      },
+      {
+        "id": "F16",
+        "label": "pkg/bouncemarket/learning/online.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 4.0,
+        "group": "pkg/bouncemarket/learning",
+        "context": false
+      },
+      {
+        "id": "F17",
+        "label": "pkg/bouncemarket/learning/online_worker.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 35.0,
+        "group": "pkg/bouncemarket/learning",
+        "context": false
+      },
+      {
+        "id": "F18",
+        "label": "tests/test_automation_defaults.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 162.0,
+        "group": "tests",
+        "context": false
+      },
+      {
+        "id": "F19",
+        "label": "tests/test_betting_report.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 247.0,
+        "group": "tests",
+        "context": false
+      },
+      {
+        "id": "F20",
+        "label": "tests/test_online_request.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 63.0,
+        "group": "tests",
+        "context": false
+      },
+      {
+        "id": "F21",
+        "label": "tests/test_package_boundaries.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 1.0,
+        "group": "tests",
+        "context": false
+      },
+      {
+        "id": "F22",
+        "label": "tests/test_timing.py",
+        "kind": "file",
+        "status": "changed",
+        "weight": 56.0,
+        "group": "tests",
+        "context": false
+      }
+    ],
+    "links": [],
+    "missing": [
+      "README.md",
+      "SKILL.md",
+      "docs/auto-bet.md",
+      "docs/bet-timing.md",
+      "docs/live-betting-validation.md",
+      "docs/research.md",
+      "pkg/bouncemarket/cli/commands/automation.py",
+      "pkg/bouncemarket/cli/commands/betting_results.py",
+      "pkg/bouncemarket/cli/configuration.py",
+      "pkg/bouncemarket/cli/online_worker.py",
+      "pkg/bouncemarket/cli/parser.py",
+      "pkg/bouncemarket/game/automation.py",
+      "pkg/bouncemarket/game/betting_report.py",
+      "pkg/bouncemarket/game/timing.py",
+      "pkg/bouncemarket/learning/limits.py",
+      "pkg/bouncemarket/learning/online.py",
+      "pkg/bouncemarket/learning/online_worker.py",
+      "tests/test_automation_defaults.py",
+      "tests/test_betting_report.py",
+      "tests/test_online_request.py",
+      "tests/test_package_boundaries.py",
+      "tests/test_timing.py"
+    ],
+    "state": "unavailable: native-operation-unavailable",
+    "graph_revision": "",
+    "input_sha256": "",
+    "omitted_dependencies": 0,
+    "omitted_evidence": 0
+  },
+  "palette_sha256": "37e71aaa01e304d30b79aee20d08b1c9f02af99856fbadaac4382eeb02ad67c3",
+  "seed": 1729,
+  "renderer": 1,
+  "implementation_sha256": "c96e08ae224bd719d65dcf0fb44ee54ecfa863fbbd8cb683f55a0f581902e354",
+  "matplotlib": "3.11.2",
+  "networkx": "3.7",
+  "numpy": "2.5.3",
+  "witful": "0.8.4",
+  "model_calls": 0,
+  "evaluated_at": null,
+  "image_sha256": "72dfb5cc819a6f1275f3b2ef745bcadc12c4c3ffe22a5b82cbbf6ca827772d41"
+}

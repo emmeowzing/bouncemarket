@@ -25,7 +25,7 @@ from bouncemarket.learning.evaluation import evaluate_model
 from bouncemarket.learning.fingerprints import dataset_fingerprint, motion_fingerprint
 from bouncemarket.learning.limits import MAX_COHORT_BYTES, MAX_MODEL_BYTES, MAX_TRAINING_ROUNDS, MAX_VALIDATION_ROUNDS
 from bouncemarket.learning.lineage import LineageJournal, checkpoint_metadata, checkpoint_rounds, entry_from_round
-from bouncemarket.learning.online_worker import TrainingRequest
+from bouncemarket.learning.online_worker import TrainingRequest, encode_training_request
 from bouncemarket.storage import publish_bytes, replace_bytes
 from bouncemarket.studies.live.predictors import ForecastMethod, neural_method
 from bouncemarket.trajectories.serialization import load_trajectory, save_trajectory
@@ -380,7 +380,7 @@ class OnlineLearner:
             lineage=self._lineage.reference(),
         )
         request_path = self._output / f"request-{self._version:04d}.json"
-        self._write(request_path.name, asdict(self._request))
+        publish_bytes(encode_training_request(self._request), request_path)
         self._log = (self._output / f"worker-{self._version:04d}.log").open("x", encoding="utf-8")
         self._log_path_private()
         child_env = dict(env)

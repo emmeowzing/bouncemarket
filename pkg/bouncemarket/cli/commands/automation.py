@@ -7,10 +7,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import math
 import os
 import secrets
 from contextlib import ExitStack, nullcontext
+from datetime import UTC, datetime
 from pathlib import Path
 from time import monotonic
 from typing import TYPE_CHECKING
@@ -75,6 +77,11 @@ def _run(arguments: argparse.Namespace) -> int:
 
     candidate = getattr(arguments, "cancellation", None)
     cancellation = candidate if isinstance(candidate, CancellationState) else None
+    if arguments.output is None:
+        # Resolve a unique private sink once at the command boundary; help and parsing remain free of filesystem effects.
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        arguments.output = Path("build") / f"live-bet-{stamp}-{secrets.token_hex(3)}"
+    logging.info("Session evidence directory: %s", arguments.output)
     with ExitStack() as owners:
         try:
             # Finish imports and initial plot ownership before forwarding an early startup signal.
@@ -441,10 +448,12 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
         commands (argparse._SubParsersAction[argparse.ArgumentParser]): Existing root registry.
 
     Returns:
-        None: Adds a lazy command with mandatory limits; --dry-run disables its order transport.
+        None: Adds a lazy command with finite default limits; --dry-run disables its order transport.
     """
     command = commands.add_parser("auto-bet", help="run bounded live or hypothetical one-share purchases with the selected model")
-    command.add_argument("--base-url", required=True)
+    command.add_argument(
+        "--base-url", default="https://bouncemarket.minhanhday.com", help="HTTPS game origin (default: the public upstream game)"
+    )
     command.add_argument("--player-key", type=Path)
     command.add_argument("--model", type=Path, help="portable neural or hybrid JSON model; defaults to the packaged selected model")
     command.add_argument("--dry-run", action="store_true", help="simulate quote-based purchases and outcomes without submitting orders")
@@ -509,21 +518,21 @@ def configure(commands: argparse._SubParsersAction[argparse.ArgumentParser]) -> 
         "--max-orders",
         dest="max_shares",
         type=int,
-        required=True,
-        help="positive total single-share attempt limit for this run; --max-orders is a compatibility alias",
+        default=60,
+        help="positive total single-share attempt limit for this run (default: 60); --max-orders is a compatibility alias",
     )
     command.add_argument(
-        "--max-points", type=float, required=True, help="finite worst-case budget of at least 1 point, without an upper limit"
+        "--max-points", type=float, default=60.0, help="finite worst-case reservation budget of at least 1 point (default: 60)"
     )
     command.add_argument("--shares-per-round", type=int, default=1, help="maximum single-share attempts per drop (default: 1)")
     configure_minimum_spending(command)
     configure_policy_filters(command)
-    command.add_argument("--rounds", type=int, default=3)
+    command.add_argument("--rounds", type=int, default=20, help="complete captured drops to observe (default: 20)")
     command.add_argument(
         "--seconds", type=float, help="optional total wall-clock limit; omitted runs to --rounds with bounded stream reconnections"
     )
-    command.add_argument("--output", type=Path, required=True)
-    command.set_defaults(handler=_run, progress_stdout=True)
+    command.add_argument("--output", type=Path, help="new private session directory (default: unique build/live-bet-TIMESTAMP-SUFFIX)")
+    command.set_defaults(handler=_run, progress_stdout=True, default_player_key=Path(".config/local/observer.gpg"))
 
 
 def configure_minimum_spending(command: argparse.ArgumentParser) -> None:

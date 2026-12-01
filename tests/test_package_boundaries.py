@@ -107,6 +107,7 @@ print(json.dumps(commands))
     assert set(json.loads(result.stdout)) == {
         "study",
         "benchmark-neural",
+        "betting-results",
         "board",
         "watch",
         "buy",

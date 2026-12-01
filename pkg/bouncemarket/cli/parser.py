@@ -11,6 +11,7 @@ from bouncemarket.cli.commands import (
     architectures,
     automation,
     benchmark,
+    betting_results,
     boundary,
     brier,
     capture,
@@ -90,6 +91,7 @@ def build_parser() -> argparse.ArgumentParser:
         corners.configure,
         staged.configure,
         automation.configure,
+        betting_results.configure,
     ):
         configure(commands)
     return parser

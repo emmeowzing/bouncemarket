@@ -29,41 +29,41 @@
       "url": "https://github.com/lavenvale/bouncemarket/tree/master"
     },
     {
-      "id": "board-live-review",
-      "parent": "bouncemarket",
-      "kind": "review",
-      "label": "Board resolution and live decisions, PR 7",
-      "host": "github.com",
-      "number": 7,
-      "url": "https://github.com/lavenvale/bouncemarket/pull/7",
-      "state": "open",
-      "work": "review"
-    },
-    {
-      "id": "board-live-branch",
+      "id": "live-yield-branch",
       "parent": "bouncemarket",
       "kind": "branch",
-      "label": "study/board-resolution",
+      "label": "fix/live-bet-yield",
       "host": "github.com",
-      "url": "https://github.com/lavenvale/bouncemarket/tree/study/board-resolution",
+      "url": "https://github.com/lavenvale/bouncemarket/tree/fix/live-bet-yield",
       "state": "active",
       "work": "active"
+    },
+    {
+      "id": "live-yield-review",
+      "parent": "bouncemarket",
+      "kind": "review",
+      "label": "Live betting yield, PR 8",
+      "host": "github.com",
+      "number": 8,
+      "url": "https://github.com/lavenvale/bouncemarket/pull/8",
+      "state": "open",
+      "work": "review"
     }
   ],
   "links": [
     {
-      "id": "board-live-current-base",
-      "source": "board-live-branch",
+      "id": "live-yield-current-base",
+      "source": "live-yield-branch",
       "target": "master",
       "kind": "based_on",
-      "evidence": "GitHub PR 7 declares master as the target for the existing study/board-resolution branch."
+      "evidence": "GitHub PR 8 declares master as the target, and the branch contains merged master revision 549f5e20a8ea2a29e40486983241fe8a13db30bc."
     },
     {
-      "id": "board-live-associated-review",
-      "source": "board-live-branch",
-      "target": "board-live-review",
+      "id": "live-yield-associated-review",
+      "source": "live-yield-branch",
+      "target": "live-yield-review",
       "kind": "correlates",
-      "evidence": "GitHub PR 7 identifies study/board-resolution as its current head branch in this repository."
+      "evidence": "GitHub PR 8 identifies fix/live-bet-yield as its current head branch in this repository."
     }
   ]
 }

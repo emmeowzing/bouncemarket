@@ -179,6 +179,8 @@ class TimingDecision:
         close_after_seconds (float | None): Earliest established modeled close relative to this observation.
         projection_frame (int | None): Actual measured cutoff that produced the retained projection diagnostics.
         reused_projection (bool): Whether this frame reuses earlier physical work rather than performing it again.
+        continuation_upper (float | None): Largest upper value across all candidate rules, including unresolved alternatives.
+        threshold_active (bool): Whether the selected rule is resolved closely enough to execute a cached first crossing.
     """
 
     action: Literal["buy", "wait"]
@@ -197,6 +199,8 @@ class TimingDecision:
     close_after_seconds: float | None = None
     projection_frame: int | None = None
     reused_projection: bool = False
+    continuation_upper: float | None = None
+    threshold_active: bool = False
 
 
 def load_timing_settings(path: Path | None) -> TimingSettings:
@@ -318,14 +322,16 @@ class WithinRoundTiming:
             and (previous.action == "wait" or choice.probability >= previous.current_probability - controls.minimum_gain)
         ):
             # The preselected threshold is executable on fresh observations; projected peaks never replace observed confidence.
-            reached = previous.threshold is not None and choice.probability >= previous.threshold
+            reached = previous.threshold_active and previous.threshold is not None and choice.probability >= previous.threshold
             remaining = (
                 max(0.0, previous.close_after_seconds - (frame - self._frame) / trajectory.fps)
                 if previous.close_after_seconds is not None
                 else None
             )
             closing = remaining is not None and remaining <= controls.close_guard_seconds
-            better_now = previous.waiting_lower is not None and choice.probability + controls.minimum_gain >= previous.waiting_lower
+            better_now = (
+                previous.continuation_upper is not None and choice.probability + controls.minimum_gain >= previous.continuation_upper
+            )
             action: Literal["buy", "wait"] = "buy" if reached or closing or better_now or previous.action == "buy" else "wait"
             if reached:
                 reason = "threshold_reached"
@@ -376,21 +382,26 @@ class WithinRoundTiming:
             for path in probabilities
         )
         closed = tuple(path.closed for path in projection.paths)
-        thresholds = tuple(
-            min(1.0, index * controls.threshold_step)
-            for index in range(math.ceil(1.0 / controls.threshold_step) + 1)
-            if min(1.0, index * controls.threshold_step) > choice.probability + controls.minimum_gain
-        )
+        thresholds = tuple(min(1.0, index * controls.threshold_step) for index in range(math.ceil(1.0 / controls.threshold_step) + 1))
         values = tuple(waiting_value(paths, closed, threshold) for threshold in thresholds)
         best = max(values, key=lambda value: (value.lower, -(value.mean_wait_frames or math.inf), value.threshold)) if values else None
+        continuation_upper = max((value.upper for value in values), default=0.0)
         peaks = tuple(max((choice.probability, *(value for value in path if value is not None))) for path in paths)
         close_times = tuple(path.close_after_frames / trajectory.fps for path in projection.paths if path.close_after_frames is not None)
         earliest = min(close_times) if close_times else None
         guard = earliest is not None and earliest <= controls.close_guard_seconds
-        wait = best is not None and best.lower > choice.probability + controls.minimum_gain and not guard
+        # An unfinished alternative is uncertainty about waiting, not evidence that the current point is best.
+        # Only arm a cached threshold once alternatives cannot materially improve on its resolved value.
+        wait = continuation_upper > choice.probability + controls.minimum_gain and not guard
+        unresolved = best is not None and continuation_upper > best.lower + controls.minimum_gain
+        reason = "current_opportunity"
+        if guard:
+            reason = "close_guard"
+        elif wait:
+            reason = "unresolved_continuation" if unresolved else "better_conditional_threshold"
         decision = TimingDecision(
             "wait" if wait else "buy",
-            "better_conditional_threshold" if wait else "close_guard" if guard else "current_opportunity",
+            reason,
             choice.probability,
             best.threshold if best is not None else None,
             best.lower if best is not None else None,
@@ -404,11 +415,14 @@ class WithinRoundTiming:
             projection.elapsed_seconds,
             earliest,
             projection_frame=frame,
+            continuation_upper=continuation_upper,
+            threshold_active=best is not None and not unresolved,
         )
         self.projections += 1
         self._frame, self._decision, self._quotes = frame, decision, quotes
         _LOGGER.debug(
-            "Timing decision: frame=%d action=%s reason=%s current=%.6f threshold=%s waiting=[%s,%s] closed=%d/%d steps=%d",
+            "Timing decision: frame=%d action=%s reason=%s current=%.6f threshold=%s waiting=[%s,%s] "
+            "continuation_upper=%s threshold_active=%s closed=%d/%d steps=%d",
             frame,
             decision.action,
             decision.reason,
@@ -416,6 +430,8 @@ class WithinRoundTiming:
             decision.threshold,
             decision.waiting_lower,
             decision.waiting_upper,
+            decision.continuation_upper,
+            decision.threshold_active,
             decision.closed_members,
             decision.members,
             decision.native_steps,

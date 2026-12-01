@@ -17,7 +17,7 @@ poetry run bouncemarket --device cpu auto-bet \
     --base-url https://bouncemarket.minhanhday.com \
     --reuse-player --dry-run --time-bets \
     --min-win-probability 0.88 --min-edge 0.01 \
-    --shares-per-round 20 --min-points-per-round 1 \
+    --shares-per-round 20 \
     --max-shares 60 --max-points 60 --rounds 3 --seconds 180 \
     --output build/timed-dry-run
 ```
@@ -25,6 +25,9 @@ poetry run bouncemarket --device cpu auto-bet \
 Select a new output directory. Removing `--dry-run` permits live orders under the explicit limits. Each request buys one
 share and consumes a full point of worst-case authorization. `--live-learn` remains independent: it scores settlement before
 training and adopts an improved outcome model only at a new drop. `--reuse-player` preserves the selected existing observer.
+
+Performance comparisons use the zero spending-minimum default. A positive `--min-points-per-round` requests purchases even
+below the probability or edge filters, including negative modeled edge, and can leave the run with greater losses.
 
 Timing requires CPU coordination and a position-only checkpoint. Unsupported model features fail before account initialization.
 INFO reports timing transitions, purchases and settlements. Root `--debug` adds conditional estimates and work diagnostics.
@@ -42,9 +45,9 @@ flowchart TD
     NN --> Rules["Score first-threshold-crossing rules<br/>Closed missed window contributes zero"]
     Rules --> Guard{"Modeled close within guard?"}
     Guard -->|Yes| Buy["Continue current purchase checks<br/>Fresh frame, actual cash, cooldown and all caps"]
-    Guard -->|No| Better{"Resolved waiting value exceeds<br/>current confidence plus margin?"}
-    Better -->|Yes| Wait
-    Better -->|No| Buy
+    Guard -->|No| Better{"Current confidence plus margin reaches<br/>every candidate's upper waiting value?"}
+    Better -->|No| Wait
+    Better -->|Yes| Buy
 ```
 
 The current share is the highest-confidence qualifying side, with edge and then right breaking ties. Without timing,
@@ -56,8 +59,11 @@ See [minimum-spending ownership](auto-bet.md#minimum-spending-per-round).
 For each projected path, a candidate rule stops at its **first** eligible observation whose confidence reaches a preselected
 threshold. Its value is that stopped model confidence, or zero if the modeled market closes without reaching it. An unfinished
 non-crossing path contributes zero to the lower estimate and one to the upper estimate. Every requested member keeps equal weight.
-Waiting requires the lower estimate to exceed the current eligible confidence by `minimum_gain`. These ranges describe unresolved
-simulation work; they are not statistical confidence intervals or calibrated bounds on the real outcome.
+The search includes thresholds below the current confidence: a rule's expected overshoot can improve on buying now even if
+its threshold is lower. The controller keeps the largest upper value across every candidate rule. A current opportunity
+must reach that upper value within `minimum_gain`, or the close guard must fire, before a new buy decision is issued.
+Unknown continuation value therefore delays a purchase instead of treating an unfinished path as evidence that now is best.
+These ranges describe unresolved simulation work; they are not statistical confidence intervals or calibrated bounds on the real outcome.
 
 For example, with future confidences `(0.91, 0.99)` and `(0.70, 0.91)`, a 0.90 threshold stops at 0.91 on both paths.
 Its mean is 0.91, rather than the 0.95 mean of their hindsight maxima. The selected threshold can be executed on later actual
@@ -77,8 +83,9 @@ remaining tail stays unresolved. Simulations advance in round-robin quanta so ex
 The defaults use eight members, at most 4096 shared native steps, a 360-frame per-member horizon and a 0.02-second physical
 work budget. The time check occurs between 64-step quanta; setup, NN inference and decision overhead prevent a hard latency
 guarantee. Normally the plan refreshes every six fresh frames. Changed quotes, funds, minimum-spending state or model revision,
-or a material confidence decrease after a buy decision, trigger earlier replanning. An observed threshold crossing or the
-estimated 0.25-second close guard can permit a purchase between projections.
+or a material confidence decrease after a buy decision, trigger earlier replanning. An observed threshold crossing can permit
+a cached purchase only after unresolved alternatives cannot improve materially on the selected rule's resolved value.
+The estimated 0.25-second close guard can also permit a purchase between projections.
 
 ## Configuration
 
@@ -108,7 +115,8 @@ CLI-owned and cannot be set through this file.
 
 ## Evidence and limits
 
-`timing_decision` records the current confidence, chosen threshold, waiting range, known peak range, close estimate, member
+`timing_decision` records the current confidence, chosen threshold, waiting range, all-candidate continuation upper value,
+threshold activation, known peak range, close estimate, member
 counts and actual physical work. Each record identifies the projection frame and whether it reuses earlier work. The peak is
 a hindsight diagnostic within the sampled continuations. It is never substituted
 for a causal waiting value or the actual current probability on an order.

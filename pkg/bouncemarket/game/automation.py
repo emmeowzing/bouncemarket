@@ -446,7 +446,8 @@ class AutomaticBuyer:
             if status != self._last_timing_action:
                 self._last_timing_action = status
                 _LOGGER.info(
-                    "Bet timing: action=%s reason=%s frame=%d current_probability=%.6f threshold=%s waiting=[%s,%s]",
+                    "Bet timing: action=%s reason=%s frame=%d current_probability=%.6f threshold=%s waiting=[%s,%s] "
+                    "continuation_upper=%s threshold_active=%s closed=%d/%d",
                     timing_decision.action,
                     timing_decision.reason,
                     frame,
@@ -454,6 +455,10 @@ class AutomaticBuyer:
                     timing_decision.threshold,
                     timing_decision.waiting_lower,
                     timing_decision.waiting_upper,
+                    timing_decision.continuation_upper,
+                    timing_decision.threshold_active,
+                    timing_decision.closed_members,
+                    timing_decision.members,
                 )
             if timing_decision.action == "wait":
                 return
